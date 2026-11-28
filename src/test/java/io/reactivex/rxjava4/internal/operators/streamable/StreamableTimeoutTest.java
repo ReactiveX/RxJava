@@ -81,6 +81,20 @@ public class StreamableTimeoutTest extends StreamableBaseTest {
     }
 
     @Test
+    public void timesOutBeforeSynchronousPull() throws Throwable {
+        var upstreamPulled = new AtomicBoolean();
+
+        Streamable.just(1)
+        .doOnNext(item -> upstreamPulled.set(true))
+        .timeout(0, TimeUnit.SECONDS, Schedulers.trampoline(), Streamable.just(99))
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(99);
+
+        assertFalse(upstreamPulled.get());
+    }
+
+    @Test
     public void timeoutCleanupFailureFinishesUpstreamOnce() {
         var scheduler = new TestScheduler();
         var error = new TestException();
