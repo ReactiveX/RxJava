@@ -14,6 +14,7 @@
 package io.reactivex.rxjava4.internal.operators.streamable;
 
 import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import io.reactivex.rxjava4.annotations.NonNull;
 import io.reactivex.rxjava4.core.*;
@@ -51,7 +52,9 @@ implements Streamable<T> {
 
         final StreamerCancellation downstreamDisposable;
 
-        Streamer<T> mainStreamer;
+        final Streamer<T> mainStreamer;
+
+        final AtomicBoolean mainFinishClaimed = new AtomicBoolean();
 
         Streamer<T> fallbackStreamer;
 
@@ -74,7 +77,7 @@ implements Streamable<T> {
             }
 
             var mainNextResume = new CompletableFuture<Boolean>();
-            var mainNext = mainStreamer.next();
+            var mainNext = new CompletableFuture<Boolean>();
             var mainNextTimeout = new CompletableFuture<Boolean>();
             Disposable d = worker.schedule(() -> mainNextTimeout.complete(false), timeout, unit);
             StreamableHelper.whenEither(mainNext, mainNextTimeout, winner -> {
@@ -82,13 +85,17 @@ implements Streamable<T> {
                     d.dispose();
                     StreamableHelper.forward(mainNext, mainNextResume);
                 } else {
+                    boolean finishMain = mainFinishClaimed.compareAndSet(false, true);
                     mainDisposable.dispose();
                     StreamableHelper.andThenSupply(
                             StreamableHelper.suppressValueAndCancel(mainNext, false),
-                            () -> mainStreamer.finish()
+                            () -> finishMain ? mainStreamer.finish() : FINISHED
                     ).whenComplete((_, e) -> {
                         if (e != null) {
                             mainNextResume.completeExceptionally(e);
+                        } else
+                        if (downstreamDisposable.isDisposed()) {
+                            mainNextResume.complete(false);
                         } else {
                             fallbackStreamer = fallback.stream(downstreamDisposable);
                             StreamableHelper.forward(fallbackStreamer.next(), mainNextResume);
@@ -97,6 +104,11 @@ implements Streamable<T> {
                     ;
                 }
             });
+            if (mainNextTimeout.isDone()) {
+                mainNext.complete(false);
+            } else {
+                StreamableHelper.forward(mainStreamer.next(), mainNext);
+            }
             return mainNextResume;
         }
 
@@ -114,7 +126,7 @@ implements Streamable<T> {
             if (fallbackStreamer != null) {
                 return fallbackStreamer.finish();
             }
-            return mainStreamer.finish();
+            return mainFinishClaimed.compareAndSet(false, true) ? mainStreamer.finish() : FINISHED;
         }
     }
 }
