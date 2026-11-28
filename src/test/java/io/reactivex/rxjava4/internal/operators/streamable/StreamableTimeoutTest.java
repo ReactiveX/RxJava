@@ -13,13 +13,18 @@
 
 package io.reactivex.rxjava4.internal.operators.streamable;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.junit.jupiter.api.Test;
 
 import io.reactivex.rxjava4.core.Streamable;
+import io.reactivex.rxjava4.disposables.Disposable;
 import io.reactivex.rxjava4.exceptions.TestException;
-import io.reactivex.rxjava4.schedulers.Schedulers;
+import io.reactivex.rxjava4.observers.TestObserver;
+import io.reactivex.rxjava4.schedulers.*;
 
 public class StreamableTimeoutTest extends StreamableBaseTest {
 
@@ -48,6 +53,70 @@ public class StreamableTimeoutTest extends StreamableBaseTest {
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertResult(6, 7, 8, 9, 10);
+    }
+
+    @Test
+    public void timesOutDuringSynchronousPull() throws Throwable {
+        var scheduler = new TestScheduler();
+        var cancelled = Disposable.empty();
+        var cancelledDuringPull = new AtomicBoolean();
+
+        Streamable.range(1, 2)
+        .withCancellation(cancellation -> {
+            cancellation.add(cancelled);
+            return cancellation;
+        })
+        .doOnNext(item -> {
+            if (item == 2) {
+                scheduler.advanceTimeBy(2, TimeUnit.SECONDS);
+                cancelledDuringPull.set(cancelled.isDisposed());
+            }
+        })
+        .timeout(1, TimeUnit.SECONDS, scheduler, Streamable.just(99))
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(1, 99);
+
+        assertTrue(cancelledDuringPull.get());
+    }
+
+    @Test
+    public void timeoutCleanupFailureFinishesUpstreamOnce() {
+        var scheduler = new TestScheduler();
+        var error = new TestException();
+
+        var observer = Streamable.using(() -> 1, _ -> Streamable.<Integer>never(), _ -> {
+            throw error;
+        })
+        .timeout(1, TimeUnit.SECONDS, scheduler, Streamable.just(99))
+        .toObservable()
+        .test();
+
+        scheduler.advanceTimeBy(2, TimeUnit.SECONDS);
+
+        observer.assertFailure(TestException.class)
+        .assertError(e -> e == error && e.getSuppressed().length == 0);
+    }
+
+    @Test
+    public void disposalDuringTimeoutCleanupSkipsFallback() {
+        var scheduler = new TestScheduler();
+        var observer = new TestObserver<Integer>();
+        var fallbackStarted = new AtomicBoolean();
+
+        Streamable.using(() -> 1,
+                resource -> Streamable.just(resource).doOnNext(_ -> scheduler.advanceTimeBy(2, TimeUnit.SECONDS)),
+                _ -> observer.dispose())
+        .timeout(1, TimeUnit.SECONDS, scheduler, Streamable.defer(() -> {
+            fallbackStarted.set(true);
+            return Streamable.just(99);
+        }))
+        .toObservable()
+        .subscribe(observer);
+
+        assertTrue(observer.isDisposed());
+        assertFalse(fallbackStarted.get());
+        observer.assertEmpty();
     }
 
     @Test
