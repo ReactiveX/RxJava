@@ -18,7 +18,7 @@ import static io.reactivex.rxjava4.internal.operators.streamable.StreamableHelpe
 import static io.reactivex.rxjava4.internal.operators.streamable.StreamableHelper.suppressValueAndCancel;
 import static io.reactivex.rxjava4.internal.operators.streamable.StreamableHelper.whenBoth;
 
-import java.util.concurrent.CompletionStage;
+import java.util.concurrent.*;
 
 import io.reactivex.rxjava4.annotations.NonNull;
 import io.reactivex.rxjava4.core.Streamable;
@@ -57,16 +57,16 @@ public record StreamableTakeUntil<T, U>(
 
         final DisposableStreamerCancellation otherCancellation;
 
-        final CompletionStage<Boolean> otherNext;
+        final CompletableFuture<Boolean> otherNext;
 
-        CompletionStage<Boolean> mainNext;
+        CompletionStage<Boolean> mainNext = NEXT_FALSE;
 
         public TakeUntilMainStreamer(
                 Streamer<? extends T> upstream,
                 Streamer<? extends U> otherStreamer,
                 DisposableStreamerCancellation mainCancellation,
                 DisposableStreamerCancellation otherCancellation,
-                CompletionStage<Boolean> otherNext
+                CompletableFuture<Boolean> otherNext
         ) {
             this.upstream = upstream;
             this.otherStreamer = otherStreamer;
@@ -77,12 +77,17 @@ public record StreamableTakeUntil<T, U>(
 
         @Override
         public @NonNull CompletionStage<Boolean> next() {
-            mainNext = suppressCancel(upstream.next(), mainCancellation, false);
-            return StreamableHelper.race(mainNext, otherNext, w -> {
-                if (w == 2) {
+            var mainResult = new CompletableFuture<Boolean>();
+            var result = StreamableHelper.race(otherNext, mainResult, w -> {
+                if (w == 1) {
                     mainCancellation.dispose();
                 }
             });
+            if (!otherNext.isDone()) {
+                mainNext = suppressCancel(upstream.next(), mainCancellation, false);
+                StreamableHelper.forward(mainNext, mainResult);
+            }
+            return result;
         }
 
         @Override

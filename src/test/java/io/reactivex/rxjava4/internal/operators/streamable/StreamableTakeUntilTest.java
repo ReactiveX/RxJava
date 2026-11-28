@@ -13,13 +13,18 @@
 
 package io.reactivex.rxjava4.internal.operators.streamable;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.*;
 
 import org.junit.jupiter.api.Test;
 
 import io.reactivex.rxjava4.core.Streamable;
+import io.reactivex.rxjava4.disposables.Disposable;
 import io.reactivex.rxjava4.exceptions.TestException;
 import io.reactivex.rxjava4.schedulers.Schedulers;
+import io.reactivex.rxjava4.schedulers.TestScheduler;
 
 public class StreamableTakeUntilTest extends StreamableBaseTest {
 
@@ -57,6 +62,43 @@ public class StreamableTakeUntilTest extends StreamableBaseTest {
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertResult();
+    }
+
+    @Test
+    public void emptyOtherBeforeSynchronousMain() throws Throwable {
+        var reads = new AtomicInteger();
+
+        Streamable.range(1, 5)
+        .doOnNext(_ -> reads.incrementAndGet())
+        .takeUntil(Streamable.empty())
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult();
+
+        assertEquals(0, reads.get());
+    }
+
+    @Test
+    public void timerFiresDuringSynchronousPull() throws Throwable {
+        var scheduler = new TestScheduler();
+        var cancelled = Disposable.empty();
+        var cancelledDuringPull = new AtomicBoolean();
+
+        Streamable.range(1, 5)
+        .withCancellation(cancellation -> {
+            cancellation.add(cancelled);
+            return cancellation;
+        })
+        .doOnNext(_ -> {
+            scheduler.advanceTimeBy(1, TimeUnit.SECONDS);
+            cancelledDuringPull.set(cancelled.isDisposed());
+        })
+        .takeUntil(Streamable.timer(1, TimeUnit.SECONDS, scheduler))
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult();
+
+        assertTrue(cancelledDuringPull.get());
     }
 
     @Test
