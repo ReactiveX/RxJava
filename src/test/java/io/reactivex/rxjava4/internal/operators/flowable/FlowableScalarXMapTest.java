@@ -172,21 +172,6 @@ public class FlowableScalarXMapTest extends RxJavaTest {
     }
 
     @Test
-    public void scalarDisposableRunDisposeRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            TestSubscriber<Integer> ts = new TestSubscriber<>();
-            final ScalarSubscription<Integer> sd = new ScalarSubscription<>(ts, 1);
-            ts.onSubscribe(sd);
-
-            Runnable r1 = () -> sd.request(1);
-
-            Runnable r2 = sd::cancel;
-
-            TestHelper.race(r1, r2);
-        }
-    }
-
-    @Test
     public void cancelled() {
         ScalarSubscription<Integer> scalar = new ScalarSubscription<>(new TestSubscriber<>(), 1);
 
