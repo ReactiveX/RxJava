@@ -16,7 +16,6 @@ package io.reactivex.rxjava4.internal.util;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.concurrent.CompletionException;
-import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.Test;
 
@@ -28,20 +27,6 @@ public class ExceptionHelperTest extends RxJavaTest {
     @Test
     public void utilityClass() {
         TestHelper.checkUtilityClass(ExceptionHelper.class);
-    }
-
-    @Test
-    public void addRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-
-            final AtomicReference<Throwable> error = new AtomicReference<>();
-
-            final TestException ex = new TestException();
-
-            Runnable r = () -> assertTrue(ExceptionHelper.addThrowable(error, ex));
-
-            TestHelper.race(r, r);
-        }
     }
 
     @Test

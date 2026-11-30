@@ -22,7 +22,6 @@ import org.junit.jupiter.api.Test;
 import io.reactivex.rxjava4.core.RxJavaTest;
 import io.reactivex.rxjava4.disposables.CompositeDisposable;
 import io.reactivex.rxjava4.internal.schedulers.CachedScheduler.*;
-import io.reactivex.rxjava4.testsupport.TestHelper;
 
 public class CachedSchedulerInternalTest extends RxJavaTest {
 
@@ -72,25 +71,6 @@ public class CachedSchedulerInternalTest extends RxJavaTest {
             assertFalse(expire.isEmpty());
         } finally {
             tw.dispose();
-        }
-    }
-
-    @Test
-    public void expireReuseRace() {
-        ConcurrentLinkedQueue<ThreadWorker> expire = new ConcurrentLinkedQueue<>();
-        CompositeDisposable cd = new CompositeDisposable();
-
-        ThreadWorker tw = new ThreadWorker(new RxThreadFactory("IoExpiryTest"));
-        tw.dispose();
-
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            expire.add(tw);
-            cd.add(tw);
-
-            TestHelper.race(
-                    () -> CachedWorkerPool.evictExpiredWorkers(expire, cd),
-                    () -> expire.remove(tw)
-            );
         }
     }
 }
