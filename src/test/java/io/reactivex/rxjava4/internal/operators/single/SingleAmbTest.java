@@ -27,7 +27,6 @@ import io.reactivex.rxjava4.functions.BiConsumer;
 import io.reactivex.rxjava4.observers.TestObserver;
 import io.reactivex.rxjava4.processors.PublishProcessor;
 import io.reactivex.rxjava4.schedulers.Schedulers;
-import io.reactivex.rxjava4.subjects.*;
 import io.reactivex.rxjava4.testsupport.TestHelper;
 
 public class SingleAmbTest extends RxJavaTest {

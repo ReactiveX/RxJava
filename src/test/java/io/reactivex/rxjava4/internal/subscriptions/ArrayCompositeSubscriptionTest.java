@@ -18,7 +18,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 
 import io.reactivex.rxjava4.core.RxJavaTest;
-import io.reactivex.rxjava4.testsupport.TestHelper;
 
 public class ArrayCompositeSubscriptionTest extends RxJavaTest {
 
