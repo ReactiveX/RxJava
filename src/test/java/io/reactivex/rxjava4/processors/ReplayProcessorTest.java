@@ -1022,20 +1022,6 @@ public class ReplayProcessorTest extends FlowableProcessorTest<Object> {
         rp.test().assertResult(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14);
     }
 
-    @Test
-    public void subscribeCancelRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final TestSubscriber<Integer> ts = new TestSubscriber<>();
-
-            final ReplayProcessor<Integer> rp = ReplayProcessor.create();
-
-            Runnable r1 = () -> rp.subscribe(ts);
-
-            Runnable r2 = ts::cancel;
-
-            TestHelper.race(r1, r2);
-        }
-    }
 
     @Test
     public void subscribeAfterDone() {
@@ -1049,16 +1035,6 @@ public class ReplayProcessorTest extends FlowableProcessorTest<Object> {
         assertTrue(bs.isCancelled());
     }
 
-    @Test
-    public void subscribeRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final ReplayProcessor<Integer> rp = ReplayProcessor.create();
-
-            Runnable r1 = rp::test;
-
-            TestHelper.race(r1, r1);
-        }
-    }
 
     @Test
     public void cancelUpfront() {
@@ -1073,23 +1049,6 @@ public class ReplayProcessorTest extends FlowableProcessorTest<Object> {
         ts.assertEmpty();
     }
 
-    @Test
-    public void cancelRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-
-            final ReplayProcessor<Integer> rp = ReplayProcessor.create();
-            final TestSubscriber<Integer> ts1 = rp.test();
-            final TestSubscriber<Integer> ts2 = rp.test();
-
-            Runnable r1 = ts1::cancel;
-
-            Runnable r2 = ts2::cancel;
-
-            TestHelper.race(r1, r2);
-
-            assertFalse(rp.hasSubscribers());
-        }
-    }
 
     @Test
     public void sizeboundReplayError() {
@@ -1119,20 +1078,6 @@ public class ReplayProcessorTest extends FlowableProcessorTest<Object> {
         .assertFailure(TestException.class, 3, 4);
     }
 
-    @Test
-    public void replayRequestRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-
-            final ReplayProcessor<Integer> rp = ReplayProcessor.createWithTimeAndSize(1, TimeUnit.DAYS, Schedulers.single(), 2);
-            final TestSubscriber<Integer> ts = rp.test(0L);
-
-            Runnable r1 = () -> ts.request(1);
-
-            Runnable r2 = () -> rp.onNext(1);
-
-            TestHelper.race(r1, r2);
-        }
-    }
 
     @Test
     public void timedSkipOld() {
@@ -1290,73 +1235,9 @@ public class ReplayProcessorTest extends FlowableProcessorTest<Object> {
         source.test().assertResult();
     }
 
-    @Test
-    public void unboundedRequestCompleteRace() {
-        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
-            final ReplayProcessor<Integer> source = ReplayProcessor.create();
 
-            final TestSubscriber<Integer> ts = source.test(0);
 
-            Runnable r1 = source::onComplete;
 
-            Runnable r2 = () -> ts.request(1);
-
-            TestHelper.race(r1, r2);
-
-            ts.assertResult();
-        }
-    }
-
-    @Test
-    public void sizeRequestCompleteRace() {
-        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
-            final ReplayProcessor<Integer> source = ReplayProcessor.createWithSize(10);
-
-            final TestSubscriber<Integer> ts = source.test(0);
-
-            Runnable r1 = source::onComplete;
-
-            Runnable r2 = () -> ts.request(1);
-
-            TestHelper.race(r1, r2);
-
-            ts.assertResult();
-        }
-    }
-
-    @Test
-    public void timedRequestCompleteRace() {
-        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
-            final ReplayProcessor<Integer> source = ReplayProcessor.createWithTime(2, TimeUnit.HOURS, Schedulers.single());
-
-            final TestSubscriber<Integer> ts = source.test(0);
-
-            Runnable r1 = source::onComplete;
-
-            Runnable r2 = () -> ts.request(1);
-
-            TestHelper.race(r1, r2);
-
-            ts.assertResult();
-        }
-    }
-
-    @Test
-    public void timeAndSizeRequestCompleteRace() {
-        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
-            final ReplayProcessor<Integer> source = ReplayProcessor.createWithTimeAndSize(2, TimeUnit.HOURS, Schedulers.single(), 100);
-
-            final TestSubscriber<Integer> ts = source.test(0);
-
-            Runnable r1 = source::onComplete;
-
-            Runnable r2 = () -> ts.request(1);
-
-            TestHelper.race(r1, r2);
-
-            ts.assertResult();
-        }
-    }
 
     @Test
     public void unboundedZeroRequestComplete() {

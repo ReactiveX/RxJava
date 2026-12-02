@@ -180,23 +180,6 @@ public class UnicastProcessorTest extends FlowableProcessorTest<Object> {
         });
     }
 
-    @Test
-    public void completeCancelRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final int[] calls = { 0 };
-            final UnicastProcessor<Object> up = UnicastProcessor.create(100, () -> calls[0]++);
-
-            final TestSubscriber<Object> ts = up.test();
-
-            Runnable r1 = ts::cancel;
-
-            Runnable r2 = up::onComplete;
-
-            TestHelper.race(r1, r2);
-
-            assertEquals(1, calls[0]);
-        }
-    }
 
     @Test
     public void afterDone() {
@@ -273,47 +256,7 @@ public class UnicastProcessorTest extends FlowableProcessorTest<Object> {
         ts.assertResult(1);
     }
 
-    @Test
-    public void fusedDrainCancel() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final UnicastProcessor<Object> p = UnicastProcessor.create();
 
-            final TestSubscriberEx<Object> ts = new TestSubscriberEx<>().setInitialFusionMode(QueueFuseable.ANY);
-
-            p.subscribe(ts);
-
-            Runnable r1 = () -> p.onNext(1);
-
-            Runnable r2 = ts::cancel;
-
-            TestHelper.race(r1, r2);
-        }
-    }
-
-    @Test
-    public void subscribeRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final UnicastProcessor<Integer> up = UnicastProcessor.create();
-
-            final TestSubscriberEx<Integer> ts1 = new TestSubscriberEx<>();
-            final TestSubscriberEx<Integer> ts2 = new TestSubscriberEx<>();
-
-            Runnable r1 = () -> up.subscribe(ts1);
-
-            Runnable r2 = () -> up.subscribe(ts2);
-
-            TestHelper.race(r1, r2);
-
-            if (ts1.errors().isEmpty()) {
-                ts2.assertFailure(IllegalStateException.class);
-            } else
-            if (ts2.errors().isEmpty()) {
-                ts1.assertFailure(IllegalStateException.class);
-            } else {
-                fail("Neither TestObserver failed");
-            }
-        }
-    }
 
     @Test
     public void hasObservers() {

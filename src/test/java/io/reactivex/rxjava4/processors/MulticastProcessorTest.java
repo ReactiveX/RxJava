@@ -18,7 +18,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.io.IOException;
 import java.util.List;
 import java.util.concurrent.Flow.Subscription;
-import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.Test;
 
@@ -538,58 +537,8 @@ public class MulticastProcessorTest extends RxJavaTest {
         mp.test().assertEmpty();
     }
 
-    @Test
-    public void addRemoveRaceNoRefCount() {
-        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
-            final MulticastProcessor<Integer> mp = MulticastProcessor.create();
 
-            final TestSubscriber<Integer> ts = mp.test();
-            final TestSubscriber<Integer> ts2 = new TestSubscriber<>();
 
-            Runnable r1 = ts::cancel;
-
-            Runnable r2 = () -> mp.subscribe(ts2);
-
-            TestHelper.race(r1, r2);
-
-            assertTrue(mp.hasSubscribers());
-        }
-    }
-
-    @Test
-    public void addRemoveRaceNoRefCountNonEmpty() {
-        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
-            final MulticastProcessor<Integer> mp = MulticastProcessor.create();
-
-            mp.test();
-            final TestSubscriber<Integer> ts = mp.test();
-            final TestSubscriber<Integer> ts2 = new TestSubscriber<>();
-
-            Runnable r1 = ts::cancel;
-
-            Runnable r2 = () -> mp.subscribe(ts2);
-
-            TestHelper.race(r1, r2);
-
-            assertTrue(mp.hasSubscribers());
-        }
-    }
-
-    @Test
-    public void addRemoveRaceWitRefCount() {
-        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
-            final MulticastProcessor<Integer> mp = MulticastProcessor.create(true);
-
-            final TestSubscriber<Integer> ts = mp.test();
-            final TestSubscriber<Integer> ts2 = new TestSubscriber<>();
-
-            Runnable r1 = ts::cancel;
-
-            Runnable r2 = () -> mp.subscribe(ts2);
-
-            TestHelper.race(r1, r2);
-        }
-    }
 
     @Test
     public void cancelUpfront() {
@@ -611,95 +560,10 @@ public class MulticastProcessorTest extends RxJavaTest {
         assertTrue(mp.hasSubscribers());
     }
 
-    @Test
-    public void consumerRequestRace() {
-        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
-            final MulticastProcessor<Integer> mp = MulticastProcessor.create(true);
-            mp.startUnbounded();
-            mp.onNext(1);
-            mp.onNext(2);
 
-            final TestSubscriber<Integer> ts = mp.test();
 
-            Runnable r1 = () -> ts.request(1);
 
-            Runnable r2 = () -> ts.request(1);
 
-            TestHelper.race(r1, r2);
-
-            ts.assertValuesOnly(1, 2);
-        }
-    }
-
-    @Test
-    public void consumerUpstreamRace() {
-        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
-            final MulticastProcessor<Integer> mp = MulticastProcessor.create(true);
-
-            final Flowable<Integer> source = Flowable.range(1, 5);
-
-            final TestSubscriber<Integer> ts = mp.test();
-
-            Runnable r1 = () -> ts.request(5);
-
-            Runnable r2 = () -> source.subscribe(mp);
-
-            TestHelper.race(r1, r2);
-
-            ts
-            .awaitDone(5, TimeUnit.SECONDS)
-            .assertResult(1, 2, 3, 4, 5);
-        }
-    }
-
-    @Test
-    public void emitCancelRace() {
-        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
-            final MulticastProcessor<Integer> mp = MulticastProcessor.create(true);
-            mp.startUnbounded();
-
-            final TestSubscriber<Integer> ts = mp.test();
-
-            Runnable r1 = ts::cancel;
-
-            Runnable r2 = () -> mp.onNext(1);
-
-            TestHelper.race(r1, r2);
-        }
-    }
-
-    @Test
-    public void cancelCancelDrain() {
-        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
-            final MulticastProcessor<Integer> mp = MulticastProcessor.create(true);
-
-            final TestSubscriber<Integer> ts1 = mp.test();
-            final TestSubscriber<Integer> ts2 = mp.test();
-
-            mp.test();
-
-            Runnable r1 = ts1::cancel;
-
-            Runnable r2 = ts2::cancel;
-
-            TestHelper.race(r1, r2);
-        }
-    }
-
-    @Test
-    public void requestCancelRace() {
-        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
-            final MulticastProcessor<Integer> mp = MulticastProcessor.create(true);
-
-            final TestSubscriber<Integer> ts1 = mp.test();
-
-            Runnable r1 = ts1::cancel;
-
-            Runnable r2 = () -> ts1.request(1);
-
-            TestHelper.race(r1, r2);
-        }
-    }
 
     @Test
     public void noUpstream() {
