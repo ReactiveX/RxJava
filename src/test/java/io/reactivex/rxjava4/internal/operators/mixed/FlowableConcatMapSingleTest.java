@@ -15,6 +15,7 @@ package io.reactivex.rxjava4.internal.operators.mixed;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Flow.Subscriber;
 import java.util.concurrent.atomic.AtomicReference;
@@ -36,6 +37,22 @@ import io.reactivex.rxjava4.subscribers.TestSubscriber;
 import io.reactivex.rxjava4.testsupport.*;
 
 public class FlowableConcatMapSingleTest extends RxJavaTest {
+
+    @Test
+    public void synchronousWindowsWithBlockingSubscriber() {
+        List<List<Long>> windows = new ArrayList<>();
+
+        Flowable.rangeLong(0, 12)
+        .window(3)
+        .concatMapSingle(Flowable::toList)
+        .blockingSubscribe(windows::add);
+
+        assertEquals(List.of(
+                List.of(0L, 1L, 2L),
+                List.of(3L, 4L, 5L),
+                List.of(6L, 7L, 8L),
+                List.of(9L, 10L, 11L)), windows);
+    }
 
     @Test
     public void simple() {

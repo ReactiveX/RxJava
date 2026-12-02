@@ -32,14 +32,24 @@ public final class BlockingSubscriber<T> extends AtomicReference<Subscription> i
 
     final Queue<Object> queue;
 
+    final long initialRequest;
+
     public BlockingSubscriber(Queue<Object> queue) {
+        this(queue, 0L);
+    }
+
+    public BlockingSubscriber(Queue<Object> queue, long initialRequest) {
         this.queue = queue;
+        this.initialRequest = initialRequest;
     }
 
     @Override
     public void onSubscribe(Subscription s) {
         if (SubscriptionHelper.setOnce(this, s)) {
             queue.offer(NotificationLite.subscription(this));
+            if (initialRequest != 0L) {
+                s.request(initialRequest);
+            }
         }
     }
 
