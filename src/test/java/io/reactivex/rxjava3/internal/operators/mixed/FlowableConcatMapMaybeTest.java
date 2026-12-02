@@ -15,6 +15,8 @@ package io.reactivex.rxjava3.internal.operators.mixed;
 
 import static org.junit.Assert.*;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
@@ -517,5 +519,17 @@ public class FlowableConcatMapMaybeTest extends RxJavaTest {
         .concatMapMaybe(v -> Maybe.just(v).hide())
         .test()
         .assertFailure(TestException.class, 1, 2);
+    }
+
+    @Test
+    public void synchronousWindowsWithBlockingSubscriber() {
+        List<Long> sums = new ArrayList<>();
+
+        Flowable.rangeLong(0, 12)
+                .window(3)
+                .concatMapMaybe(window -> window.reduce(Long::sum))
+                .blockingSubscribe(sums::add);
+
+        assertEquals(Arrays.asList(3L, 12L, 21L, 30L), sums);
     }
 }
