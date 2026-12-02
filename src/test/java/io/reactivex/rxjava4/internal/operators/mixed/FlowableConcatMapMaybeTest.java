@@ -15,6 +15,7 @@ package io.reactivex.rxjava4.internal.operators.mixed;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Flow.Subscriber;
 import java.util.concurrent.TimeUnit;
@@ -38,6 +39,18 @@ import io.reactivex.rxjava4.subscribers.TestSubscriber;
 import io.reactivex.rxjava4.testsupport.*;
 
 public class FlowableConcatMapMaybeTest extends RxJavaTest {
+
+    @Test
+    public void synchronousWindowsWithBlockingSubscriber() {
+        List<Long> sums = new ArrayList<>();
+
+        Flowable.rangeLong(0, 12)
+        .window(3)
+        .concatMapMaybe(window -> window.reduce(Long::sum))
+        .blockingSubscribe(sums::add);
+
+        assertEquals(List.of(3L, 12L, 21L, 30L), sums);
+    }
 
     @Test
     public void simple() {
