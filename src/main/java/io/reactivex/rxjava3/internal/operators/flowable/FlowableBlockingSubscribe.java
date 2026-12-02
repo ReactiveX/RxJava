@@ -42,9 +42,14 @@ public final class FlowableBlockingSubscribe {
      * @param <T> the value type
      */
     public static <T> void subscribe(Publisher<? extends T> source, Subscriber<? super T> subscriber) {
+        subscribe(source, subscriber, 0L);
+    }
+
+    private static <T> void subscribe(Publisher<? extends T> source, Subscriber<? super T> subscriber,
+                                      long initialRequest) {
         final BlockingQueue<Object> queue = new LinkedBlockingQueue<>();
 
-        BlockingSubscriber<T> bs = new BlockingSubscriber<>(queue);
+        BlockingSubscriber<T> bs = new BlockingSubscriber<>(queue, initialRequest);
 
         source.subscribe(bs);
 
@@ -107,7 +112,10 @@ public final class FlowableBlockingSubscribe {
         Objects.requireNonNull(onNext, "onNext is null");
         Objects.requireNonNull(onError, "onError is null");
         Objects.requireNonNull(onComplete, "onComplete is null");
-        subscribe(o, new LambdaSubscriber<T>(onNext, onError, onComplete, Functions.REQUEST_MAX));
+        // The callbacks always request an unbounded stream. Give the source
+        // that demand before it can emit any prefetched items synchronously.
+        subscribe(o, new LambdaSubscriber<T>(onNext, onError, onComplete, Functions.emptyConsumer()),
+                Long.MAX_VALUE);
     }
 
     /**
@@ -120,7 +128,7 @@ public final class FlowableBlockingSubscribe {
      * @param <T> the value type
      */
     public static <T> void subscribe(Publisher<? extends T> o, final Consumer<? super T> onNext,
-        final Consumer<? super Throwable> onError, final Action onComplete, int bufferSize) {
+            final Consumer<? super Throwable> onError, final Action onComplete, int bufferSize) {
         Objects.requireNonNull(onNext, "onNext is null");
         Objects.requireNonNull(onError, "onError is null");
         Objects.requireNonNull(onComplete, "onComplete is null");
