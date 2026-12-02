@@ -308,4 +308,20 @@ public class SubscriptionArbiterTest extends RxJavaTest {
             RxJavaPlugins.reset();
         }
     }
+
+    @Test
+    public void setSubscriptionRaceWithCancel() {
+        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
+            SubscriptionArbiter sa = new SubscriptionArbiter(false);
+
+            sa.setSubscription(new BooleanSubscription());
+            sa.request(1);
+
+            BooleanSubscription bs = new BooleanSubscription();
+
+            TestHelper.race(() -> sa.setSubscription(bs), sa::cancel);
+
+            assertTrue("Round " + i, bs.isCancelled());
+        }
+    }
 }
