@@ -20,7 +20,6 @@ import org.junit.jupiter.api.Test;
 import io.reactivex.rxjava4.core.RxJavaTest;
 import io.reactivex.rxjava4.operators.QueueFuseable;
 import io.reactivex.rxjava4.subscribers.TestSubscriber;
-import io.reactivex.rxjava4.testsupport.TestHelper;
 
 public class DeferredScalarSubscriptionTest extends RxJavaTest {
 

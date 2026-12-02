@@ -19,7 +19,6 @@ import org.junit.jupiter.api.Test;
 
 import io.reactivex.rxjava4.core.RxJavaTest;
 import io.reactivex.rxjava4.disposables.Disposable;
-import io.reactivex.rxjava4.testsupport.TestHelper;
 
 public class ArrayCompositeDisposableTest extends RxJavaTest {
 

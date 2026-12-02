@@ -85,7 +85,7 @@ public class StreamableTimeoutTest extends StreamableBaseTest {
         var upstreamPulled = new AtomicBoolean();
 
         Streamable.just(1)
-        .doOnNext(item -> upstreamPulled.set(true))
+        .doOnNext(_ -> upstreamPulled.set(true))
         .timeout(0, TimeUnit.SECONDS, Schedulers.trampoline(), Streamable.just(99))
         .test()
         .awaitDone(5, TimeUnit.SECONDS)

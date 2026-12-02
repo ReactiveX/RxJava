@@ -25,7 +25,6 @@ import io.reactivex.rxjava4.disposables.Disposable;
 import io.reactivex.rxjava4.processors.*;
 import io.reactivex.rxjava4.schedulers.TestScheduler;
 import io.reactivex.rxjava4.subjects.*;
-import io.reactivex.rxjava4.testsupport.TestHelper;
 
 public class ReplayCancellationTest extends RxJavaTest {
 

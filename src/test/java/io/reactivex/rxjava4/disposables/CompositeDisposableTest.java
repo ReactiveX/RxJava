@@ -25,7 +25,6 @@ import org.junit.jupiter.api.Test;
 import io.reactivex.rxjava4.core.RxJavaTest;
 import io.reactivex.rxjava4.disposables.CompositeDisposable.DerivedCleaner;
 import io.reactivex.rxjava4.exceptions.CompositeException;
-import io.reactivex.rxjava4.testsupport.TestHelper;
 
 public class CompositeDisposableTest extends RxJavaTest {
 
