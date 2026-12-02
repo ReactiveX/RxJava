@@ -88,7 +88,7 @@ public final class FlowableBlockingSubscribe {
     public static <T> void subscribe(Publisher<? extends T> source) {
         BlockingIgnoringReceiver callback = new BlockingIgnoringReceiver();
         LambdaSubscriber<T> ls = new LambdaSubscriber<>(Functions.emptyConsumer(),
-                callback, callback, Functions.REQUEST_MAX);
+        callback, callback, Functions.REQUEST_MAX);
 
         source.subscribe(ls);
 
@@ -108,7 +108,7 @@ public final class FlowableBlockingSubscribe {
      * @param <T> the value type
      */
     public static <T> void subscribe(Publisher<? extends T> o, final Consumer<? super T> onNext,
-                                     final Consumer<? super Throwable> onError, final Action onComplete) {
+            final Consumer<? super Throwable> onError, final Action onComplete) {
         Objects.requireNonNull(onNext, "onNext is null");
         Objects.requireNonNull(onError, "onError is null");
         Objects.requireNonNull(onComplete, "onComplete is null");
@@ -128,7 +128,7 @@ public final class FlowableBlockingSubscribe {
      * @param <T> the value type
      */
     public static <T> void subscribe(Publisher<? extends T> o, final Consumer<? super T> onNext,
-                                     final Consumer<? super Throwable> onError, final Action onComplete, int bufferSize) {
+            final Consumer<? super Throwable> onError, final Action onComplete, int bufferSize) {
         Objects.requireNonNull(onNext, "onNext is null");
         Objects.requireNonNull(onError, "onError is null");
         Objects.requireNonNull(onComplete, "onComplete is null");
