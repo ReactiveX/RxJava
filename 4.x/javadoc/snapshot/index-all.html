@@ -10818,6 +10818,12 @@ item.</div>
 <div class="block">Signals a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeoutException.html" title="class in java.util.concurrent" class="external-link"><code>TimeoutException</code></a> if the current <code>Single</code> doesn't signal a success value within the
 specified timeout window.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#timeout(long,java.util.concurrent.TimeUnit)" class="member-name-link">timeout(long, TimeUnit)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Applies a timeout to each upstream item on the default computation <a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>
+and signals a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeoutException.html" title="class in java.util.concurrent" class="external-link"><code>TimeoutException</code></a> if the upstream doesn't produce an item within
+the given timeout period.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Completable.html#timeout(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.CompletableSource)" class="member-name-link">timeout(long, TimeUnit, CompletableSource)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Completable.html" title="class in io.reactivex.rxjava4.core">Completable</a></dt>
 <dd>
 <div class="block">Returns a <code>Completable</code> that runs this <code>Completable</code> and switches to the other <a href="io/reactivex/rxjava4/core/CompletableSource.html" title="interface in io.reactivex.rxjava4.core"><code>CompletableSource</code></a>
@@ -10859,6 +10865,12 @@ item, where this policy is governed on a specified <a href="io/reactivex/rxjava4
 <div class="block">Signals a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeoutException.html" title="class in java.util.concurrent" class="external-link"><code>TimeoutException</code></a> if the current <code>Single</code> doesn't signal a success value within the
 specified timeout window.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#timeout(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">timeout(long, TimeUnit, Scheduler)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Applies a timeout to each upstream item on the specified <a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>
+and signals a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeoutException.html" title="class in java.util.concurrent" class="external-link"><code>TimeoutException</code></a> if the upstream doesn't produce an item within
+the given timeout period.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Completable.html#timeout(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,io.reactivex.rxjava4.core.CompletableSource)" class="member-name-link">timeout(long, TimeUnit, Scheduler, CompletableSource)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Completable.html" title="class in io.reactivex.rxjava4.core">Completable</a></dt>
 <dd>
 <div class="block">Returns a <code>Completable</code> that runs this <code>Completable</code> and switches to the other <a href="io/reactivex/rxjava4/core/CompletableSource.html" title="interface in io.reactivex.rxjava4.core"><code>CompletableSource</code></a>
@@ -10894,6 +10906,12 @@ item using a specified <a href="io/reactivex/rxjava4/core/Scheduler.html" title=
 <dd>
 <div class="block">Runs the current <code>Single</code> and if it doesn't signal within the specified timeout window, it is
 disposed and the other <a href="io/reactivex/rxjava4/core/SingleSource.html" title="interface in io.reactivex.rxjava4.core"><code>SingleSource</code></a> subscribed to.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#timeout(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Streamable)" class="member-name-link">timeout(long, TimeUnit, Streamable)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Applies a timeout to each upstream item on the default computation <a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>
+and switches to the fallback <code>Streamable</code> if the upstream doesn't produce an item
+within the given timeout period.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#timeout(long,java.util.concurrent.TimeUnit,java.util.concurrent.Flow.Publisher)" class="member-name-link">timeout(long, TimeUnit, Flow.Publisher)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
