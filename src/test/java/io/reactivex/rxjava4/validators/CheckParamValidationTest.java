@@ -600,6 +600,9 @@ public class CheckParamValidationTest extends RxJavaTest {
         addOverride(new ParamOverride(Streamable.class, 0, ParamMode.ANY, "delay", Long.TYPE, TimeUnit.class, Scheduler.class));
         addOverride(new ParamOverride(Streamable.class, 0, ParamMode.NON_NEGATIVE, "repeat", Long.TYPE));
         addOverride(new ParamOverride(Streamable.class, 0, ParamMode.NON_NEGATIVE, "retry", Long.TYPE));
+        // can start with zero initial request
+        addOverride(new ParamOverride(Streamable.class, 0, ParamMode.NON_NEGATIVE, "test", Long.TYPE));
+        addOverride(new ParamOverride(Streamable.class, 0, ParamMode.NON_NEGATIVE, "test", Long.TYPE, Boolean.TYPE));
 
         // -----------------------------------------------------------------------------------
 
