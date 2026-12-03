@@ -573,9 +573,6 @@ public class BehaviorProcessorTest extends FlowableProcessorTest<Object> {
         ts.assertResult(1);
     }
 
-
-
-
     @Test
     public void firstBackpressured() {
         BehaviorProcessor<Object> p = BehaviorProcessor.createDefault(1);
