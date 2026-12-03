@@ -1485,6 +1485,59 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Relays the first upstream item as is, then applies the accumulator callback to the
+     * previously accumulated value and each subsequent upstream item and relays every
+     * intermediate accumulated value; an empty upstream is relayed as an empty sequence.
+     * @param accumulator the callback that combines the previously accumulated value with the current upstream item
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code accumulator} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> scan(@NonNull BiFunction<T, T, T> accumulator) {
+        Objects.requireNonNull(accumulator, "accumulator is null");
+        return RxJavaPlugins.onAssembly(new StreamableScan<>(this, null, accumulator));
+    }
+
+    /**
+     * Applies the accumulator callback to the initial value and the first upstream item,
+     * then to the previously accumulated value and each subsequent upstream item, and relays
+     * every intermediate accumulated value; an empty upstream is relayed as an empty sequence.
+     * @param <R> the accumulator and output type
+     * @param initialValue the initial accumulator value, not relayed on its own
+     * @param accumulator the callback that combines the previously accumulated value with the current upstream item
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code initialValue} or {@code accumulator} is {@code null}
+     * @see #scanWith(Supplier, BiFunction)
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull R> Streamable<R> scan(@NonNull R initialValue, @NonNull BiFunction<R, ? super T, R> accumulator) {
+        Objects.requireNonNull(initialValue, "initialValue is null");
+        return scanWith(() -> initialValue, accumulator);
+    }
+
+    /**
+     * Applies the accumulator callback to a seed value provided per streamer and the first
+     * upstream item, then to the previously accumulated value and each subsequent upstream
+     * item, and relays every intermediate accumulated value; an empty upstream is relayed
+     * as an empty sequence.
+     * @param <R> the accumulator and output type
+     * @param seedSupplier provides the initial accumulator value for each individual streamer
+     * @param accumulator the callback that combines the previously accumulated value with the current upstream item
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code seedSupplier} or {@code accumulator} is {@code null}
+     * @see #scan(R, BiFunction)
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull R> Streamable<R> scanWith(@NonNull Supplier<R> seedSupplier, @NonNull BiFunction<R, ? super T, R> accumulator) {
+        Objects.requireNonNull(seedSupplier, "seedSupplier is null");
+        Objects.requireNonNull(accumulator, "accumulator is null");
+        return RxJavaPlugins.onAssembly(new StreamableScan<>(this, seedSupplier, accumulator));
+    }
+
+    /**
      * Skips the first {@code count} items and relays the rest to the downstream.
      * @param count the number of items to skip
      * @return the new {@code Streamable} instance
