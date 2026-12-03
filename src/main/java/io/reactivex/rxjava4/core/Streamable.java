@@ -1570,6 +1570,39 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Skips items emitted by this {@code Streamable} during the specified initial time window
+     * on the default computation {@link Scheduler} and relays the rest to the downstream.
+     * @param time the length of the time window to skip
+     * @param unit the time unit of {@code time}
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} is {@code null}
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.COMPUTATION)
+    @NonNull
+    default Streamable<T> skip(long time, @NonNull TimeUnit unit) {
+        return skip(time, unit, Schedulers.computation());
+    }
+
+    /**
+     * Skips items emitted by this {@code Streamable} during the specified initial time window
+     * on the specified {@link Scheduler} and relays the rest to the downstream.
+     * @param time the length of the time window to skip
+     * @param unit the time unit of {@code time}
+     * @param scheduler the {@code Scheduler} on which the timed wait happens
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @NonNull
+    default Streamable<T> skip(long time, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
+        Objects.requireNonNull(unit, "unit is null");
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        return RxJavaPlugins.onAssembly(new StreamableSkipTimed<>(this, time, unit, scheduler));
+    }
+
+    /**
      * Drops the leading items while the predicate returns {@code true} for them
      * and relays the rest, including the first item the predicate returned
      * {@code false} for.
