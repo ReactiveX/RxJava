@@ -1606,6 +1606,37 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Takes items emitted by this {@code Streamable} before the specified time window
+     * on the default computation {@link Scheduler} elapses, then completes and cancels the rest.
+     * @param time the length of the time window
+     * @param unit the time unit of {@code time}
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} is {@code null}
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.COMPUTATION)
+    @NonNull
+    default Streamable<T> take(long time, @NonNull TimeUnit unit) {
+        return takeUntil(timer(time, unit));
+    }
+
+    /**
+     * Takes items emitted by this {@code Streamable} before the specified time window
+     * on the specified {@link Scheduler} elapses, then completes and cancels the rest.
+     * @param time the length of the time window
+     * @param unit the time unit of {@code time}
+     * @param scheduler the {@code Scheduler} used for the time source
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @NonNull
+    default Streamable<T> take(long time, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
+        return takeUntil(timer(time, unit, scheduler));
+    }
+
+    /**
      * Relays items from this {@code Streamable} until the other {@code Streamable} signals
      * an item or completes.
      * @param <U> the element type of the other {@code Streamable}
