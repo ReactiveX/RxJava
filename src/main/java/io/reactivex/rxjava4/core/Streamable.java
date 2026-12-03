@@ -1084,6 +1084,22 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Delays the delivery of each upstream item by the given time amount.
+     * <p>
+     * The timed wait happens on the {@link Schedulers#computation() computation} scheduler.
+     * @param time the delay time
+     * @param unit the time unit
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.COMPUTATION)
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> delay(long time, @NonNull TimeUnit unit) {
+        return delay(time, unit, Schedulers.computation());
+    }
+
+    /**
      * Calls the specific {@link Consumer} if there is an error from the upstream.
      * @param consumer the consumer to call with the Throwable
      * @return the new {@code Streamable} instance
