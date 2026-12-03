@@ -9277,6 +9277,12 @@ condition holds <code>true</code>, but emits all further source items as soon as
 <div class="block">Returns an <code>Observable</code> that skips all items emitted by the current <code>Observable</code> as long as a specified
 condition holds <code>true</code>, but emits all further source items as soon as the condition becomes <code>false</code>.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#skipWhile(io.reactivex.rxjava4.functions.Predicate)" class="member-name-link">skipWhile(Predicate)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Drops the leading items while the predicate returns <code>true</code> for them
+and relays the rest, including the first item the predicate returned
+<code>false</code> for.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#sorted()" class="member-name-link">sorted()</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a <code>Flowable</code> that emits the events emitted by source <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/Flow.Publisher.html" title="interface in java.util.concurrent" class="external-link"><code>Flow.Publisher</code></a>, in a
