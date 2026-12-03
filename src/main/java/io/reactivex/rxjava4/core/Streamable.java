@@ -1261,6 +1261,20 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Returns a {@code Streamable} that repeats the sequence of items emitted by the current
+     * {@code Streamable} indefinitely as long as it completes successfully.
+     * <p>
+     * Each successful completion of the upstream triggers another run; an upstream
+     * error terminates the resulting sequence with that error.
+     * @return the new {@code Streamable} instance
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> repeat() {
+        return RxJavaPlugins.onAssembly(new StreamableRepeat<>(this, v -> Streamer.NEXT_TRUE));
+    }
+
+    /**
      * Runs the upstream at most the given {@code count} times while it succeeds.
      * <p>
      * So a {@code repeat(1)} will try to consume the upstream once.

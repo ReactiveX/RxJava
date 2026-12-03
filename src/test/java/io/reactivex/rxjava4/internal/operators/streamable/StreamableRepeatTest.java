@@ -148,4 +148,34 @@ public class StreamableRepeatTest extends StreamableBaseTest {
             .assertFailure(TestException.class);
         });
     }
+
+    @Test
+    public void infiniteNormalBounded() throws Throwable {
+        Streamable.just(1)
+        .repeat()
+        .take(5)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(1, 1, 1, 1, 1);
+    }
+
+    @Test
+    public void infiniteResubscribes() throws Throwable {
+        var counter = new AtomicInteger();
+        Streamable.defer(() -> Streamable.just(counter.incrementAndGet()))
+        .repeat()
+        .take(5)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(1, 2, 3, 4, 5);
+    }
+
+    @Test
+    public void infiniteErrorStops() throws Throwable {
+        Streamable.error(new TestException())
+        .repeat()
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertFailure(TestException.class);
+    }
 }
