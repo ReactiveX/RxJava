@@ -415,14 +415,6 @@ public class SerializedProcessorTest extends RxJavaTest {
         assertTrue(bs.isCancelled());
     }
 
-
-
-
-
-
-
-
-
     @Test
     public void onErrorQueued() {
         FlowableProcessor<Integer> sp = PublishProcessor.<Integer>create().toSerialized();
