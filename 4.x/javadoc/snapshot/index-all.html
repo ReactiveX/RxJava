@@ -8608,6 +8608,12 @@ for each subsequent value emitted by the current <code>Flowable</code>.</div>
 <div class="block">Returns an <code>Observable</code> that emits the first value emitted by the current <code>Observable</code>, then emits one value
 for each subsequent value emitted by the current <code>Observable</code>.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#scan(io.reactivex.rxjava4.functions.BiFunction)" class="member-name-link">scan(BiFunction)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Relays the first upstream item as is, then applies the accumulator callback to the
+previously accumulated value and each subsequent upstream item and relays every
+intermediate accumulated value; an empty upstream is relayed as an empty sequence.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#scan(R,io.reactivex.rxjava4.functions.BiFunction)" class="member-name-link">scan(R, BiFunction)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a <code>Flowable</code> that emits the provided initial (seed) value, then emits one value for each value emitted
@@ -8618,6 +8624,12 @@ by the current <code>Flowable</code>.</div>
 <div class="block">Returns an <code>Observable</code> that emits the provided initial (seed) value, then emits one value for each value emitted
 by the current <code>Observable</code>.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#scan(R,io.reactivex.rxjava4.functions.BiFunction)" class="member-name-link">scan(R, BiFunction)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Applies the accumulator callback to the initial value and the first upstream item,
+then to the previously accumulated value and each subsequent upstream item, and relays
+every intermediate accumulated value; an empty upstream is relayed as an empty sequence.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#scanWith(io.reactivex.rxjava4.functions.Supplier,io.reactivex.rxjava4.functions.BiFunction)" class="member-name-link">scanWith(Supplier, BiFunction)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a <code>Flowable</code> that emits the provided initial (seed) value, then emits one value for each value emitted
@@ -8627,6 +8639,13 @@ by the current <code>Flowable</code>.</div>
 <dd>
 <div class="block">Returns an <code>Observable</code> that emits the provided initial (seed) value, then emits one value for each value emitted
 by the current <code>Observable</code>.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#scanWith(io.reactivex.rxjava4.functions.Supplier,io.reactivex.rxjava4.functions.BiFunction)" class="member-name-link">scanWith(Supplier, BiFunction)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Applies the accumulator callback to a seed value provided per streamer and the first
+upstream item, then to the previously accumulated value and each subsequent upstream
+item, and relays every intermediate accumulated value; an empty upstream is relayed
+as an empty sequence.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Scheduler.Worker.html#schedule(java.lang.Runnable)" class="member-name-link">schedule(Runnable)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Scheduler.Worker.html" title="class in io.reactivex.rxjava4.core">Scheduler.Worker</a></dt>
 <dd>
