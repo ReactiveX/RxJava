@@ -197,4 +197,34 @@ public class StreamableTimerTest extends StreamableBaseTest {
             assertEquals(0, exec.shutdownNow().size());
         }
     }
+
+    @Test
+    public void defaultScheduler() {
+        Streamable.timer(100, TimeUnit.MILLISECONDS)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(0L);
+    }
+
+    @Test
+    public void defaultSchedulerZeroDelay() {
+        Streamable.timer(0, TimeUnit.MILLISECONDS)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(0L);
+    }
+
+    @Test
+    public void cancelBeforeTimerHitDefaultScheduler() {
+        assertThrows(CancellationException.class, () -> {
+            var awaitable = Streamable.timer(10, TimeUnit.MINUTES)
+            .forEach(_ -> { });
+
+            Thread.sleep(100);
+
+            awaitable.close();
+
+            awaitable.await();
+        });
+    }
 }

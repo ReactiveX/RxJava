@@ -811,6 +811,22 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Signals a single 0L and completes after the given delay amount of time.
+     * <p>
+     * The signal happens on the {@link Schedulers#computation() computation} scheduler.
+     * @param delay the amount to delay the signaling of a single item
+     * @param unit the time unit
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.COMPUTATION)
+    @CheckReturnValue
+    @NonNull
+    static Streamable<Long> timer(long delay, TimeUnit unit) {
+        return timer(delay, unit, Schedulers.computation());
+    }
+
+    /**
      * For each incoming streamer, this operator creates a resource, then
      * uses that resource to create the actual {@code Streamable} instance to
      * stream value of and then uses a cleaner callback to dissolve the resource
