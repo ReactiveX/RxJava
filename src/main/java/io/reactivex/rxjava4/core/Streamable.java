@@ -1386,6 +1386,21 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Drops the leading items while the predicate returns {@code true} for them
+     * and relays the rest, including the first item the predicate returned
+     * {@code false} for.
+     * @param predicate the predicate to test if the sequence should keep skipping
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code predicate} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> skipWhile(@NonNull Predicate<? super T> predicate) {
+        Objects.requireNonNull(predicate, "predicate is null");
+        return RxJavaPlugins.onAssembly(new StreamableSkipWhile<>(this, predicate));
+    }
+
+    /**
      * Takes at most the given number of items from the upstream and relays it to the downstream,
      * then cancels the rest of the sequence.
      * <p>
