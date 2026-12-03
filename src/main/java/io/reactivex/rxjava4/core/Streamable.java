@@ -1735,6 +1735,40 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Creates a new {@link TestSubscriber} with the given initial request amount
+     * and subscribes it to this {@code Streamable}.
+     * @param initialRequest the initial request amount
+     * @return the created test subscriber
+     */
+    @CheckReturnValue
+    @NonNull
+    default TestSubscriber<T> test(long initialRequest) {
+        var ts = new TestSubscriber<T>(initialRequest);
+        subscribe(ts);
+        return ts;
+    }
+
+    /**
+     * Creates a new {@link TestSubscriber} with the given initial request amount,
+     * cancels it before the subscription if so indicated and subscribes it to
+     * this {@code Streamable}.
+     * @param initialRequest the initial request amount
+     * @param cancel if {@code true}, the test subscriber is cancelled before
+     *               the subscription happens
+     * @return the created test subscriber
+     */
+    @CheckReturnValue
+    @NonNull
+    default TestSubscriber<T> test(long initialRequest, boolean cancel) {
+        var ts = new TestSubscriber<T>(initialRequest);
+        if (cancel) {
+            ts.cancel();
+        }
+        subscribe(ts);
+        return ts;
+    }
+
+    /**
      * Creates a new {@link TestSubscriber} and subscribes it to this {@code Streamable}.
      * @param executor the executor to use
      * @return the created test subscriber
