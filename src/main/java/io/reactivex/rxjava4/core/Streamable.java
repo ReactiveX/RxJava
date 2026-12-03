@@ -1547,6 +1547,37 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Emits the most recently produced item (if any) from this {@code Streamable} whenever the
+     * specified {@code sampler} {@code Streamable} produces an item.
+     * @param <U> the element type of the sampler {@code Streamable}
+     * @param sampler the {@code Streamable} whose items trigger sampling of this {@code Streamable}
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code sampler} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull U> Streamable<T> sample(@NonNull Streamable<U> sampler) {
+        return sample(sampler, false);
+    }
+
+    /**
+     * Emits the most recently produced item (if any) from this {@code Streamable} whenever the
+     * specified {@code sampler} {@code Streamable} produces an item, optionally emitting any
+     * unsampled last item when either sequence completes.
+     * @param <U> the element type of the sampler {@code Streamable}
+     * @param sampler the {@code Streamable} whose items trigger sampling of this {@code Streamable}
+     * @param emitLast if {@code true}, any unsampled latest item is emitted upon completion
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code sampler} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull U> Streamable<T> sample(@NonNull Streamable<U> sampler, boolean emitLast) {
+        Objects.requireNonNull(sampler, "sampler is null");
+        return RxJavaPlugins.onAssembly(new StreamableSampleStreamable<>(this, sampler, emitLast));
+    }
+
+    /**
      * Relays the first upstream item as is, then applies the accumulator callback to the
      * previously accumulated value and each subsequent upstream item and relays every
      * intermediate accumulated value; an empty upstream is relayed as an empty sequence.
