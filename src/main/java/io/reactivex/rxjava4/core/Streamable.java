@@ -1261,6 +1261,61 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Reduces the upstream items into a single value by starting with the first upstream item
+     * and applying the reducer callback to the previously accumulated value and each subsequent
+     * upstream item, then signals the final accumulated value as a {@link Maybe}; an empty
+     * upstream results in an empty {@code Maybe}.
+     * @param reducer the callback that combines the previously accumulated value with the current upstream item
+     * @return the new {@code Maybe} instance
+     * @throws NullPointerException if {@code reducer} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Maybe<T> reduce(@NonNull BiFunction<T, T, T> reducer) {
+        Objects.requireNonNull(reducer, "reducer is null");
+        return RxJavaPlugins.onAssembly(new StreamableReduceMaybe<>(this, reducer));
+    }
+
+    /**
+     * Reduces the upstream items into a single value by starting with the provided seed value
+     * and applying the reducer callback to the previously accumulated value and each upstream
+     * item, then signals the final accumulated value as a {@code Single}; an empty upstream
+     * signals the seed value itself.
+     * @param <R> the accumulator and output type
+     * @param seed the initial accumulator value
+     * @param reducer the callback that combines the previously accumulated value with the current upstream item
+     * @return the new {@code Single} instance
+     * @throws NullPointerException if {@code seed} or {@code reducer} is {@code null}
+     * @see #reduceWith(Supplier, BiFunction)
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull R> Single<R> reduce(@NonNull R seed, @NonNull BiFunction<R, ? super T, R> reducer) {
+        Objects.requireNonNull(seed, "seed is null");
+        return reduceWith(() -> seed, reducer);
+    }
+
+    /**
+     * Reduces the upstream items into a single value by starting with a seed value provided per
+     * streamer via a supplier and applying the reducer callback to the previously accumulated
+     * value and each upstream item, then signals the final accumulated value as a {@code Single};
+     * an empty upstream signals the seed value itself.
+     * @param <R> the accumulator and output type
+     * @param seedSupplier provides the initial accumulator value for each individual streamer
+     * @param reducer the callback that combines the previously accumulated value with the current upstream item
+     * @return the new {@code Single} instance
+     * @throws NullPointerException if {@code seedSupplier} or {@code reducer} is {@code null}
+     * @see #reduce(R, BiFunction)
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull R> Single<R> reduceWith(@NonNull Supplier<R> seedSupplier, @NonNull BiFunction<R, ? super T, R> reducer) {
+        Objects.requireNonNull(seedSupplier, "seedSupplier is null");
+        Objects.requireNonNull(reducer, "reducer is null");
+        return RxJavaPlugins.onAssembly(new StreamableReduce<>(this, seedSupplier, reducer)).lastOrError();
+    }
+
+    /**
      * Returns a {@code Streamable} that repeats the sequence of items emitted by the current
      * {@code Streamable} indefinitely as long as it completes successfully.
      * <p>
