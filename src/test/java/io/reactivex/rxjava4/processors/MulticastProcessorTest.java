@@ -537,9 +537,6 @@ public class MulticastProcessorTest extends RxJavaTest {
         mp.test().assertEmpty();
     }
 
-
-
-
     @Test
     public void cancelUpfront() {
         MulticastProcessor<Integer> mp = MulticastProcessor.create();
@@ -559,11 +556,6 @@ public class MulticastProcessorTest extends RxJavaTest {
 
         assertTrue(mp.hasSubscribers());
     }
-
-
-
-
-
 
     @Test
     public void noUpstream() {
