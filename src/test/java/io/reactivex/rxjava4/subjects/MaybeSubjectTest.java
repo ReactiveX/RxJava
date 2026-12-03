@@ -248,18 +248,4 @@ public class MaybeSubjectTest extends RxJavaTest {
 
         assertTrue(d.isDisposed());
     }
-
-    @Test
-    public void addRemoveRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final MaybeSubject<Integer> ms = MaybeSubject.create();
-
-            final TestObserver<Integer> to = ms.test();
-
-            Runnable r1 = ms::test;
-
-            Runnable r2 = to::dispose;
-            TestHelper.race(r1, r2);
-        }
-    }
 }

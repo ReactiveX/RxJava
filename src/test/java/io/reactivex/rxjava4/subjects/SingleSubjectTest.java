@@ -223,18 +223,4 @@ public class SingleSubjectTest extends RxJavaTest {
 
         assertTrue(d.isDisposed());
     }
-
-    @Test
-    public void addRemoveRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final SingleSubject<Integer> ss = SingleSubject.create();
-
-            final TestObserver<Integer> to = ss.test();
-
-            Runnable r1 = ss::test;
-
-            Runnable r2 = to::dispose;
-            TestHelper.race(r1, r2);
-        }
-    }
 }

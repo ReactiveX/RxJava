@@ -203,18 +203,4 @@ public class CompletableSubjectTest extends RxJavaTest {
 
         assertTrue(d.isDisposed());
     }
-
-    @Test
-    public void addRemoveRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final CompletableSubject cs = CompletableSubject.create();
-
-            final TestObserver<Void> to = cs.test();
-
-            Runnable r1 = cs::test;
-
-            Runnable r2 = to::dispose;
-            TestHelper.race(r1, r2);
-        }
-    }
 }

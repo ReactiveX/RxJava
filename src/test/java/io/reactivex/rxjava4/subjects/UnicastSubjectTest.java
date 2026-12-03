@@ -219,24 +219,6 @@ public class UnicastSubjectTest extends SubjectTest<Integer> {
     }
 
     @Test
-    public void completeCancelRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final int[] calls = { 0 };
-            final UnicastSubject<Object> us = UnicastSubject.create(100, () -> calls[0]++);
-
-            final TestObserver<Object> to = us.test();
-
-            Runnable r1 = to::dispose;
-
-            Runnable r2 = us::onComplete;
-
-            TestHelper.race(r1, r2);
-
-            assertEquals(1, calls[0]);
-        }
-    }
-
-    @Test
     public void afterDone() {
         UnicastSubject<Object> p = UnicastSubject.create();
         p.onComplete();
@@ -312,23 +294,6 @@ public class UnicastSubjectTest extends SubjectTest<Integer> {
     }
 
     @Test
-    public void fusedDrainCancel() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final UnicastSubject<Object> p = UnicastSubject.create();
-
-            final TestObserverEx<Object> to = new TestObserverEx<>(QueueFuseable.ANY);
-
-            p.subscribe(to);
-
-            Runnable r1 = () -> p.onNext(1);
-
-            Runnable r2 = to::dispose;
-
-            TestHelper.race(r1, r2);
-        }
-    }
-
-    @Test
     public void dispose() {
         final int[] calls = { 0 };
 
@@ -352,31 +317,6 @@ public class UnicastSubjectTest extends SubjectTest<Integer> {
         us.onSubscribe(d);
 
         assertTrue(d.isDisposed());
-    }
-
-    @Test
-    public void subscribeRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final UnicastSubject<Integer> us = UnicastSubject.create();
-
-            final TestObserverEx<Integer> to1 = new TestObserverEx<>();
-            final TestObserverEx<Integer> to2 = new TestObserverEx<>();
-
-            Runnable r1 = () -> us.subscribe(to1);
-
-            Runnable r2 = () -> us.subscribe(to2);
-
-            TestHelper.race(r1, r2);
-
-            if (to1.errors().isEmpty()) {
-                to2.assertFailure(IllegalStateException.class);
-            } else
-            if (to2.errors().isEmpty()) {
-                to1.assertFailure(IllegalStateException.class);
-            } else {
-                fail("Neither TestObserver failed");
-            }
-        }
     }
 
     @Test

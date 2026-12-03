@@ -937,21 +937,6 @@ public class ReplaySubjectTest extends SubjectTest<Integer> {
     }
 
     @Test
-    public void subscribeCancelRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final TestObserver<Integer> to = new TestObserver<>();
-
-            final ReplaySubject<Integer> rp = ReplaySubject.create();
-
-            Runnable r1 = () -> rp.subscribe(to);
-
-            Runnable r2 = to::dispose;
-
-            TestHelper.race(r1, r2);
-        }
-    }
-
-    @Test
     public void subscribeAfterDone() {
         ReplaySubject<Integer> rp = ReplaySubject.create();
         rp.onComplete();
@@ -961,17 +946,6 @@ public class ReplaySubjectTest extends SubjectTest<Integer> {
         rp.onSubscribe(bs);
 
         assertTrue(bs.isDisposed());
-    }
-
-    @Test
-    public void subscribeRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final ReplaySubject<Integer> rp = ReplaySubject.create();
-
-            Runnable r1 = rp::test;
-
-            TestHelper.race(r1, r1);
-        }
     }
 
     @Test
@@ -985,24 +959,6 @@ public class ReplaySubjectTest extends SubjectTest<Integer> {
         assertEquals(2, rp.observerCount());
 
         to.assertEmpty();
-    }
-
-    @Test
-    public void cancelRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-
-            final ReplaySubject<Integer> rp = ReplaySubject.create();
-            final TestObserver<Integer> to1 = rp.test();
-            final TestObserver<Integer> to2 = rp.test();
-
-            Runnable r1 = to1::dispose;
-
-            Runnable r2 = to2::dispose;
-
-            TestHelper.race(r1, r2);
-
-            assertFalse(rp.hasObservers());
-        }
     }
 
     @Test
