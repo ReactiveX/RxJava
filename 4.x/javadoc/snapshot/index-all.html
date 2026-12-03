@@ -1020,6 +1020,12 @@ fused operators.</div>
 <dd>
 <div class="block">Returns an <code>Observable</code> that emits buffers of items it collects from the current <code>Observable</code>.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#buffer(int)" class="member-name-link">buffer(int)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Collects the upstream items into fixed-size lists of the given size and relays those
+lists one by one; a final, possibly smaller list is relayed when the upstream completes
+with items left over, and an empty upstream results in an empty sequence.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#buffer(int,int)" class="member-name-link">buffer(int, int)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a <code>Flowable</code> that emits buffers of items it collects from the current <code>Flowable</code>.</div>
