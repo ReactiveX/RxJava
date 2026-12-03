@@ -24,7 +24,7 @@ import io.reactivex.rxjava4.disposables.*;
 public record StreamableTimeout<T>(
         Streamable<T> source,
         long timeout, TimeUnit unit, Scheduler scheduler,
-        Streamable<T> fallback)
+        Streamable<? extends T> fallback)
 implements Streamable<T> {
 
     @Override
@@ -46,7 +46,7 @@ implements Streamable<T> {
 
         final Worker worker;
 
-        final Streamable<T> fallback;
+        final Streamable<? extends T> fallback;
 
         final Disposable mainDisposable;
 
@@ -56,11 +56,11 @@ implements Streamable<T> {
 
         final AtomicBoolean mainFinishClaimed = new AtomicBoolean();
 
-        Streamer<T> fallbackStreamer;
+        Streamer<? extends T> fallbackStreamer;
 
         TimeoutStreamer(
                 Streamer<T> mainStreamer, Disposable mainDisposable, StreamerCancellation downstreamDisposable,
-                long timeout, TimeUnit unit, Worker worker, Streamable<T> fallback) {
+                long timeout, TimeUnit unit, Worker worker, Streamable<? extends T> fallback) {
             this.timeout = timeout;
             this.unit = unit;
             this.worker = worker;
