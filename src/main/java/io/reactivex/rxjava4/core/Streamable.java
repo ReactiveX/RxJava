@@ -1547,6 +1547,60 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Emits the most recently produced item (if any) from this {@code Streamable} within periodic
+     * time intervals on the default computation {@link Scheduler}.
+     * @param period the sampling interval
+     * @param unit the time unit of {@code period}
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} is {@code null}
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.COMPUTATION)
+    @NonNull
+    default Streamable<T> sample(long period, @NonNull TimeUnit unit) {
+        return sample(period, unit, Schedulers.computation());
+    }
+
+    /**
+     * Emits the most recently produced item (if any) from this {@code Streamable} within periodic
+     * time intervals on the specified {@link Scheduler}.
+     * @param period the sampling interval
+     * @param unit the time unit of {@code period}
+     * @param scheduler the {@code Scheduler} on which the periodic sampling occurs
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @NonNull
+    default Streamable<T> sample(long period, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
+        Objects.requireNonNull(unit, "unit is null");
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        return RxJavaPlugins.onAssembly(new StreamableSampleTimed<>(this, period, unit, scheduler, false, null));
+    }
+
+    /**
+     * Emits the most recently produced item (if any) from this {@code Streamable} within periodic
+     * time intervals on the specified {@link Scheduler}, configured via {@link SampleConfig}.
+     * @param period the sampling interval
+     * @param unit the time unit of {@code period}
+     * @param scheduler the {@code Scheduler} on which the periodic sampling occurs
+     * @param config the configuration specifying {@code emitLast} and {@code onDropped} behavior
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit}, {@code scheduler}, or {@code config} is {@code null}
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @NonNull
+    default Streamable<T> sample(long period, @NonNull TimeUnit unit, @NonNull Scheduler scheduler,
+            @NonNull SampleConfig<? super T> config) {
+        Objects.requireNonNull(unit, "unit is null");
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        Objects.requireNonNull(config, "config is null");
+        return RxJavaPlugins.onAssembly(new StreamableSampleTimed<>(this, period, unit, scheduler, config.emitLast(), config.onDropped()));
+    }
+
+    /**
      * Relays the first upstream item as is, then applies the accumulator callback to the
      * previously accumulated value and each subsequent upstream item and relays every
      * intermediate accumulated value; an empty upstream is relayed as an empty sequence.
