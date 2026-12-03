@@ -7705,6 +7705,13 @@ and emits the final result from the final call to your function as its sole item
 <code>Observable</code> into the same function, and so on until all items have been emitted by the current and finite <code>Observable</code>,
 and emits the final result from the final call to your function as its sole item.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#reduce(io.reactivex.rxjava4.functions.BiFunction)" class="member-name-link">reduce(BiFunction)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Reduces the upstream items into a single value by starting with the first upstream item
+and applying the reducer callback to the previously accumulated value and each subsequent
+upstream item, then signals the final accumulated value as a <a href="io/reactivex/rxjava4/core/Maybe.html" title="class in io.reactivex.rxjava4.core"><code>Maybe</code></a>; an empty
+upstream results in an empty <code>Maybe</code>.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/parallel/ParallelFlowable.html#reduce(io.reactivex.rxjava4.functions.BiFunction)" class="member-name-link">reduce(BiFunction)</a> - Method in class io.reactivex.rxjava4.parallel.<a href="io/reactivex/rxjava4/parallel/ParallelFlowable.html" title="class in io.reactivex.rxjava4.parallel">ParallelFlowable</a></dt>
 <dd>
 <div class="block">Reduces all values within a 'rail' and across 'rails' with a reducer function into one
@@ -7729,6 +7736,13 @@ current and finite <code>Flowable</code>, emitting the final result from the fin
 emitted by the current <code>Observable</code> into the same function, and so on until all items have been emitted by the
 current and finite <code>Observable</code>, emitting the final result from the final call to your function as its sole item.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#reduce(R,io.reactivex.rxjava4.functions.BiFunction)" class="member-name-link">reduce(R, BiFunction)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Reduces the upstream items into a single value by starting with the provided seed value
+and applying the reducer callback to the previously accumulated value and each upstream
+item, then signals the final accumulated value as a <code>Single</code>; an empty upstream
+signals the seed value itself.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#reduceWith(io.reactivex.rxjava4.functions.Supplier,io.reactivex.rxjava4.functions.BiFunction)" class="member-name-link">reduceWith(Supplier, BiFunction)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/Single.html" title="class in io.reactivex.rxjava4.core"><code>Single</code></a> that applies a specified accumulator function to the first item emitted by the current
@@ -7744,6 +7758,13 @@ function as its sole item.</div>
 of that function along with the second item emitted by the current <code>Observable</code> into the same function,
 and so on until all items have been emitted by the current and finite <code>Observable</code>, emitting the final result
 from the final call to your function as its sole item.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#reduceWith(io.reactivex.rxjava4.functions.Supplier,io.reactivex.rxjava4.functions.BiFunction)" class="member-name-link">reduceWith(Supplier, BiFunction)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Reduces the upstream items into a single value by starting with a seed value provided per
+streamer via a supplier and applying the reducer callback to the previously accumulated
+value and each upstream item, then signals the final accumulated value as a <code>Single</code>;
+an empty upstream signals the seed value itself.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/ConnectableFlowable.html#refCount()" class="member-name-link">refCount()</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/ConnectableFlowable.html" title="class in io.reactivex.rxjava4.core">ConnectableFlowable</a></dt>
 <dd>
