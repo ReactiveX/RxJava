@@ -1034,6 +1034,12 @@ with items left over, and an empty upstream results in an empty sequence.</div>
 <dd>
 <div class="block">Returns an <code>Observable</code> that emits buffers of items it collects from the current <code>Observable</code>.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#buffer(int,int)" class="member-name-link">buffer(int, int)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Collects the upstream items into lists of at most <code>count</code> items each, starting a new
+list every <code>skip</code> items and relaying those lists one by one; lists still open when
+the upstream completes are relayed as well, and an empty upstream results in an empty sequence.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#buffer(int,int,io.reactivex.rxjava4.functions.Supplier)" class="member-name-link">buffer(int, int, Supplier)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a <code>Flowable</code> that emits buffers of items it collects from the current <code>Flowable</code>.</div>
@@ -1042,6 +1048,13 @@ with items left over, and an empty upstream results in an empty sequence.</div>
 <dd>
 <div class="block">Returns an <code>Observable</code> that emits buffers of items it collects from the current <code>Observable</code>.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#buffer(int,int,io.reactivex.rxjava4.functions.Supplier)" class="member-name-link">buffer(int, int, Supplier)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Collects the upstream items into buffers created by <code>bufferSupplier</code> of at most
+<code>count</code> items each, starting a new buffer every <code>skip</code> items and relaying those
+buffers one by one; buffers still open when the upstream completes are relayed as well, and
+an empty upstream results in an empty sequence.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#buffer(int,io.reactivex.rxjava4.functions.Supplier)" class="member-name-link">buffer(int, Supplier)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a <code>Flowable</code> that emits buffers of items it collects from the current <code>Flowable</code>.</div>
@@ -1049,6 +1062,13 @@ with items left over, and an empty upstream results in an empty sequence.</div>
 <dt><a href="io/reactivex/rxjava4/core/Observable.html#buffer(int,io.reactivex.rxjava4.functions.Supplier)" class="member-name-link">buffer(int, Supplier)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Observable.html" title="class in io.reactivex.rxjava4.core">Observable</a></dt>
 <dd>
 <div class="block">Returns an <code>Observable</code> that emits buffers of items it collects from the current <code>Observable</code>.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#buffer(int,io.reactivex.rxjava4.functions.Supplier)" class="member-name-link">buffer(int, Supplier)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Collects the upstream items into buffers created by <code>bufferSupplier</code> of at most
+<code>count</code> items each and relays those buffers one by one; a final, possibly smaller
+buffer is relayed when the upstream completes with items left over, and an empty upstream
+results in an empty sequence.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#buffer(long,long,java.util.concurrent.TimeUnit)" class="member-name-link">buffer(long, long, TimeUnit)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
