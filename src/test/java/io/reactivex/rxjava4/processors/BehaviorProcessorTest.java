@@ -667,8 +667,6 @@ public class BehaviorProcessorTest extends FlowableProcessorTest<Object> {
         bs.emitNext(2, 0);
     }
 
-
-
     @Test
     public void emittingEmitNext() {
         BehaviorProcessor<Integer> bp = BehaviorProcessor.create();
