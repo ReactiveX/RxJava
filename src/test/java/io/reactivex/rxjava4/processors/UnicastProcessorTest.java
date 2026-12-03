@@ -180,7 +180,6 @@ public class UnicastProcessorTest extends FlowableProcessorTest<Object> {
         });
     }
 
-
     @Test
     public void afterDone() {
         UnicastProcessor<Object> p = UnicastProcessor.create();
@@ -255,8 +254,6 @@ public class UnicastProcessorTest extends FlowableProcessorTest<Object> {
 
         ts.assertResult(1);
     }
-
-
 
     @Test
     public void hasObservers() {
