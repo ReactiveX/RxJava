@@ -1006,6 +1006,23 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Collects the upstream items into fixed-size lists of the given size and relays those
+     * lists one by one; a final, possibly smaller list is relayed when the upstream completes
+     * with items left over, and an empty upstream results in an empty sequence.
+     * @param count the maximum number of upstream items per list
+     * @return the new {@code Streamable} instance
+     * @throws IllegalArgumentException if {@code count} is zero or negative
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<List<T>> buffer(int count) {
+        if (count <= 0) {
+            throw new IllegalArgumentException("count > 0 required but it was " + count);
+        }
+        return RxJavaPlugins.onAssembly(new StreamableBuffer<>(this, count));
+    }
+
+    /**
      * Collects all upstream items into the given mutable data structure and emits it as a {@code Single}.
      * @param <U> the accumulator and output type
      * @param initialItem the mutable data structure that will collect the items
