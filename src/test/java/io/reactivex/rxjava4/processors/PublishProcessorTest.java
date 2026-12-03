@@ -511,8 +511,6 @@ public class PublishProcessorTest extends FlowableProcessorTest<Object> {
         assertFalse(pp.hasSubscribers());
     }
 
-
-
     @Test
     public void offer() {
         PublishProcessor<Integer> pp = PublishProcessor.create();
