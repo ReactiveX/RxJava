@@ -151,6 +151,8 @@ initTheme();
 <li><a href="#sample(long,java.util.concurrent.TimeUnit)" tabindex="0">sample(long, TimeUnit)</a></li>
 <li><a href="#sample(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" tabindex="0">sample(long, TimeUnit, Scheduler)</a></li>
 <li><a href="#sample(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,io.reactivex.rxjava4.core.config.SampleConfig)" tabindex="0">sample(long, TimeUnit, Scheduler, SampleConfig)</a></li>
+<li><a href="#sample(io.reactivex.rxjava4.core.Streamable)" tabindex="0">sample(Streamable)</a></li>
+<li><a href="#sample(io.reactivex.rxjava4.core.Streamable,boolean)" tabindex="0">sample(Streamable, boolean)</a></li>
 <li><a href="#scan(io.reactivex.rxjava4.functions.BiFunction)" tabindex="0">scan(BiFunction)</a></li>
 <li><a href="#scan(R,io.reactivex.rxjava4.functions.BiFunction)" tabindex="0">scan(R, BiFunction)</a></li>
 <li><a href="#scanWith(io.reactivex.rxjava4.functions.Supplier,io.reactivex.rxjava4.functions.BiFunction)" tabindex="0">scanWith(Supplier, BiFunction)</a></li>
@@ -852,6 +854,20 @@ time intervals on the specified <a href="Scheduler.html" title="class in io.reac
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Emits the most recently produced item (if any) from this <code>Streamable</code> within periodic
 time intervals on the specified <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>, configured via <a href="config/SampleConfig.html" title="class in io.reactivex.rxjava4.core.config"><code>SampleConfig</code></a>.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> U&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#sample(io.reactivex.rxjava4.core.Streamable)" class="member-name-link">sample</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> U&gt;&nbsp;sampler)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Emits the most recently produced item (if any) from this <code>Streamable</code> whenever the
+specified <code>sampler</code> <code>Streamable</code> produces an item.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> U&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#sample(io.reactivex.rxjava4.core.Streamable,boolean)" class="member-name-link">sample</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> U&gt;&nbsp;sampler,
+ boolean&nbsp;emitLast)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Emits the most recently produced item (if any) from this <code>Streamable</code> whenever the
+specified <code>sampler</code> <code>Streamable</code> produces an item, optionally emitting any
+unsampled last item when either sequence completes.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#scan(io.reactivex.rxjava4.functions.BiFunction)" class="member-name-link">scan</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/BiFunction.html" title="interface in io.reactivex.rxjava4.functions">BiFunction</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&nbsp;accumulator)</code></div>
@@ -3338,6 +3354,55 @@ time intervals on the specified <a href="Scheduler.html" title="class in io.reac
 <dd>the new <code>Streamable</code> instance</dd>
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>unit</code>, <code>scheduler</code>, or <code>config</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="sample(io.reactivex.rxjava4.core.Streamable)">
+<h3>sample</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> U&gt;</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">sample</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> U&gt;&nbsp;sampler)</span></div>
+<div class="block">Emits the most recently produced item (if any) from this <code>Streamable</code> whenever the
+specified <code>sampler</code> <code>Streamable</code> produces an item.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="sample(io.reactivex.rxjava4.core.Streamable)-type-param-U"><code>U</code> - the element type of the sampler <code>Streamable</code></span></dd>
+<dt>Parameters:</dt>
+<dd><code>sampler</code> - the <code>Streamable</code> whose items trigger sampling of this <code>Streamable</code></dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>sampler</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="sample(io.reactivex.rxjava4.core.Streamable,boolean)">
+<h3>sample</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> U&gt;</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">sample</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> U&gt;&nbsp;sampler,
+ boolean&nbsp;emitLast)</span></div>
+<div class="block">Emits the most recently produced item (if any) from this <code>Streamable</code> whenever the
+specified <code>sampler</code> <code>Streamable</code> produces an item, optionally emitting any
+unsampled last item when either sequence completes.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="sample(io.reactivex.rxjava4.core.Streamable,boolean)-type-param-U"><code>U</code> - the element type of the sampler <code>Streamable</code></span></dd>
+<dt>Parameters:</dt>
+<dd><code>sampler</code> - the <code>Streamable</code> whose items trigger sampling of this <code>Streamable</code></dd>
+<dd><code>emitLast</code> - if <code>true</code>, any unsampled latest item is emitted upon completion</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>sampler</code> is <code>null</code></dd>
 </dl>
 </div>
 </section>
