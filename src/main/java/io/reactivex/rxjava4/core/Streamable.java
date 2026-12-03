@@ -23,6 +23,7 @@ import io.reactivex.rxjava4.disposables.*;
 import io.reactivex.rxjava4.functions.*;
 import io.reactivex.rxjava4.internal.operators.streamable.*;
 import io.reactivex.rxjava4.internal.util.ArrayListSupplier;
+import io.reactivex.rxjava4.internal.util.ExceptionHelper;
 import io.reactivex.rxjava4.plugins.RxJavaPlugins;
 import io.reactivex.rxjava4.schedulers.Schedulers;
 import io.reactivex.rxjava4.subscribers.TestSubscriber;
@@ -1743,6 +1744,37 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Takes items emitted by this {@code Streamable} before the specified time window
+     * on the default computation {@link Scheduler} elapses, then completes and cancels the rest.
+     * @param time the length of the time window
+     * @param unit the time unit of {@code time}
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} is {@code null}
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.COMPUTATION)
+    @NonNull
+    default Streamable<T> take(long time, @NonNull TimeUnit unit) {
+        return takeUntil(timer(time, unit));
+    }
+
+    /**
+     * Takes items emitted by this {@code Streamable} before the specified time window
+     * on the specified {@link Scheduler} elapses, then completes and cancels the rest.
+     * @param time the length of the time window
+     * @param unit the time unit of {@code time}
+     * @param scheduler the {@code Scheduler} used for the time source
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @NonNull
+    default Streamable<T> take(long time, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
+        return takeUntil(timer(time, unit, scheduler));
+    }
+
+    /**
      * Relays items from this {@code Streamable} until the other {@code Streamable} signals
      * an item or completes.
      * @param <U> the element type of the other {@code Streamable}
@@ -1783,6 +1815,62 @@ public interface Streamable<@NonNull T> {
     default Streamable<T> takeWhile(@NonNull Predicate<? super T> predicate) {
         Objects.requireNonNull(predicate, "predicate is null");
         return RxJavaPlugins.onAssembly(new StreamableTakeWhile<>(this, predicate));
+    }
+
+    /**
+     * Applies a timeout to each upstream item on the default computation {@link Scheduler}
+     * and signals a {@link TimeoutException} if the upstream doesn't produce an item within
+     * the given timeout period.
+     * @param timeout the time to wait for each upstream item
+     * @param unit the time unit
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.COMPUTATION)
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> timeout(long timeout, @NonNull TimeUnit unit) {
+        return timeout(timeout, unit, Schedulers.computation());
+    }
+
+    /**
+     * Applies a timeout to each upstream item on the default computation {@link Scheduler}
+     * and switches to the fallback {@code Streamable} if the upstream doesn't produce an item
+     * within the given timeout period.
+     * @param timeout the time to wait for each upstream item
+     * @param unit the time unit
+     * @param fallback the {@code Streamable} to switch to if the upstream doesn't produce an item
+     *                 within the time limit
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} or {@code fallback} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.COMPUTATION)
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> timeout(long timeout, @NonNull TimeUnit unit, @NonNull Streamable<? extends T> fallback) {
+        Objects.requireNonNull(unit, "unit is null");
+        Objects.requireNonNull(fallback, "fallback is null");
+        return RxJavaPlugins.onAssembly(new StreamableTimeout<>(this, timeout, unit, Schedulers.computation(), fallback));
+    }
+
+    /**
+     * Applies a timeout to each upstream item on the specified {@link Scheduler}
+     * and signals a {@link TimeoutException} if the upstream doesn't produce an item within
+     * the given timeout period.
+     * @param timeout the time to wait for each upstream item
+     * @param unit the time unit
+     * @param scheduler the scheduler where to wait for the next upstream item
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> timeout(long timeout, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
+        Objects.requireNonNull(unit, "unit is null");
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        return RxJavaPlugins.onAssembly(new StreamableTimeout<>(this, timeout, unit, scheduler,
+                Streamable.error(() -> new TimeoutException(ExceptionHelper.timeoutMessage(timeout, unit)))));
     }
 
     /**
