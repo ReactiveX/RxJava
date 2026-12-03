@@ -50,4 +50,31 @@ public class StreamableDelayTest extends StreamableBaseTest {
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(TimeoutException.class);
     }
+
+    @Test
+    public void normalDefaultScheduler() throws Throwable {
+        Streamable.range(1, 5)
+        .delay(1, TimeUnit.MILLISECONDS)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(1, 2, 3, 4, 5);
+    }
+
+    @Test
+    public void normalZeroDelayDefaultScheduler() throws Throwable {
+        Streamable.range(1, 5)
+        .delay(0, TimeUnit.MILLISECONDS)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(1, 2, 3, 4, 5);
+    }
+
+    @Test
+    public void crashDefaultScheduler() throws Throwable {
+        Streamable.error(new TestException())
+        .delay(1, TimeUnit.MILLISECONDS)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertFailure(TestException.class);
+    }
 }
