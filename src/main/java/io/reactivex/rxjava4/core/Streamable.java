@@ -1481,6 +1481,21 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Relays items from this {@code Streamable} until the stop predicate returns {@code true}
+     * for the current item, relaying that item as the last one and completing the sequence
+     * right after it.
+     * @param stopPredicate the predicate to test if the sequence should stop
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code stopPredicate} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> takeUntil(@NonNull Predicate<? super T> stopPredicate) {
+        Objects.requireNonNull(stopPredicate, "stopPredicate is null");
+        return RxJavaPlugins.onAssembly(new StreamableTakeUntilPredicate<>(this, stopPredicate));
+    }
+
+    /**
      * Relays items from this {@code Streamable} while the predicate returns {@code true}
      * @param predicate the predicate to test if the sequence should keep going
      * @return the new {@code Streamable} instance

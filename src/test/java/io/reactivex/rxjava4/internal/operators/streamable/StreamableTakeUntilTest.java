@@ -15,6 +15,7 @@ package io.reactivex.rxjava4.internal.operators.streamable;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.io.IOException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.*;
 
@@ -151,5 +152,61 @@ public class StreamableTakeUntilTest extends StreamableBaseTest {
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertResult(1, 2, 3, 4, 5);
+    }
+
+    @Test
+    public void predicatePassthrough() throws Throwable {
+        Streamable.range(1, 5)
+        .takeUntil((Integer v) -> v > 10)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(1, 2, 3, 4, 5);
+    }
+
+    @Test
+    public void predicateStopsAtFourth() throws Throwable {
+        Streamable.range(1, 5)
+        .takeUntil((Integer v) -> v == 4)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(1, 2, 3, 4);
+    }
+
+    @Test
+    public void predicateStopsAtFourthDebug() throws Throwable {
+        withCachedExecutor(exec -> {
+            Streamable.range(1, 5)
+            .takeUntil((Integer v) -> v == 4)
+            .test(exec)
+            .awaitDone(5, TimeUnit.SECONDS)
+            .assertResult(1, 2, 3, 4);
+        });
+    }
+
+    @Test
+    public void predicateStopsAtFirst() throws Throwable {
+        Streamable.range(1, 5)
+        .takeUntil((Integer v) -> true)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(1);
+    }
+
+    @Test
+    public void predicateErrorPassthrough() throws Throwable {
+        Streamable.<Integer>error(new TestException())
+        .takeUntil((Integer v) -> v > 10)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertFailure(TestException.class);
+    }
+
+    @Test
+    public void predicateCrashes() throws Throwable {
+        Streamable.range(1, 5)
+        .takeUntil((Integer v) -> { throw new IOException(); })
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertFailure(IOException.class);
     }
 }
