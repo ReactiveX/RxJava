@@ -1117,6 +1117,50 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Relays only those items of the current sequence realization that haven't been seen before,
+     * comparing the items directly.
+     * @return the new {@code Streamable} instance
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> distinct() {
+        return distinct(v -> v, () -> new HashSet<>());
+    }
+
+    /**
+     * Relays only those items of the current sequence realization whose key, extracted by the
+     * given selector, hasn't been seen before.
+     * @param <K> the key type
+     * @param keySelector the function to extract a key from each item
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code keySelector} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull K> Streamable<T> distinct(@NonNull Function<? super T, ? extends K> keySelector) {
+        return distinct(keySelector, () -> new HashSet<>());
+    }
+
+    /**
+     * Relays only those items of the current sequence realization whose key, extracted by the
+     * given selector, hasn't been seen before in the given collection.
+     * @param <K> the key type
+     * @param keySelector the function to extract a key from each item
+     * @param collectionSupplier the supplier of the collection tracking the already seen keys;
+     *                           adding a key returning {@code false} marks the item a duplicate
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code keySelector} or {@code collectionSupplier} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull K> Streamable<T> distinct(@NonNull Function<? super T, ? extends K> keySelector,
+            @NonNull Supplier<? extends Collection<? super K>> collectionSupplier) {
+        Objects.requireNonNull(keySelector, "keySelector is null");
+        Objects.requireNonNull(collectionSupplier, "collectionSupplier is null");
+        return RxJavaPlugins.onAssembly(new StreamableDistinct<>(this, keySelector, collectionSupplier));
+    }
+
+    /**
      * Calls the specific {@link Consumer} if there is an error from the upstream.
      * @param consumer the consumer to call with the Throwable
      * @return the new {@code Streamable} instance
