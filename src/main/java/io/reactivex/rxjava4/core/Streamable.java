@@ -22,6 +22,7 @@ import io.reactivex.rxjava4.core.config.*;
 import io.reactivex.rxjava4.disposables.*;
 import io.reactivex.rxjava4.functions.*;
 import io.reactivex.rxjava4.internal.operators.streamable.*;
+import io.reactivex.rxjava4.internal.util.ArrayListSupplier;
 import io.reactivex.rxjava4.plugins.RxJavaPlugins;
 import io.reactivex.rxjava4.schedulers.Schedulers;
 import io.reactivex.rxjava4.subscribers.TestSubscriber;
@@ -1020,6 +1021,65 @@ public interface Streamable<@NonNull T> {
             throw new IllegalArgumentException("count > 0 required but it was " + count);
         }
         return RxJavaPlugins.onAssembly(new StreamableBuffer<>(this, count));
+    }
+
+    /**
+     * Collects the upstream items into lists of at most {@code count} items each, starting a new
+     * list every {@code skip} items and relaying those lists one by one; lists still open when
+     * the upstream completes are relayed as well, and an empty upstream results in an empty sequence.
+     * @param count the maximum number of upstream items per list
+     * @param skip the number of upstream items between the start of consecutive lists
+     * @return the new {@code Streamable} instance
+     * @throws IllegalArgumentException if {@code count} or {@code skip} is zero or negative
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<List<T>> buffer(int count, int skip) {
+        return buffer(count, skip, ArrayListSupplier.asSupplier());
+    }
+
+    /**
+     * Collects the upstream items into buffers created by {@code bufferSupplier} of at most
+     * {@code count} items each and relays those buffers one by one; a final, possibly smaller
+     * buffer is relayed when the upstream completes with items left over, and an empty upstream
+     * results in an empty sequence.
+     * @param <U> the buffer collection type
+     * @param count the maximum number of upstream items per buffer
+     * @param bufferSupplier the supplier that creates a fresh collection for each buffer
+     * @return the new {@code Streamable} instance
+     * @throws IllegalArgumentException if {@code count} is zero or negative
+     * @throws NullPointerException if {@code bufferSupplier} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull U extends Collection<? super T>> Streamable<U> buffer(int count, @NonNull Supplier<U> bufferSupplier) {
+        return buffer(count, count, bufferSupplier);
+    }
+
+    /**
+     * Collects the upstream items into buffers created by {@code bufferSupplier} of at most
+     * {@code count} items each, starting a new buffer every {@code skip} items and relaying those
+     * buffers one by one; buffers still open when the upstream completes are relayed as well, and
+     * an empty upstream results in an empty sequence.
+     * @param <U> the buffer collection type
+     * @param count the maximum number of upstream items per buffer
+     * @param skip the number of upstream items between the start of consecutive buffers
+     * @param bufferSupplier the supplier that creates a fresh collection for each buffer
+     * @return the new {@code Streamable} instance
+     * @throws IllegalArgumentException if {@code count} or {@code skip} is zero or negative
+     * @throws NullPointerException if {@code bufferSupplier} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull U extends Collection<? super T>> Streamable<U> buffer(int count, int skip, @NonNull Supplier<U> bufferSupplier) {
+        if (count <= 0) {
+            throw new IllegalArgumentException("count > 0 required but it was " + count);
+        }
+        if (skip <= 0) {
+            throw new IllegalArgumentException("skip > 0 required but it was " + skip);
+        }
+        Objects.requireNonNull(bufferSupplier, "bufferSupplier is null");
+        return RxJavaPlugins.onAssembly(new StreamableBuffer<>(this, count, skip, bufferSupplier));
     }
 
     /**
