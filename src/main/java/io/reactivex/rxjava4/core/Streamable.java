@@ -1315,6 +1315,19 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Retries the upstream indefinitely while it keeps failing with any error.
+     * <p>
+     * Each failure of the upstream triggers another run; a successful run
+     * completes the resulting sequence with that success.
+     * @return the new {@code Streamable} instance
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> retry() {
+        return RxJavaPlugins.onAssembly(new StreamableRetry<>(this, (v, e) -> Streamer.NEXT_TRUE));
+    }
+
+    /**
      * Retries at most the given {@code count} times the upstream if it fails with any error.
      * <p>
      * So a {@code retry(1)} will try to consume the upstream twice.
