@@ -3107,6 +3107,21 @@ based on <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/j
 <div class="block">Returns an <code>Observable</code> that emits all items emitted by the current <code>Observable</code> that are distinct
 based on <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)" class="external-link"><code>Object.equals(Object)</code></a> comparison.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#distinct()" class="member-name-link">distinct()</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Relays only those items of the current sequence realization that haven't been seen before,
+comparing the items directly.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#distinct(io.reactivex.rxjava4.functions.Function)" class="member-name-link">distinct(Function)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Relays only those items of the current sequence realization whose key, extracted by the
+given selector, hasn't been seen before.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#distinct(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Supplier)" class="member-name-link">distinct(Function, Supplier)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Relays only those items of the current sequence realization whose key, extracted by the
+given selector, hasn't been seen before in the given collection.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#distinct(io.reactivex.rxjava4.functions.Function)" class="member-name-link">distinct(Function)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a <code>Flowable</code> that emits all items emitted by the current <code>Flowable</code> that are distinct according
