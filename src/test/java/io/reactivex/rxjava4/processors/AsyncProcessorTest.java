@@ -388,8 +388,6 @@ public class AsyncProcessorTest extends FlowableProcessorTest<Object> {
         assertTrue(p.hasSubscribers());
     }
 
-
-
     @Test
     public void onNextCrossCancel() {
         AsyncProcessor<Object> p = AsyncProcessor.create();
