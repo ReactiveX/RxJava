@@ -159,6 +159,8 @@ initTheme();
 <li><a href="#subscribe(io.reactivex.rxjava4.core.StreamSink)" tabindex="0">subscribe(StreamSink)</a></li>
 <li><a href="#subscribe(io.reactivex.rxjava4.core.StreamSink,java.util.concurrent.ExecutorService)" tabindex="0">subscribe(StreamSink, ExecutorService)</a></li>
 <li><a href="#test()" tabindex="0">test()</a></li>
+<li><a href="#test(long)" tabindex="0">test(long)</a></li>
+<li><a href="#test(long,boolean)" tabindex="0">test(long, boolean)</a></li>
 <li><a href="#test(java.util.concurrent.ExecutorService)" tabindex="0">test(ExecutorService)</a></li>
 </ol>
 </li>
@@ -772,6 +774,20 @@ an item or completes.</div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#test()" class="member-name-link">test</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Creates a new <a href="../subscribers/TestSubscriber.html" title="class in io.reactivex.rxjava4.subscribers"><code>TestSubscriber</code></a> and subscribes it to this <code>Streamable</code>.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../subscribers/TestSubscriber.html" title="class in io.reactivex.rxjava4.subscribers">TestSubscriber</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#test(long)" class="member-name-link">test</a><wbr>(long&nbsp;initialRequest)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Creates a new <a href="../subscribers/TestSubscriber.html" title="class in io.reactivex.rxjava4.subscribers"><code>TestSubscriber</code></a> with the given initial request amount
+and subscribes it to this <code>Streamable</code>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../subscribers/TestSubscriber.html" title="class in io.reactivex.rxjava4.subscribers">TestSubscriber</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#test(long,boolean)" class="member-name-link">test</a><wbr>(long&nbsp;initialRequest,
+ boolean&nbsp;cancel)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Creates a new <a href="../subscribers/TestSubscriber.html" title="class in io.reactivex.rxjava4.subscribers"><code>TestSubscriber</code></a> with the given initial request amount,
+cancels it before the subscription if so indicated and subscribes it to
+this <code>Streamable</code>.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../subscribers/TestSubscriber.html" title="class in io.reactivex.rxjava4.subscribers">TestSubscriber</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#test(java.util.concurrent.ExecutorService)" class="member-name-link">test</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/ExecutorService.html" title="interface in java.util.concurrent" class="external-link">ExecutorService</a>&nbsp;executor)</code></div>
@@ -3178,6 +3194,46 @@ via the help of the given <a href="https://docs.oracle.com/en/java/javase/26/doc
 </span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../subscribers/TestSubscriber.html" title="class in io.reactivex.rxjava4.subscribers">TestSubscriber</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">test</span>()</div>
 <div class="block">Creates a new <a href="../subscribers/TestSubscriber.html" title="class in io.reactivex.rxjava4.subscribers"><code>TestSubscriber</code></a> and subscribes it to this <code>Streamable</code>.</div>
 <dl class="notes">
+<dt>Returns:</dt>
+<dd>the created test subscriber</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="test(long)">
+<h3>test</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../subscribers/TestSubscriber.html" title="class in io.reactivex.rxjava4.subscribers">TestSubscriber</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">test</span><wbr><span class="parameters">(long&nbsp;initialRequest)</span></div>
+<div class="block">Creates a new <a href="../subscribers/TestSubscriber.html" title="class in io.reactivex.rxjava4.subscribers"><code>TestSubscriber</code></a> with the given initial request amount
+and subscribes it to this <code>Streamable</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>initialRequest</code> - the initial request amount</dd>
+<dt>Returns:</dt>
+<dd>the created test subscriber</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="test(long,boolean)">
+<h3>test</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../subscribers/TestSubscriber.html" title="class in io.reactivex.rxjava4.subscribers">TestSubscriber</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">test</span><wbr><span class="parameters">(long&nbsp;initialRequest,
+ boolean&nbsp;cancel)</span></div>
+<div class="block">Creates a new <a href="../subscribers/TestSubscriber.html" title="class in io.reactivex.rxjava4.subscribers"><code>TestSubscriber</code></a> with the given initial request amount,
+cancels it before the subscription if so indicated and subscribes it to
+this <code>Streamable</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>initialRequest</code> - the initial request amount</dd>
+<dd><code>cancel</code> - if <code>true</code>, the test subscriber is cancelled before
+              the subscription happens</dd>
 <dt>Returns:</dt>
 <dd>the created test subscriber</dd>
 </dl>
