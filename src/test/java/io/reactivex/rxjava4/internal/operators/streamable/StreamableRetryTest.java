@@ -173,4 +173,45 @@ public class StreamableRetryTest extends StreamableBaseTest {
         .awaitDone(5, TimeUnit.SECONDS)
         .assertResult(1, 2, 3, 4, 5);
     }
+
+    @Test
+    public void retryInfiniteNormal() throws Throwable {
+        Streamable.just(1)
+        .retry()
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(1);
+    }
+
+    @Test
+    public void retryInfiniteRetriesUntilSuccess() throws Throwable {
+        AtomicInteger counter = new AtomicInteger();
+        Streamable.defer(() -> {
+            if (counter.incrementAndGet() < 4) {
+                return Streamable.error(new TestException());
+            }
+            return Streamable.just(counter.get());
+        })
+        .retry()
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(4);
+    }
+
+    @Test
+    public void retryInfiniteRetriesUntilSuccessDebug() throws Throwable {
+        withCachedExecutor(exec -> {
+            AtomicInteger counter = new AtomicInteger();
+            Streamable.defer(() -> {
+                if (counter.incrementAndGet() < 4) {
+                    return Streamable.error(new TestException());
+                }
+                return Streamable.just(counter.get());
+            })
+            .retry()
+            .test(exec)
+            .awaitDone(5, TimeUnit.SECONDS)
+            .assertResult(4);
+        });
+    }
 }
