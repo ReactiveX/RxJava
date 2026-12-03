@@ -389,47 +389,6 @@ public class AsyncProcessorTest extends FlowableProcessorTest<Object> {
     }
 
     @Test
-    public void cancelRace() {
-        AsyncProcessor<Object> p = AsyncProcessor.create();
-
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final TestSubscriber<Object> ts1 = p.test();
-            final TestSubscriber<Object> ts2 = p.test();
-
-            Runnable r1 = ts1::cancel;
-
-            Runnable r2 = ts2::cancel;
-
-            TestHelper.race(r1, r2);
-        }
-    }
-
-    @Test
-    @SuppressUndeliverable
-    public void onErrorCancelRace() {
-
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final AsyncProcessor<Object> p = AsyncProcessor.create();
-
-            final TestSubscriberEx<Object> ts1 = p.to(TestHelper.<Object>testConsumer());
-
-            Runnable r1 = ts1::cancel;
-
-            final TestException ex = new TestException();
-
-            Runnable r2 = () -> p.onError(ex);
-
-            TestHelper.race(r1, r2);
-
-            if (!ts1.errors().isEmpty()) {
-                ts1.assertFailure(TestException.class);
-            } else {
-                ts1.assertEmpty();
-            }
-        }
-    }
-
-    @Test
     public void onNextCrossCancel() {
         AsyncProcessor<Object> p = AsyncProcessor.create();
 

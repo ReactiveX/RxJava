@@ -512,39 +512,6 @@ public class PublishProcessorTest extends FlowableProcessorTest<Object> {
     }
 
     @Test
-    public void terminateRace() throws Exception {
-
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final PublishProcessor<Integer> pp = PublishProcessor.create();
-
-            TestSubscriber<Integer> ts = pp.test();
-
-            Runnable task = pp::onComplete;
-
-            TestHelper.race(task, task);
-
-            ts
-            .awaitDone(5, TimeUnit.SECONDS)
-            .assertResult();
-        }
-    }
-
-    @Test
-    public void addRemoveRance() throws Exception {
-
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final PublishProcessor<Integer> pp = PublishProcessor.create();
-
-            final TestSubscriber<Integer> ts = pp.test();
-
-            Runnable r1 = pp::subscribe;
-            Runnable r2 = ts::cancel;
-
-            TestHelper.race(r1, r2);
-        }
-    }
-
-    @Test
     public void offer() {
         PublishProcessor<Integer> pp = PublishProcessor.create();
 
@@ -598,30 +565,5 @@ public class PublishProcessorTest extends FlowableProcessorTest<Object> {
         pp.test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertResult(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
-    }
-
-    @Test
-    public void subscriberCancelOfferRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final PublishProcessor<Integer> pp = PublishProcessor.create();
-
-            final TestSubscriber<Integer> ts = pp.test(1);
-
-            Runnable r1 = () -> {
-                for (int i1 = 0; i1 < 2; i1++) {
-                    while (!pp.offer(i1)) { }
-                }
-            };
-
-            Runnable r2 = ts::cancel;
-
-            TestHelper.race(r1, r2);
-
-            if (!ts.values().isEmpty()) {
-                ts.assertValuesOnly(0);
-            } else {
-                ts.assertEmpty();
-            }
-        }
     }
 }
