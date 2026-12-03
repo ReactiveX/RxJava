@@ -1022,7 +1022,6 @@ public class ReplayProcessorTest extends FlowableProcessorTest<Object> {
         rp.test().assertResult(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14);
     }
 
-
     @Test
     public void subscribeAfterDone() {
         ReplayProcessor<Integer> rp = ReplayProcessor.create();
@@ -1034,7 +1033,6 @@ public class ReplayProcessorTest extends FlowableProcessorTest<Object> {
 
         assertTrue(bs.isCancelled());
     }
-
 
     @Test
     public void cancelUpfront() {
@@ -1048,7 +1046,6 @@ public class ReplayProcessorTest extends FlowableProcessorTest<Object> {
 
         ts.assertEmpty();
     }
-
 
     @Test
     public void sizeboundReplayError() {
@@ -1077,7 +1074,6 @@ public class ReplayProcessorTest extends FlowableProcessorTest<Object> {
         rp.test()
         .assertFailure(TestException.class, 3, 4);
     }
-
 
     @Test
     public void timedSkipOld() {
@@ -1234,10 +1230,6 @@ public class ReplayProcessorTest extends FlowableProcessorTest<Object> {
 
         source.test().assertResult();
     }
-
-
-
-
 
     @Test
     public void unboundedZeroRequestComplete() {
