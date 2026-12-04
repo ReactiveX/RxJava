@@ -1421,6 +1421,52 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Signals the very first item from the upstream {@code Streamable} via
+     * {@link #elementAt(long) elementAt(0)} as the success value of a {@link Maybe};
+     * an empty upstream results in an empty {@code Maybe}.
+     * @return the new {@code Maybe} instance
+     * @see #first(Object)
+     * @see #firstOrError()
+     */
+    @CheckReturnValue
+    @NonNull
+    default Maybe<T> firstElement() {
+        return elementAt(0);
+    }
+
+    /**
+     * Signals the very first item from the upstream {@code Streamable} or
+     * the provided {@code defaultItem} if the upstream is empty, via
+     * {@link #elementAt(long, Object) elementAt(0, defaultItem)}, as the
+     * success value of a {@link Single}.
+     * @param defaultItem the item to signal if the upstream turns out to be empty
+     * @return the new {@code Single} instance
+     * @throws NullPointerException if {@code defaultItem} is {@code null}
+     * @see #firstElement()
+     * @see #firstOrError()
+     */
+    @CheckReturnValue
+    @NonNull
+    default Single<T> first(@NonNull T defaultItem) {
+        return elementAt(0, defaultItem);
+    }
+
+    /**
+     * Signals the very first item from the upstream {@code Streamable} or a
+     * {@link NoSuchElementException} if the upstream is empty, via
+     * {@link #elementAtOrError(long) elementAtOrError(0)}, as the
+     * success value of a {@link Single}.
+     * @return the new {@code Single} instance
+     * @see #firstElement()
+     * @see #first(Object)
+     */
+    @CheckReturnValue
+    @NonNull
+    default Single<T> firstOrError() {
+        return elementAtOrError(0);
+    }
+
+    /**
      * Maps each upstream item into a {@code GroupedStreamable} group, emits those groups and keeps
      * relaying the upstream items into those groups.
      * @param <K> the key type, {@code null}s allowed
