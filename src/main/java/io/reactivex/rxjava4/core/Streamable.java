@@ -1319,6 +1319,39 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Relays only those items of the current sequence realization that are distinct from their
+     * immediate predecessors, comparing the items directly.
+     * <p>
+     * Note that the operator always retains the latest item from upstream regardless of the
+     * comparison result and uses it in the next comparison with the next upstream item.
+     * @return the new {@code Streamable} instance
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> distinctUntilChanged() {
+        return distinctUntilChanged(v -> v);
+    }
+
+    /**
+     * Relays only those items of the current sequence realization that are distinct from their
+     * immediate predecessors, according to the key extracted by the given selector and compared
+     * via {@link Object#equals(Object)}.
+     * <p>
+     * Note that the operator always retains the latest item from upstream regardless of the
+     * comparison result and uses it in the next comparison with the next upstream item.
+     * @param <K> the key type
+     * @param keySelector the function to extract a key from each item
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code keySelector} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull K> Streamable<T> distinctUntilChanged(@NonNull Function<? super T, ? extends K> keySelector) {
+        Objects.requireNonNull(keySelector, "keySelector is null");
+        return RxJavaPlugins.onAssembly(new StreamableDistinctUntilChanged<>(this, keySelector));
+    }
+
+    /**
      * Calls the specific {@link Consumer} if there is an error from the upstream.
      * @param consumer the consumer to call with the Throwable
      * @return the new {@code Streamable} instance
