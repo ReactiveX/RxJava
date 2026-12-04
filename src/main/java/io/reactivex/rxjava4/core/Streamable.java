@@ -1378,6 +1378,64 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Returns a {@link Maybe} that emits the item found at a specified index in a sequence of emissions from
+     * this {@code Streamable} or completes if this {@code Streamable} has fewer elements than index.
+     * @param index the zero-based index of the item to retrieve
+     * @return the new {@code Maybe} instance
+     * @throws IllegalArgumentException if {@code index} is negative
+     * @see #elementAt(long, Object)
+     * @see #elementAtOrError(long)
+     */
+    @CheckReturnValue
+    @NonNull
+    default Maybe<T> elementAt(long index) {
+        if (index < 0) {
+            throw new IllegalArgumentException("index >= 0 required but it was " + index);
+        }
+        return RxJavaPlugins.onAssembly(new StreamableElementAtMaybe<>(this, index));
+    }
+
+    /**
+     * Returns a {@link Single} that emits the item found at a specified index in a sequence of emissions from
+     * this {@code Streamable}, or a default item if that index is out of range.
+     * @param index the zero-based index of the item to retrieve
+     * @param defaultItem the item to signal if the index is out of range
+     * @return the new {@code Single} instance
+     * @throws IllegalArgumentException if {@code index} is negative
+     * @throws NullPointerException if {@code defaultItem} is {@code null}
+     * @see #elementAt(long)
+     * @see #elementAtOrError(long)
+     */
+    @CheckReturnValue
+    @NonNull
+    default Single<T> elementAt(long index, @NonNull T defaultItem) {
+        if (index < 0) {
+            throw new IllegalArgumentException("index >= 0 required but it was " + index);
+        }
+        Objects.requireNonNull(defaultItem, "defaultItem is null");
+        return RxJavaPlugins.onAssembly(new StreamableElementAtSingle<>(this, index, defaultItem));
+    }
+
+    /**
+     * Returns a {@link Single} that emits the item found at a specified index in a sequence of emissions from
+     * this {@code Streamable} or signals a {@link NoSuchElementException} if this {@code Streamable}
+     * has fewer elements than index.
+     * @param index the zero-based index of the item to retrieve
+     * @return the new {@code Single} instance
+     * @throws IllegalArgumentException if {@code index} is negative
+     * @see #elementAt(long)
+     * @see #elementAt(long, Object)
+     */
+    @CheckReturnValue
+    @NonNull
+    default Single<T> elementAtOrError(long index) {
+        if (index < 0) {
+            throw new IllegalArgumentException("index >= 0 required but it was " + index);
+        }
+        return RxJavaPlugins.onAssembly(new StreamableElementAtSingle<>(this, index, null));
+    }
+
+    /**
      * Maps each upstream item onto a {@code Streamable} and runs them concurrently while
      * relaying inner items as first-come-first-served manner.
      * @param <R> the element type of the output sequence
