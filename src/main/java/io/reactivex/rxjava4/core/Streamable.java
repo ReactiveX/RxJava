@@ -1177,7 +1177,7 @@ public interface Streamable<@NonNull T> {
     default Streamable<List<T>> buffer(long timespan, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
         Objects.requireNonNull(unit, "unit is null");
         Objects.requireNonNull(scheduler, "scheduler is null");
-        return RxJavaPlugins.onAssembly(new StreamableBufferTimed<>(this, timespan, timespan, unit, scheduler, ArrayListSupplier.asSupplier(), Integer.MAX_VALUE));
+        return RxJavaPlugins.onAssembly(new StreamableBufferTimed<>(this, timespan, timespan, unit, scheduler, ArrayListSupplier.asSupplier(), Integer.MAX_VALUE, false));
     }
 
     /**
@@ -1241,7 +1241,7 @@ public interface Streamable<@NonNull T> {
         Objects.requireNonNull(unit, "unit is null");
         Objects.requireNonNull(scheduler, "scheduler is null");
         Objects.requireNonNull(bufferSupplier, "bufferSupplier is null");
-        return RxJavaPlugins.onAssembly(new StreamableBufferTimed<>(this, timespan, timeskip, unit, scheduler, bufferSupplier, Integer.MAX_VALUE));
+        return RxJavaPlugins.onAssembly(new StreamableBufferTimed<>(this, timespan, timeskip, unit, scheduler, bufferSupplier, Integer.MAX_VALUE, false));
     }
 
     /**
@@ -1289,7 +1289,43 @@ public interface Streamable<@NonNull T> {
         if (count <= 0) {
             throw new IllegalArgumentException("count > 0 required but it was " + count);
         }
-        return RxJavaPlugins.onAssembly(new StreamableBufferTimed<>(this, timespan, timespan, unit, scheduler, ArrayListSupplier.asSupplier(), count));
+        return RxJavaPlugins.onAssembly(new StreamableBufferTimed<>(this, timespan, timespan, unit, scheduler, ArrayListSupplier.asSupplier(), count, false));
+    }
+
+    /**
+     * Collects the upstream items into collections provided by the {@code bufferSupplier}, each relayed
+     * after the {@code timespan} elapses or when it reaches {@code count} items, whichever happens first;
+     * if {@code restartTimerOnMaxSize} is {@code true}, reaching {@code count} items also restarts the
+     * time window, otherwise the timer keeps its original schedule; the upstream completion relays the
+     * latest collection before completing, and if the upstream fails, the failure is propagated immediately.
+     * @param <U> the collection subclass type to buffer into
+     * @param timespan the period of time each collection collects upstream items before it is relayed
+     *                 and replaced with a new collection
+     * @param unit the unit of time that applies to the {@code timespan} argument
+     * @param scheduler the {@code Scheduler} to use when relaying and replacing the collections
+     * @param count the maximum size of each collection before it is relayed and a new one is started
+     * @param bufferSupplier the callback providing an individual collection for each buffer
+     * @param restartTimerOnMaxSize if {@code true}, the time window is restarted when the maximum size
+     *                              of the current collection is reached
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit}, {@code scheduler} or {@code bufferSupplier} is {@code null}
+     * @throws IllegalArgumentException if {@code count} is zero or negative
+     */
+    @CheckReturnValue
+    @NonNull
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    default <@NonNull U extends Collection<? super T>> Streamable<U> buffer(
+            long timespan, @NonNull TimeUnit unit,
+            @NonNull Scheduler scheduler, int count,
+            @NonNull Supplier<U> bufferSupplier,
+            boolean restartTimerOnMaxSize) {
+        Objects.requireNonNull(unit, "unit is null");
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        Objects.requireNonNull(bufferSupplier, "bufferSupplier is null");
+        if (count <= 0) {
+            throw new IllegalArgumentException("count > 0 required but it was " + count);
+        }
+        return RxJavaPlugins.onAssembly(new StreamableBufferTimed<>(this, timespan, timespan, unit, scheduler, bufferSupplier, count, restartTimerOnMaxSize));
     }
 
     /**
