@@ -47,7 +47,8 @@ public record StreamableBufferTimed<T, U extends Collection<? super T>>(
         long timeskip,
         TimeUnit unit,
         Scheduler scheduler,
-        Supplier<U> bufferSupplier
+        Supplier<U> bufferSupplier,
+        int maxSize
 ) implements Streamable<U>, HasUpstreamStreamableSource<T> {
 
     @Override
@@ -67,7 +68,7 @@ public record StreamableBufferTimed<T, U extends Collection<? super T>>(
 
         if (timeskip == timespan) {
             var streamer = new BufferTimedStreamer<>(
-                    upstream, mainCancellation, worker, cancellation, initial, bufferSupplier);
+                    upstream, mainCancellation, worker, cancellation, initial, bufferSupplier, maxSize);
             cancellation.add(streamer);
             worker.schedulePeriodically(streamer, timespan, timespan, unit);
             streamer.pullUpstream();
@@ -125,6 +126,8 @@ public record StreamableBufferTimed<T, U extends Collection<? super T>>(
 
         final Supplier<? extends U> bufferSupplier;
 
+        final int maxSize;
+
         final MpscLinkedQueue<U> queue = new MpscLinkedQueue<>();
 
         final AtomicInteger downstreamWip = new AtomicInteger();
@@ -155,7 +158,8 @@ public record StreamableBufferTimed<T, U extends Collection<? super T>>(
                 Worker worker,
                 StreamerCancellation cancellation,
                 U initial,
-                Supplier<? extends U> bufferSupplier
+                Supplier<? extends U> bufferSupplier,
+                int maxSize
         ) {
             this.upstream = upstream;
             this.mainCancellation = mainCancellation;
@@ -163,6 +167,7 @@ public record StreamableBufferTimed<T, U extends Collection<? super T>>(
             this.cancellation = cancellation;
             this.buffer = initial;
             this.bufferSupplier = bufferSupplier;
+            this.maxSize = maxSize;
         }
 
         // ----------------------------------------------------------------------------------
@@ -285,11 +290,36 @@ public record StreamableBufferTimed<T, U extends Collection<? super T>>(
 
             if (Boolean.TRUE.equals(hasNext)) {
                 var item = upstream.current();
+                U b;
                 synchronized (bufferGate) {
-                    if (buffer != null) {
-                        buffer.add(item);
+                    if (buffer == null) {
+                        return;
                     }
+                    buffer.add(item);
+                    if (buffer.size() < maxSize) {
+                        return;
+                    }
+                    b = buffer;
+                    buffer = null;
                 }
+
+                U next;
+                try {
+                    next = Objects.requireNonNull(bufferSupplier.get(), "The bufferSupplier returned a null buffer");
+                } catch (Throwable crash) {
+                    Exceptions.throwIfFatal(crash);
+                    timerFailed(crash);
+                    return;
+                }
+
+                synchronized (bufferGate) {
+                    if (done) {
+                        return;
+                    }
+                    buffer = next;
+                }
+                queue.offer(b);
+                drainDownstream();
                 return;
             }
 
