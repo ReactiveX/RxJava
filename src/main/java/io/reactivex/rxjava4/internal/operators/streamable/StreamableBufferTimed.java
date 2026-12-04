@@ -48,7 +48,8 @@ public record StreamableBufferTimed<T, U extends Collection<? super T>>(
         TimeUnit unit,
         Scheduler scheduler,
         Supplier<U> bufferSupplier,
-        int maxSize
+        int maxSize,
+        boolean restartTimerOnMaxSize
 ) implements Streamable<U>, HasUpstreamStreamableSource<T> {
 
     @Override
@@ -68,9 +69,9 @@ public record StreamableBufferTimed<T, U extends Collection<? super T>>(
 
         if (timeskip == timespan) {
             var streamer = new BufferTimedStreamer<>(
-                    upstream, mainCancellation, worker, cancellation, initial, bufferSupplier, maxSize);
+                    upstream, mainCancellation, worker, cancellation, timespan, unit, initial, bufferSupplier, maxSize, restartTimerOnMaxSize);
             cancellation.add(streamer);
-            worker.schedulePeriodically(streamer, timespan, timespan, unit);
+            streamer.periodicTask = worker.schedulePeriodically(streamer, timespan, timespan, unit);
             streamer.pullUpstream();
             return streamer;
         }
@@ -126,7 +127,15 @@ public record StreamableBufferTimed<T, U extends Collection<? super T>>(
 
         final Supplier<? extends U> bufferSupplier;
 
+        final long timespan;
+
+        final TimeUnit unit;
+
         final int maxSize;
+
+        final boolean restartTimerOnMaxSize;
+
+        Disposable periodicTask;
 
         final MpscLinkedQueue<U> queue = new MpscLinkedQueue<>();
 
@@ -157,17 +166,23 @@ public record StreamableBufferTimed<T, U extends Collection<? super T>>(
                 DisposableStreamerCancellation mainCancellation,
                 Worker worker,
                 StreamerCancellation cancellation,
+                long timespan,
+                TimeUnit unit,
                 U initial,
                 Supplier<? extends U> bufferSupplier,
-                int maxSize
+                int maxSize,
+                boolean restartTimerOnMaxSize
         ) {
             this.upstream = upstream;
             this.mainCancellation = mainCancellation;
             this.worker = worker;
             this.cancellation = cancellation;
+            this.timespan = timespan;
+            this.unit = unit;
             this.buffer = initial;
             this.bufferSupplier = bufferSupplier;
             this.maxSize = maxSize;
+            this.restartTimerOnMaxSize = restartTimerOnMaxSize;
         }
 
         // ----------------------------------------------------------------------------------
@@ -302,6 +317,12 @@ public record StreamableBufferTimed<T, U extends Collection<? super T>>(
                     b = buffer;
                     buffer = null;
                 }
+                if (restartTimerOnMaxSize) {
+                    var periodic = periodicTask;
+                    if (periodic != null) {
+                        periodic.dispose();
+                    }
+                }
 
                 U next;
                 try {
@@ -317,6 +338,9 @@ public record StreamableBufferTimed<T, U extends Collection<? super T>>(
                         return;
                     }
                     buffer = next;
+                }
+                if (restartTimerOnMaxSize) {
+                    periodicTask = worker.schedulePeriodically(this, timespan, timespan, unit);
                 }
                 queue.offer(b);
                 drainDownstream();
