@@ -1181,6 +1181,14 @@ and if the upstream fails, the failure is propagated immediately.</div>
 <dd>
 <div class="block">Returns an <code>Observable</code> that emits buffers of items it collects from the current <code>Observable</code>.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#buffer(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,int,io.reactivex.rxjava4.functions.Supplier,boolean)" class="member-name-link">buffer(long, TimeUnit, Scheduler, int, Supplier, boolean)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Collects the upstream items into collections provided by the <code>bufferSupplier</code>, each relayed
+after the <code>timespan</code> elapses or when it reaches <code>count</code> items, whichever happens first;
+if <code>restartTimerOnMaxSize</code> is <code>true</code>, reaching <code>count</code> items also restarts the
+time window, otherwise the timer keeps its original schedule; the upstream completion relays the
+latest collection before completing, and if the upstream fails, the failure is propagated immediately.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Observable.html#buffer(io.reactivex.rxjava4.core.ObservableSource,io.reactivex.rxjava4.functions.Function)" class="member-name-link">buffer(ObservableSource, Function)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Observable.html" title="class in io.reactivex.rxjava4.core">Observable</a></dt>
 <dd>
 <div class="block">Returns an <code>Observable</code> that emits buffers of items it collects from the current <code>Observable</code>.</div>
