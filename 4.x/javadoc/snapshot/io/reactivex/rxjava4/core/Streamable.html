@@ -129,6 +129,8 @@ initTheme();
 <li><a href="#distinct()" tabindex="0">distinct()</a></li>
 <li><a href="#distinct(io.reactivex.rxjava4.functions.Function)" tabindex="0">distinct(Function)</a></li>
 <li><a href="#distinct(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Supplier)" tabindex="0">distinct(Function, Supplier)</a></li>
+<li><a href="#distinctUntilChanged()" tabindex="0">distinctUntilChanged()</a></li>
+<li><a href="#distinctUntilChanged(io.reactivex.rxjava4.functions.Function)" tabindex="0">distinctUntilChanged(Function)</a></li>
 <li><a href="#doOnError(io.reactivex.rxjava4.functions.Consumer)" tabindex="0">doOnError(Consumer)</a></li>
 <li><a href="#doOnNext(io.reactivex.rxjava4.functions.Consumer)" tabindex="0">doOnNext(Consumer)</a></li>
 <li><a href="#flatMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardConcurrentConfig)" tabindex="0">flatMap(Function, StandardConcurrentConfig)</a></li>
@@ -497,6 +499,19 @@ given selector, hasn't been seen before.</div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Relays only those items of the current sequence realization whose key, extracted by the
 given selector, hasn't been seen before in the given collection.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#distinctUntilChanged()" class="member-name-link">distinctUntilChanged</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Relays only those items of the current sequence realization that are distinct from their
+immediate predecessors, comparing the items directly.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> K&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#distinctUntilChanged(io.reactivex.rxjava4.functions.Function)" class="member-name-link">distinctUntilChanged</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> K&gt;&nbsp;keySelector)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Relays only those items of the current sequence realization that are distinct from their
+immediate predecessors, according to the key extracted by the given selector and compared
+via <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)" class="external-link"><code>Object.equals(Object)</code></a>.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#doOnError(io.reactivex.rxjava4.functions.Consumer)" class="member-name-link">doOnError</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Consumer.html" title="interface in io.reactivex.rxjava4.functions">Consumer</a>&lt;? super <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Throwable.html" title="class in java.lang" class="external-link">Throwable</a>&gt;&nbsp;consumer)</code></div>
@@ -2911,6 +2926,52 @@ given selector, hasn't been seen before in the given collection.</div>
 <dd>the new <code>Streamable</code> instance</dd>
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>keySelector</code> or <code>collectionSupplier</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="distinctUntilChanged()">
+<h3>distinctUntilChanged</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">distinctUntilChanged</span>()</div>
+<div class="block">Relays only those items of the current sequence realization that are distinct from their
+immediate predecessors, comparing the items directly.
+<p>
+Note that the operator always retains the latest item from upstream regardless of the
+comparison result and uses it in the next comparison with the next upstream item.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="distinctUntilChanged(io.reactivex.rxjava4.functions.Function)">
+<h3>distinctUntilChanged</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> K&gt;</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">distinctUntilChanged</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> K&gt;&nbsp;keySelector)</span></div>
+<div class="block">Relays only those items of the current sequence realization that are distinct from their
+immediate predecessors, according to the key extracted by the given selector and compared
+via <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)" class="external-link"><code>Object.equals(Object)</code></a>.
+<p>
+Note that the operator always retains the latest item from upstream regardless of the
+comparison result and uses it in the next comparison with the next upstream item.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="distinctUntilChanged(io.reactivex.rxjava4.functions.Function)-type-param-K"><code>K</code> - the key type</span></dd>
+<dt>Parameters:</dt>
+<dd><code>keySelector</code> - the function to extract a key from each item</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>keySelector</code> is <code>null</code></dd>
 </dl>
 </div>
 </section>

@@ -3209,6 +3209,11 @@ immediate predecessors based on <a href="https://docs.oracle.com/en/java/javase/
 <div class="block">Returns an <code>Observable</code> that emits all items emitted by the current <code>Observable</code> that are distinct from their
 immediate predecessors based on <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)" class="external-link"><code>Object.equals(Object)</code></a> comparison.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#distinctUntilChanged()" class="member-name-link">distinctUntilChanged()</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Relays only those items of the current sequence realization that are distinct from their
+immediate predecessors, comparing the items directly.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#distinctUntilChanged(io.reactivex.rxjava4.functions.BiPredicate)" class="member-name-link">distinctUntilChanged(BiPredicate)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a <code>Flowable</code> that emits all items emitted by the current <code>Flowable</code> that are distinct from their
@@ -3218,6 +3223,12 @@ immediate predecessors when compared with each other via the provided comparator
 <dd>
 <div class="block">Returns an <code>Observable</code> that emits all items emitted by the current <code>Observable</code> that are distinct from their
 immediate predecessors when compared with each other via the provided comparator function.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#distinctUntilChanged(io.reactivex.rxjava4.functions.Function)" class="member-name-link">distinctUntilChanged(Function)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Relays only those items of the current sequence realization that are distinct from their
+immediate predecessors, according to the key extracted by the given selector and compared
+via <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)" class="external-link"><code>Object.equals(Object)</code></a>.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#distinctUntilChanged(io.reactivex.rxjava4.functions.Function)" class="member-name-link">distinctUntilChanged(Function)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
