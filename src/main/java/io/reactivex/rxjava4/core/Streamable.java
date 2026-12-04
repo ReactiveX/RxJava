@@ -1431,6 +1431,19 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Signals the last item from the upstream {@code Streamable} or
+     * completes if the upstream is empty, as a {@link Maybe} instance.
+     * @return the new {@code Maybe} instance
+     * @see #last(Object)
+     * @see #lastOrError()
+     */
+    @CheckReturnValue
+    @NonNull
+    default Maybe<T> lastElement() {
+        return RxJavaPlugins.onAssembly(new StreamableLastMaybe<>(this));
+    }
+
+    /**
      * Signals the last item from the upstream {@code Streamable} or a
      * {@link NoSuchElementException} if the upstream is empty, as a
      * {@link Single} instance.
