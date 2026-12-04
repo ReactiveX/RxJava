@@ -1084,6 +1084,103 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Collects the upstream items into non-overlapping lists, each relayed when the
+     * {@code boundaryIndicator} {@code Streamable} indicates it; completion of either the
+     * upstream or the boundary indicator relays the latest list before completing, and if
+     * either of them fails, the failure is propagated immediately.
+     * @param <B> the boundary value type (ignored)
+     * @param boundaryIndicator the boundary {@code Streamable}
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code boundaryIndicator} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull B> Streamable<List<T>> buffer(@NonNull Streamable<B> boundaryIndicator) {
+        return buffer(boundaryIndicator, ArrayListSupplier.asSupplier());
+    }
+
+    /**
+     * Collects the upstream items into non-overlapping lists of the given initial capacity,
+     * each relayed when the {@code boundaryIndicator} {@code Streamable} indicates it;
+     * completion of either the upstream or the boundary indicator relays the latest list
+     * before completing, and if either of them fails, the failure is propagated immediately.
+     * @param <B> the boundary value type (ignored)
+     * @param boundaryIndicator the boundary {@code Streamable}
+     * @param initialCapacity the initial capacity of each list
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code boundaryIndicator} is {@code null}
+     * @throws IllegalArgumentException if {@code initialCapacity} is zero or negative
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull B> Streamable<List<T>> buffer(@NonNull Streamable<B> boundaryIndicator, int initialCapacity) {
+        if (initialCapacity <= 0) {
+            throw new IllegalArgumentException("initialCapacity > 0 required but it was " + initialCapacity);
+        }
+        return buffer(boundaryIndicator, () -> new ArrayList<>(initialCapacity));
+    }
+
+    /**
+     * Collects the upstream items into non-overlapping custom collections, each relayed when
+     * the {@code boundaryIndicator} {@code Streamable} indicates it; completion of either the
+     * upstream or the boundary indicator relays the latest collection before completing, and if
+     * either of them fails, the failure is propagated immediately.
+     * @param <B> the boundary value type (ignored)
+     * @param <U> the collection subclass type to buffer into
+     * @param boundaryIndicator the boundary {@code Streamable}
+     * @param bufferSupplier the callback providing an individual collection for each buffer
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code boundaryIndicator} or {@code bufferSupplier} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull B, @NonNull U extends Collection<? super T>> Streamable<U> buffer(
+            @NonNull Streamable<B> boundaryIndicator, @NonNull Supplier<U> bufferSupplier) {
+        Objects.requireNonNull(boundaryIndicator, "boundaryIndicator is null");
+        Objects.requireNonNull(bufferSupplier, "bufferSupplier is null");
+        return RxJavaPlugins.onAssembly(new StreamableBufferBoundary<>(this, boundaryIndicator, bufferSupplier));
+    }
+
+    /**
+     * Collects the upstream items into non-overlapping lists, each relayed after the
+     * {@code timespan} elapses; the upstream completion relays the latest list before
+     * completing, and if the upstream fails, the failure is propagated immediately.
+     * <p>
+     * This version of {@code buffer} operates by default on the {@code computation} {@link Scheduler}.
+     * @param timespan the period of time each list collects upstream items before it is relayed
+     *                 and replaced with a new list
+     * @param unit the unit of time that applies to the {@code timespan} argument
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    @SchedulerSupport(SchedulerSupport.COMPUTATION)
+    default Streamable<List<T>> buffer(long timespan, @NonNull TimeUnit unit) {
+        return buffer(timespan, unit, Schedulers.computation());
+    }
+
+    /**
+     * Collects the upstream items into non-overlapping lists, each relayed after the
+     * {@code timespan} elapses; the upstream completion relays the latest list before
+     * completing, and if the upstream fails, the failure is propagated immediately.
+     * @param timespan the period of time each list collects upstream items before it is relayed
+     *                 and replaced with a new list
+     * @param unit the unit of time that applies to the {@code timespan} argument
+     * @param scheduler the {@code Scheduler} to use when relaying and replacing the lists
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    default Streamable<List<T>> buffer(long timespan, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
+        Objects.requireNonNull(unit, "unit is null");
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        return RxJavaPlugins.onAssembly(new StreamableBufferTimed<>(this, timespan, unit, scheduler));
+    }
+
+    /**
      * Collects all upstream items into the given mutable data structure and emits it as a {@code Single}.
      * @param <U> the accumulator and output type
      * @param initialItem the mutable data structure that will collect the items

@@ -213,7 +213,7 @@ public class StreamableBufferSkipTest extends StreamableBaseTest {
         assertThrows(IllegalArgumentException.class, () -> Streamable.just(1).buffer(1, 0));
         assertThrows(IllegalArgumentException.class, () -> Streamable.just(1).buffer(1, -1));
         assertThrows(NullPointerException.class, () -> Streamable.just(1).buffer(1, (Supplier<List<Integer>>)null));
-        assertThrows(IllegalArgumentException.class, () -> Streamable.just(1).buffer(0, null));
+        assertThrows(IllegalArgumentException.class, () -> Streamable.just(1).buffer(0, (Supplier<List<Integer>>)null));
         assertThrows(IllegalArgumentException.class, () -> Streamable.just(1).buffer(1, 0, null));
         assertThrows(IllegalArgumentException.class, () -> Streamable.just(1).buffer(0, 1, null));
     }
