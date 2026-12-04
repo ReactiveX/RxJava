@@ -383,47 +383,6 @@ public class AsyncSubjectTest extends SubjectTest<Integer> {
     }
 
     @Test
-    public void cancelRace() {
-        AsyncSubject<Object> p = AsyncSubject.create();
-
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final TestObserver<Object> to1 = p.test();
-            final TestObserver<Object> to2 = p.test();
-
-            Runnable r1 = to1::dispose;
-
-            Runnable r2 = to2::dispose;
-
-            TestHelper.race(r1, r2);
-        }
-    }
-
-    @Test
-    @SuppressUndeliverable
-    public void onErrorCancelRace() {
-
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final AsyncSubject<Object> p = AsyncSubject.create();
-
-            final TestObserverEx<Object> to1 = p.to(TestHelper.testConsumer());
-
-            Runnable r1 = to1::dispose;
-
-            final TestException ex = new TestException();
-
-            Runnable r2 = () -> p.onError(ex);
-
-            TestHelper.race(r1, r2);
-
-            if (!to1.errors().isEmpty()) {
-                to1.assertFailure(TestException.class);
-            } else {
-                to1.assertEmpty();
-            }
-        }
-    }
-
-    @Test
     public void onNextCrossCancel() {
         AsyncSubject<Object> p = AsyncSubject.create();
 

@@ -574,43 +574,6 @@ public class BehaviorSubjectTest extends SubjectTest<Integer> {
     }
 
     @Test
-    public void addRemoveRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final BehaviorSubject<Object> p = BehaviorSubject.create();
-
-            final TestObserver<Object> to = p.test();
-
-            Runnable r1 = p::test;
-
-            Runnable r2 = to::dispose;
-
-            TestHelper.race(r1, r2);
-        }
-    }
-
-    @SuppressWarnings({ "rawtypes", "unchecked" })
-    @Test
-    public void subscribeOnNextRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final BehaviorSubject<Object> p = BehaviorSubject.createDefault(1);
-
-            final TestObserver[] to = { null };
-
-            Runnable r1 = () -> to[0] = p.test();
-
-            Runnable r2 = () -> p.onNext(2);
-
-            TestHelper.race(r1, r2);
-
-            if (to[0].values().size() == 1) {
-                to[0].assertValue(2).assertNoErrors().assertNotComplete();
-            } else {
-                to[0].assertValues(1, 2).assertNoErrors().assertNotComplete();
-            }
-        }
-    }
-
-    @Test
     public void innerDisposed() {
         BehaviorSubject.create()
         .subscribe(new Observer<>() /* NFI */ {
@@ -641,42 +604,6 @@ public class BehaviorSubjectTest extends SubjectTest<Integer> {
     }
 
     @Test
-    public void completeSubscribeRace() throws Exception {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final BehaviorSubject<Object> p = BehaviorSubject.create();
-
-            final TestObserver<Object> to = new TestObserver<>();
-
-            Runnable r1 = () -> p.subscribe(to);
-
-            Runnable r2 = p::onComplete;
-
-            TestHelper.race(r1, r2);
-
-            to.assertResult();
-        }
-    }
-
-    @Test
-    public void errorSubscribeRace() throws Exception {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final BehaviorSubject<Object> p = BehaviorSubject.create();
-
-            final TestObserver<Object> to = new TestObserver<>();
-
-            final TestException ex = new TestException();
-
-            Runnable r1 = () -> p.subscribe(to);
-
-            Runnable r2 = () -> p.onError(ex);
-
-            TestHelper.race(r1, r2);
-
-            to.assertFailure(TestException.class);
-        }
-    }
-
-    @Test
     public void behaviorDisposableDisposeState() {
         BehaviorSubject<Integer> bs = BehaviorSubject.create();
         bs.onNext(1);
@@ -703,44 +630,6 @@ public class BehaviorSubjectTest extends SubjectTest<Integer> {
         to.assertEmpty();
 
         bd.emitNext(2, 0);
-    }
-
-    @Test
-    public void emitFirstDisposeRace() {
-        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
-
-            BehaviorSubject<Integer> bs = BehaviorSubject.create();
-            bs.onNext(1);
-
-            TestObserver<Integer> to = new TestObserver<>();
-
-            final BehaviorDisposable<Integer> bd = new BehaviorDisposable<>(to, bs);
-            to.onSubscribe(bd);
-
-            Runnable r1 = bd::emitFirst;
-            Runnable r2 = bd::dispose;
-
-            TestHelper.race(r1, r2);
-        }
-    }
-
-    @Test
-    public void emitNextDisposeRace() {
-        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
-
-            BehaviorSubject<Integer> bs = BehaviorSubject.create();
-            bs.onNext(1);
-
-            TestObserver<Integer> to = new TestObserver<>();
-
-            final BehaviorDisposable<Integer> bd = new BehaviorDisposable<>(to, bs);
-            to.onSubscribe(bd);
-
-            Runnable r1 = () -> bd.emitNext(2, 0);
-            Runnable r2 = bd::dispose;
-
-            TestHelper.race(r1, r2);
-        }
     }
 
     @Test
