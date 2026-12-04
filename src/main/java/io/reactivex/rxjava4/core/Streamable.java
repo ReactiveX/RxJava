@@ -1177,7 +1177,71 @@ public interface Streamable<@NonNull T> {
     default Streamable<List<T>> buffer(long timespan, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
         Objects.requireNonNull(unit, "unit is null");
         Objects.requireNonNull(scheduler, "scheduler is null");
-        return RxJavaPlugins.onAssembly(new StreamableBufferTimed<>(this, timespan, unit, scheduler));
+        return RxJavaPlugins.onAssembly(new StreamableBufferTimed<>(this, timespan, timespan, unit, scheduler, ArrayListSupplier.asSupplier()));
+    }
+
+    /**
+     * Collects the upstream items into overlapping lists: a new list is started every
+     * {@code timeskip} and each list is relayed once it has been collecting for {@code timespan};
+     * the upstream completion relays all still-open lists before completing, and if the upstream
+     * fails, the failure is propagated immediately.
+     * <p>
+     * This version of {@code buffer} operates by default on the {@code computation} {@link Scheduler}.
+     * @param timespan the period of time each list collects upstream items before it is relayed
+     * @param timeskip the interval at which a new list is started
+     * @param unit the unit of time that applies to the {@code timespan} and {@code timeskip} arguments
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    @SchedulerSupport(SchedulerSupport.COMPUTATION)
+    default Streamable<List<T>> buffer(long timespan, long timeskip, @NonNull TimeUnit unit) {
+        return buffer(timespan, timeskip, unit, Schedulers.computation());
+    }
+
+    /**
+     * Collects the upstream items into overlapping lists: a new list is started every
+     * {@code timeskip} and each list is relayed once it has been collecting for {@code timespan};
+     * the upstream completion relays all still-open lists before completing, and if the upstream
+     * fails, the failure is propagated immediately.
+     * @param timespan the period of time each list collects upstream items before it is relayed
+     * @param timeskip the interval at which a new list is started
+     * @param unit the unit of time that applies to the {@code timespan} and {@code timeskip} arguments
+     * @param scheduler the {@code Scheduler} to use when starting and relaying the lists
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    default Streamable<List<T>> buffer(long timespan, long timeskip, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
+        return buffer(timespan, timeskip, unit, scheduler, ArrayListSupplier.asSupplier());
+    }
+
+    /**
+     * Collects the upstream items into overlapping collections: a new collection is started every
+     * {@code timeskip} and each collection is relayed once it has been collecting for {@code timespan};
+     * the upstream completion relays all still-open collections before completing, and if the upstream
+     * fails, the failure is propagated immediately.
+     * @param <U> the collection subclass type to buffer into
+     * @param timespan the period of time each collection collects upstream items before it is relayed
+     * @param timeskip the interval at which a new collection is started
+     * @param unit the unit of time that applies to the {@code timespan} and {@code timeskip} arguments
+     * @param scheduler the {@code Scheduler} to use when starting and relaying the collections
+     * @param bufferSupplier the callback providing an individual collection for each buffer
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit}, {@code scheduler} or {@code bufferSupplier} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    default <@NonNull U extends Collection<? super T>> Streamable<U> buffer(long timespan, long timeskip, @NonNull TimeUnit unit,
+            @NonNull Scheduler scheduler, @NonNull Supplier<U> bufferSupplier) {
+        Objects.requireNonNull(unit, "unit is null");
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        Objects.requireNonNull(bufferSupplier, "bufferSupplier is null");
+        return RxJavaPlugins.onAssembly(new StreamableBufferTimed<>(this, timespan, timeskip, unit, scheduler, bufferSupplier));
     }
 
     /**
