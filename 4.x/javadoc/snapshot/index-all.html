@@ -9215,6 +9215,11 @@ emits only a single item, or a default item if the current <code>Flowable</code>
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/Single.html" title="class in io.reactivex.rxjava4.core"><code>Single</code></a> that emits the single item emitted by the current <code>Observable</code>, if the current <code>Observable</code>
 emits only a single item, or a default item if the current <code>Observable</code> emits no items.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#single(T)" class="member-name-link">single(T)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a <a href="io/reactivex/rxjava4/core/Single.html" title="class in io.reactivex.rxjava4.core"><code>Single</code></a> that emits the single item emitted by this <code>Streamable</code> if it
+emits only a single item, or a default item if this <code>Streamable</code> emits no items.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Single.html" class="type-name-link" title="class in io.reactivex.rxjava4.core">Single&lt;T&gt;</a> - Class in <a href="io/reactivex/rxjava4/core/package-summary.html">io.reactivex.rxjava4.core</a></dt>
 <dd>
 <div class="block">The <code>Single</code> class implements the Reactive Pattern for a single value response.</div>
@@ -9242,6 +9247,12 @@ more than one item.</div>
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/Maybe.html" title="class in io.reactivex.rxjava4.core"><code>Maybe</code></a> that completes if the current <code>Observable</code> is empty or emits the single item
 emitted by the current <code>Observable</code>, or signals an <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link"><code>IllegalArgumentException</code></a> if the current
 <code>Observable</code> emits more than one item.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#singleElement()" class="member-name-link">singleElement()</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a <a href="io/reactivex/rxjava4/core/Maybe.html" title="class in io.reactivex.rxjava4.core"><code>Maybe</code></a> that completes if this <code>Streamable</code> is empty, signals one item
+if this <code>Streamable</code> signals exactly one item or signals an <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link"><code>IllegalArgumentException</code></a>
+if this <code>Streamable</code> signals more than one item.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/SingleEmitter.html" class="type-name-link" title="interface in io.reactivex.rxjava4.core">SingleEmitter&lt;T&gt;</a> - Interface in <a href="io/reactivex/rxjava4/core/package-summary.html">io.reactivex.rxjava4.core</a></dt>
 <dd>
@@ -9275,6 +9286,13 @@ if this <code>Flowable</code> emits more than one item, an <a href="https://docs
 emits only a single item, otherwise
 if the current <code>Observable</code> completes without emitting any items or emits more than one item a
 <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/NoSuchElementException.html" title="class in java.util" class="external-link"><code>NoSuchElementException</code></a> or <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link"><code>IllegalArgumentException</code></a> will be signaled respectively.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#singleOrError()" class="member-name-link">singleOrError()</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a <a href="io/reactivex/rxjava4/core/Single.html" title="class in io.reactivex.rxjava4.core"><code>Single</code></a> that emits the single item emitted by this <code>Streamable</code>, if
+this <code>Streamable</code> emits only a single item, signals a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/NoSuchElementException.html" title="class in java.util" class="external-link"><code>NoSuchElementException</code></a>
+if this <code>Streamable</code> completes without emitting any items and signals an
+<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link"><code>IllegalArgumentException</code></a> if this <code>Streamable</code> emits more than one item.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#singleOrErrorStage()" class="member-name-link">singleOrErrorStage()</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
