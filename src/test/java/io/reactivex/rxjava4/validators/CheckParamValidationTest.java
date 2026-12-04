@@ -611,6 +611,10 @@ public class CheckParamValidationTest extends RxJavaTest {
         // can start with zero initial request
         addOverride(new ParamOverride(Streamable.class, 0, ParamMode.NON_NEGATIVE, "test", Long.TYPE));
         addOverride(new ParamOverride(Streamable.class, 0, ParamMode.NON_NEGATIVE, "test", Long.TYPE, Boolean.TYPE));
+        // negative elementAt index is an error
+        addOverride(new ParamOverride(Streamable.class, 0, ParamMode.NON_NEGATIVE, "elementAt", Long.TYPE));
+        addOverride(new ParamOverride(Streamable.class, 0, ParamMode.NON_NEGATIVE, "elementAt", Long.TYPE, Object.class));
+        addOverride(new ParamOverride(Streamable.class, 0, ParamMode.NON_NEGATIVE, "elementAtOrError", Long.TYPE));
 
         // -----------------------------------------------------------------------------------
 
