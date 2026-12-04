@@ -3936,6 +3936,13 @@ item if this <code>Flowable</code> completes without emitting anything.</div>
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/Single.html" title="class in io.reactivex.rxjava4.core"><code>Single</code></a> that emits only the very first item emitted by the current <code>Observable</code>, or a default item
 if the current <code>Observable</code> completes without emitting any items.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#first(T)" class="member-name-link">first(T)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Signals the very first item from the upstream <code>Streamable</code> or
+the provided <code>defaultItem</code> if the upstream is empty, via
+<a href="io/reactivex/rxjava4/core/Streamable.html#elementAt(long,T)"><code>elementAt(0, defaultItem)</code></a>, as the
+success value of a <a href="io/reactivex/rxjava4/core/Single.html" title="class in io.reactivex.rxjava4.core"><code>Single</code></a>.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#firstElement()" class="member-name-link">firstElement()</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/Maybe.html" title="class in io.reactivex.rxjava4.core"><code>Maybe</code></a> that emits only the very first item emitted by this <code>Flowable</code> or
@@ -3946,6 +3953,12 @@ completes if this <code>Flowable</code> is empty.</div>
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/Maybe.html" title="class in io.reactivex.rxjava4.core"><code>Maybe</code></a> that emits only the very first item emitted by the current <code>Observable</code>, or
 completes if the current <code>Observable</code> is empty.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#firstElement()" class="member-name-link">firstElement()</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Signals the very first item from the upstream <code>Streamable</code> via
+<a href="io/reactivex/rxjava4/core/Streamable.html#elementAt(long)"><code>elementAt(0)</code></a> as the success value of a <a href="io/reactivex/rxjava4/core/Maybe.html" title="class in io.reactivex.rxjava4.core"><code>Maybe</code></a>;
+an empty upstream results in an empty <code>Maybe</code>.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#firstOrError()" class="member-name-link">firstOrError()</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/Single.html" title="class in io.reactivex.rxjava4.core"><code>Single</code></a> that emits only the very first item emitted by this <code>Flowable</code> or
@@ -3955,6 +3968,13 @@ signals a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/
 <dd>
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/Single.html" title="class in io.reactivex.rxjava4.core"><code>Single</code></a> that emits only the very first item emitted by the current <code>Observable</code> or
 signals a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/NoSuchElementException.html" title="class in java.util" class="external-link"><code>NoSuchElementException</code></a> if the current <code>Observable</code> is empty.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#firstOrError()" class="member-name-link">firstOrError()</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Signals the very first item from the upstream <code>Streamable</code> or a
+<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/NoSuchElementException.html" title="class in java.util" class="external-link"><code>NoSuchElementException</code></a> if the upstream is empty, via
+<a href="io/reactivex/rxjava4/core/Streamable.html#elementAtOrError(long)"><code>elementAtOrError(0)</code></a>, as the
+success value of a <a href="io/reactivex/rxjava4/core/Single.html" title="class in io.reactivex.rxjava4.core"><code>Single</code></a>.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#firstOrErrorStage()" class="member-name-link">firstOrErrorStage()</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
