@@ -1137,6 +1137,13 @@ completing, and if the upstream fails, the failure is propagated immediately.</d
 <dd>
 <div class="block">Returns an <code>Observable</code> that emits buffers of items it collects from the current <code>Observable</code>.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#buffer(long,java.util.concurrent.TimeUnit,int)" class="member-name-link">buffer(long, TimeUnit, int)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Collects the upstream items into non-overlapping lists, each relayed after the
+<code>timespan</code> elapses or when the list reaches <code>count</code> items, whichever
+happens first; the upstream completion relays the latest list before completing,
+and if the upstream fails, the failure is propagated immediately.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#buffer(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">buffer(long, TimeUnit, Scheduler)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a <code>Flowable</code> that emits buffers of items it collects from the current <code>Flowable</code>.</div>
@@ -1158,6 +1165,13 @@ completing, and if the upstream fails, the failure is propagated immediately.</d
 <dt><a href="io/reactivex/rxjava4/core/Observable.html#buffer(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,int)" class="member-name-link">buffer(long, TimeUnit, Scheduler, int)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Observable.html" title="class in io.reactivex.rxjava4.core">Observable</a></dt>
 <dd>
 <div class="block">Returns an <code>Observable</code> that emits buffers of items it collects from the current <code>Observable</code>.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#buffer(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,int)" class="member-name-link">buffer(long, TimeUnit, Scheduler, int)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Collects the upstream items into non-overlapping lists, each relayed after the
+<code>timespan</code> elapses or when the list reaches <code>count</code> items, whichever
+happens first; the upstream completion relays the latest list before completing,
+and if the upstream fails, the failure is propagated immediately.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#buffer(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,int,io.reactivex.rxjava4.functions.Supplier,boolean)" class="member-name-link">buffer(long, TimeUnit, Scheduler, int, Supplier, boolean)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
