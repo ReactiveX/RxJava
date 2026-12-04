@@ -1842,6 +1842,53 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Returns a {@link Single} that emits the single item emitted by this {@code Streamable} if it
+     * emits only a single item, or a default item if this {@code Streamable} emits no items. If
+     * this {@code Streamable} emits more than one item, an {@link IllegalArgumentException} is
+     * signaled instead.
+     * @param defaultItem the item to signal if the upstream turns out to be empty
+     * @return the new {@code Single} instance
+     * @throws NullPointerException if {@code defaultItem} is {@code null}
+     * @see #singleElement()
+     * @see #singleOrError()
+     */
+    @CheckReturnValue
+    @NonNull
+    default Single<T> single(@NonNull T defaultItem) {
+        Objects.requireNonNull(defaultItem, "defaultItem is null");
+        return RxJavaPlugins.onAssembly(new StreamableSingleSingle<>(this, defaultItem));
+    }
+
+    /**
+     * Returns a {@link Maybe} that completes if this {@code Streamable} is empty, signals one item
+     * if this {@code Streamable} signals exactly one item or signals an {@link IllegalArgumentException}
+     * if this {@code Streamable} signals more than one item.
+     * @return the new {@code Maybe} instance
+     * @see #single(Object)
+     * @see #singleOrError()
+     */
+    @CheckReturnValue
+    @NonNull
+    default Maybe<T> singleElement() {
+        return RxJavaPlugins.onAssembly(new StreamableSingleMaybe<>(this));
+    }
+
+    /**
+     * Returns a {@link Single} that emits the single item emitted by this {@code Streamable}, if
+     * this {@code Streamable} emits only a single item, signals a {@link NoSuchElementException}
+     * if this {@code Streamable} completes without emitting any items and signals an
+     * {@link IllegalArgumentException} if this {@code Streamable} emits more than one item.
+     * @return the new {@code Single} instance
+     * @see #single(Object)
+     * @see #singleElement()
+     */
+    @CheckReturnValue
+    @NonNull
+    default Single<T> singleOrError() {
+        return RxJavaPlugins.onAssembly(new StreamableSingleSingle<>(this, null));
+    }
+
+    /**
      * Skips the first {@code count} items and relays the rest to the downstream.
      * @param count the number of items to skip
      * @return the new {@code Streamable} instance
