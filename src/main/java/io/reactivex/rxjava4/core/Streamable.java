@@ -1177,7 +1177,7 @@ public interface Streamable<@NonNull T> {
     default Streamable<List<T>> buffer(long timespan, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
         Objects.requireNonNull(unit, "unit is null");
         Objects.requireNonNull(scheduler, "scheduler is null");
-        return RxJavaPlugins.onAssembly(new StreamableBufferTimed<>(this, timespan, timespan, unit, scheduler, ArrayListSupplier.asSupplier()));
+        return RxJavaPlugins.onAssembly(new StreamableBufferTimed<>(this, timespan, timespan, unit, scheduler, ArrayListSupplier.asSupplier(), Integer.MAX_VALUE));
     }
 
     /**
@@ -1241,7 +1241,55 @@ public interface Streamable<@NonNull T> {
         Objects.requireNonNull(unit, "unit is null");
         Objects.requireNonNull(scheduler, "scheduler is null");
         Objects.requireNonNull(bufferSupplier, "bufferSupplier is null");
-        return RxJavaPlugins.onAssembly(new StreamableBufferTimed<>(this, timespan, timeskip, unit, scheduler, bufferSupplier));
+        return RxJavaPlugins.onAssembly(new StreamableBufferTimed<>(this, timespan, timeskip, unit, scheduler, bufferSupplier, Integer.MAX_VALUE));
+    }
+
+    /**
+     * Collects the upstream items into non-overlapping lists, each relayed after the
+     * {@code timespan} elapses or when the list reaches {@code count} items, whichever
+     * happens first; the upstream completion relays the latest list before completing,
+     * and if the upstream fails, the failure is propagated immediately.
+     * <p>
+     * This version of {@code buffer} operates by default on the {@code computation} {@link Scheduler}.
+     * @param timespan the period of time each list collects upstream items before it is relayed
+     *                 and replaced with a new list
+     * @param unit the unit of time that applies to the {@code timespan} argument
+     * @param count the maximum size of each list before it is relayed and a new one is started
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} is {@code null}
+     * @throws IllegalArgumentException if {@code count} is zero or negative
+     */
+    @CheckReturnValue
+    @NonNull
+    @SchedulerSupport(SchedulerSupport.COMPUTATION)
+    default Streamable<List<T>> buffer(long timespan, @NonNull TimeUnit unit, int count) {
+        return buffer(timespan, unit, Schedulers.computation(), count);
+    }
+
+    /**
+     * Collects the upstream items into non-overlapping lists, each relayed after the
+     * {@code timespan} elapses or when the list reaches {@code count} items, whichever
+     * happens first; the upstream completion relays the latest list before completing,
+     * and if the upstream fails, the failure is propagated immediately.
+     * @param timespan the period of time each list collects upstream items before it is relayed
+     *                 and replaced with a new list
+     * @param unit the unit of time that applies to the {@code timespan} argument
+     * @param scheduler the {@code Scheduler} to use when relaying and replacing the lists
+     * @param count the maximum size of each list before it is relayed and a new one is started
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
+     * @throws IllegalArgumentException if {@code count} is zero or negative
+     */
+    @CheckReturnValue
+    @NonNull
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    default Streamable<List<T>> buffer(long timespan, @NonNull TimeUnit unit, @NonNull Scheduler scheduler, int count) {
+        Objects.requireNonNull(unit, "unit is null");
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        if (count <= 0) {
+            throw new IllegalArgumentException("count > 0 required but it was " + count);
+        }
+        return RxJavaPlugins.onAssembly(new StreamableBufferTimed<>(this, timespan, timespan, unit, scheduler, ArrayListSupplier.asSupplier(), count));
     }
 
     /**
