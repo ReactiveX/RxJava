@@ -2057,6 +2057,26 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Retries the upstream until the provided stop function returns {@code true} when
+     * the upstream fails.
+     * <p>
+     * Each failure of the upstream invokes {@code stop}; returning {@code true} terminates
+     * the resulting sequence with that failure, returning {@code false} triggers another run
+     * of the upstream. A successful run completes the resulting sequence with that success.
+     * @param stop the function called when the upstream fails
+     *             and should return {@code true} to stop retrying
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code stop} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> retryUntil(BooleanSupplier stop) {
+        Objects.requireNonNull(stop, "stop is null");
+        return RxJavaPlugins.onAssembly(new StreamableRetry<>(this,
+                (v, e) -> stop.getAsBoolean() ? CompletableFuture.failedStage(e) : Streamer.NEXT_TRUE));
+    }
+
+    /**
      * Retries the upstream when the given predicate signals {@code true} via the
      * {@link CompletionStage} for the failure count and {@link Throwable} of the last
      * streaming of the upstream.
