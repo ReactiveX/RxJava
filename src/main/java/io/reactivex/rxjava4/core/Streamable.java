@@ -1412,6 +1412,62 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Concatenates the current sequence with the given {@code Streamable}: all items of the current
+     * {@code Streamable} are emitted, then the items of the other {@code Streamable}.
+     * @param other the {@code Streamable} to append after the current sequence completes
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code other} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> concatWith(@NonNull Streamable<? extends T> other) {
+        Objects.requireNonNull(other, "other is null");
+        return concat(Streamable.just(this, other));
+    }
+
+    /**
+     * Concatenates the current sequence with the given {@link SingleSource}: all items of the current
+     * {@code Streamable} are emitted, then the single value.
+     * @param other the {@code SingleSource} to append after the current sequence completes
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code other} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> concatWith(@NonNull SingleSource<? extends T> other) {
+        Objects.requireNonNull(other, "other is null");
+        return concat(Streamable.just(this, fromSingle(other)));
+    }
+
+    /**
+     * Concatenates the current sequence with the given {@link MaybeSource}: all items of the current
+     * {@code Streamable} are emitted, then the optional value if present.
+     * @param other the {@code MaybeSource} to append after the current sequence completes
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code other} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> concatWith(@NonNull MaybeSource<? extends T> other) {
+        Objects.requireNonNull(other, "other is null");
+        return concat(Streamable.just(this, fromMaybe(other)));
+    }
+
+    /**
+     * Concatenates the current sequence with the given {@link CompletableSource}: all items of the current
+     * {@code Streamable} are emitted, then the completion of the other source.
+     * @param other the {@code CompletableSource} to append after the current sequence completes
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code other} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> concatWith(@NonNull CompletableSource other) {
+        Objects.requireNonNull(other, "other is null");
+        return concat(Streamable.just(this, fromCompletable(other)));
+    }
+
+    /**
      * Counts all upstream items and emits the count as a {@code Single}.
      * @return the new {@code Single} instance
      */
