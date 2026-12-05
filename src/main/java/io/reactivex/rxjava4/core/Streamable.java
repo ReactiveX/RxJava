@@ -21,6 +21,7 @@ import io.reactivex.rxjava4.annotations.*;
 import io.reactivex.rxjava4.core.config.*;
 import io.reactivex.rxjava4.disposables.*;
 import io.reactivex.rxjava4.functions.*;
+import io.reactivex.rxjava4.internal.functions.Functions;
 import io.reactivex.rxjava4.internal.operators.streamable.*;
 import io.reactivex.rxjava4.internal.util.ArrayListSupplier;
 import io.reactivex.rxjava4.internal.util.ExceptionHelper;
@@ -1376,6 +1377,23 @@ public interface Streamable<@NonNull T> {
             throw new IllegalArgumentException("count > 0 required but it was " + count);
         }
         return RxJavaPlugins.onAssembly(new StreamableBufferTimed<>(this, timespan, timespan, unit, scheduler, bufferSupplier, count, restartTimerOnMaxSize));
+    }
+
+    /**
+     * Returns a {@code Streamable} that emits the upstream items while
+     * they can be cast via {@link Class#cast(Object)} until the upstream terminates,
+     * or until the upstream signals an item which can't be cast,
+     * resulting in a {@link ClassCastException} to be signaled to the downstream.
+     * @param <U> the output value type cast to
+     * @param clazz the target class to use to try and cast the upstream items into
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code clazz} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull U> Streamable<U> cast(@NonNull Class<U> clazz) {
+        Objects.requireNonNull(clazz, "clazz is null");
+        return map(Functions.castFunction(clazz));
     }
 
     /**
