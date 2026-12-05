@@ -294,4 +294,70 @@ public class StreamableRetryTest extends StreamableBaseTest {
             .assertResult(4);
         });
     }
+
+    @Test
+    public void retryUntilNormal() throws Throwable {
+        AtomicInteger counter = new AtomicInteger();
+        Streamable.defer(() -> {
+            if (counter.incrementAndGet() < 3) {
+                return Streamable.error(new TestException());
+            }
+            return Streamable.just(counter.get());
+        })
+        .retryUntil(() -> false)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(3);
+    }
+
+    @Test
+    public void retryUntilStopsRetrying() throws Throwable {
+        AtomicInteger counter = new AtomicInteger();
+        Streamable.defer(() -> {
+            counter.incrementAndGet();
+            return Streamable.error(new TestException());
+        })
+        .retryUntil(() -> counter.get() >= 3)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertFailure(TestException.class);
+        assertEquals(3, counter.get());
+    }
+
+    @Test
+    public void retryUntilStopsImmediately() throws Throwable {
+        AtomicInteger counter = new AtomicInteger();
+        Streamable.defer(() -> {
+            counter.incrementAndGet();
+            return Streamable.error(new TestException());
+        })
+        .retryUntil(() -> true)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertFailure(TestException.class);
+        assertEquals(1, counter.get());
+    }
+
+    @Test
+    public void retryUntilSuccessDoesntCallStop() throws Throwable {
+        Streamable.range(1, 5)
+        .retryUntil(() -> true)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(1, 2, 3, 4, 5);
+    }
+
+    @Test
+    public void retryUntilStopCrashes() throws Throwable {
+        Streamable.error(new TestException())
+        .retryUntil(() -> { throw new IOException(); })
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertFailure(IOException.class);
+    }
+
+    @Test
+    public void retryUntilNullSupplier() {
+        assertThrows(NullPointerException.class, () -> Streamable.just(1).retryUntil(null));
+    }
 }
