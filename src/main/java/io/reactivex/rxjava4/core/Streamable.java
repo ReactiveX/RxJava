@@ -2457,6 +2457,100 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Prepends the completion of the given {@link CompletableSource} to the current sequence:
+     * the other source runs first, then the items of the current {@code Streamable}.
+     * @param other the {@code CompletableSource} to prepend before the current sequence
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code other} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> startWith(@NonNull CompletableSource other) {
+        Objects.requireNonNull(other, "other is null");
+        return concat(Streamable.just(fromCompletable(other), this));
+    }
+
+    /**
+     * Prepends the value of the given {@link MaybeSource} to the current sequence: the optional
+     * value, if present, is emitted first, then the items of the current {@code Streamable}.
+     * @param other the {@code MaybeSource} to prepend before the current sequence
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code other} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> startWith(@NonNull MaybeSource<T> other) {
+        Objects.requireNonNull(other, "other is null");
+        return concat(Streamable.just(fromMaybe(other), this));
+    }
+
+    /**
+     * Prepends the value of the given {@link SingleSource} to the current sequence: the single
+     * value is emitted first, then the items of the current {@code Streamable}.
+     * @param other the {@code SingleSource} to prepend before the current sequence
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code other} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> startWith(@NonNull SingleSource<T> other) {
+        Objects.requireNonNull(other, "other is null");
+        return concat(Streamable.just(fromSingle(other), this));
+    }
+
+    /**
+     * Prepends the items of the given {@code Streamable} to the current sequence.
+     * @param other the {@code Streamable} to prepend before the current sequence
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code other} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> startWith(@NonNull Streamable<? extends T> other) {
+        Objects.requireNonNull(other, "other is null");
+        return concat(Streamable.just(other, this));
+    }
+
+    /**
+     * Prepends the given array of items to the current sequence.
+     * @param items the items to prepend before the current sequence
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code items} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> startWithArray(@NonNull T... items) {
+        Objects.requireNonNull(items, "items is null");
+        return startWith(fromArray(items));
+    }
+
+    /**
+     * Prepends the given item to the current sequence.
+     * @param item the item to prepend before the current sequence
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code item} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> startWithItem(@NonNull T item) {
+        Objects.requireNonNull(item, "item is null");
+        return startWith(Streamable.just(item));
+    }
+
+    /**
+     * Prepends the given iterable of items to the current sequence.
+     * @param items the items to prepend before the current sequence
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code items} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> startWithIterable(@NonNull Iterable<? extends T> items) {
+        Objects.requireNonNull(items, "items is null");
+        return startWith(fromIterable(items));
+    }
+
+    /**
      * Takes at most the given number of items from the upstream and relays it to the downstream,
      * then cancels the rest of the sequence.
      * <p>
