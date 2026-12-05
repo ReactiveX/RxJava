@@ -1451,9 +1451,27 @@ public interface Streamable<@NonNull T> {
     @CheckReturnValue
     @NonNull
     default Streamable<T> delay(long time, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
+        return delay(time, unit, scheduler, false);
+    }
+
+    /**
+     * Delays the delivery of each upstream item by the given time amount
+     * and optionally the error signal as well.
+     * @param time the delay time
+     * @param unit the time unit
+     * @param scheduler the scheduler where the timed wait is happening
+     * @param delayError if {@code true}, the error signal is delayed by the same time
+     *                   amount, otherwise it is relayed immediately
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> delay(long time, @NonNull TimeUnit unit, @NonNull Scheduler scheduler, boolean delayError) {
         Objects.requireNonNull(unit, "unit is null");
         Objects.requireNonNull(scheduler, "scheduler is null");
-        return RxJavaPlugins.onAssembly(new StreamableDelay<>(this, time, unit, scheduler));
+        return RxJavaPlugins.onAssembly(new StreamableDelay<>(this, time, unit, scheduler, delayError));
     }
 
     /**
