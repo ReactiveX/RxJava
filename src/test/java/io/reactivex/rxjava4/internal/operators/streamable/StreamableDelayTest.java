@@ -19,7 +19,10 @@ import org.junit.jupiter.api.Test;
 
 import io.reactivex.rxjava4.core.Streamable;
 import io.reactivex.rxjava4.exceptions.TestException;
+import io.reactivex.rxjava4.functions.Function;
 import io.reactivex.rxjava4.schedulers.Schedulers;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class StreamableDelayTest extends StreamableBaseTest {
 
@@ -76,5 +79,67 @@ public class StreamableDelayTest extends StreamableBaseTest {
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(TestException.class);
+    }
+
+    @Test
+    public void itemDelayNormal() throws Throwable {
+        Streamable.just(1)
+        .delay(v -> Streamable.timer(1, TimeUnit.MILLISECONDS, Schedulers.single()))
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(1);
+    }
+
+    @Test
+    public void itemDelayEmptyIndicatorSignalsItem() throws Throwable {
+        Streamable.range(1, 5)
+        .delay(v -> Streamable.empty())
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertValueSet(1, 2, 3, 4, 5)
+        .assertNoErrors()
+        .assertComplete();
+    }
+
+    @Test
+    public void itemDelayUpstreamErrorPropagatesImmediately() throws Throwable {
+        Streamable.error(new TestException())
+        .delay(v -> Streamable.just(1))
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertFailure(TestException.class);
+    }
+
+    @Test
+    public void itemDelayIndicatorErrorPropagates() throws Throwable {
+        Streamable.just(1)
+        .delay(v -> Streamable.error(new TestException()))
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertFailure(TestException.class);
+    }
+
+    @Test
+    public void itemDelayIndicatorCrashPropagates() throws Throwable {
+        Streamable.just(1)
+        .delay(v -> { throw new TestException(); })
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertFailure(TestException.class);
+    }
+
+    @Test
+    public void itemDelayNullIndicatorStreamable() throws Throwable {
+        Function<Integer, Streamable<Integer>> nullIndicator = v -> null;
+        Streamable.just(1)
+        .delay(nullIndicator)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertFailure(NullPointerException.class);
+    }
+
+    @Test
+    public void itemDelayNullFunction() {
+        assertThrows(NullPointerException.class, () -> Streamable.just(1).delay(null));
     }
 }
