@@ -1892,6 +1892,21 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Completes the sequence normally when the upstream fails with an exception the given predicate
+     * accepts instead of signaling the error via the failed stage.
+     * @param predicate the predicate that receives the upstream {@link Throwable} and should return
+     *                  {@code true} if the sequence should complete normally instead
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code predicate} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> onErrorComplete(@NonNull Predicate<? super Throwable> predicate) {
+        Objects.requireNonNull(predicate, "predicate is null");
+        return onErrorResumeNext(e -> predicate.test(e) ? empty() : error(e));
+    }
+
+    /**
      * When the upstream fails, the sequence is resumed by the {@code Streamable} that is returned for the
      * failure {@link Throwable}.
      * @param fallbackMapper the function that receives the upstream error and should return a
