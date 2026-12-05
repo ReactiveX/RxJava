@@ -18,6 +18,8 @@ import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import io.reactivex.rxjava4.core.Streamable;
 import io.reactivex.rxjava4.exceptions.TestException;
 
@@ -67,5 +69,64 @@ public class StreamableOnErrorCompleteTest extends StreamableBaseTest {
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertResult(1);
+    }
+
+    @Test
+    public void predicateAccepted() {
+        Streamable.error(new TestException())
+        .onErrorComplete(e -> e instanceof TestException)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult();
+    }
+
+    @Test
+    public void predicateRejected() {
+        Streamable.error(new TestException())
+        .onErrorComplete(e -> false)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertFailure(TestException.class);
+    }
+
+    @Test
+    public void predicateSelectsByType() {
+        Streamable.error(new TestException())
+        .onErrorComplete(e -> !(e instanceof TestException))
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertFailure(TestException.class);
+    }
+
+    @Test
+    public void predicateAcceptedKeepsItems() {
+        Streamable.concat(List.of(Streamable.just(1, 2), Streamable.error(new TestException())))
+        .onErrorComplete(e -> e instanceof TestException)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(1, 2);
+    }
+
+    @Test
+    public void predicateRejectedKeepsItems() {
+        Streamable.concat(List.of(Streamable.just(1, 2), Streamable.error(new TestException())))
+        .onErrorComplete(e -> false)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertFailure(TestException.class, 1, 2);
+    }
+
+    @Test
+    public void predicateNormalUntouched() {
+        Streamable.range(1, 5)
+        .onErrorComplete(e -> true)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(1, 2, 3, 4, 5);
+    }
+
+    @Test
+    public void nullPredicate() {
+        assertThrows(NullPointerException.class, () -> Streamable.just(1).onErrorComplete(null));
     }
 }
