@@ -35,6 +35,25 @@ public class StreamableIntervalRangeTest extends StreamableBaseTest {
     }
 
     @Test
+    public void basicDefaultScheduler() {
+        Streamable.intervalRange(1, 5, 20, 20, TimeUnit.MILLISECONDS)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(1L, 2L, 3L, 4L, 5L);
+    }
+
+    @Test
+    public void defaultSchedulerMultipleSubscriptions() {
+        var source = Streamable.intervalRange(1, 5, 20, 20, TimeUnit.MILLISECONDS);
+        source.test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(1L, 2L, 3L, 4L, 5L);
+        source.test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(1L, 2L, 3L, 4L, 5L);
+    }
+
+    @Test
     public void basicVirtual() throws Throwable {
         withVirtual(exec -> {
             Streamable.intervalRange(1, 5, 20, 20, TimeUnit.MILLISECONDS, exec)
@@ -331,6 +350,32 @@ public class StreamableIntervalRangeTest extends StreamableBaseTest {
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertResult(1L, 2L, 3L);
+    }
+
+    @Test
+    public void underflowLongDefaultScheduler() throws Throwable {
+        assertThrows(IllegalArgumentException.class, () -> {
+            Streamable.intervalRange(1, -1, 20, 20, TimeUnit.MILLISECONDS);
+        });
+    }
+
+    @Test
+    public void underOverflowLongDefaultScheduler() throws Throwable {
+        assertThrows(IllegalArgumentException.class, () -> {
+            Streamable.intervalRange(2, Long.MAX_VALUE, 20, 20, TimeUnit.MILLISECONDS);
+        });
+    }
+
+    @Test
+    public void underNoOverflowLongDefaultScheduler() {
+        Streamable.intervalRange(-2, Long.MAX_VALUE, 20, 20, TimeUnit.MILLISECONDS);
+    }
+
+    @Test
+    public void nullUnitDefaultScheduler() {
+        assertThrows(NullPointerException.class, () -> {
+            Streamable.intervalRange(1, 5, 20, 20, null);
+        });
     }
 
     @Test
