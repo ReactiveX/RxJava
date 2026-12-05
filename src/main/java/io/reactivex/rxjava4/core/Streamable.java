@@ -1878,6 +1878,21 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Ends the flow with the given last item when the current sequence fails
+     * instead of signaling the error via the failed stage.
+     * @param item the value that is emitted along with a regular completion in case the current
+     *             {@code Streamable} signals an exception
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code item} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> onErrorReturnItem(@NonNull T item) {
+        Objects.requireNonNull(item, "item is null");
+        return onErrorResumeNext(e -> just(item));
+    }
+
+    /**
      * Reduces the upstream items into a single value by starting with the first upstream item
      * and applying the reducer callback to the previously accumulated value and each subsequent
      * upstream item, then signals the final accumulated value as a {@link Maybe}; an empty
