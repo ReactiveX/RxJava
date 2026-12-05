@@ -1950,6 +1950,31 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Retries at most the given {@code count} times the upstream if it fails
+     * with any error and the given predicate returns {@code true} for the
+     * failure {@link Throwable} of the last streaming of the upstream.
+     * <p>
+     * So a {@code retry(1, predicate)} will try to consume the upstream twice
+     * at most, with each retry subject to the predicate.
+     * @param count the number of retries if the upstream fails
+     * @param predicate the predicate called with the failure {@link Throwable}
+     *                  and should return {@code true} to trigger a retry
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code predicate} is {@code null}
+     * @throws IllegalArgumentException if {@code count} is negative
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> retry(long count, Predicate<? super Throwable> predicate) {
+        if (count < 0) {
+            throw new IllegalArgumentException("count >= 0 required but it was " + count);
+        }
+        Objects.requireNonNull(predicate, "predicate is null");
+        return RxJavaPlugins.onAssembly(new StreamableRetry<>(this,
+                (v, e) -> v < count && predicate.test(e) ? Streamer.NEXT_TRUE : CompletableFuture.failedStage(e)));
+    }
+
+    /**
      * Retries the upstream if the given predicate returns {@code true} for the
      * failure {@link Throwable} of the last streaming of the upstream.
      * @param predicate the p

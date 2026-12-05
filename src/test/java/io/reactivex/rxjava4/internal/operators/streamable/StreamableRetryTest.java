@@ -13,6 +13,9 @@
 
 package io.reactivex.rxjava4.internal.operators.streamable;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import java.io.IOException;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -21,6 +24,7 @@ import org.junit.jupiter.api.Test;
 
 import io.reactivex.rxjava4.core.Streamable;
 import io.reactivex.rxjava4.exceptions.TestException;
+import io.reactivex.rxjava4.functions.Predicate;
 
 public class StreamableRetryTest extends StreamableBaseTest {
 
@@ -172,6 +176,82 @@ public class StreamableRetryTest extends StreamableBaseTest {
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertResult(1, 2, 3, 4, 5);
+    }
+
+    @Test
+    public void retryTimesPredicateTrueOnce() {
+        AtomicInteger counter = new AtomicInteger();
+        Streamable.defer(() -> {
+            if (counter.getAndIncrement() == 0) {
+                return Streamable.error(new TestException());
+            }
+            return Streamable.range(1, 5);
+        })
+        .retry(1, _ -> true)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(1, 2, 3, 4, 5);
+    }
+
+    @Test
+    public void retryTimesPredicateRetriesExhausted() {
+        AtomicInteger counter = new AtomicInteger();
+        Streamable.defer(() -> {
+            counter.getAndIncrement();
+            return Streamable.error(new TestException());
+        })
+        .retry(2, _ -> true)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertFailure(TestException.class);
+        assertEquals(3, counter.get());
+    }
+
+    @Test
+    public void retryTimesPredicateFalseImmediately() {
+        AtomicInteger counter = new AtomicInteger();
+        Streamable.defer(() -> {
+            counter.getAndIncrement();
+            return Streamable.error(new TestException());
+        })
+        .retry(5, _ -> false)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertFailure(TestException.class);
+        assertEquals(1, counter.get());
+    }
+
+    @Test
+    public void retryTimesZeroPredicate() {
+        AtomicInteger counter = new AtomicInteger();
+        Streamable.defer(() -> {
+            counter.getAndIncrement();
+            return Streamable.error(new TestException());
+        })
+        .retry(0, _ -> true)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertFailure(TestException.class);
+        assertEquals(1, counter.get());
+    }
+
+    @Test
+    public void retryTimesPredicateNormal() throws Throwable {
+        Streamable.range(1, 5)
+        .retry(2, _ -> true)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(1, 2, 3, 4, 5);
+    }
+
+    @Test
+    public void retryNegativeTimesPredicate() {
+        assertThrows(IllegalArgumentException.class, () -> Streamable.just(1).retry(-1, _ -> true));
+    }
+
+    @Test
+    public void retryTimesNullPredicate() {
+        assertThrows(NullPointerException.class, () -> Streamable.just(1).retry(1, (Predicate<Throwable>)null));
     }
 
     @Test
