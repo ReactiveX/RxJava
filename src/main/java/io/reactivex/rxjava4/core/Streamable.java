@@ -1881,6 +1881,20 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Filters the items emitted by the current {@code Streamable}, only emitting those of the specified type.
+     * @param <U> the output type
+     * @param clazz the class type to filter the items emitted by the current {@code Streamable}
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code clazz} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull U> Streamable<U> ofType(@NonNull Class<U> clazz) {
+        Objects.requireNonNull(clazz, "clazz is null");
+        return filter(Functions.isInstanceOf(clazz)).cast(clazz);
+    }
+
+    /**
      * Completes the sequence normally when the upstream fails instead of signaling the error
      * via the failed stage.
      * @return the new {@code Streamable} instance
