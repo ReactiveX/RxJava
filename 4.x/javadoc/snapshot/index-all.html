@@ -1392,6 +1392,13 @@ they can be cast via <a href="https://docs.oracle.com/en/java/javase/26/docs/api
 or until the upstream signals an item which can't be cast,
 resulting in a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/ClassCastException.html" title="class in java.lang" class="external-link"><code>ClassCastException</code></a> to be signaled to the downstream.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#cast(java.lang.Class)" class="member-name-link">cast(Class)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a <code>Streamable</code> that emits the upstream items while
+they can be cast via <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Class.html#cast(java.lang.Object)" class="external-link"><code>Class.cast(Object)</code></a> until the upstream terminates,
+or until the upstream signals an item which can't be cast,
+resulting in a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/ClassCastException.html" title="class in java.lang" class="external-link"><code>ClassCastException</code></a> to be signaled to the downstream.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/annotations/CheckReturnValue.html" class="type-name-link" title="annotation interface in io.reactivex.rxjava4.annotations">CheckReturnValue</a> - Annotation Interface in <a href="io/reactivex/rxjava4/annotations/package-summary.html">io.reactivex.rxjava4.annotations</a></dt>
 <dd>
 <div class="block">Marks methods whose return values should be checked.</div>
