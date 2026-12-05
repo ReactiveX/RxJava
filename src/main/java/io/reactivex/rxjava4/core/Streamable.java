@@ -471,6 +471,30 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Constructs a {@code Streamable} that after the initial delay, starts emitting an ever increasing
+     * numbers from {@code start} up to {@code start + count} exclusive with the given period.
+     * <p>
+     * The emissions happen on the {@link Schedulers#computation() computation} scheduler.
+     * <p>
+     * If there are processing delays, this source may emit multiple queued up items in a quick succession.
+     * @param start the first long value to emit
+     * @param count the number of items to emit, use {@link Long#MAX_VALUE} for an unlimited range
+     * @param initialDelay the time to delay before the {@code start} item is emitted
+     * @param period the period of how often emit the next item
+     * @param unit the time unit for both {@code initialDelay} and {@code period}
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} is {@code null}
+     * @throws IllegalArgumentException if {@code count} is negative
+     */
+    @SchedulerSupport(SchedulerSupport.COMPUTATION)
+    @CheckReturnValue
+    @NonNull
+    static Streamable<Long> intervalRange(long start, long count,
+            long initialDelay, long period, TimeUnit unit) {
+        return intervalRange(start, count, initialDelay, period, unit, Schedulers.computation());
+    }
+
+    /**
      * Returns a single-element {@code Streamable} that produces the constant item and completes.
      * @param <T> the element type
      * @param item the constant item to produce
