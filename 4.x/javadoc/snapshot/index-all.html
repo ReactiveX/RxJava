@@ -7240,6 +7240,11 @@ via the failed stage.</div>
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/Maybe.html" title="class in io.reactivex.rxjava4.core"><code>Maybe</code></a> instance that if this <code>Single</code> emits an error and the predicate returns
 <code>true</code>, it will emit an <code>onComplete</code> and swallow the throwable.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#onErrorComplete(io.reactivex.rxjava4.functions.Predicate)" class="member-name-link">onErrorComplete(Predicate)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Completes the sequence normally when the upstream fails with an exception the given predicate
+accepts instead of signaling the error via the failed stage.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/exceptions/OnErrorNotImplementedException.html" class="type-name-link" title="class in io.reactivex.rxjava4.exceptions">OnErrorNotImplementedException</a> - Exception Class in <a href="io/reactivex/rxjava4/exceptions/package-summary.html">io.reactivex.rxjava4.exceptions</a></dt>
 <dd>
 <div class="block">Represents an exception used to signal to the <code>RxJavaPlugins.onError()</code> that a
@@ -9771,6 +9776,11 @@ then the current <code>Observable</code> if the other completed normally.</div>
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core"><code>Flowable</code></a> which first runs the other <a href="io/reactivex/rxjava4/core/CompletableSource.html" title="interface in io.reactivex.rxjava4.core"><code>CompletableSource</code></a>
 then the current <code>Single</code> if the other completed normally.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#startWith(io.reactivex.rxjava4.core.CompletableSource)" class="member-name-link">startWith(CompletableSource)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Prepends the completion of the given <a href="io/reactivex/rxjava4/core/CompletableSource.html" title="interface in io.reactivex.rxjava4.core"><code>CompletableSource</code></a> to the current sequence:
+the other source runs first, then the items of the current <code>Streamable</code>.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Completable.html#startWith(io.reactivex.rxjava4.core.MaybeSource)" class="member-name-link">startWith(MaybeSource)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Completable.html" title="class in io.reactivex.rxjava4.core">Completable</a></dt>
 <dd>
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core"><code>Flowable</code></a> which first runs the other <a href="io/reactivex/rxjava4/core/MaybeSource.html" title="interface in io.reactivex.rxjava4.core"><code>MaybeSource</code></a>
@@ -9795,6 +9805,11 @@ then the current <code>Observable</code> if the other succeeded or completed nor
 <dd>
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core"><code>Flowable</code></a> which first runs the other <a href="io/reactivex/rxjava4/core/MaybeSource.html" title="interface in io.reactivex.rxjava4.core"><code>MaybeSource</code></a>
 then the current <code>Single</code> if the other succeeded or completed normally.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#startWith(io.reactivex.rxjava4.core.MaybeSource)" class="member-name-link">startWith(MaybeSource)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Prepends the value of the given <a href="io/reactivex/rxjava4/core/MaybeSource.html" title="interface in io.reactivex.rxjava4.core"><code>MaybeSource</code></a> to the current sequence: the optional
+value, if present, is emitted first, then the items of the current <code>Streamable</code>.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Observable.html#startWith(io.reactivex.rxjava4.core.ObservableSource)" class="member-name-link">startWith(ObservableSource)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Observable.html" title="class in io.reactivex.rxjava4.core">Observable</a></dt>
 <dd>
@@ -9841,6 +9856,15 @@ then the current <code>Observable</code> if the other succeeded normally.</div>
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core"><code>Flowable</code></a> which first runs the other <a href="io/reactivex/rxjava4/core/SingleSource.html" title="interface in io.reactivex.rxjava4.core"><code>SingleSource</code></a>
 then the current <code>Single</code> if the other succeeded normally.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#startWith(io.reactivex.rxjava4.core.SingleSource)" class="member-name-link">startWith(SingleSource)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Prepends the value of the given <a href="io/reactivex/rxjava4/core/SingleSource.html" title="interface in io.reactivex.rxjava4.core"><code>SingleSource</code></a> to the current sequence: the single
+value is emitted first, then the items of the current <code>Streamable</code>.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#startWith(io.reactivex.rxjava4.core.Streamable)" class="member-name-link">startWith(Streamable)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Prepends the items of the given <code>Streamable</code> to the current sequence.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#startWith(java.util.concurrent.Flow.Publisher)" class="member-name-link">startWith(Flow.Publisher)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a <code>Flowable</code> that emits the items in a specified <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/Flow.Publisher.html" title="interface in java.util.concurrent" class="external-link"><code>Flow.Publisher</code></a> before it begins to emit
@@ -9871,6 +9895,10 @@ of the other <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.ba
 <div class="block">Returns an <code>Observable</code> that emits the specified items before it begins to emit items emitted by the current
 <code>Observable</code>.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#startWithArray(T...)" class="member-name-link">startWithArray(T...)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Prepends the given array of items to the current sequence.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#startWithItem(T)" class="member-name-link">startWithItem(T)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a <code>Flowable</code> that emits a specified item before it begins to emit items emitted by the current
@@ -9881,6 +9909,10 @@ of the other <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.ba
 <div class="block">Returns an <code>Observable</code> that emits a specified item before it begins to emit items emitted by the current
 <code>Observable</code>.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#startWithItem(T)" class="member-name-link">startWithItem(T)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Prepends the given item to the current sequence.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#startWithIterable(java.lang.Iterable)" class="member-name-link">startWithIterable(Iterable)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a <code>Flowable</code> that emits the items in a specified <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Iterable.html" title="interface in java.lang" class="external-link"><code>Iterable</code></a> before it begins to emit items
@@ -9890,6 +9922,10 @@ emitted by the current <code>Flowable</code>.</div>
 <dd>
 <div class="block">Returns an <code>Observable</code> that emits the items in a specified <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Iterable.html" title="interface in java.lang" class="external-link"><code>Iterable</code></a> before it begins to emit items
 emitted by the current <code>Observable</code>.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#startWithIterable(java.lang.Iterable)" class="member-name-link">startWithIterable(Iterable)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Prepends the given iterable of items to the current sequence.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/parallel/ParallelFailureHandling.html#STOP" class="member-name-link">STOP</a> - Enum constant in enum class io.reactivex.rxjava4.parallel.<a href="io/reactivex/rxjava4/parallel/ParallelFailureHandling.html" title="enum class in io.reactivex.rxjava4.parallel">ParallelFailureHandling</a></dt>
 <dd>
