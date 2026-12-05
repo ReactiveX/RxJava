@@ -8496,6 +8496,12 @@ if it fails with an <code>onError</code>.</div>
 <dd>
 <div class="block">Retries at most times or until the predicate returns <code>false</code>, whichever happens first.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#retry(long,io.reactivex.rxjava4.functions.Predicate)" class="member-name-link">retry(long, Predicate)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Retries at most the given <code>count</code> times the upstream if it fails
+with any error and the given predicate returns <code>true</code> for the
+failure <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Throwable.html" title="class in java.lang" class="external-link"><code>Throwable</code></a> of the last streaming of the upstream.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Completable.html#retry(io.reactivex.rxjava4.functions.BiPredicate)" class="member-name-link">retry(BiPredicate)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Completable.html" title="class in io.reactivex.rxjava4.core">Completable</a></dt>
 <dd>
 <div class="block">Returns a <code>Completable</code> that retries this <code>Completable</code> in case of an error as long as the <code>predicate</code>
