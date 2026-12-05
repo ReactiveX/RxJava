@@ -603,6 +603,7 @@ public class CheckParamValidationTest extends RxJavaTest {
         addOverride(new ParamOverride(Streamable.class, 0, ParamMode.ANY, "timeout", Long.TYPE, TimeUnit.class, Scheduler.class, Streamable.class));
         addOverride(new ParamOverride(Streamable.class, 0, ParamMode.ANY, "delay", Long.TYPE, TimeUnit.class));
         addOverride(new ParamOverride(Streamable.class, 0, ParamMode.ANY, "delay", Long.TYPE, TimeUnit.class, Scheduler.class));
+        addOverride(new ParamOverride(Streamable.class, 0, ParamMode.ANY, "delay", Long.TYPE, TimeUnit.class, Scheduler.class, Boolean.TYPE));
         // negative buffer time is considered as zero buffer time
         addOverride(new ParamOverride(Streamable.class, 0, ParamMode.ANY, "buffer", Long.TYPE, TimeUnit.class));
         addOverride(new ParamOverride(Streamable.class, 0, ParamMode.ANY, "buffer", Long.TYPE, TimeUnit.class, Scheduler.class));

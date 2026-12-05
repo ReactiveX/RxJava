@@ -21,6 +21,8 @@ import io.reactivex.rxjava4.core.Streamable;
 import io.reactivex.rxjava4.exceptions.TestException;
 import io.reactivex.rxjava4.schedulers.Schedulers;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 public class StreamableDelayTest extends StreamableBaseTest {
 
     @Test
@@ -76,5 +78,62 @@ public class StreamableDelayTest extends StreamableBaseTest {
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(TestException.class);
+    }
+
+    @Test
+    public void delayErrorFalseDeliversItemsThenError() throws Throwable {
+        Streamable.concat(Streamable.just(Streamable.just(1), Streamable.error(new TestException())))
+        .delay(10, TimeUnit.MILLISECONDS, Schedulers.single(), false)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertFailure(TestException.class, 1);
+    }
+
+    @Test
+    public void delayErrorTrueDeliversItemsThenError() throws Throwable {
+        Streamable.concat(Streamable.just(Streamable.just(1), Streamable.error(new TestException())))
+        .delay(10, TimeUnit.MILLISECONDS, Schedulers.single(), true)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertFailure(TestException.class, 1);
+    }
+
+    @Test
+    public void delayErrorFalseErrorNotDelayedWinsOverTimeout() throws Throwable {
+        Streamable.error(new TestException())
+        .delay(10, TimeUnit.SECONDS, Schedulers.single(), false)
+        .timeout(100, TimeUnit.MILLISECONDS, Schedulers.single(), Streamable.just(99))
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertFailure(TestException.class);
+    }
+
+    @Test
+    public void delayErrorTrueDelayedErrorLosesToTimeout() throws Throwable {
+        Streamable.error(new TestException())
+        .delay(10, TimeUnit.SECONDS, Schedulers.single(), true)
+        .timeout(100, TimeUnit.MILLISECONDS, Schedulers.single(), Streamable.just(99))
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(99);
+    }
+
+    @Test
+    public void delayErrorTrueNormal() throws Throwable {
+        Streamable.range(1, 5)
+        .delay(1, TimeUnit.MILLISECONDS, Schedulers.single(), true)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(1, 2, 3, 4, 5);
+    }
+
+    @Test
+    public void delayErrorNullUnit() {
+        assertThrows(NullPointerException.class, () -> Streamable.just(1).delay(1, null, Schedulers.single(), false));
+    }
+
+    @Test
+    public void delayErrorNullScheduler() {
+        assertThrows(NullPointerException.class, () -> Streamable.just(1).delay(1, TimeUnit.MILLISECONDS, null, false));
     }
 }
