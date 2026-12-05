@@ -7206,6 +7206,11 @@ and swallow the throwable.</div>
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/Maybe.html" title="class in io.reactivex.rxjava4.core"><code>Maybe</code></a> instance that if the current <code>Single</code> emits an error, it will emit an <code>onComplete</code>
 and swallow the throwable.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#onErrorComplete()" class="member-name-link">onErrorComplete()</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Completes the sequence normally when the upstream fails instead of signaling the error
+via the failed stage.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Completable.html#onErrorComplete(io.reactivex.rxjava4.functions.Predicate)" class="member-name-link">onErrorComplete(Predicate)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Completable.html" title="class in io.reactivex.rxjava4.core">Completable</a></dt>
 <dd>
 <div class="block">Returns a <code>Completable</code> instance that if this <code>Completable</code> emits an error and the <a href="io/reactivex/rxjava4/functions/Predicate.html" title="interface in io.reactivex.rxjava4.functions"><code>Predicate</code></a> returns
@@ -7349,6 +7354,11 @@ fails instead of signaling the error via <code>onError</code>.</div>
 <dt><a href="io/reactivex/rxjava4/core/Single.html#onErrorReturnItem(T)" class="member-name-link">onErrorReturnItem(T)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Single.html" title="class in io.reactivex.rxjava4.core">Single</a></dt>
 <dd>
 <div class="block">Signals the specified value as success in case the current <code>Single</code> signals an error.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#onErrorReturnItem(T)" class="member-name-link">onErrorReturnItem(T)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Ends the flow with the given last item when the current sequence fails
+instead of signaling the error via the failed stage.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/config/StreamableInterceptConfig.html#onFinish()" class="member-name-link">onFinish()</a> - Method in record class io.reactivex.rxjava4.core.config.<a href="io/reactivex/rxjava4/core/config/StreamableInterceptConfig.html" title="class in io.reactivex.rxjava4.core.config">StreamableInterceptConfig</a></dt>
 <dd>
