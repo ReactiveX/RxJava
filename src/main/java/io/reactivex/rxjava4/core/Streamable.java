@@ -1881,6 +1881,17 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Completes the sequence normally when the upstream fails instead of signaling the error
+     * via the failed stage.
+     * @return the new {@code Streamable} instance
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> onErrorComplete() {
+        return onErrorResumeNext(e -> empty());
+    }
+
+    /**
      * When the upstream fails, the sequence is resumed by the {@code Streamable} that is returned for the
      * failure {@link Throwable}.
      * @param fallbackMapper the function that receives the upstream error and should return a
