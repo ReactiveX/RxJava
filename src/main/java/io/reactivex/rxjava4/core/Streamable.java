@@ -120,6 +120,32 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Streams the {@code Streamable}s one after the other from the given
+     * sequence of {@code Streamable}s.
+     * <p>
+     * The blocking waits run on a fresh virtual-thread executor per streaming,
+     * the same way the no-executor {@code forEach(...)} consumption methods do.
+     * @param <T> the common element type of the inner and resulting {@code Streamable}s
+     * @param sources the sequence of {@code Streamable}s.
+     * @return the new {@code Streamable} source
+     * @throws NullPointerException if {@code sources} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    static <@NonNull T> Streamable<T> concat(Streamable<? extends Streamable<? extends T>> sources) {
+        Objects.requireNonNull(sources, "sources is null");
+        return create(emitter -> {
+            try (var mainSource = sources.forEach(item -> {
+                try (var innerSource = item.forEach(emitter::emit, emitter.canceller().derive())) {
+                    innerSource.await();
+                }
+            }, emitter.canceller())) {
+                mainSource.await();
+            }
+        });
+    }
+
+    /**
      * Streams the {@code Streamable}s one after the other from the given iterable sequence
      * of {@code Streamable}s.
      * @param <T> the element type of the inner and resulting {@code Streamable}s
