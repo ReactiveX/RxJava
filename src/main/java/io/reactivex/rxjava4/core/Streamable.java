@@ -1950,6 +1950,27 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Returns a {@code Streamable} that repeats the sequence of items emitted by the current
+     * {@code Streamable} until the provided stop function returns {@code true} when the
+     * upstream completes.
+     * <p>
+     * Each successful completion of the upstream invokes {@code stop}; returning {@code true}
+     * completes the resulting sequence, returning {@code false} triggers another run of the
+     * upstream. An upstream error terminates the resulting sequence with that error.
+     * @param stop the function called when the upstream completes
+     *             and should return {@code true} to stop repeating
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code stop} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> repeatUntil(BooleanSupplier stop) {
+        Objects.requireNonNull(stop, "stop is null");
+        return RxJavaPlugins.onAssembly(new StreamableRepeat<>(this,
+                v -> stop.getAsBoolean() ? Streamer.NEXT_FALSE : Streamer.NEXT_TRUE));
+    }
+
+    /**
      * Repeats the upstream when the given function signals {@code true} via the
      * {@link CompletionStage} for the count how many times the upstream was streamed.
      * <p>

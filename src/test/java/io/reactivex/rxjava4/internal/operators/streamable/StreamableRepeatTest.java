@@ -18,6 +18,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import io.reactivex.rxjava4.core.Streamable;
 import io.reactivex.rxjava4.exceptions.TestException;
 
@@ -177,5 +180,67 @@ public class StreamableRepeatTest extends StreamableBaseTest {
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(TestException.class);
+    }
+
+    @Test
+    public void repeatUntilNormal() throws Throwable {
+        var counter = new AtomicInteger();
+        Streamable.defer(() -> Streamable.just(counter.incrementAndGet()))
+        .repeatUntil(() -> counter.get() >= 4)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(1, 2, 3, 4);
+        assertEquals(4, counter.get());
+    }
+
+    @Test
+    public void repeatUntilStopsImmediately() throws Throwable {
+        var counter = new AtomicInteger();
+        Streamable.defer(() -> {
+            counter.incrementAndGet();
+            return Streamable.range(1, 5);
+        })
+        .repeatUntil(() -> true)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(1, 2, 3, 4, 5);
+        assertEquals(1, counter.get());
+    }
+
+    @Test
+    public void repeatUntilEmpty() throws Throwable {
+        Streamable.empty()
+        .repeatUntil(() -> true)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult();
+    }
+
+    @Test
+    public void repeatUntilErrorStops() throws Throwable {
+        var counter = new AtomicInteger();
+        Streamable.defer(() -> {
+            counter.incrementAndGet();
+            return Streamable.error(new TestException());
+        })
+        .repeatUntil(() -> false)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertFailure(TestException.class);
+        assertEquals(1, counter.get());
+    }
+
+    @Test
+    public void repeatUntilStopCrashes() throws Throwable {
+        Streamable.just(1)
+        .repeatUntil(() -> { throw new TestException(); })
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertFailure(TestException.class, 1);
+    }
+
+    @Test
+    public void repeatUntilNullSupplier() {
+        assertThrows(NullPointerException.class, () -> Streamable.just(1).repeatUntil(null));
     }
 }
