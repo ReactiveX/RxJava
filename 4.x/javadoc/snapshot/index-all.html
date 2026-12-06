@@ -11579,6 +11579,11 @@ finite upstream source <a href="https://docs.oracle.com/en/java/javase/26/docs/a
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/Single.html" title="class in io.reactivex.rxjava4.core"><code>Single</code></a> that emits a single item, a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/List.html" title="interface in java.util" class="external-link"><code>List</code></a> composed of all the items emitted by the
 current and finite <code>Observable</code>.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#toList()" class="member-name-link">toList()</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Collects all upstream items into a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/List.html" title="interface in java.util" class="external-link"><code>List</code></a> and emits that list as the success value
+of the returned <code>Single</code>.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#toList(int)" class="member-name-link">toList(int)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/Single.html" title="class in io.reactivex.rxjava4.core"><code>Single</code></a> that emits a single item, a list composed of all the items emitted by the
@@ -11589,6 +11594,11 @@ finite source <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.b
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/Single.html" title="class in io.reactivex.rxjava4.core"><code>Single</code></a> that emits a single item, a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/List.html" title="interface in java.util" class="external-link"><code>List</code></a> composed of all the items emitted by the
 current and finite <code>Observable</code>.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#toList(int)" class="member-name-link">toList(int)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Collects all upstream items into a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/List.html" title="interface in java.util" class="external-link"><code>List</code></a> created with the given initial capacity hint
+and emits that list as the success value of the returned <code>Single</code>.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#toList(io.reactivex.rxjava4.functions.Supplier)" class="member-name-link">toList(Supplier)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/Single.html" title="class in io.reactivex.rxjava4.core"><code>Single</code></a> that emits a single item, a list composed of all the items emitted by the
@@ -11598,6 +11608,11 @@ finite source <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.b
 <dd>
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/Single.html" title="class in io.reactivex.rxjava4.core"><code>Single</code></a> that emits a single item, a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/Collection.html" title="interface in java.util" class="external-link"><code>Collection</code></a> (subclass) composed of all the items emitted by the
 finite upstream <code>Observable</code>.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#toList(io.reactivex.rxjava4.functions.Supplier)" class="member-name-link">toList(Supplier)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Collects all upstream items into a mutable collection the given supplier provides
+and emits it as the success value of the returned <code>Single</code>.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#toMap(io.reactivex.rxjava4.functions.Function)" class="member-name-link">toMap(Function)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
