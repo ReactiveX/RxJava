@@ -22,6 +22,7 @@ import io.reactivex.rxjava4.core.config.*;
 import io.reactivex.rxjava4.disposables.*;
 import io.reactivex.rxjava4.functions.*;
 import io.reactivex.rxjava4.internal.functions.Functions;
+import io.reactivex.rxjava4.internal.functions.ObjectHelper;
 import io.reactivex.rxjava4.internal.operators.streamable.*;
 import io.reactivex.rxjava4.internal.util.ArrayListSupplier;
 import io.reactivex.rxjava4.internal.util.ExceptionHelper;
@@ -2832,6 +2833,73 @@ public interface Streamable<@NonNull T> {
     @NonNull
     default Observable<T> toObservable() {
         return RxJavaPlugins.onAssembly(new StreamableToObservable<>(this));
+    }
+
+    /**
+     * Collects all upstream items into a {@link List}, sorts it with the natural ordering
+     * and emits that list as the success value of the returned {@code Single}.
+     * @return the new {@code Single} instance
+     * @see #toSortedList(Comparator)
+     * @see #toSortedList(int)
+     * @see #toSortedList(Comparator, int)
+     */
+    @CheckReturnValue
+    @NonNull
+    default Single<List<T>> toSortedList() {
+        return toSortedList(Functions.naturalComparator());
+    }
+
+    /**
+     * Collects all upstream items into a {@link List}, sorts it with the given comparator
+     * and emits that list as the success value of the returned {@code Single}.
+     * @param comparator the comparator that compares two upstream items during the sort
+     * @return the new {@code Single} instance
+     * @throws NullPointerException if {@code comparator} is {@code null}
+     * @see #toSortedList()
+     * @see #toSortedList(int)
+     * @see #toSortedList(Comparator, int)
+     */
+    @CheckReturnValue
+    @NonNull
+    default Single<List<T>> toSortedList(@NonNull Comparator<? super T> comparator) {
+        Objects.requireNonNull(comparator, "comparator is null");
+        return this.<List<T>>collect(ArrayList::new, List::add).lastOrError().map(Functions.listSorter(comparator));
+    }
+
+    /**
+     * Collects all upstream items into a {@link List}, sorts it with the given comparator
+     * and emits that list as the success value of the returned {@code Single}.
+     * @param comparator the comparator that compares two upstream items during the sort
+     * @param capacityHint the initial capacity hint for the {@code List}
+     * @return the new {@code Single} instance
+     * @throws NullPointerException if {@code comparator} is {@code null}
+     * @throws IllegalArgumentException if {@code capacityHint} is non-positive
+     * @see #toSortedList()
+     * @see #toSortedList(Comparator)
+     * @see #toSortedList(int)
+     */
+    @CheckReturnValue
+    @NonNull
+    default Single<List<T>> toSortedList(@NonNull Comparator<? super T> comparator, int capacityHint) {
+        Objects.requireNonNull(comparator, "comparator is null");
+        ObjectHelper.verifyPositive(capacityHint, "capacityHint");
+        return this.<List<T>>collect(Functions.createArrayList(capacityHint), List::add).lastOrError().map(Functions.listSorter(comparator));
+    }
+
+    /**
+     * Collects all upstream items into a {@link List}, sorts it with the natural ordering
+     * and emits that list as the success value of the returned {@code Single}.
+     * @param capacityHint the initial capacity hint for the {@code List}
+     * @return the new {@code Single} instance
+     * @throws IllegalArgumentException if {@code capacityHint} is non-positive
+     * @see #toSortedList()
+     * @see #toSortedList(Comparator)
+     * @see #toSortedList(Comparator, int)
+     */
+    @CheckReturnValue
+    @NonNull
+    default Single<List<T>> toSortedList(int capacityHint) {
+        return toSortedList(Functions.naturalComparator(), capacityHint);
     }
 
     /**
