@@ -13,6 +13,7 @@
 
 package io.reactivex.rxjava4.internal.operators.streamable;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -26,6 +27,7 @@ import io.reactivex.rxjava4.exceptions.TestException;
 import io.reactivex.rxjava4.internal.fuseable.HasUpstreamStreamableSource;
 import io.reactivex.rxjava4.processors.DispatchStreamProcessor;
 import io.reactivex.rxjava4.schedulers.Schedulers;
+import io.reactivex.rxjava4.testsupport.TestHelper;
 
 public class StreamableFirstTest extends StreamableBaseTest {
 
@@ -185,5 +187,50 @@ public class StreamableFirstTest extends StreamableBaseTest {
 
         assertTrue(operator instanceof HasUpstreamStreamableSource<?> huss && source == huss.source(),
                 "HasUpstreamStreamableSource not supported or source() returns something unexpected: " + operator);
+    }
+
+    @Test
+    public void firstStageNormal() throws Throwable {
+        assertEquals(1, Streamable.range(1, 5)
+        .firstStage(100)
+        .toCompletableFuture()
+        .get());
+    }
+
+    @Test
+    public void firstStageEmpty() throws Throwable {
+        assertEquals(100, Streamable.<Integer>empty()
+        .firstStage(100)
+        .toCompletableFuture()
+        .get());
+    }
+
+    @Test
+    public void firstStageError() throws Throwable {
+        TestHelper.assertError(Streamable.<Integer>error(new TestException())
+        .firstStage(100)
+        .toCompletableFuture(), TestException.class);
+    }
+
+    @Test
+    public void firstOrErrorStageNormal() throws Throwable {
+        assertEquals(1, Streamable.just(1)
+        .firstOrErrorStage()
+        .toCompletableFuture()
+        .get());
+    }
+
+    @Test
+    public void firstOrErrorStageEmpty() throws Throwable {
+        TestHelper.assertError(Streamable.<Integer>empty()
+        .firstOrErrorStage()
+        .toCompletableFuture(), NoSuchElementException.class);
+    }
+
+    @Test
+    public void firstOrErrorStageError() throws Throwable {
+        TestHelper.assertError(Streamable.<Integer>error(new TestException())
+        .firstOrErrorStage()
+        .toCompletableFuture(), TestException.class);
     }
 }

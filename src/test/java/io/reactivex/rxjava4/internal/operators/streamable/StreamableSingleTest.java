@@ -14,6 +14,7 @@
 package io.reactivex.rxjava4.internal.operators.streamable;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.NoSuchElementException;
@@ -26,6 +27,7 @@ import io.reactivex.rxjava4.exceptions.TestException;
 import io.reactivex.rxjava4.internal.fuseable.HasUpstreamStreamableSource;
 import io.reactivex.rxjava4.processors.DispatchStreamProcessor;
 import io.reactivex.rxjava4.schedulers.Schedulers;
+import io.reactivex.rxjava4.testsupport.TestHelper;
 
 public class StreamableSingleTest extends StreamableBaseTest {
 
@@ -220,5 +222,64 @@ public class StreamableSingleTest extends StreamableBaseTest {
 
         assertTrue(operator instanceof HasUpstreamStreamableSource<?> huss && source == huss.source(),
                 "HasUpstreamStreamableSource not supported or source() returns something unexpected: " + operator);
+    }
+
+    @Test
+    public void singleStageNormal() throws Throwable {
+        assertEquals(1, Streamable.just(1)
+        .singleStage(100)
+        .toCompletableFuture()
+        .get());
+    }
+
+    @Test
+    public void singleStageEmpty() throws Throwable {
+        assertEquals(100, Streamable.<Integer>empty()
+        .singleStage(100)
+        .toCompletableFuture()
+        .get());
+    }
+
+    @Test
+    public void singleStageMoreThanOne() throws Throwable {
+        TestHelper.assertError(Streamable.range(1, 5)
+        .singleStage(100)
+        .toCompletableFuture(), IllegalArgumentException.class);
+    }
+
+    @Test
+    public void singleStageError() throws Throwable {
+        TestHelper.assertError(Streamable.<Integer>error(new TestException())
+        .singleStage(100)
+        .toCompletableFuture(), TestException.class);
+    }
+
+    @Test
+    public void singleOrErrorStageNormal() throws Throwable {
+        assertEquals(1, Streamable.just(1)
+        .singleOrErrorStage()
+        .toCompletableFuture()
+        .get());
+    }
+
+    @Test
+    public void singleOrErrorStageEmpty() throws Throwable {
+        TestHelper.assertError(Streamable.<Integer>empty()
+        .singleOrErrorStage()
+        .toCompletableFuture(), NoSuchElementException.class);
+    }
+
+    @Test
+    public void singleOrErrorStageMoreThanOne() throws Throwable {
+        TestHelper.assertError(Streamable.range(1, 5)
+        .singleOrErrorStage()
+        .toCompletableFuture(), IllegalArgumentException.class);
+    }
+
+    @Test
+    public void singleOrErrorStageError() throws Throwable {
+        TestHelper.assertError(Streamable.<Integer>error(new TestException())
+        .singleOrErrorStage()
+        .toCompletableFuture(), TestException.class);
     }
 }
