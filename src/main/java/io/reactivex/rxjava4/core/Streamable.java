@@ -1662,7 +1662,25 @@ public interface Streamable<@NonNull T> {
     @NonNull
     default <@NonNull K> Streamable<T> distinctUntilChanged(@NonNull Function<? super T, ? extends K> keySelector) {
         Objects.requireNonNull(keySelector, "keySelector is null");
-        return RxJavaPlugins.onAssembly(new StreamableDistinctUntilChanged<>(this, keySelector));
+        return RxJavaPlugins.onAssembly(new StreamableDistinctUntilChanged<T, K>(this, keySelector, ObjectHelper.equalsPredicate()));
+    }
+
+    /**
+     * Relays only those items of the current sequence realization that are distinct from their
+     * immediate predecessors, according to the given {@link BiPredicate} comparer.
+     * <p>
+     * Note that the operator always retains the latest item from upstream regardless of the
+     * comparison result and uses it in the next comparison with the next upstream item.
+     * @param comparer the function that receives the previous item and the current item and is
+     *                 expected to return {@code true} if the two are equal, thus skipping the current item
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code comparer} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> distinctUntilChanged(@NonNull BiPredicate<? super T, ? super T> comparer) {
+        Objects.requireNonNull(comparer, "comparer is null");
+        return RxJavaPlugins.onAssembly(new StreamableDistinctUntilChanged<T, T>(this, v -> v, comparer));
     }
 
     /**

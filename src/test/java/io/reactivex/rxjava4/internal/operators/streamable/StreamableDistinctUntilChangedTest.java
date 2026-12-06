@@ -18,8 +18,11 @@ import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import io.reactivex.rxjava4.core.Streamable;
 import io.reactivex.rxjava4.exceptions.TestException;
+import io.reactivex.rxjava4.functions.BiPredicate;
 
 public class StreamableDistinctUntilChangedTest extends StreamableBaseTest {
 
@@ -77,5 +80,46 @@ public class StreamableDistinctUntilChangedTest extends StreamableBaseTest {
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(TestException.class);
+    }
+
+    @Test
+    public void distinctUntilChangedComparer() throws Throwable {
+        Streamable.just(1, 1, 2, 2, 2, 1, 3, 3)
+        .distinctUntilChanged((a, b) -> a.equals(b))
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(1, 2, 1, 3);
+    }
+
+    @Test
+    public void distinctUntilChangedComparerCustom() throws Throwable {
+        Streamable.just("aa", "b", "cc", "dd")
+        .distinctUntilChanged((a, b) -> a.length() == b.length())
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult("aa", "b", "cc");
+    }
+
+    @Test
+    public void distinctUntilChangedComparerEmpty() throws Throwable {
+        Streamable.<Integer>empty()
+        .distinctUntilChanged((a, b) -> a.equals(b))
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult();
+    }
+
+    @Test
+    public void distinctUntilChangedComparerCrashes() throws Throwable {
+        Streamable.just(1, 2)
+        .distinctUntilChanged((a, b) -> { throw new IOException(); })
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertFailure(IOException.class, 1);
+    }
+
+    @Test
+    public void distinctUntilChangedComparerNull() {
+        assertThrows(NullPointerException.class, () -> Streamable.just(1).distinctUntilChanged((BiPredicate<Integer, Integer>)null));
     }
 }
