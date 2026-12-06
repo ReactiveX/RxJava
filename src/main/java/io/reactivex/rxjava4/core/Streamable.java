@@ -1514,6 +1514,29 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Delays the delivery of each upstream item via a per-item indicator
+     * {@code Streamable}: the item is relayed only after its indicator emitted
+     * its first item, or immediately if the indicator turns out to be empty.
+     * <p>
+     * An {@code onError} from the current {@code Streamable} or from an indicator
+     * is relayed immediately.
+     * @param <U> the element type of the indicator sequences (ignored)
+     * @param itemDelayIndicator the function that returns a {@code Streamable} for each
+     *                           upstream item to indicate when that item should be relayed
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code itemDelayIndicator} is {@code null}
+     *                              or returns a {@code null} {@code Streamable}
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull U> Streamable<T> delay(@NonNull Function<? super T, ? extends Streamable<U>> itemDelayIndicator) {
+        Objects.requireNonNull(itemDelayIndicator, "itemDelayIndicator is null");
+        return flatMap(v -> fromSingle(itemDelayIndicator.apply(v).elementAt(0).map(u -> v).defaultIfEmpty(v)),
+                StandardConcurrentConfig.DEFAULT);
+    }
+
+    /**
      * Delays the delivery of each upstream item by the given time amount.
      * @param time the delay time
      * @param unit the time unit
