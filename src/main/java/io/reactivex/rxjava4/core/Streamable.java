@@ -21,6 +21,7 @@ import io.reactivex.rxjava4.annotations.*;
 import io.reactivex.rxjava4.core.config.*;
 import io.reactivex.rxjava4.disposables.*;
 import io.reactivex.rxjava4.functions.*;
+import io.reactivex.rxjava4.internal.functions.Functions;
 import io.reactivex.rxjava4.internal.operators.streamable.*;
 import io.reactivex.rxjava4.internal.util.ArrayListSupplier;
 import io.reactivex.rxjava4.internal.util.ExceptionHelper;
@@ -1379,6 +1380,23 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Returns a {@code Streamable} that emits the upstream items while
+     * they can be cast via {@link Class#cast(Object)} until the upstream terminates,
+     * or until the upstream signals an item which can't be cast,
+     * resulting in a {@link ClassCastException} to be signaled to the downstream.
+     * @param <U> the output value type cast to
+     * @param clazz the target class to use to try and cast the upstream items into
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code clazz} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull U> Streamable<U> cast(@NonNull Class<U> clazz) {
+        Objects.requireNonNull(clazz, "clazz is null");
+        return map(Functions.castFunction(clazz));
+    }
+
+    /**
      * Collects all upstream items into the given mutable data structure and emits it as a {@code Single}.
      * @param <U> the accumulator and output type
      * @param initialItem the mutable data structure that will collect the items
@@ -1391,6 +1409,62 @@ public interface Streamable<@NonNull T> {
     default <@NonNull U> Single<U> collectInto(@NonNull U initialItem, @NonNull BiConsumer<? super U, ? super T> collector) {
         Objects.requireNonNull(initialItem, "initialItem is null");
         return collect(() -> initialItem, collector).lastOrError();
+    }
+
+    /**
+     * Concatenates the current sequence with the given {@code Streamable}: all items of the current
+     * {@code Streamable} are emitted, then the items of the other {@code Streamable}.
+     * @param other the {@code Streamable} to append after the current sequence completes
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code other} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> concatWith(@NonNull Streamable<? extends T> other) {
+        Objects.requireNonNull(other, "other is null");
+        return concat(Streamable.just(this, other));
+    }
+
+    /**
+     * Concatenates the current sequence with the given {@link SingleSource}: all items of the current
+     * {@code Streamable} are emitted, then the single value.
+     * @param other the {@code SingleSource} to append after the current sequence completes
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code other} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> concatWith(@NonNull SingleSource<? extends T> other) {
+        Objects.requireNonNull(other, "other is null");
+        return concat(Streamable.just(this, fromSingle(other)));
+    }
+
+    /**
+     * Concatenates the current sequence with the given {@link MaybeSource}: all items of the current
+     * {@code Streamable} are emitted, then the optional value if present.
+     * @param other the {@code MaybeSource} to append after the current sequence completes
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code other} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> concatWith(@NonNull MaybeSource<? extends T> other) {
+        Objects.requireNonNull(other, "other is null");
+        return concat(Streamable.just(this, fromMaybe(other)));
+    }
+
+    /**
+     * Concatenates the current sequence with the given {@link CompletableSource}: all items of the current
+     * {@code Streamable} are emitted, then the completion of the other source.
+     * @param other the {@code CompletableSource} to append after the current sequence completes
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code other} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> concatWith(@NonNull CompletableSource other) {
+        Objects.requireNonNull(other, "other is null");
+        return concat(Streamable.just(this, fromCompletable(other)));
     }
 
     /**
@@ -1474,9 +1548,27 @@ public interface Streamable<@NonNull T> {
     @CheckReturnValue
     @NonNull
     default Streamable<T> delay(long time, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
+        return delay(time, unit, scheduler, false);
+    }
+
+    /**
+     * Delays the delivery of each upstream item by the given time amount
+     * and optionally the error signal as well.
+     * @param time the delay time
+     * @param unit the time unit
+     * @param scheduler the scheduler where the timed wait is happening
+     * @param delayError if {@code true}, the error signal is delayed by the same time
+     *                   amount, otherwise it is relayed immediately
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> delay(long time, @NonNull TimeUnit unit, @NonNull Scheduler scheduler, boolean delayError) {
         Objects.requireNonNull(unit, "unit is null");
         Objects.requireNonNull(scheduler, "scheduler is null");
-        return RxJavaPlugins.onAssembly(new StreamableDelay<>(this, time, unit, scheduler));
+        return RxJavaPlugins.onAssembly(new StreamableDelay<>(this, time, unit, scheduler, delayError));
     }
 
     /**
@@ -1868,6 +1960,46 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Filters the items emitted by the current {@code Streamable}, only emitting those of the specified type.
+     * @param <U> the output type
+     * @param clazz the class type to filter the items emitted by the current {@code Streamable}
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code clazz} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull U> Streamable<U> ofType(@NonNull Class<U> clazz) {
+        Objects.requireNonNull(clazz, "clazz is null");
+        return filter(Functions.isInstanceOf(clazz)).cast(clazz);
+    }
+
+    /**
+     * Completes the sequence normally when the upstream fails instead of signaling the error
+     * via the failed stage.
+     * @return the new {@code Streamable} instance
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> onErrorComplete() {
+        return onErrorResumeNext(e -> empty());
+    }
+
+    /**
+     * Completes the sequence normally when the upstream fails with an exception the given predicate
+     * accepts instead of signaling the error via the failed stage.
+     * @param predicate the predicate that receives the upstream {@link Throwable} and should return
+     *                  {@code true} if the sequence should complete normally instead
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code predicate} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> onErrorComplete(@NonNull Predicate<? super Throwable> predicate) {
+        Objects.requireNonNull(predicate, "predicate is null");
+        return onErrorResumeNext(e -> predicate.test(e) ? empty() : error(e));
+    }
+
+    /**
      * When the upstream fails, the sequence is resumed by the {@code Streamable} that is returned for the
      * failure {@link Throwable}.
      * @param fallbackMapper the function that receives the upstream error and should return a
@@ -1880,6 +2012,21 @@ public interface Streamable<@NonNull T> {
     default Streamable<T> onErrorResumeNext(@NonNull Function<? super Throwable, ? extends Streamable<? extends T>> fallbackMapper) {
         Objects.requireNonNull(fallbackMapper, "fallbackMapper is null");
         return RxJavaPlugins.onAssembly(new StreamableOnErrorResumeNext<>(this, fallbackMapper));
+    }
+
+    /**
+     * Ends the flow with the given last item when the current sequence fails
+     * instead of signaling the error via the failed stage.
+     * @param item the value that is emitted along with a regular completion in case the current
+     *             {@code Streamable} signals an exception
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code item} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> onErrorReturnItem(@NonNull T item) {
+        Objects.requireNonNull(item, "item is null");
+        return onErrorResumeNext(e -> just(item));
     }
 
     /**
@@ -1970,6 +2117,27 @@ public interface Streamable<@NonNull T> {
         }
         return RxJavaPlugins.onAssembly(new StreamableRepeat<>(this,
                 v -> v + 1 < count ? Streamer.NEXT_TRUE : Streamer.NEXT_FALSE));
+    }
+
+    /**
+     * Returns a {@code Streamable} that repeats the sequence of items emitted by the current
+     * {@code Streamable} until the provided stop function returns {@code true} when the
+     * upstream completes.
+     * <p>
+     * Each successful completion of the upstream invokes {@code stop}; returning {@code true}
+     * completes the resulting sequence, returning {@code false} triggers another run of the
+     * upstream. An upstream error terminates the resulting sequence with that error.
+     * @param stop the function called when the upstream completes
+     *             and should return {@code true} to stop repeating
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code stop} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> repeatUntil(BooleanSupplier stop) {
+        Objects.requireNonNull(stop, "stop is null");
+        return RxJavaPlugins.onAssembly(new StreamableRepeat<>(this,
+                v -> stop.getAsBoolean() ? Streamer.NEXT_FALSE : Streamer.NEXT_TRUE));
     }
 
     /**
@@ -2077,6 +2245,26 @@ public interface Streamable<@NonNull T> {
         Objects.requireNonNull(predicate, "predicate is null");
         return RxJavaPlugins.onAssembly(new StreamableRetry<>(this,
                 (v, e) -> predicate.test(v, e) ? Streamer.NEXT_TRUE : CompletableFuture.failedStage(e)));
+    }
+
+    /**
+     * Retries the upstream until the provided stop function returns {@code true} when
+     * the upstream fails.
+     * <p>
+     * Each failure of the upstream invokes {@code stop}; returning {@code true} terminates
+     * the resulting sequence with that failure, returning {@code false} triggers another run
+     * of the upstream. A successful run completes the resulting sequence with that success.
+     * @param stop the function called when the upstream fails
+     *             and should return {@code true} to stop retrying
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code stop} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> retryUntil(BooleanSupplier stop) {
+        Objects.requireNonNull(stop, "stop is null");
+        return RxJavaPlugins.onAssembly(new StreamableRetry<>(this,
+                (v, e) -> stop.getAsBoolean() ? CompletableFuture.failedStage(e) : Streamer.NEXT_TRUE));
     }
 
     /**
@@ -2345,6 +2533,100 @@ public interface Streamable<@NonNull T> {
     default Streamable<T> skipWhile(@NonNull Predicate<? super T> predicate) {
         Objects.requireNonNull(predicate, "predicate is null");
         return RxJavaPlugins.onAssembly(new StreamableSkipWhile<>(this, predicate));
+    }
+
+    /**
+     * Prepends the completion of the given {@link CompletableSource} to the current sequence:
+     * the other source runs first, then the items of the current {@code Streamable}.
+     * @param other the {@code CompletableSource} to prepend before the current sequence
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code other} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> startWith(@NonNull CompletableSource other) {
+        Objects.requireNonNull(other, "other is null");
+        return concat(Streamable.just(fromCompletable(other), this));
+    }
+
+    /**
+     * Prepends the value of the given {@link MaybeSource} to the current sequence: the optional
+     * value, if present, is emitted first, then the items of the current {@code Streamable}.
+     * @param other the {@code MaybeSource} to prepend before the current sequence
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code other} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> startWith(@NonNull MaybeSource<T> other) {
+        Objects.requireNonNull(other, "other is null");
+        return concat(Streamable.just(fromMaybe(other), this));
+    }
+
+    /**
+     * Prepends the value of the given {@link SingleSource} to the current sequence: the single
+     * value is emitted first, then the items of the current {@code Streamable}.
+     * @param other the {@code SingleSource} to prepend before the current sequence
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code other} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> startWith(@NonNull SingleSource<T> other) {
+        Objects.requireNonNull(other, "other is null");
+        return concat(Streamable.just(fromSingle(other), this));
+    }
+
+    /**
+     * Prepends the items of the given {@code Streamable} to the current sequence.
+     * @param other the {@code Streamable} to prepend before the current sequence
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code other} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> startWith(@NonNull Streamable<? extends T> other) {
+        Objects.requireNonNull(other, "other is null");
+        return concat(Streamable.just(other, this));
+    }
+
+    /**
+     * Prepends the given array of items to the current sequence.
+     * @param items the items to prepend before the current sequence
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code items} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> startWithArray(@NonNull T... items) {
+        Objects.requireNonNull(items, "items is null");
+        return startWith(fromArray(items));
+    }
+
+    /**
+     * Prepends the given item to the current sequence.
+     * @param item the item to prepend before the current sequence
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code item} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> startWithItem(@NonNull T item) {
+        Objects.requireNonNull(item, "item is null");
+        return startWith(Streamable.just(item));
+    }
+
+    /**
+     * Prepends the given iterable of items to the current sequence.
+     * @param items the items to prepend before the current sequence
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code items} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> startWithIterable(@NonNull Iterable<? extends T> items) {
+        Objects.requireNonNull(items, "items is null");
+        return startWith(fromIterable(items));
     }
 
     /**

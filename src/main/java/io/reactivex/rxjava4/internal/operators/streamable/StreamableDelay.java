@@ -24,14 +24,14 @@ import io.reactivex.rxjava4.internal.fuseable.HasUpstreamStreamableSource;
 
 public record StreamableDelay<T>(
         Streamable<T> source,
-        long delay, TimeUnit unit, Scheduler scheduler
+        long delay, TimeUnit unit, Scheduler scheduler, boolean delayError
 ) implements Streamable<T>, HasUpstreamStreamableSource<T> {
 
     @Override
     public @NonNull Streamer<@NonNull T> stream(@NonNull StreamerCancellation cancellation) {
         var worker = scheduler.createWorker();
         cancellation.add(worker);
-        return new DelayStreamer<>(source.stream(cancellation), delay, unit, worker, cancellation);
+        return new DelayStreamer<>(source.stream(cancellation), delay, unit, worker, cancellation, delayError);
     }
 
     static final class DelayStreamer<T> implements Streamer<T>, BiConsumer<Boolean, Throwable>, Runnable {
@@ -46,16 +46,20 @@ public record StreamableDelay<T>(
 
         final StreamerCancellation cancellation;
 
+        final boolean delayError;
+
         CompletableFuture<Boolean> nextReady;
 
         Disposable onDisposed;
 
-        DelayStreamer(Streamer<T> upstream, long delay, TimeUnit unit, Worker worker, StreamerCancellation cancellation) {
+        DelayStreamer(Streamer<T> upstream, long delay, TimeUnit unit, Worker worker, StreamerCancellation cancellation,
+                boolean delayError) {
             this.upstream = upstream;
             this.delay = delay;
             this.unit = unit;
             this.worker = worker;
             this.cancellation = cancellation;
+            this.delayError = delayError;
         }
 
         @Override
@@ -70,8 +74,15 @@ public record StreamableDelay<T>(
         @Override
         public void accept(Boolean t, Throwable u) {
             if (u != null) {
-                cancellation.delete(onDisposed);
-                nextReady.completeExceptionally(u);
+                if (delayError) {
+                    worker.schedule(() -> {
+                        cancellation.delete(onDisposed);
+                        nextReady.completeExceptionally(u);
+                    }, delay, unit);
+                } else {
+                    cancellation.delete(onDisposed);
+                    nextReady.completeExceptionally(u);
+                }
             } else {
                 if (t) {
                     worker.schedule(this, delay, unit);

@@ -1,7 +1,7 @@
 pluginManagement {
     repositories {
         gradlePluginPortal()
-        // mavenCentral() or others if needed
+        mavenCentral()
     }
 }
 
