@@ -13,6 +13,7 @@
 
 package io.reactivex.rxjava4.internal.operators.streamable;
 
+import java.util.List;
 import java.util.concurrent.*;
 
 import org.junit.jupiter.api.Test;
@@ -198,5 +199,98 @@ public class StreamableDelayTest extends StreamableBaseTest {
     @Test
     public void delayErrorNullScheduler() {
         assertThrows(NullPointerException.class, () -> Streamable.just(1).delay(1, TimeUnit.MILLISECONDS, null, false));
+    }
+
+    @Test
+    public void twoIndicatorsNormal() throws Throwable {
+        Streamable.range(1, 5)
+        .delay(Streamable.just(1), v -> Streamable.timer(v * 10L, TimeUnit.MILLISECONDS, Schedulers.single()))
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(1, 2, 3, 4, 5);
+    }
+
+    @Test
+    public void twoIndicatorsTimedSubscriptionIndicator() throws Throwable {
+        Streamable.range(1, 5)
+        .delay(Streamable.timer(10, TimeUnit.MILLISECONDS, Schedulers.single()), v -> Streamable.just(v))
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(1, 2, 3, 4, 5);
+    }
+
+    @Test
+    public void twoIndicatorsEmptySubscriptionIndicatorSubscribes() throws Throwable {
+        Streamable.just(1)
+        .delay(Streamable.<Integer>empty(), v -> Streamable.just(v))
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(1);
+    }
+
+    @Test
+    public void twoIndicatorsSubscriptionIndicatorFirstItemOnly() throws Throwable {
+        Streamable.just(1)
+        .delay(Streamable.concat(List.of(Streamable.just(1), Streamable.<Integer>never())),
+                v -> Streamable.just(v))
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(1);
+    }
+
+    @Test
+    public void twoIndicatorsEmptyItemDelayIndicatorRelaysImmediately() throws Throwable {
+        Streamable.just(1, 2)
+        .delay(Streamable.just(1), v -> Streamable.<Integer>empty())
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(1, 2);
+    }
+
+    @Test
+    public void twoIndicatorsSubscriptionIndicatorErrorNotSubscribing() throws Throwable {
+        Streamable.just(1)
+        .delay(Streamable.<Integer>error(new TestException()), v -> Streamable.never())
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertFailure(TestException.class);
+    }
+
+    @Test
+    public void twoIndicatorsMainErrorRelayed() throws Throwable {
+        Streamable.<Integer>error(new TestException())
+        .delay(Streamable.just(1), v -> Streamable.just(v))
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertFailure(TestException.class);
+    }
+
+    @Test
+    public void twoIndicatorsItemDelayIndicatorErrorPropagates() throws Throwable {
+        Streamable.just(1)
+        .delay(Streamable.just(1), v -> Streamable.<Integer>error(new TestException()))
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertFailure(TestException.class);
+    }
+
+    @Test
+    public void twoIndicatorsNullSubscriptionIndicator() {
+        assertThrows(NullPointerException.class, () -> Streamable.just(1).delay(null, v -> Streamable.just(v)));
+    }
+
+    @Test
+    public void twoIndicatorsNullItemDelayIndicator() {
+        Function<Integer, Streamable<Integer>> nullIndicator = v -> null;
+        Streamable.just(1)
+        .delay(Streamable.just(1), nullIndicator)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertFailure(NullPointerException.class);
+    }
+
+    @Test
+    public void twoIndicatorsNullFunction() {
+        assertThrows(NullPointerException.class, () -> Streamable.just(1).delay(Streamable.just(1), null));
     }
 }
