@@ -2144,6 +2144,21 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+
+     * When the upstream fails, the sequence is resumed by the given {@code Streamable}.
+     * @param fallback the {@code Streamable} to resume the sequence with in case the current
+     *                 {@code Streamable} signals an exception
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code fallback} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> onErrorResumeWith(@NonNull Streamable<? extends T> fallback) {
+        Objects.requireNonNull(fallback, "fallback is null");
+        return onErrorResumeNext(e -> fallback);
+    }
+
+    /**
      * When the upstream fails, ends the flow with the single item returned by the given function
      * instead of signaling the error via the failed stage.
      * @param itemSupplier the function that receives the upstream {@link Throwable} and should return
@@ -2156,6 +2171,7 @@ public interface Streamable<@NonNull T> {
     default Streamable<T> onErrorReturn(@NonNull Function<? super Throwable, ? extends T> itemSupplier) {
         Objects.requireNonNull(itemSupplier, "itemSupplier is null");
         return onErrorResumeNext(e -> just(itemSupplier.apply(e)));
+
     }
 
     /**
@@ -3002,6 +3018,7 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+
      * Collects all upstream items into a {@link List} and emits that list as the success value
      * of the returned {@code Single}.
      * @return the new {@code Single} instance
@@ -3045,6 +3062,74 @@ public interface Streamable<@NonNull T> {
     default <U extends Collection<? super T>> Single<U> toList(Supplier<U> collectionSupplier) {
         Objects.requireNonNull(collectionSupplier, "collectionSupplier is null");
         return collect(collectionSupplier, Collection::add).lastOrError();
+    }
+
+    /**
+
+     * Collects all upstream items into a {@link List}, sorts it with the natural ordering
+     * and emits that list as the success value of the returned {@code Single}.
+     * @return the new {@code Single} instance
+     * @see #toSortedList(Comparator)
+     * @see #toSortedList(int)
+     * @see #toSortedList(Comparator, int)
+     */
+    @CheckReturnValue
+    @NonNull
+    default Single<List<T>> toSortedList() {
+        return toSortedList(Functions.naturalComparator());
+    }
+
+    /**
+     * Collects all upstream items into a {@link List}, sorts it with the given comparator
+     * and emits that list as the success value of the returned {@code Single}.
+     * @param comparator the comparator that compares two upstream items during the sort
+     * @return the new {@code Single} instance
+     * @throws NullPointerException if {@code comparator} is {@code null}
+     * @see #toSortedList()
+     * @see #toSortedList(int)
+     * @see #toSortedList(Comparator, int)
+     */
+    @CheckReturnValue
+    @NonNull
+    default Single<List<T>> toSortedList(@NonNull Comparator<? super T> comparator) {
+        Objects.requireNonNull(comparator, "comparator is null");
+        return this.<List<T>>collect(ArrayList::new, List::add).lastOrError().map(Functions.listSorter(comparator));
+    }
+
+    /**
+     * Collects all upstream items into a {@link List}, sorts it with the given comparator
+     * and emits that list as the success value of the returned {@code Single}.
+     * @param comparator the comparator that compares two upstream items during the sort
+     * @param capacityHint the initial capacity hint for the {@code List}
+     * @return the new {@code Single} instance
+     * @throws NullPointerException if {@code comparator} is {@code null}
+     * @throws IllegalArgumentException if {@code capacityHint} is non-positive
+     * @see #toSortedList()
+     * @see #toSortedList(Comparator)
+     * @see #toSortedList(int)
+     */
+    @CheckReturnValue
+    @NonNull
+    default Single<List<T>> toSortedList(@NonNull Comparator<? super T> comparator, int capacityHint) {
+        Objects.requireNonNull(comparator, "comparator is null");
+        ObjectHelper.verifyPositive(capacityHint, "capacityHint");
+        return this.<List<T>>collect(Functions.createArrayList(capacityHint), List::add).lastOrError().map(Functions.listSorter(comparator));
+    }
+
+    /**
+     * Collects all upstream items into a {@link List}, sorts it with the natural ordering
+     * and emits that list as the success value of the returned {@code Single}.
+     * @param capacityHint the initial capacity hint for the {@code List}
+     * @return the new {@code Single} instance
+     * @throws IllegalArgumentException if {@code capacityHint} is non-positive
+     * @see #toSortedList()
+     * @see #toSortedList(Comparator)
+     * @see #toSortedList(Comparator, int)
+     */
+    @CheckReturnValue
+    @NonNull
+    default Single<List<T>> toSortedList(int capacityHint) {
+        return toSortedList(Functions.naturalComparator(), capacityHint);
     }
 
     /**
