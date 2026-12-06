@@ -1992,6 +1992,20 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * When the upstream fails, the sequence is resumed by the given {@code Streamable}.
+     * @param fallback the {@code Streamable} to resume the sequence with in case the current
+     *                 {@code Streamable} signals an exception
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code fallback} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> onErrorResumeWith(@NonNull Streamable<? extends T> fallback) {
+        Objects.requireNonNull(fallback, "fallback is null");
+        return onErrorResumeNext(e -> fallback);
+    }
+
+    /**
      * Ends the flow with the given last item when the current sequence fails
      * instead of signaling the error via the failed stage.
      * @param item the value that is emitted along with a regular completion in case the current
