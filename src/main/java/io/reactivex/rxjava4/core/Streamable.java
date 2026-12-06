@@ -1608,6 +1608,40 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Delays the subscription to the current {@code Streamable} until the
+     * {@code subscriptionIndicator} {@code Streamable} emits its first item or
+     * completes normally, then delays the delivery of each upstream item via a
+     * per-item indicator {@code Streamable}: the item is relayed only after its
+     * indicator emitted its first item, or immediately if the indicator turns out
+     * to be empty.
+     * <p>
+     * An {@code onError} from the current {@code Streamable} or from either indicator
+     * is relayed immediately.
+     * @param <U> the element type of the subscription indicator (ignored)
+     * @param <V> the element type of the item indicator sequences (ignored)
+     * @param subscriptionIndicator the {@code Streamable} that triggers the subscription
+     *                              to the current {@code Streamable} once it emits its
+     *                              first item or completes normally
+     * @param itemDelayIndicator the function that returns a {@code Streamable} for each
+     *                           upstream item to indicate when that item should be relayed
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code subscriptionIndicator} or {@code itemDelayIndicator}
+     *                              is {@code null} or the item indicator returns a
+     *                              {@code null} {@code Streamable}
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull U, @NonNull V> Streamable<T> delay(@NonNull Streamable<U> subscriptionIndicator,
+            @NonNull Function<? super T, ? extends Streamable<V>> itemDelayIndicator) {
+        Objects.requireNonNull(subscriptionIndicator, "subscriptionIndicator is null");
+        Objects.requireNonNull(itemDelayIndicator, "itemDelayIndicator is null");
+        return subscriptionIndicator.take(1)
+                .flatMap(v -> Streamable.<T>empty(), StandardConcurrentConfig.DEFAULT)
+                .concatWith(this.delay(itemDelayIndicator));
+    }
+
+    /**
      * Relays only those items of the current sequence realization that haven't been seen before,
      * comparing the items directly.
      * @return the new {@code Streamable} instance
