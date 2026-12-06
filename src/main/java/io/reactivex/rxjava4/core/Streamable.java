@@ -947,6 +947,25 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Returns a {@link Single} that emits {@code true} if the current {@code Streamable}
+     * emits at least one item satisfying the given {@link Predicate}, otherwise {@code false}.
+     * <p>
+     * The predicate is evaluated for each item until it returns {@code true} for the first time,
+     * at which point {@code true} is emitted to the {@link Single} and the rest of the current
+     * {@code Streamable} is not consumed further.
+     * @param predicate the predicate that receives each item and is expected to return {@code true}
+     *                  for the first satisfying item
+     * @return the new {@code Single} instance
+     * @throws NullPointerException if {@code predicate} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Single<Boolean> any(@NonNull Predicate<? super T> predicate) {
+        Objects.requireNonNull(predicate, "predicate is null");
+        return filter(predicate).take(1).elementAt(0).isEmpty().map(v -> !v);
+    }
+
+    /**
      * Blocks the current thread until this {@code Streamable} produces one item, which is then returned.
      * @return the first item of this {@code Streamable}
      * @throws NoSuchElementException if the this {@code Streamable} is empty
@@ -1605,6 +1624,64 @@ public interface Streamable<@NonNull T> {
     @NonNull
     default Streamable<T> delay(long time, @NonNull TimeUnit unit) {
         return delay(time, unit, Schedulers.computation());
+    }
+
+    /**
+     * Delays the subscription to the current {@code Streamable} until the
+     * {@code subscriptionIndicator} {@code Streamable} emits its first item or
+     * completes normally, then delays the delivery of each upstream item via a
+     * per-item indicator {@code Streamable}: the item is relayed only after its
+     * indicator emitted its first item, or immediately if the indicator turns out
+     * to be empty.
+     * <p>
+     * An {@code onError} from the current {@code Streamable} or from either indicator
+     * is relayed immediately.
+     * @param <U> the element type of the subscription indicator (ignored)
+     * @param <V> the element type of the item indicator sequences (ignored)
+     * @param subscriptionIndicator the {@code Streamable} that triggers the subscription
+     *                              to the current {@code Streamable} once it emits its
+     *                              first item or completes normally
+     * @param itemDelayIndicator the function that returns a {@code Streamable} for each
+     *                           upstream item to indicate when that item should be relayed
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code subscriptionIndicator} or {@code itemDelayIndicator}
+     *                              is {@code null} or the item indicator returns a
+     *                              {@code null} {@code Streamable}
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull U, @NonNull V> Streamable<T> delay(@NonNull Streamable<U> subscriptionIndicator,
+            @NonNull Function<? super T, ? extends Streamable<V>> itemDelayIndicator) {
+        Objects.requireNonNull(subscriptionIndicator, "subscriptionIndicator is null");
+        Objects.requireNonNull(itemDelayIndicator, "itemDelayIndicator is null");
+        return subscriptionIndicator.take(1)
+                .flatMap(v -> Streamable.<T>empty(), StandardConcurrentConfig.DEFAULT)
+                .concatWith(this.delay(itemDelayIndicator));
+    }
+
+    /**
+     * Delays the subscription to the current {@code Streamable} until the other
+     * {@code Streamable} emits its first item or completes normally; the items of
+     * the indicator are not relayed to the returned {@code Streamable}.
+     * <p>
+     * If the indicator fails, that error is relayed and the current {@code Streamable}
+     * is not subscribed at all.
+     * @param <U> the element type of the indicator sequence (ignored)
+     * @param subscriptionIndicator the {@code Streamable} that triggers the subscription
+     *                              to the current {@code Streamable} once it emits its
+     *                              first item or completes normally
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code subscriptionIndicator} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull U> Streamable<T> delaySubscription(@NonNull Streamable<U> subscriptionIndicator) {
+        Objects.requireNonNull(subscriptionIndicator, "subscriptionIndicator is null");
+        return subscriptionIndicator.take(1)
+                .flatMap(v -> Streamable.<T>empty(), StandardConcurrentConfig.DEFAULT)
+                .concatWith(this);
     }
 
     /**
