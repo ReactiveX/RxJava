@@ -1904,6 +1904,20 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Returns a {@link Single} that emits {@code true} if the current {@code Streamable} is empty,
+     * otherwise {@code false}.
+     * <p>
+     * The current {@code Streamable} is consumed only until its first item; if there is at least
+     * one item, the rest of it is not consumed further.
+     * @return the new {@code Single} instance
+     */
+    @CheckReturnValue
+    @NonNull
+    default Single<Boolean> isEmpty() {
+        return elementAt(0).isEmpty();
+    }
+
+    /**
      * Signals the last item from the upstream {@code Streamable} or
      * the provided {@code defaultItem} if the upstream is empty, as a
      * {@link Single} instance.
