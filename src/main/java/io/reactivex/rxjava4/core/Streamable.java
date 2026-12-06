@@ -26,6 +26,7 @@ import io.reactivex.rxjava4.internal.functions.ObjectHelper;
 import io.reactivex.rxjava4.internal.operators.streamable.*;
 import io.reactivex.rxjava4.internal.util.ArrayListSupplier;
 import io.reactivex.rxjava4.internal.util.ExceptionHelper;
+import io.reactivex.rxjava4.internal.util.HashMapSupplier;
 import io.reactivex.rxjava4.plugins.RxJavaPlugins;
 import io.reactivex.rxjava4.schedulers.Schedulers;
 import io.reactivex.rxjava4.subscribers.TestSubscriber;
@@ -3166,6 +3167,80 @@ public interface Streamable<@NonNull T> {
         Objects.requireNonNull(collectionSupplier, "collectionSupplier is null");
         return collect(collectionSupplier, Collection::add).lastOrError();
     }
+
+    /**
+     * Collects all upstream items into a {@link Map} where the given key selector
+     * function assigns each upstream item its key and the item itself is used as the
+     * value, then emits this map as the success value of the returned {@code Single}.
+     * <p>
+     * If some upstream items map to the same key, the last of them wins.
+     * @param <K> the key type of the resulting {@code Map}
+     * @param keySelector the function that returns the {@code Map} key for each upstream item
+     * @return the new {@code Single} instance
+     * @throws NullPointerException if {@code keySelector} is {@code null}
+     * @see #toMap(Function, Function)
+     * @see #toMap(Function, Function, Supplier)
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull K> Single<Map<K, T>> toMap(@NonNull Function<? super T, ? extends K> keySelector) {
+        Objects.requireNonNull(keySelector, "keySelector is null");
+        return this.<Map<K, T>>collect(HashMapSupplier.asSupplier(), Functions.toMapKeySelector(keySelector)).lastOrError();
+    }
+
+    /**
+     * Collects all upstream items into a {@link Map} where the given key and value
+     * selector functions assign each upstream item its key and value, then emits this
+     * map as the success value of the returned {@code Single}.
+     * <p>
+     * If some upstream items map to the same key, the last of them wins.
+     * @param <K> the key type of the resulting {@code Map}
+     * @param <V> the value type of the resulting {@code Map}
+     * @param keySelector the function that returns the {@code Map} key for each upstream item
+     * @param valueSelector the function that returns the {@code Map} value for each upstream item
+     * @return the new {@code Single} instance
+     * @throws NullPointerException if {@code keySelector} or {@code valueSelector} is {@code null}
+     * @see #toMap(Function)
+     * @see #toMap(Function, Function, Supplier)
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull K, @NonNull V> Single<Map<K, V>> toMap(@NonNull Function<? super T, ? extends K> keySelector,
+            @NonNull Function<? super T, ? extends V> valueSelector) {
+        Objects.requireNonNull(keySelector, "keySelector is null");
+        Objects.requireNonNull(valueSelector, "valueSelector is null");
+        return this.<Map<K, V>>collect(HashMapSupplier.asSupplier(), Functions.toMapKeyValueSelector(keySelector, valueSelector)).lastOrError();
+    }
+
+
+    /**
+     * Collects all upstream items into a {@link Map} the given supplier provides, where
+     * the given key and value selector functions assign each upstream item its key and
+     * value, then emits this map as the success value of the returned {@code Single}.
+     * <p>
+     * If some upstream items map to the same key, the last of them wins.
+     * @param <K> the key type of the resulting {@code Map}
+     * @param <V> the value type of the resulting {@code Map}
+     * @param keySelector the function that returns the {@code Map} key for each upstream item
+     * @param valueSelector the function that returns the {@code Map} value for each upstream item
+     * @param mapSupplier the supplier that returns the mutable {@code Map} to collect upstream items into
+     * @return the new {@code Single} instance
+     * @throws NullPointerException if {@code keySelector}, {@code valueSelector}
+     *                              or {@code mapSupplier} is {@code null}
+     * @see #toMap(Function)
+     * @see #toMap(Function, Function)
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull K, @NonNull V> Single<Map<K, V>> toMap(@NonNull Function<? super T, ? extends K> keySelector,
+            @NonNull Function<? super T, ? extends V> valueSelector,
+            @NonNull Supplier<? extends Map<K, V>> mapSupplier) {
+        Objects.requireNonNull(keySelector, "keySelector is null");
+        Objects.requireNonNull(valueSelector, "valueSelector is null");
+        Objects.requireNonNull(mapSupplier, "mapSupplier is null");
+        return this.<Map<K, V>>collect(mapSupplier, Functions.toMapKeyValueSelector(keySelector, valueSelector)).lastOrError();
+    }
+
 
     /**
 
