@@ -928,6 +928,25 @@ public interface Streamable<@NonNull T> {
     // oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
 
     /**
+     * Returns a {@link Single} that emits {@code true} if all items emitted by the current
+     * {@code Streamable} satisfy the given {@link Predicate}, otherwise {@code false}.
+     * <p>
+     * The predicate is evaluated for each item until it returns {@code false} for the first time,
+     * at which point {@code false} is emitted to the {@link Single} and the rest of the current
+     * {@code Streamable} is not consumed further.
+     * @param predicate the predicate that receives each item and is expected to return {@code true}
+     *                  for as long as the sequence is considered passing
+     * @return the new {@code Single} instance
+     * @throws NullPointerException if {@code predicate} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Single<Boolean> all(@NonNull Predicate<? super T> predicate) {
+        Objects.requireNonNull(predicate, "predicate is null");
+        return filter(v -> !predicate.test(v)).take(1).elementAt(0).isEmpty();
+    }
+
+    /**
      * Blocks the current thread until this {@code Streamable} produces one item, which is then returned.
      * @return the first item of this {@code Streamable}
      * @throws NoSuchElementException if the this {@code Streamable} is empty
@@ -1515,6 +1534,29 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Delays the delivery of each upstream item via a per-item indicator
+     * {@code Streamable}: the item is relayed only after its indicator emitted
+     * its first item, or immediately if the indicator turns out to be empty.
+     * <p>
+     * An {@code onError} from the current {@code Streamable} or from an indicator
+     * is relayed immediately.
+     * @param <U> the element type of the indicator sequences (ignored)
+     * @param itemDelayIndicator the function that returns a {@code Streamable} for each
+     *                           upstream item to indicate when that item should be relayed
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code itemDelayIndicator} is {@code null}
+     *                              or returns a {@code null} {@code Streamable}
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull U> Streamable<T> delay(@NonNull Function<? super T, ? extends Streamable<U>> itemDelayIndicator) {
+        Objects.requireNonNull(itemDelayIndicator, "itemDelayIndicator is null");
+        return flatMap(v -> fromSingle(itemDelayIndicator.apply(v).elementAt(0).map(u -> v).defaultIfEmpty(v)),
+                StandardConcurrentConfig.DEFAULT);
+    }
+
+    /**
      * Delays the delivery of each upstream item by the given time amount.
      * @param time the delay time
      * @param unit the time unit
@@ -1639,7 +1681,25 @@ public interface Streamable<@NonNull T> {
     @NonNull
     default <@NonNull K> Streamable<T> distinctUntilChanged(@NonNull Function<? super T, ? extends K> keySelector) {
         Objects.requireNonNull(keySelector, "keySelector is null");
-        return RxJavaPlugins.onAssembly(new StreamableDistinctUntilChanged<>(this, keySelector));
+        return RxJavaPlugins.onAssembly(new StreamableDistinctUntilChanged<T, K>(this, keySelector, ObjectHelper.equalsPredicate()));
+    }
+
+    /**
+     * Relays only those items of the current sequence realization that are distinct from their
+     * immediate predecessors, according to the given {@link BiPredicate} comparer.
+     * <p>
+     * Note that the operator always retains the latest item from upstream regardless of the
+     * comparison result and uses it in the next comparison with the next upstream item.
+     * @param comparer the function that receives the previous item and the current item and is
+     *                 expected to return {@code true} if the two are equal, thus skipping the current item
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code comparer} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> distinctUntilChanged(@NonNull BiPredicate<? super T, ? super T> comparer) {
+        Objects.requireNonNull(comparer, "comparer is null");
+        return RxJavaPlugins.onAssembly(new StreamableDistinctUntilChanged<T, T>(this, v -> v, comparer));
     }
 
     /**
@@ -1844,6 +1904,20 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Returns a {@link Single} that emits {@code true} if the current {@code Streamable} is empty,
+     * otherwise {@code false}.
+     * <p>
+     * The current {@code Streamable} is consumed only until its first item; if there is at least
+     * one item, the rest of it is not consumed further.
+     * @return the new {@code Single} instance
+     */
+    @CheckReturnValue
+    @NonNull
+    default Single<Boolean> isEmpty() {
+        return elementAt(0).isEmpty();
+    }
+
+    /**
      * Signals the last item from the upstream {@code Streamable} or
      * the provided {@code defaultItem} if the upstream is empty, as a
      * {@link Single} instance.
@@ -1990,6 +2064,21 @@ public interface Streamable<@NonNull T> {
     default Streamable<T> onErrorResumeNext(@NonNull Function<? super Throwable, ? extends Streamable<? extends T>> fallbackMapper) {
         Objects.requireNonNull(fallbackMapper, "fallbackMapper is null");
         return RxJavaPlugins.onAssembly(new StreamableOnErrorResumeNext<>(this, fallbackMapper));
+    }
+
+    /**
+     * When the upstream fails, ends the flow with the single item returned by the given function
+     * instead of signaling the error via the failed stage.
+     * @param itemSupplier the function that receives the upstream {@link Throwable} and should return
+     *                     the value that is emitted along with a regular completion
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code itemSupplier} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> onErrorReturn(@NonNull Function<? super Throwable, ? extends T> itemSupplier) {
+        Objects.requireNonNull(itemSupplier, "itemSupplier is null");
+        return onErrorResumeNext(e -> just(itemSupplier.apply(e)));
     }
 
     /**
@@ -2836,6 +2925,54 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+
+     * Collects all upstream items into a {@link List} and emits that list as the success value
+     * of the returned {@code Single}.
+     * @return the new {@code Single} instance
+     * @see #toList(int)
+     * @see #toList(Supplier)
+     */
+    @CheckReturnValue
+    @NonNull
+    default Single<List<T>> toList() {
+        return this.<List<T>>collect(ArrayList::new, List::add).lastOrError();
+    }
+
+    /**
+     * Collects all upstream items into a {@link List} created with the given initial capacity hint
+     * and emits that list as the success value of the returned {@code Single}.
+     * @param capacityHint the initial capacity hint for the {@code List}
+     * @return the new {@code Single} instance
+     * @throws IllegalArgumentException if {@code capacityHint} is non-positive
+     * @see #toList()
+     * @see #toList(Supplier)
+     */
+    @CheckReturnValue
+    @NonNull
+    default Single<List<T>> toList(int capacityHint) {
+        ObjectHelper.verifyPositive(capacityHint, "capacityHint");
+        return this.<List<T>>collect(Functions.createArrayList(capacityHint), List::add).lastOrError();
+    }
+
+    /**
+     * Collects all upstream items into a mutable collection the given supplier provides
+     * and emits it as the success value of the returned {@code Single}.
+     * @param <U> the collection type of the collected items
+     * @param collectionSupplier the supplier that returns the mutable collection to collect the upstream items into
+     * @return the new {@code Single} instance
+     * @throws NullPointerException if {@code collectionSupplier} is {@code null}
+     * @see #toList()
+     * @see #toList(int)
+     */
+    @CheckReturnValue
+    @NonNull
+    default <U extends Collection<? super T>> Single<U> toList(Supplier<U> collectionSupplier) {
+        Objects.requireNonNull(collectionSupplier, "collectionSupplier is null");
+        return collect(collectionSupplier, Collection::add).lastOrError();
+    }
+
+    /**
+
      * Collects all upstream items into a {@link List}, sorts it with the natural ordering
      * and emits that list as the success value of the returned {@code Single}.
      * @return the new {@code Single} instance

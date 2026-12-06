@@ -24,17 +24,19 @@ import io.reactivex.rxjava4.annotations.NonNull;
 import io.reactivex.rxjava4.core.*;
 import io.reactivex.rxjava4.disposables.StreamerCancellation;
 import io.reactivex.rxjava4.exceptions.Exceptions;
+import io.reactivex.rxjava4.functions.BiPredicate;
 import io.reactivex.rxjava4.functions.Function;
 import io.reactivex.rxjava4.internal.fuseable.HasUpstreamStreamableSource;
 
 public record StreamableDistinctUntilChanged<T, K>(
         Streamable<T> source,
-        Function<? super T, ? extends K> keySelector)
+        Function<? super T, ? extends K> keySelector,
+        BiPredicate<? super K, ? super K> comparer)
 implements Streamable<T>, HasUpstreamStreamableSource<T> {
 
     @Override
     public @NonNull Streamer<@NonNull T> stream(@NonNull StreamerCancellation cancellation) {
-        return new DistinctUntilChangedStreamer<>(source.stream(cancellation), keySelector);
+        return new DistinctUntilChangedStreamer<>(source.stream(cancellation), keySelector, comparer);
     }
 
     static final class DistinctUntilChangedStreamer<T, K>
@@ -47,6 +49,8 @@ implements Streamable<T>, HasUpstreamStreamableSource<T> {
 
         final Function<? super T, ? extends K> keySelector;
 
+        final BiPredicate<? super K, ? super K> comparer;
+
         CompletableFuture<Boolean> waiter;
 
         K last;
@@ -54,9 +58,11 @@ implements Streamable<T>, HasUpstreamStreamableSource<T> {
         boolean hasValue;
 
         DistinctUntilChangedStreamer(Streamer<T> upstream,
-                Function<? super T, ? extends K> keySelector) {
+                Function<? super T, ? extends K> keySelector,
+                BiPredicate<? super K, ? super K> comparer) {
             this.upstream = upstream;
             this.keySelector = keySelector;
+            this.comparer = comparer;
         }
 
         @Override
@@ -86,19 +92,19 @@ implements Streamable<T>, HasUpstreamStreamableSource<T> {
                         K key;
                         try {
                             key = Objects.requireNonNull(keySelector.apply(item));
+                            if (!hasValue || !comparer.test(last, key)) {
+                                hasValue = true;
+                                last = key;
+                                waiter.complete(true);
+                                return;
+                            }
+                            last = key;
+                            // same key as the previous one, consume the item internally
                         } catch (Throwable ex) {
                             Exceptions.throwIfFatal(ex);
                             waiter.completeExceptionally(ex);
                             return;
                         }
-                        if (!hasValue || !Objects.equals(last, key)) {
-                            hasValue = true;
-                            last = key;
-                            waiter.complete(true);
-                            return;
-                        }
-                        last = key;
-                        // same key as the previous one, consume the item internally
                     } else {
                         waiter.complete(false);
                         return;
@@ -121,18 +127,18 @@ implements Streamable<T>, HasUpstreamStreamableSource<T> {
                         K key;
                         try {
                             key = Objects.requireNonNull(keySelector.apply(item));
+                            if (!hasValue || !comparer.test(last, key)) {
+                                hasValue = true;
+                                last = key;
+                                waiter.complete(true);
+                            } else {
+                                last = key;
+                                drain();
+                            }
                         } catch (Throwable ex) {
                             Exceptions.throwIfFatal(ex);
                             waiter.completeExceptionally(ex);
                             return;
-                        }
-                        if (!hasValue || !Objects.equals(last, key)) {
-                            hasValue = true;
-                            last = key;
-                            waiter.complete(true);
-                        } else {
-                            last = key;
-                            drain();
                         }
                     } else {
                         waiter.complete(false);
