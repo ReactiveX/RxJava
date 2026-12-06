@@ -22,6 +22,7 @@ import io.reactivex.rxjava4.core.config.*;
 import io.reactivex.rxjava4.disposables.*;
 import io.reactivex.rxjava4.functions.*;
 import io.reactivex.rxjava4.internal.functions.Functions;
+import io.reactivex.rxjava4.internal.functions.ObjectHelper;
 import io.reactivex.rxjava4.internal.operators.streamable.*;
 import io.reactivex.rxjava4.internal.util.ArrayListSupplier;
 import io.reactivex.rxjava4.internal.util.ExceptionHelper;
@@ -2870,6 +2871,52 @@ public interface Streamable<@NonNull T> {
     @NonNull
     default Observable<T> toObservable() {
         return RxJavaPlugins.onAssembly(new StreamableToObservable<>(this));
+    }
+
+    /**
+     * Collects all upstream items into a {@link List} and emits that list as the success value
+     * of the returned {@code Single}.
+     * @return the new {@code Single} instance
+     * @see #toList(int)
+     * @see #toList(Supplier)
+     */
+    @CheckReturnValue
+    @NonNull
+    default Single<List<T>> toList() {
+        return this.<List<T>>collect(ArrayList::new, List::add).lastOrError();
+    }
+
+    /**
+     * Collects all upstream items into a {@link List} created with the given initial capacity hint
+     * and emits that list as the success value of the returned {@code Single}.
+     * @param capacityHint the initial capacity hint for the {@code List}
+     * @return the new {@code Single} instance
+     * @throws IllegalArgumentException if {@code capacityHint} is non-positive
+     * @see #toList()
+     * @see #toList(Supplier)
+     */
+    @CheckReturnValue
+    @NonNull
+    default Single<List<T>> toList(int capacityHint) {
+        ObjectHelper.verifyPositive(capacityHint, "capacityHint");
+        return this.<List<T>>collect(Functions.createArrayList(capacityHint), List::add).lastOrError();
+    }
+
+    /**
+     * Collects all upstream items into a mutable collection the given supplier provides
+     * and emits it as the success value of the returned {@code Single}.
+     * @param <U> the collection type of the collected items
+     * @param collectionSupplier the supplier that returns the mutable collection to collect the upstream items into
+     * @return the new {@code Single} instance
+     * @throws NullPointerException if {@code collectionSupplier} is {@code null}
+     * @see #toList()
+     * @see #toList(int)
+     */
+    @CheckReturnValue
+    @NonNull
+    default <U extends Collection<? super T>> Single<U> toList(Supplier<U> collectionSupplier) {
+        Objects.requireNonNull(collectionSupplier, "collectionSupplier is null");
+        return collect(collectionSupplier, Collection::add).lastOrError();
     }
 
     /**
