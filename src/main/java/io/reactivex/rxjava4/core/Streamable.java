@@ -1685,6 +1685,47 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Delays the subscription to the current {@code Streamable} by the given time amount
+     * while the wait happens on the {@link Schedulers#computation() computation} scheduler.
+     * <p>
+     * If the current {@code Streamable} fails, the error is relayed only after the delay
+     * elapsed as well.
+     * @param time the time amount to wait before subscribing to the current {@code Streamable}
+     * @param unit the time unit of {@code time}
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} is {@code null}
+     * @see #delaySubscription(Streamable)
+     */
+    @SchedulerSupport(SchedulerSupport.COMPUTATION)
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> delaySubscription(long time, @NonNull TimeUnit unit) {
+        return delaySubscription(time, unit, Schedulers.computation());
+    }
+
+    /**
+     * Delays the subscription to the current {@code Streamable} by the given time amount
+     * while the wait happens on the given {@link Scheduler}.
+     * <p>
+     * If the current {@code Streamable} fails, the error is relayed only after the delay
+     * elapsed as well.
+     * @param time the time amount to wait before subscribing to the current {@code Streamable}
+     * @param unit the time unit of {@code time}
+     * @param scheduler the scheduler where the timed wait is happening
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
+     * @see #delaySubscription(Streamable)
+     */
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> delaySubscription(long time, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
+        Objects.requireNonNull(unit, "unit is null");
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        return delaySubscription(timer(time, unit, scheduler));
+    }
+
+    /**
      * Relays only those items of the current sequence realization that haven't been seen before,
      * comparing the items directly.
      * @return the new {@code Streamable} instance
