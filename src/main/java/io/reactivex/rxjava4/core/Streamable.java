@@ -928,6 +928,25 @@ public interface Streamable<@NonNull T> {
     // oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
 
     /**
+     * Returns a {@link Single} that emits {@code true} if all items emitted by the current
+     * {@code Streamable} satisfy the given {@link Predicate}, otherwise {@code false}.
+     * <p>
+     * The predicate is evaluated for each item until it returns {@code false} for the first time,
+     * at which point {@code false} is emitted to the {@link Single} and the rest of the current
+     * {@code Streamable} is not consumed further.
+     * @param predicate the predicate that receives each item and is expected to return {@code true}
+     *                  for as long as the sequence is considered passing
+     * @return the new {@code Single} instance
+     * @throws NullPointerException if {@code predicate} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Single<Boolean> all(@NonNull Predicate<? super T> predicate) {
+        Objects.requireNonNull(predicate, "predicate is null");
+        return filter(v -> !predicate.test(v)).take(1).elementAt(0).isEmpty();
+    }
+
+    /**
      * Blocks the current thread until this {@code Streamable} produces one item, which is then returned.
      * @return the first item of this {@code Streamable}
      * @throws NoSuchElementException if the this {@code Streamable} is empty
