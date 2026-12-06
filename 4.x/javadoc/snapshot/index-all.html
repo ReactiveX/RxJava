@@ -2938,6 +2938,15 @@ and optionally the error signal as well.</div>
 <div class="block">Returns an <code>Observable</code> that delays the subscription to and emissions from the current <code>Observable</code> via
 <a href="io/reactivex/rxjava4/core/ObservableSource.html" title="interface in io.reactivex.rxjava4.core"><code>ObservableSource</code></a>s for the subscription itself and on a per-item basis.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#delay(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function)" class="member-name-link">delay(Streamable, Function)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Delays the subscription to the current <code>Streamable</code> until the
+<code>subscriptionIndicator</code> <code>Streamable</code> emits its first item or
+completes normally, then delays the delivery of each upstream item via a
+per-item indicator <code>Streamable</code>: the item is relayed only after its
+indicator emitted its first item, or immediately if the indicator turns out
+to be empty.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Observable.html#delay(io.reactivex.rxjava4.functions.Function)" class="member-name-link">delay(Function)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Observable.html" title="class in io.reactivex.rxjava4.core">Observable</a></dt>
 <dd>
 <div class="block">Returns an <code>Observable</code> that delays the emissions of the current <code>Observable</code> via
