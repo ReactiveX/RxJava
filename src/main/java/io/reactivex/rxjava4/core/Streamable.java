@@ -1507,6 +1507,23 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Signals {@code true} if the upstream emitted the given item (via
+     * {@code equals}-based comparison) before completing, {@code false} otherwise.
+     * <p>
+     * The upstream is cancelled as soon as the item is found.
+     * @param item the item to look for (not {@code null})
+     * @return the new {@code Single} instance
+     * @throws NullPointerException if {@code item} is {@code null}
+     * @see #any(Predicate)
+     */
+    @CheckReturnValue
+    @NonNull
+    default Single<Boolean> contains(@NonNull Object item) {
+        Objects.requireNonNull(item, "item is null");
+        return any(Functions.equalsWith(item));
+    }
+
+    /**
      * Counts all upstream items and emits the count as a {@code Single}.
      * @return the new {@code Single} instance
      */
