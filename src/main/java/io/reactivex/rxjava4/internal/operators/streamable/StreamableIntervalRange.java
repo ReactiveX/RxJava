@@ -110,6 +110,8 @@ public record StreamableIntervalRange(
                 if (counterLocal - end >= 0) {
                     return NEXT_FALSE;
                 }
+                // The scheduler publishes the last value before disposing its periodic task.
+                var disposed = isDisposed();
                 var c = current;
                 var a = available;
                 if (c == null && a != null) {
@@ -120,7 +122,7 @@ public record StreamableIntervalRange(
                     current = counterLocal++;
                     return NEXT_TRUE;
                 }
-                if (isDisposed()) {
+                if (disposed) {
                     return CompletableFuture.failedFuture(new CancellationException());
                 }
                 var cf = waiter.get();
@@ -130,6 +132,9 @@ public record StreamableIntervalRange(
                 }
                 cf = new CompletableFuture<Boolean>();
                 if (waiter.compareAndSet(null, cf)) {
+                    if (isDisposed() && waiter.compareAndSet(cf, null)) {
+                        continue;
+                    }
                     return cf.thenApply(this);
                 }
             }
