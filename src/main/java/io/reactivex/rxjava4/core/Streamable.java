@@ -2825,6 +2825,24 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Drops the upstream items until the given indicator {@code Streamable} emits
+     * its first item, then relays the rest of the upstream items as they are.
+     * <p>
+     * If the indicator turns out to be empty, all upstream items are dropped.
+     * @param <U> the element type of the indicator sequence (ignored)
+     * @param other the indicator {@code Streamable} whose first item
+     *              starts the relay of the upstream items
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code other} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull U> Streamable<T> skipUntil(@NonNull Streamable<U> other) {
+        Objects.requireNonNull(other, "other is null");
+        return RxJavaPlugins.onAssembly(new StreamableSkipUntil<>(this, other));
+    }
+
+    /**
      * Drops the leading items while the predicate returns {@code true} for them
      * and relays the rest, including the first item the predicate returned
      * {@code false} for.
