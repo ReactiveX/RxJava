@@ -161,6 +161,8 @@ initTheme();
 <li><a href="#firstElement()" tabindex="0">firstElement()</a></li>
 <li><a href="#first(T)" tabindex="0">first(T)</a></li>
 <li><a href="#firstOrError()" tabindex="0">firstOrError()</a></li>
+<li><a href="#firstOrErrorStage()" tabindex="0">firstOrErrorStage()</a></li>
+<li><a href="#firstStage(T)" tabindex="0">firstStage(T)</a></li>
 <li><a href="#groupBy(io.reactivex.rxjava4.functions.Function)" tabindex="0">groupBy(Function)</a></li>
 <li><a href="#hide()" tabindex="0">hide()</a></li>
 <li><a href="#ignoreElements()" tabindex="0">ignoreElements()</a></li>
@@ -169,6 +171,8 @@ initTheme();
 <li><a href="#last(T)" tabindex="0">last(T)</a></li>
 <li><a href="#lastElement()" tabindex="0">lastElement()</a></li>
 <li><a href="#lastOrError()" tabindex="0">lastOrError()</a></li>
+<li><a href="#lastOrErrorStage()" tabindex="0">lastOrErrorStage()</a></li>
+<li><a href="#lastStage(T)" tabindex="0">lastStage(T)</a></li>
 <li><a href="#lift(io.reactivex.rxjava4.core.StreamableOperator)" tabindex="0">lift(StreamableOperator)</a></li>
 <li><a href="#map(io.reactivex.rxjava4.functions.Function)" tabindex="0">map(Function)</a></li>
 <li><a href="#mapOptional(io.reactivex.rxjava4.functions.Function)" tabindex="0">mapOptional(Function)</a></li>
@@ -204,6 +208,8 @@ initTheme();
 <li><a href="#single(T)" tabindex="0">single(T)</a></li>
 <li><a href="#singleElement()" tabindex="0">singleElement()</a></li>
 <li><a href="#singleOrError()" tabindex="0">singleOrError()</a></li>
+<li><a href="#singleOrErrorStage()" tabindex="0">singleOrErrorStage()</a></li>
+<li><a href="#singleStage(T)" tabindex="0">singleStage(T)</a></li>
 <li><a href="#skip(long)" tabindex="0">skip(long)</a></li>
 <li><a href="#skip(long,java.util.concurrent.TimeUnit)" tabindex="0">skip(long, TimeUnit)</a></li>
 <li><a href="#skip(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" tabindex="0">skip(long, TimeUnit, Scheduler)</a></li>
@@ -807,6 +813,22 @@ an empty upstream results in an empty <code>Maybe</code>.</div>
 <a href="#elementAtOrError(long)"><code>elementAtOrError(0)</code></a>, as the
 success value of a <a href="Single.html" title="class in io.reactivex.rxjava4.core"><code>Single</code></a>.</div>
 </div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link">CompletionStage</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#firstOrErrorStage()" class="member-name-link">firstOrErrorStage</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Signals the very first item from the upstream <code>Streamable</code> or a
+<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/NoSuchElementException.html" title="class in java.util" class="external-link"><code>NoSuchElementException</code></a> if the upstream is empty, via
+<a href="#firstOrError()"><code>firstOrError()</code></a>, as the completed value of a
+<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link"><code>CompletionStage</code></a>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link">CompletionStage</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#firstStage(T)" class="member-name-link">firstStage</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&nbsp;defaultItem)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Signals the very first item from the upstream <code>Streamable</code> or
+the provided <code>defaultItem</code> if the upstream is empty, via
+<a href="#first(T)"><code>first(defaultItem)</code></a>, as the completed value of a
+<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link"><code>CompletionStage</code></a>.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;R&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#flatMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardConcurrentConfig)" class="member-name-link">flatMap</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends R&gt;&gt;&nbsp;mapper,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="config/StandardConcurrentConfig.html" title="class in io.reactivex.rxjava4.core.config">StandardConcurrentConfig</a>&nbsp;config)</code></div>
@@ -1064,6 +1086,22 @@ completes if the upstream is empty, as a <a href="Maybe.html" title="class in io
 <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/NoSuchElementException.html" title="class in java.util" class="external-link"><code>NoSuchElementException</code></a> if the upstream is empty, as a
 <a href="Single.html" title="class in io.reactivex.rxjava4.core"><code>Single</code></a> instance.</div>
 </div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link">CompletionStage</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#lastOrErrorStage()" class="member-name-link">lastOrErrorStage</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Signals the last item from the upstream <code>Streamable</code> or a
+<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/NoSuchElementException.html" title="class in java.util" class="external-link"><code>NoSuchElementException</code></a> if the upstream is empty, via
+<a href="#lastOrError()"><code>lastOrError()</code></a>, as the completed value of a
+<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link"><code>CompletionStage</code></a>.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link">CompletionStage</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#lastStage(T)" class="member-name-link">lastStage</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&nbsp;defaultItem)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Signals the last item from the upstream <code>Streamable</code> or
+the provided <code>defaultItem</code> if the upstream is empty, via
+<a href="#last(T)"><code>last(defaultItem)</code></a>, as the completed value of a
+<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link"><code>CompletionStage</code></a>.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#lift(io.reactivex.rxjava4.core.StreamableOperator)" class="member-name-link">lift</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="StreamableOperator.html" title="interface in io.reactivex.rxjava4.core">StreamableOperator</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;&nbsp;lifter)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
@@ -1315,6 +1353,22 @@ if this <code>Streamable</code> signals more than one item.</div>
 this <code>Streamable</code> emits only a single item, signals a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/NoSuchElementException.html" title="class in java.util" class="external-link"><code>NoSuchElementException</code></a>
 if this <code>Streamable</code> completes without emitting any items and signals an
 <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link"><code>IllegalArgumentException</code></a> if this <code>Streamable</code> emits more than one item.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link">CompletionStage</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#singleOrErrorStage()" class="member-name-link">singleOrErrorStage</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Signals the only expected upstream item, a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/NoSuchElementException.html" title="class in java.util" class="external-link"><code>NoSuchElementException</code></a> if the
+upstream is empty or an <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link"><code>IllegalArgumentException</code></a> if the upstream has more
+than one item, via <a href="#singleOrError()"><code>singleOrError()</code></a>, as the completed
+value of a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link"><code>CompletionStage</code></a>.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link">CompletionStage</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#singleStage(T)" class="member-name-link">singleStage</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&nbsp;defaultItem)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Signals the only expected upstream item or the provided <code>defaultItem</code> if the
+upstream is empty, via <a href="#single(T)"><code>single(defaultItem)</code></a>, as the completed
+value of a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link"><code>CompletionStage</code></a>; an <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link"><code>IllegalArgumentException</code></a> is signaled
+if the upstream has more than one item.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#skip(long)" class="member-name-link">skip</a><wbr>(long&nbsp;count)</code></div>
@@ -4260,6 +4314,67 @@ success value of a <a href="Single.html" title="class in io.reactivex.rxjava4.co
 </section>
 </li>
 <li>
+<section class="detail" id="firstOrErrorStage()">
+<h3>firstOrErrorStage</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link">CompletionStage</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">firstOrErrorStage</span>()</div>
+<div class="block">Signals the very first item from the upstream <code>Streamable</code> or a
+<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/NoSuchElementException.html" title="class in java.util" class="external-link"><code>NoSuchElementException</code></a> if the upstream is empty, via
+<a href="#firstOrError()"><code>firstOrError()</code></a>, as the completed value of a
+<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link"><code>CompletionStage</code></a>.
+<p>
+The upstream can be cancelled by converting the resulting <code>CompletionStage</code> into
+<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletableFuture.html" title="class in java.util.concurrent" class="external-link"><code>CompletableFuture</code></a> via <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html#toCompletableFuture()" class="external-link"><code>CompletionStage.toCompletableFuture()</code></a> and
+calling <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletableFuture.html#cancel(boolean)" class="external-link"><code>CompletableFuture.cancel(boolean)</code></a> on it.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the new <code>CompletionStage</code> instance</dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="#firstStage(T)"><code>firstStage(Object)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="firstStage(T)">
+<h3 id="firstStage(java.lang.Object)">firstStage</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link">CompletionStage</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">firstStage</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&nbsp;defaultItem)</span></div>
+<div class="block">Signals the very first item from the upstream <code>Streamable</code> or
+the provided <code>defaultItem</code> if the upstream is empty, via
+<a href="#first(T)"><code>first(defaultItem)</code></a>, as the completed value of a
+<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link"><code>CompletionStage</code></a>.
+<p>
+The upstream can be cancelled by converting the resulting <code>CompletionStage</code> into
+<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletableFuture.html" title="class in java.util.concurrent" class="external-link"><code>CompletableFuture</code></a> via <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html#toCompletableFuture()" class="external-link"><code>CompletionStage.toCompletableFuture()</code></a> and
+calling <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletableFuture.html#cancel(boolean)" class="external-link"><code>CompletableFuture.cancel(boolean)</code></a> on it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>defaultItem</code> - the item to signal if the upstream turns out to be empty</dd>
+<dt>Returns:</dt>
+<dd>the new <code>CompletionStage</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>defaultItem</code> is <code>null</code></dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="#firstOrErrorStage()"><code>firstOrErrorStage()</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
 <section class="detail" id="groupBy(io.reactivex.rxjava4.functions.Function)">
 <h3>groupBy</h3>
 <div class="horizontal-scroll">
@@ -4413,6 +4528,67 @@ completes if the upstream is empty, as a <a href="Maybe.html" title="class in io
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the new <code>Single</code> instance</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="lastOrErrorStage()">
+<h3>lastOrErrorStage</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link">CompletionStage</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">lastOrErrorStage</span>()</div>
+<div class="block">Signals the last item from the upstream <code>Streamable</code> or a
+<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/NoSuchElementException.html" title="class in java.util" class="external-link"><code>NoSuchElementException</code></a> if the upstream is empty, via
+<a href="#lastOrError()"><code>lastOrError()</code></a>, as the completed value of a
+<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link"><code>CompletionStage</code></a>.
+<p>
+The upstream can be cancelled by converting the resulting <code>CompletionStage</code> into
+<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletableFuture.html" title="class in java.util.concurrent" class="external-link"><code>CompletableFuture</code></a> via <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html#toCompletableFuture()" class="external-link"><code>CompletionStage.toCompletableFuture()</code></a> and
+calling <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletableFuture.html#cancel(boolean)" class="external-link"><code>CompletableFuture.cancel(boolean)</code></a> on it.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the new <code>CompletionStage</code> instance</dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="#lastStage(T)"><code>lastStage(Object)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="lastStage(T)">
+<h3 id="lastStage(java.lang.Object)">lastStage</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link">CompletionStage</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">lastStage</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&nbsp;defaultItem)</span></div>
+<div class="block">Signals the last item from the upstream <code>Streamable</code> or
+the provided <code>defaultItem</code> if the upstream is empty, via
+<a href="#last(T)"><code>last(defaultItem)</code></a>, as the completed value of a
+<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link"><code>CompletionStage</code></a>.
+<p>
+The upstream can be cancelled by converting the resulting <code>CompletionStage</code> into
+<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletableFuture.html" title="class in java.util.concurrent" class="external-link"><code>CompletableFuture</code></a> via <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html#toCompletableFuture()" class="external-link"><code>CompletionStage.toCompletableFuture()</code></a> and
+calling <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletableFuture.html#cancel(boolean)" class="external-link"><code>CompletableFuture.cancel(boolean)</code></a> on it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>defaultItem</code> - the item to signal if the upstream turns out to be empty</dd>
+<dt>Returns:</dt>
+<dd>the new <code>CompletionStage</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>defaultItem</code> is <code>null</code></dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="#lastOrErrorStage()"><code>lastOrErrorStage()</code></a></li>
+</ul>
+</dd>
 </dl>
 </div>
 </section>
@@ -5286,6 +5462,67 @@ if this <code>Streamable</code> completes without emitting any items and signals
 <ul class="tag-list">
 <li><a href="#single(T)"><code>single(Object)</code></a></li>
 <li><a href="#singleElement()"><code>singleElement()</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="singleOrErrorStage()">
+<h3>singleOrErrorStage</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link">CompletionStage</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">singleOrErrorStage</span>()</div>
+<div class="block">Signals the only expected upstream item, a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/NoSuchElementException.html" title="class in java.util" class="external-link"><code>NoSuchElementException</code></a> if the
+upstream is empty or an <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link"><code>IllegalArgumentException</code></a> if the upstream has more
+than one item, via <a href="#singleOrError()"><code>singleOrError()</code></a>, as the completed
+value of a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link"><code>CompletionStage</code></a>.
+<p>
+The upstream can be cancelled by converting the resulting <code>CompletionStage</code> into
+<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletableFuture.html" title="class in java.util.concurrent" class="external-link"><code>CompletableFuture</code></a> via <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html#toCompletableFuture()" class="external-link"><code>CompletionStage.toCompletableFuture()</code></a> and
+calling <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletableFuture.html#cancel(boolean)" class="external-link"><code>CompletableFuture.cancel(boolean)</code></a> on it.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the new <code>CompletionStage</code> instance</dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="#singleStage(T)"><code>singleStage(Object)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="singleStage(T)">
+<h3 id="singleStage(java.lang.Object)">singleStage</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link">CompletionStage</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">singleStage</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&nbsp;defaultItem)</span></div>
+<div class="block">Signals the only expected upstream item or the provided <code>defaultItem</code> if the
+upstream is empty, via <a href="#single(T)"><code>single(defaultItem)</code></a>, as the completed
+value of a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link"><code>CompletionStage</code></a>; an <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link"><code>IllegalArgumentException</code></a> is signaled
+if the upstream has more than one item.
+<p>
+The upstream can be cancelled by converting the resulting <code>CompletionStage</code> into
+<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletableFuture.html" title="class in java.util.concurrent" class="external-link"><code>CompletableFuture</code></a> via <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html#toCompletableFuture()" class="external-link"><code>CompletionStage.toCompletableFuture()</code></a> and
+calling <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletableFuture.html#cancel(boolean)" class="external-link"><code>CompletableFuture.cancel(boolean)</code></a> on it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>defaultItem</code> - the item to signal if the upstream turns out to be empty</dd>
+<dt>Returns:</dt>
+<dd>the new <code>CompletionStage</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>defaultItem</code> is <code>null</code></dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="#singleOrErrorStage()"><code>singleOrErrorStage()</code></a></li>
 </ul>
 </dd>
 </dl>

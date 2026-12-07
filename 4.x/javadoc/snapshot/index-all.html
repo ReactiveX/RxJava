@@ -4086,6 +4086,13 @@ a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/uti
 <div class="block">Signals the first upstream item or a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/NoSuchElementException.html" title="class in java.util" class="external-link"><code>NoSuchElementException</code></a> if the upstream is empty via
 a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link"><code>CompletionStage</code></a>.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#firstOrErrorStage()" class="member-name-link">firstOrErrorStage()</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Signals the very first item from the upstream <code>Streamable</code> or a
+<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/NoSuchElementException.html" title="class in java.util" class="external-link"><code>NoSuchElementException</code></a> if the upstream is empty, via
+<a href="io/reactivex/rxjava4/core/Streamable.html#firstOrError()"><code>firstOrError()</code></a>, as the completed value of a
+<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link"><code>CompletionStage</code></a>.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#firstStage(T)" class="member-name-link">firstStage(T)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Signals the first upstream item (or the default item if the upstream is empty) via
@@ -4095,6 +4102,13 @@ a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/uti
 <dd>
 <div class="block">Signals the first upstream item (or the default item if the upstream is empty) via
 a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link"><code>CompletionStage</code></a>.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#firstStage(T)" class="member-name-link">firstStage(T)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Signals the very first item from the upstream <code>Streamable</code> or
+the provided <code>defaultItem</code> if the upstream is empty, via
+<a href="io/reactivex/rxjava4/core/Streamable.html#first(T)"><code>first(defaultItem)</code></a>, as the completed value of a
+<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link"><code>CompletionStage</code></a>.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Maybe.html#flatMap(io.reactivex.rxjava4.functions.Function)" class="member-name-link">flatMap(Function)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Maybe.html" title="class in io.reactivex.rxjava4.core">Maybe</a></dt>
 <dd>
@@ -6206,6 +6220,13 @@ a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/uti
 <div class="block">Signals the last upstream item or a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/NoSuchElementException.html" title="class in java.util" class="external-link"><code>NoSuchElementException</code></a> if the upstream is empty via
 a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link"><code>CompletionStage</code></a>.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#lastOrErrorStage()" class="member-name-link">lastOrErrorStage()</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Signals the last item from the upstream <code>Streamable</code> or a
+<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/NoSuchElementException.html" title="class in java.util" class="external-link"><code>NoSuchElementException</code></a> if the upstream is empty, via
+<a href="io/reactivex/rxjava4/core/Streamable.html#lastOrError()"><code>lastOrError()</code></a>, as the completed value of a
+<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link"><code>CompletionStage</code></a>.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#lastStage(T)" class="member-name-link">lastStage(T)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Signals the last upstream item (or the default item if the upstream is empty) via
@@ -6215,6 +6236,13 @@ a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/uti
 <dd>
 <div class="block">Signals the last upstream item (or the default item if the upstream is empty) via
 a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link"><code>CompletionStage</code></a>.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#lastStage(T)" class="member-name-link">lastStage(T)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Signals the last item from the upstream <code>Streamable</code> or
+the provided <code>defaultItem</code> if the upstream is empty, via
+<a href="io/reactivex/rxjava4/core/Streamable.html#last(T)"><code>last(defaultItem)</code></a>, as the completed value of a
+<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link"><code>CompletionStage</code></a>.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/observers/BaseTestConsumer.html#lastThread" class="member-name-link">lastThread</a> - Variable in class io.reactivex.rxjava4.observers.<a href="io/reactivex/rxjava4/observers/BaseTestConsumer.html" title="class in io.reactivex.rxjava4.observers">BaseTestConsumer</a></dt>
 <dd>
@@ -9507,6 +9535,13 @@ via a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java
 or signals <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link"><code>IllegalArgumentException</code></a> if the upstream has more than one item
 via a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link"><code>CompletionStage</code></a>.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#singleOrErrorStage()" class="member-name-link">singleOrErrorStage()</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Signals the only expected upstream item, a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/NoSuchElementException.html" title="class in java.util" class="external-link"><code>NoSuchElementException</code></a> if the
+upstream is empty or an <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link"><code>IllegalArgumentException</code></a> if the upstream has more
+than one item, via <a href="io/reactivex/rxjava4/core/Streamable.html#singleOrError()"><code>singleOrError()</code></a>, as the completed
+value of a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link"><code>CompletionStage</code></a>.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/SingleSource.html" class="type-name-link" title="interface in io.reactivex.rxjava4.core">SingleSource&lt;T&gt;</a> - Interface in <a href="io/reactivex/rxjava4/core/package-summary.html">io.reactivex.rxjava4.core</a></dt>
 <dd>
 <div class="block">Represents a basic <a href="io/reactivex/rxjava4/core/Single.html" title="class in io.reactivex.rxjava4.core"><code>Single</code></a> source base interface,
@@ -9523,6 +9558,13 @@ via a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java
 <div class="block">Signals the only expected upstream item (or the default item if the upstream is empty)
 or signals <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link"><code>IllegalArgumentException</code></a> if the upstream has more than one item
 via a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link"><code>CompletionStage</code></a>.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#singleStage(T)" class="member-name-link">singleStage(T)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Signals the only expected upstream item or the provided <code>defaultItem</code> if the
+upstream is empty, via <a href="io/reactivex/rxjava4/core/Streamable.html#single(T)"><code>single(defaultItem)</code></a>, as the completed
+value of a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link"><code>CompletionStage</code></a>; an <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link"><code>IllegalArgumentException</code></a> is signaled
+if the upstream has more than one item.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/subjects/SingleSubject.html" class="type-name-link" title="class in io.reactivex.rxjava4.subjects">SingleSubject&lt;T&gt;</a> - Class in <a href="io/reactivex/rxjava4/subjects/package-summary.html">io.reactivex.rxjava4.subjects</a></dt>
 <dd>
