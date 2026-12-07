@@ -1,0 +1,102 @@
+/*
+ * Copyright (c) 2016-present, RxJava Contributors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in
+ * compliance with the License. You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under the License is
+ * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
+ * the License for the specific language governing permissions and limitations under the License.
+ */
+
+package io.reactivex.rxjava4.internal.operators.streamable;
+
+import static io.reactivex.rxjava4.internal.operators.streamable.StreamableHelper.forward;
+import static io.reactivex.rxjava4.internal.operators.streamable.StreamableHelper.whenBoth;
+
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
+
+import io.reactivex.rxjava4.annotations.NonNull;
+import io.reactivex.rxjava4.core.Streamable;
+import io.reactivex.rxjava4.core.Streamer;
+import io.reactivex.rxjava4.disposables.StreamerCancellation;
+import io.reactivex.rxjava4.internal.fuseable.HasUpstreamStreamableSource;
+
+/**
+ * Consume the main {@code Streamable} and, only if it turned out to be empty,
+ * consume the alternate {@code Streamable}.
+ * @param <T> the element type of the main and alternate sequences
+ */
+public record StreamableSwitchIfEmpty<T>(
+        Streamable<T> source,
+        Streamable<? extends T> other
+) implements Streamable<T>, HasUpstreamStreamableSource<T> {
+
+    @Override
+    public @NonNull Streamer<@NonNull T> stream(@NonNull StreamerCancellation cancellation) {
+        return new SwitchIfEmptyStreamer<>(source.stream(cancellation.derive()), other, cancellation);
+    }
+
+    static final class SwitchIfEmptyStreamer<T> implements Streamer<T> {
+
+        final Streamer<T> upstream;
+
+        final Streamable<? extends T> other;
+
+        final StreamerCancellation cancellation;
+
+        Streamer<? extends T> fallback;
+
+        boolean switched;
+
+        boolean hasItems;
+
+        SwitchIfEmptyStreamer(Streamer<T> upstream, Streamable<? extends T> other,
+                StreamerCancellation cancellation) {
+            this.upstream = upstream;
+            this.other = other;
+            this.cancellation = cancellation;
+        }
+
+        @Override
+        public @NonNull CompletionStage<Boolean> next() {
+            if (switched) {
+                return fallback.next();
+            }
+            var result = new CompletableFuture<Boolean>();
+            upstream.next().whenComplete((hasItem, ex) -> {
+                if (ex != null) {
+                    result.completeExceptionally(ex);
+                } else
+                if (hasItem) {
+                    hasItems = true;
+                    result.complete(true);
+                } else
+                if (hasItems) {
+                    result.complete(false);
+                } else {
+                    switched = true;
+                    fallback = other.stream(cancellation.derive());
+                    forward(fallback.next(), result);
+                }
+            });
+            return result;
+        }
+
+        @Override
+        public @NonNull T current() {
+            return switched ? fallback.current() : upstream.current();
+        }
+
+        @Override
+        public @NonNull CompletionStage<Void> finish() {
+            if (switched) {
+                return whenBoth(upstream.finish(), fallback.finish());
+            }
+            return upstream.finish();
+        }
+    }
+}

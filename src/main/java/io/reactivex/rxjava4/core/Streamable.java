@@ -1593,6 +1593,19 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Signals the given default item if the current sequence turns out to be empty.
+     * @param defaultItem the item to signal when the current sequence is empty
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code defaultItem} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> defaultIfEmpty(@NonNull T defaultItem) {
+        Objects.requireNonNull(defaultItem, "defaultItem is null");
+        return switchIfEmpty(just(defaultItem));
+    }
+
+    /**
      * Delays the delivery of each upstream item by the given time amount.
      * @param time the delay time
      * @param unit the time unit
@@ -2918,6 +2931,20 @@ public interface Streamable<@NonNull T> {
     default Streamable<T> startWithIterable(@NonNull Iterable<? extends T> items) {
         Objects.requireNonNull(items, "items is null");
         return startWith(fromIterable(items));
+    }
+
+    /**
+     * Continues with the items of the given alternate {@code Streamable} if the
+     * current sequence turns out to be empty.
+     * @param other the alternate {@code Streamable} to consume when the current one is empty
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code other} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> switchIfEmpty(@NonNull Streamable<? extends T> other) {
+        Objects.requireNonNull(other, "other is null");
+        return RxJavaPlugins.onAssembly(new StreamableSwitchIfEmpty<>(this, other));
     }
 
     /**
