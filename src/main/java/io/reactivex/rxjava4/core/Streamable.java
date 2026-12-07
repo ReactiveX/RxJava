@@ -1945,6 +1945,44 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Signals the very first item from the upstream {@code Streamable} or a
+     * {@link NoSuchElementException} if the upstream is empty, via
+     * {@link #firstOrError() firstOrError()}, as the completed value of a
+     * {@link CompletionStage}.
+     * <p>
+     * The upstream can be cancelled by converting the resulting {@code CompletionStage} into
+     * {@link CompletableFuture} via {@link CompletionStage#toCompletableFuture()} and
+     * calling {@link CompletableFuture#cancel(boolean)} on it.
+     * @return the new {@code CompletionStage} instance
+     * @see #firstStage(Object)
+     */
+    @CheckReturnValue
+    @NonNull
+    default CompletionStage<T> firstOrErrorStage() {
+        return firstOrError().toCompletionStage();
+    }
+
+    /**
+     * Signals the very first item from the upstream {@code Streamable} or
+     * the provided {@code defaultItem} if the upstream is empty, via
+     * {@link #first(Object) first(defaultItem)}, as the completed value of a
+     * {@link CompletionStage}.
+     * <p>
+     * The upstream can be cancelled by converting the resulting {@code CompletionStage} into
+     * {@link CompletableFuture} via {@link CompletionStage#toCompletableFuture()} and
+     * calling {@link CompletableFuture#cancel(boolean)} on it.
+     * @param defaultItem the item to signal if the upstream turns out to be empty
+     * @return the new {@code CompletionStage} instance
+     * @throws NullPointerException if {@code defaultItem} is {@code null}
+     * @see #firstOrErrorStage()
+     */
+    @CheckReturnValue
+    @NonNull
+    default CompletionStage<T> firstStage(@NonNull T defaultItem) {
+        return first(defaultItem).toCompletionStage();
+    }
+
+    /**
      * Maps each upstream item into a {@code GroupedStreamable} group, emits those groups and keeps
      * relaying the upstream items into those groups.
      * @param <K> the key type, {@code null}s allowed
@@ -2049,6 +2087,44 @@ public interface Streamable<@NonNull T> {
     @NonNull
     default Single<T> lastOrError() {
         return RxJavaPlugins.onAssembly(new StreamableLastAsSingle<>(this, null));
+    }
+
+    /**
+     * Signals the last item from the upstream {@code Streamable} or a
+     * {@link NoSuchElementException} if the upstream is empty, via
+     * {@link #lastOrError() lastOrError()}, as the completed value of a
+     * {@link CompletionStage}.
+     * <p>
+     * The upstream can be cancelled by converting the resulting {@code CompletionStage} into
+     * {@link CompletableFuture} via {@link CompletionStage#toCompletableFuture()} and
+     * calling {@link CompletableFuture#cancel(boolean)} on it.
+     * @return the new {@code CompletionStage} instance
+     * @see #lastStage(Object)
+     */
+    @CheckReturnValue
+    @NonNull
+    default CompletionStage<T> lastOrErrorStage() {
+        return lastOrError().toCompletionStage();
+    }
+
+    /**
+     * Signals the last item from the upstream {@code Streamable} or
+     * the provided {@code defaultItem} if the upstream is empty, via
+     * {@link #last(Object) last(defaultItem)}, as the completed value of a
+     * {@link CompletionStage}.
+     * <p>
+     * The upstream can be cancelled by converting the resulting {@code CompletionStage} into
+     * {@link CompletableFuture} via {@link CompletionStage#toCompletableFuture()} and
+     * calling {@link CompletableFuture#cancel(boolean)} on it.
+     * @param defaultItem the item to signal if the upstream turns out to be empty
+     * @return the new {@code CompletionStage} instance
+     * @throws NullPointerException if {@code defaultItem} is {@code null}
+     * @see #lastOrErrorStage()
+     */
+    @CheckReturnValue
+    @NonNull
+    default CompletionStage<T> lastStage(@NonNull T defaultItem) {
+        return last(defaultItem).toCompletionStage();
     }
 
     /**
@@ -2647,6 +2723,44 @@ public interface Streamable<@NonNull T> {
     @NonNull
     default Single<T> singleOrError() {
         return RxJavaPlugins.onAssembly(new StreamableSingleSingle<>(this, null));
+    }
+
+    /**
+     * Signals the only expected upstream item, a {@link NoSuchElementException} if the
+     * upstream is empty or an {@link IllegalArgumentException} if the upstream has more
+     * than one item, via {@link #singleOrError() singleOrError()}, as the completed
+     * value of a {@link CompletionStage}.
+     * <p>
+     * The upstream can be cancelled by converting the resulting {@code CompletionStage} into
+     * {@link CompletableFuture} via {@link CompletionStage#toCompletableFuture()} and
+     * calling {@link CompletableFuture#cancel(boolean)} on it.
+     * @return the new {@code CompletionStage} instance
+     * @see #singleStage(Object)
+     */
+    @CheckReturnValue
+    @NonNull
+    default CompletionStage<T> singleOrErrorStage() {
+        return singleOrError().toCompletionStage();
+    }
+
+    /**
+     * Signals the only expected upstream item or the provided {@code defaultItem} if the
+     * upstream is empty, via {@link #single(Object) single(defaultItem)}, as the completed
+     * value of a {@link CompletionStage}; an {@link IllegalArgumentException} is signaled
+     * if the upstream has more than one item.
+     * <p>
+     * The upstream can be cancelled by converting the resulting {@code CompletionStage} into
+     * {@link CompletableFuture} via {@link CompletionStage#toCompletableFuture()} and
+     * calling {@link CompletableFuture#cancel(boolean)} on it.
+     * @param defaultItem the item to signal if the upstream turns out to be empty
+     * @return the new {@code CompletionStage} instance
+     * @throws NullPointerException if {@code defaultItem} is {@code null}
+     * @see #singleOrErrorStage()
+     */
+    @CheckReturnValue
+    @NonNull
+    default CompletionStage<T> singleStage(@NonNull T defaultItem) {
+        return single(defaultItem).toCompletionStage();
     }
 
     /**

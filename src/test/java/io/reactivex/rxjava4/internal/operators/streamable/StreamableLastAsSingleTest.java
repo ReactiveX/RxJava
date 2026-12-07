@@ -13,6 +13,7 @@
 
 package io.reactivex.rxjava4.internal.operators.streamable;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.NoSuchElementException;
@@ -25,6 +26,7 @@ import io.reactivex.rxjava4.exceptions.TestException;
 import io.reactivex.rxjava4.internal.fuseable.HasUpstreamStreamableSource;
 import io.reactivex.rxjava4.processors.DispatchStreamProcessor;
 import io.reactivex.rxjava4.schedulers.Schedulers;
+import io.reactivex.rxjava4.testsupport.TestHelper;
 
 public class StreamableLastAsSingleTest extends StreamableBaseTest {
 
@@ -115,5 +117,50 @@ public class StreamableLastAsSingleTest extends StreamableBaseTest {
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertResult(5L);
+    }
+
+    @Test
+    public void lastStageNormal() throws Throwable {
+        assertEquals(5, Streamable.range(1, 5)
+        .lastStage(100)
+        .toCompletableFuture()
+        .get());
+    }
+
+    @Test
+    public void lastStageEmpty() throws Throwable {
+        assertEquals(100, Streamable.<Integer>empty()
+        .lastStage(100)
+        .toCompletableFuture()
+        .get());
+    }
+
+    @Test
+    public void lastStageError() throws Throwable {
+        TestHelper.assertError(Streamable.<Integer>error(new TestException())
+        .lastStage(100)
+        .toCompletableFuture(), TestException.class);
+    }
+
+    @Test
+    public void lastOrErrorStageNormal() throws Throwable {
+        assertEquals(5, Streamable.range(1, 5)
+        .lastOrErrorStage()
+        .toCompletableFuture()
+        .get());
+    }
+
+    @Test
+    public void lastOrErrorStageEmpty() throws Throwable {
+        TestHelper.assertError(Streamable.<Integer>empty()
+        .lastOrErrorStage()
+        .toCompletableFuture(), NoSuchElementException.class);
+    }
+
+    @Test
+    public void lastOrErrorStageError() throws Throwable {
+        TestHelper.assertError(Streamable.<Integer>error(new TestException())
+        .lastOrErrorStage()
+        .toCompletableFuture(), TestException.class);
     }
 }
