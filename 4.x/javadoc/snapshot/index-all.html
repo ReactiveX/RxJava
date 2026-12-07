@@ -2807,6 +2807,10 @@ if the current <code>Maybe</code> is empty.</div>
 <div class="block">Returns an <code>Observable</code> that emits the items emitted by the current <code>Observable</code> or a specified default item
 if the current <code>Observable</code> is empty.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#defaultIfEmpty(T)" class="member-name-link">defaultIfEmpty(T)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Signals the given default item if the current sequence turns out to be empty.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/observers/DefaultObserver.html" class="type-name-link" title="class in io.reactivex.rxjava4.observers">DefaultObserver&lt;T&gt;</a> - Class in <a href="io/reactivex/rxjava4/observers/package-summary.html">io.reactivex.rxjava4.observers</a></dt>
 <dd>
 <div class="block">Abstract base implementation of an <a href="io/reactivex/rxjava4/core/Observer.html" title="interface in io.reactivex.rxjava4.core"><code>Observer</code></a> with support for cancelling a
@@ -10437,6 +10441,11 @@ throws an exception.</div>
 <dd>
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/Single.html" title="class in io.reactivex.rxjava4.core"><code>Single</code></a> that emits the items emitted by the current <code>Maybe</code> or the item of an alternate
 <a href="io/reactivex/rxjava4/core/SingleSource.html" title="interface in io.reactivex.rxjava4.core"><code>SingleSource</code></a> if the current <code>Maybe</code> is empty.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#switchIfEmpty(io.reactivex.rxjava4.core.Streamable)" class="member-name-link">switchIfEmpty(Streamable)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Continues with the items of the given alternate <code>Streamable</code> if the
+current sequence turns out to be empty.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#switchIfEmpty(java.util.concurrent.Flow.Publisher)" class="member-name-link">switchIfEmpty(Flow.Publisher)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
