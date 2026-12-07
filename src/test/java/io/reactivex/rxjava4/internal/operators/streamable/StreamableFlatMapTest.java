@@ -14,12 +14,14 @@
 package io.reactivex.rxjava4.internal.operators.streamable;
 
 import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
 
 import org.junit.jupiter.api.Test;
 
 import io.reactivex.rxjava4.annotations.NonNull;
 import io.reactivex.rxjava4.core.*;
 import io.reactivex.rxjava4.core.config.StandardConcurrentConfig;
+import io.reactivex.rxjava4.disposables.StreamerCancellation;
 import io.reactivex.rxjava4.exceptions.TestException;
 import io.reactivex.rxjava4.schedulers.Schedulers;
 
@@ -190,5 +192,75 @@ public class StreamableFlatMapTest extends StreamableBaseTest {
         public @NonNull CompletionStage<Void> finish() {
             return CompletableFuture.failedFuture(new TestException());
         }
+    }
+
+    /// Upstream that completes `next()` asynchronously and rejects overlapping `next()` calls
+    /// (Streamer contract, like RS §1.3).
+    static final class SerializedAsyncUpstream implements Streamable<Integer> {
+        final int count;
+        final ExecutorService exec;
+        final AtomicInteger overlaps = new AtomicInteger();
+
+        SerializedAsyncUpstream(int count, ExecutorService exec) {
+            this.count = count;
+            this.exec = exec;
+        }
+
+        @Override
+        public @NonNull Streamer<@NonNull Integer> stream(@NonNull StreamerCancellation cancellation) {
+            return new Streamer<>() /* NFI */ {
+                final AtomicBoolean pending = new AtomicBoolean();
+                int index;
+
+                @Override
+                public @NonNull CompletionStage<Boolean> next() {
+                    if (!pending.compareAndSet(false, true)) {
+                        overlaps.incrementAndGet();
+                        return CompletableFuture.failedFuture(
+                                new IllegalStateException("Overlapping next() call"));
+                    }
+                    return CompletableFuture.supplyAsync(() -> {
+                        try {
+                            Thread.sleep(1);
+                        } catch (InterruptedException ex) {
+                            throw new CompletionException(ex);
+                        }
+                        boolean has = index < count;
+                        if (has) {
+                            index++;
+                        }
+                        pending.set(false);
+                        return has;
+                    }, exec);
+                }
+
+                @Override
+                public @NonNull Integer current() {
+                    return index;
+                }
+
+                @Override
+                public @NonNull CompletionStage<Void> finish() {
+                    return Streamer.FINISHED;
+                }
+            };
+        }
+    }
+
+    @Test
+    public void noConcurrentUpstreamNextWhenInnerCompletesSynchronously() throws Throwable {
+        withCachedExecutor(exec -> {
+            for (int round = 0; round < 50; round++) {
+                var upstream = new SerializedAsyncUpstream(20, exec);
+                new StreamableFlatMap<Integer, Integer>(upstream, v -> Streamable.just(v), 4)
+                .test()
+                .awaitDone(5, TimeUnit.SECONDS)
+                .assertValueCount(20)
+                .assertNoErrors()
+                .assertComplete();
+
+                org.junit.jupiter.api.Assertions.assertEquals(0, upstream.overlaps.get(), "round " + round);
+            }
+        });
     }
 }
