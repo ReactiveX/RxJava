@@ -4623,6 +4623,12 @@ emits either its exception or simply completes.</div>
 <div class="block">Returns an <code>Observable</code> instance that runs the given <a href="io/reactivex/rxjava4/functions/Action.html" title="interface in io.reactivex.rxjava4.functions"><code>Action</code></a> for each <a href="io/reactivex/rxjava4/core/Observer.html" title="interface in io.reactivex.rxjava4.core"><code>Observer</code></a> and
 emits either its exception or simply completes.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#fromAction(io.reactivex.rxjava4.functions.Action)" class="member-name-link">fromAction(Action)</a> - Static method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a <code>Streamable</code> that invokes the specified <a href="io/reactivex/rxjava4/functions/Action.html" title="interface in io.reactivex.rxjava4.functions"><code>Action</code></a> for each
+subscriber and then completes without emitting any items, or signals any exception
+thrown by the action.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/disposables/Disposable.html#fromAction(io.reactivex.rxjava4.functions.Action)" class="member-name-link">fromAction(Action)</a> - Static method in interface io.reactivex.rxjava4.disposables.<a href="io/reactivex/rxjava4/disposables/Disposable.html" title="interface in io.reactivex.rxjava4.disposables">Disposable</a></dt>
 <dd>
 <div class="block">Construct a <code>Disposable</code> by wrapping a <a href="io/reactivex/rxjava4/functions/Action.html" title="interface in io.reactivex.rxjava4.functions"><code>Action</code></a> that is
@@ -4677,6 +4683,11 @@ emits the value returned from that function.</div>
 <div class="block">Returns a <code>Single</code> that invokes the given <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/Callable.html" title="interface in java.util.concurrent" class="external-link"><code>Callable</code></a> for each incoming <a href="io/reactivex/rxjava4/core/SingleObserver.html" title="interface in io.reactivex.rxjava4.core"><code>SingleObserver</code></a>
 and emits its value or exception to them.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#fromCallable(java.util.concurrent.Callable)" class="member-name-link">fromCallable(Callable)</a> - Static method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a <code>Streamable</code> that, when streamed, invokes the specified <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/Callable.html" title="interface in java.util.concurrent" class="external-link"><code>Callable</code></a>
+and emits its returned item, or signals any exception thrown by the callable.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#fromCompletable(io.reactivex.rxjava4.core.CompletableSource)" class="member-name-link">fromCompletable(CompletableSource)</a> - Static method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Wraps a <a href="io/reactivex/rxjava4/core/CompletableSource.html" title="interface in io.reactivex.rxjava4.core"><code>CompletableSource</code></a> into a <code>Flowable</code>.</div>
@@ -4713,6 +4724,11 @@ relay its terminal events.</div>
 <dt><a href="io/reactivex/rxjava4/core/Single.html#fromCompletionStage(java.util.concurrent.CompletionStage)" class="member-name-link">fromCompletionStage(CompletionStage)</a> - Static method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Single.html" title="class in io.reactivex.rxjava4.core">Single</a></dt>
 <dd>
 <div class="block">Signals the completion value or error of the given (hot) <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link"><code>CompletionStage</code></a>-based asynchronous calculation.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#fromCompletionStage(java.util.concurrent.CompletionStage)" class="member-name-link">fromCompletionStage(CompletionStage)</a> - Static method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Converts a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link"><code>CompletionStage</code></a> into a <code>Streamable</code> that emits the stage's
+completion value or signals its failure.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Completable.html#fromFuture(java.util.concurrent.Future)" class="member-name-link">fromFuture(Future)</a> - Static method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Completable.html" title="class in io.reactivex.rxjava4.core">Completable</a></dt>
 <dd>
@@ -4840,6 +4856,11 @@ or an empty optional into an <a href="io/reactivex/rxjava4/core/Maybe.html#empty
 <div class="block">Converts the existing value of the provided optional into a <a href="io/reactivex/rxjava4/core/Observable.html#just(T)"><code>Observable.just(Object)</code></a>
 or an empty optional into an <a href="io/reactivex/rxjava4/core/Observable.html#empty()"><code>Observable.empty()</code></a> <code>Observable</code> instance.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#fromOptional(java.util.Optional)" class="member-name-link">fromOptional(Optional)</a> - Static method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Converts an <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/Optional.html" title="class in java.util" class="external-link"><code>Optional</code></a> into a <code>Streamable</code> that emits the contained item
+if present or completes empty otherwise.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#fromPublisher(java.util.concurrent.Flow.Publisher)" class="member-name-link">fromPublisher(Flow.Publisher)</a> - Static method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Converts an arbitrary <em>Reactive Streams</em> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/Flow.Publisher.html" title="interface in java.util.concurrent" class="external-link"><code>Flow.Publisher</code></a> into a <code>Flowable</code> if not already a
@@ -4890,6 +4911,12 @@ emits either its unchecked exception or simply completes.</div>
 <dd>
 <div class="block">Returns an <code>Observable</code> instance that runs the given <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Runnable.html" title="interface in java.lang" class="external-link"><code>Runnable</code></a> for each <a href="io/reactivex/rxjava4/core/Observer.html" title="interface in io.reactivex.rxjava4.core"><code>Observer</code></a> and
 emits either its unchecked exception or simply completes.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#fromRunnable(java.lang.Runnable)" class="member-name-link">fromRunnable(Runnable)</a> - Static method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a <code>Streamable</code> that invokes the specified <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Runnable.html" title="interface in java.lang" class="external-link"><code>Runnable</code></a> for each
+subscriber and then completes without emitting any items, or signals any exception
+thrown by the runnable.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/disposables/Disposable.html#fromRunnable(java.lang.Runnable)" class="member-name-link">fromRunnable(Runnable)</a> - Static method in interface io.reactivex.rxjava4.disposables.<a href="io/reactivex/rxjava4/disposables/Disposable.html" title="interface in io.reactivex.rxjava4.disposables">Disposable</a></dt>
 <dd>
@@ -4967,6 +4994,11 @@ emits the value returned from that function.</div>
 <dd>
 <div class="block">Returns a <code>Single</code> that invokes passed supplier and emits its result
 for each individual <a href="io/reactivex/rxjava4/core/SingleObserver.html" title="interface in io.reactivex.rxjava4.core"><code>SingleObserver</code></a> that subscribes.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#fromSupplier(io.reactivex.rxjava4.functions.Supplier)" class="member-name-link">fromSupplier(Supplier)</a> - Static method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a <code>Streamable</code> that, when streamed, invokes the specified <a href="io/reactivex/rxjava4/functions/Supplier.html" title="interface in io.reactivex.rxjava4.functions"><code>Supplier</code></a>
+and emits its returned item, or signals any exception thrown by the supplier.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/annotations/BackpressureKind.html#FULL" class="member-name-link">FULL</a> - Enum constant in enum class io.reactivex.rxjava4.annotations.<a href="io/reactivex/rxjava4/annotations/BackpressureKind.html" title="enum class in io.reactivex.rxjava4.annotations">BackpressureKind</a></dt>
 <dd>
