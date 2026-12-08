@@ -1680,6 +1680,19 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Signals the given default item if the current sequence turns out to be empty.
+     * @param defaultItem the item to signal when the current sequence is empty
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code defaultItem} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> defaultIfEmpty(@NonNull T defaultItem) {
+        Objects.requireNonNull(defaultItem, "defaultItem is null");
+        return switchIfEmpty(just(defaultItem));
+    }
+
+    /**
      * Delays the delivery of each upstream item by the given time amount.
      * @param time the delay time
      * @param unit the time unit
@@ -1786,6 +1799,47 @@ public interface Streamable<@NonNull T> {
         return subscriptionIndicator.take(1)
                 .flatMap(v -> Streamable.<T>empty(), StandardConcurrentConfig.DEFAULT)
                 .concatWith(this);
+    }
+
+    /**
+     * Delays the subscription to the current {@code Streamable} by the given time amount
+     * while the wait happens on the {@link Schedulers#computation() computation} scheduler.
+     * <p>
+     * If the current {@code Streamable} fails, the error is relayed only after the delay
+     * elapsed as well.
+     * @param time the time amount to wait before subscribing to the current {@code Streamable}
+     * @param unit the time unit of {@code time}
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} is {@code null}
+     * @see #delaySubscription(Streamable)
+     */
+    @SchedulerSupport(SchedulerSupport.COMPUTATION)
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> delaySubscription(long time, @NonNull TimeUnit unit) {
+        return delaySubscription(time, unit, Schedulers.computation());
+    }
+
+    /**
+     * Delays the subscription to the current {@code Streamable} by the given time amount
+     * while the wait happens on the given {@link Scheduler}.
+     * <p>
+     * If the current {@code Streamable} fails, the error is relayed only after the delay
+     * elapsed as well.
+     * @param time the time amount to wait before subscribing to the current {@code Streamable}
+     * @param unit the time unit of {@code time}
+     * @param scheduler the scheduler where the timed wait is happening
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
+     * @see #delaySubscription(Streamable)
+     */
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> delaySubscription(long time, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
+        Objects.requireNonNull(unit, "unit is null");
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        return delaySubscription(timer(time, unit, scheduler));
     }
 
     /**
@@ -2032,6 +2086,44 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Signals the very first item from the upstream {@code Streamable} or a
+     * {@link NoSuchElementException} if the upstream is empty, via
+     * {@link #firstOrError() firstOrError()}, as the completed value of a
+     * {@link CompletionStage}.
+     * <p>
+     * The upstream can be cancelled by converting the resulting {@code CompletionStage} into
+     * {@link CompletableFuture} via {@link CompletionStage#toCompletableFuture()} and
+     * calling {@link CompletableFuture#cancel(boolean)} on it.
+     * @return the new {@code CompletionStage} instance
+     * @see #firstStage(Object)
+     */
+    @CheckReturnValue
+    @NonNull
+    default CompletionStage<T> firstOrErrorStage() {
+        return firstOrError().toCompletionStage();
+    }
+
+    /**
+     * Signals the very first item from the upstream {@code Streamable} or
+     * the provided {@code defaultItem} if the upstream is empty, via
+     * {@link #first(Object) first(defaultItem)}, as the completed value of a
+     * {@link CompletionStage}.
+     * <p>
+     * The upstream can be cancelled by converting the resulting {@code CompletionStage} into
+     * {@link CompletableFuture} via {@link CompletionStage#toCompletableFuture()} and
+     * calling {@link CompletableFuture#cancel(boolean)} on it.
+     * @param defaultItem the item to signal if the upstream turns out to be empty
+     * @return the new {@code CompletionStage} instance
+     * @throws NullPointerException if {@code defaultItem} is {@code null}
+     * @see #firstOrErrorStage()
+     */
+    @CheckReturnValue
+    @NonNull
+    default CompletionStage<T> firstStage(@NonNull T defaultItem) {
+        return first(defaultItem).toCompletionStage();
+    }
+
+    /**
      * Maps each upstream item into a {@code GroupedStreamable} group, emits those groups and keeps
      * relaying the upstream items into those groups.
      * @param <K> the key type, {@code null}s allowed
@@ -2136,6 +2228,44 @@ public interface Streamable<@NonNull T> {
     @NonNull
     default Single<T> lastOrError() {
         return RxJavaPlugins.onAssembly(new StreamableLastAsSingle<>(this, null));
+    }
+
+    /**
+     * Signals the last item from the upstream {@code Streamable} or a
+     * {@link NoSuchElementException} if the upstream is empty, via
+     * {@link #lastOrError() lastOrError()}, as the completed value of a
+     * {@link CompletionStage}.
+     * <p>
+     * The upstream can be cancelled by converting the resulting {@code CompletionStage} into
+     * {@link CompletableFuture} via {@link CompletionStage#toCompletableFuture()} and
+     * calling {@link CompletableFuture#cancel(boolean)} on it.
+     * @return the new {@code CompletionStage} instance
+     * @see #lastStage(Object)
+     */
+    @CheckReturnValue
+    @NonNull
+    default CompletionStage<T> lastOrErrorStage() {
+        return lastOrError().toCompletionStage();
+    }
+
+    /**
+     * Signals the last item from the upstream {@code Streamable} or
+     * the provided {@code defaultItem} if the upstream is empty, via
+     * {@link #last(Object) last(defaultItem)}, as the completed value of a
+     * {@link CompletionStage}.
+     * <p>
+     * The upstream can be cancelled by converting the resulting {@code CompletionStage} into
+     * {@link CompletableFuture} via {@link CompletionStage#toCompletableFuture()} and
+     * calling {@link CompletableFuture#cancel(boolean)} on it.
+     * @param defaultItem the item to signal if the upstream turns out to be empty
+     * @return the new {@code CompletionStage} instance
+     * @throws NullPointerException if {@code defaultItem} is {@code null}
+     * @see #lastOrErrorStage()
+     */
+    @CheckReturnValue
+    @NonNull
+    default CompletionStage<T> lastStage(@NonNull T defaultItem) {
+        return last(defaultItem).toCompletionStage();
     }
 
     /**
@@ -2737,6 +2867,44 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Signals the only expected upstream item, a {@link NoSuchElementException} if the
+     * upstream is empty or an {@link IllegalArgumentException} if the upstream has more
+     * than one item, via {@link #singleOrError() singleOrError()}, as the completed
+     * value of a {@link CompletionStage}.
+     * <p>
+     * The upstream can be cancelled by converting the resulting {@code CompletionStage} into
+     * {@link CompletableFuture} via {@link CompletionStage#toCompletableFuture()} and
+     * calling {@link CompletableFuture#cancel(boolean)} on it.
+     * @return the new {@code CompletionStage} instance
+     * @see #singleStage(Object)
+     */
+    @CheckReturnValue
+    @NonNull
+    default CompletionStage<T> singleOrErrorStage() {
+        return singleOrError().toCompletionStage();
+    }
+
+    /**
+     * Signals the only expected upstream item or the provided {@code defaultItem} if the
+     * upstream is empty, via {@link #single(Object) single(defaultItem)}, as the completed
+     * value of a {@link CompletionStage}; an {@link IllegalArgumentException} is signaled
+     * if the upstream has more than one item.
+     * <p>
+     * The upstream can be cancelled by converting the resulting {@code CompletionStage} into
+     * {@link CompletableFuture} via {@link CompletionStage#toCompletableFuture()} and
+     * calling {@link CompletableFuture#cancel(boolean)} on it.
+     * @param defaultItem the item to signal if the upstream turns out to be empty
+     * @return the new {@code CompletionStage} instance
+     * @throws NullPointerException if {@code defaultItem} is {@code null}
+     * @see #singleOrErrorStage()
+     */
+    @CheckReturnValue
+    @NonNull
+    default CompletionStage<T> singleStage(@NonNull T defaultItem) {
+        return single(defaultItem).toCompletionStage();
+    }
+
+    /**
      * Skips the first {@code count} items and relays the rest to the downstream.
      * @param count the number of items to skip
      * @return the new {@code Streamable} instance
@@ -2782,6 +2950,24 @@ public interface Streamable<@NonNull T> {
         Objects.requireNonNull(unit, "unit is null");
         Objects.requireNonNull(scheduler, "scheduler is null");
         return RxJavaPlugins.onAssembly(new StreamableSkipTimed<>(this, time, unit, scheduler));
+    }
+
+    /**
+     * Drops the upstream items until the given indicator {@code Streamable} emits
+     * its first item, then relays the rest of the upstream items as they are.
+     * <p>
+     * If the indicator turns out to be empty, all upstream items are dropped.
+     * @param <U> the element type of the indicator sequence (ignored)
+     * @param other the indicator {@code Streamable} whose first item
+     *              starts the relay of the upstream items
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code other} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull U> Streamable<T> skipUntil(@NonNull Streamable<U> other) {
+        Objects.requireNonNull(other, "other is null");
+        return RxJavaPlugins.onAssembly(new StreamableSkipUntil<>(this, other));
     }
 
     /**
@@ -2891,6 +3077,20 @@ public interface Streamable<@NonNull T> {
     default Streamable<T> startWithIterable(@NonNull Iterable<? extends T> items) {
         Objects.requireNonNull(items, "items is null");
         return startWith(fromIterable(items));
+    }
+
+    /**
+     * Continues with the items of the given alternate {@code Streamable} if the
+     * current sequence turns out to be empty.
+     * @param other the alternate {@code Streamable} to consume when the current one is empty
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code other} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> switchIfEmpty(@NonNull Streamable<? extends T> other) {
+        Objects.requireNonNull(other, "other is null");
+        return RxJavaPlugins.onAssembly(new StreamableSwitchIfEmpty<>(this, other));
     }
 
     /**

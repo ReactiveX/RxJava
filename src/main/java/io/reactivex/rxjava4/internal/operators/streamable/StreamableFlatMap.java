@@ -68,6 +68,11 @@ implements Streamable<R>, HasUpstreamStreamableSource<T> {
 
         volatile boolean mainDone;
 
+        /// True while an `upstream.next()` call is outstanding. The `Streamer` contract
+        /// forbids overlapping `next()` calls, so [#loopMain()] must not request again
+        /// until [#accept(Boolean, Throwable)] has consumed the previous item.
+        volatile boolean upstreamPending;
+
         FlatMapMainStreamer(Streamer<T> upstream,
                 Function<? super T, ? extends Streamable<? extends R>> mapper,
                 int maxConcurrency,
@@ -139,10 +144,12 @@ implements Streamable<R>, HasUpstreamStreamableSource<T> {
             }
 
             do {
-                if (!mainDone) {
-                    upstream.next().whenComplete(this);
-                } else {
+                if (mainDone) {
                     drain();
+                } else
+                if (!upstreamPending && active.get() < maxConcurrency) {
+                    upstreamPending = true;
+                    upstream.next().whenComplete(this);
                 }
             } while (wip.decrementAndGet() != 0);
         }
@@ -155,25 +162,34 @@ implements Streamable<R>, HasUpstreamStreamableSource<T> {
                 drain();
             } else
             if (v) {
-                var n = active.incrementAndGet();
+                active.incrementAndGet();
+
+                Streamer<? extends R> inner;
+                DisposableStreamerCancellation innerCanceller;
 
                 try {
-                    var innerCanceller = mainCanceller.derive();
-                    var inner = Objects.requireNonNull(mapper.apply(upstream.current()), "The mapper returned a null value.")
+
+                    innerCanceller = mainCanceller.derive();
+                    inner = Objects.requireNonNull(mapper.apply(upstream.current()), "The mapper returned a null value.")
                             .stream(innerCanceller);
-
-                    new InnerStreamer<T, R>(inner, this, innerCanceller).drain();
-
-                    if (n < maxConcurrency) {
-                        loopMain();
-                    }
                 } catch (Throwable ex) {
                     Exceptions.throwIfFatal(ex);
                     errors.tryAddThrowableOrReport(ex);
                     active.decrementAndGet();
                     mainDone = true;
                     drain();
+                    return;
                 }
+
+                // upstream.current() has been consumed and the slot is counted in active:
+                // only now may loopMain() issue the next upstream.next().
+                upstreamPending = false;
+                new InnerStreamer<T, R>(inner, this, innerCanceller).drain();
+
+                // Single place that decides whether to request more; it is serialized by wip and
+                // checks both upstreamPending and active < maxConcurrency, so a synchronously
+                // completing inner (which also calls loopMain()) cannot cause a second next().
+                loopMain();
             } else {
                 mainDone = true;
                 drain();
