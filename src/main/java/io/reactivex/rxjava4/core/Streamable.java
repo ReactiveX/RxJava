@@ -2986,6 +2986,33 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Collects all upstream items, sorts them with their natural ordering
+     * and relays them in that order.
+     * @return the new {@code Streamable} instance
+     * @see #sorted(Comparator)
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> sorted() {
+        return sorted(Functions.naturalComparator());
+    }
+
+    /**
+     * Collects all upstream items, sorts them with the given comparator
+     * and relays them in that order.
+     * @param comparator the comparator that compares two upstream items during the sort
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code comparator} is {@code null}
+     * @see #sorted()
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> sorted(@NonNull Comparator<? super T> comparator) {
+        Objects.requireNonNull(comparator, "comparator is null");
+        return RxJavaPlugins.onAssembly(new StreamableSorted<>(this, comparator));
+    }
+
+    /**
      * Prepends the completion of the given {@link CompletableSource} to the current sequence:
      * the other source runs first, then the items of the current {@code Streamable}.
      * @param other the {@code CompletableSource} to prepend before the current sequence
