@@ -15,9 +15,11 @@ package io.reactivex.rxjava4.internal.operators.streamable;
 
 import java.util.List;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import io.reactivex.rxjava4.core.Streamable;
@@ -83,5 +85,58 @@ public class StreamableDelaySubscriptionTest extends StreamableBaseTest {
     @Test
     public void nullSubscriptionIndicator() {
         assertThrows(NullPointerException.class, () -> Streamable.just(1).delaySubscription(null));
+    }
+
+    @Test
+    public void timedNormal() {
+        Streamable.range(1, 5)
+        .delaySubscription(100, TimeUnit.MILLISECONDS)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(1, 2, 3, 4, 5);
+    }
+
+    @Test
+    public void timedSchedulerSubscriptionIndicator() {
+        Streamable.range(1, 5)
+        .delaySubscription(100, TimeUnit.MILLISECONDS, Schedulers.single())
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(1, 2, 3, 4, 5);
+    }
+
+    @Test
+    public void timedErrorRelayedAfterDelay() {
+        Streamable.<Integer>error(new TestException())
+        .delaySubscription(100, TimeUnit.MILLISECONDS)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertFailure(TestException.class);
+    }
+
+    @Test
+    public void timedNoSubscriptionBeforeDelay() throws Exception {
+        AtomicInteger subscribed = new AtomicInteger();
+        Streamable<Integer> source = Streamable.defer(() -> {
+            subscribed.incrementAndGet();
+            return Streamable.just(1);
+        });
+
+        source.delaySubscription(200, TimeUnit.MILLISECONDS)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(1);
+
+        assertEquals(1, subscribed.get());
+    }
+
+    @Test
+    public void timedNullUnit() {
+        assertThrows(NullPointerException.class, () -> Streamable.just(1).delaySubscription(1, null));
+    }
+
+    @Test
+    public void timedNullScheduler() {
+        assertThrows(NullPointerException.class, () -> Streamable.just(1).delaySubscription(1, TimeUnit.SECONDS, null));
     }
 }
