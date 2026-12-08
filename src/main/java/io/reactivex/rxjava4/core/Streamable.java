@@ -3217,6 +3217,59 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Emits only the last item emitted by this {@code Streamable} during sequential time windows
+     * of a specified duration on the default computation {@link Scheduler}.
+     * @param intervalDuration the length of the window in {@code unit}s
+     * @param unit the unit of time that applies to the {@code intervalDuration} argument
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} is {@code null}
+     * @see #sample(long, TimeUnit)
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.COMPUTATION)
+    @NonNull
+    default Streamable<T> throttleLast(long intervalDuration, @NonNull TimeUnit unit) {
+        return sample(intervalDuration, unit);
+    }
+
+    /**
+     * Emits only the last item emitted by this {@code Streamable} during sequential time windows
+     * of a specified duration on the specified {@link Scheduler}.
+     * @param intervalDuration the length of the window in {@code unit}s
+     * @param unit the unit of time that applies to the {@code intervalDuration} argument
+     * @param scheduler the {@code Scheduler} on which the periodic sampling occurs
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
+     * @see #sample(long, TimeUnit, Scheduler)
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @NonNull
+    default Streamable<T> throttleLast(long intervalDuration, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
+        return sample(intervalDuration, unit, scheduler);
+    }
+
+    /**
+     * Emits only the last item emitted by this {@code Streamable} during sequential time windows
+     * of a specified duration on the specified {@link Scheduler}, notifying a callback whenever an
+     * upstream item is dropped due to being replaced by a newer item.
+     * @param intervalDuration the length of the window in {@code unit}s
+     * @param unit the unit of time that applies to the {@code intervalDuration} argument
+     * @param scheduler the {@code Scheduler} on which the periodic sampling occurs
+     * @param onDropped the callback called with an item that was dropped due to a newer item arriving
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit}, {@code scheduler}, or {@code onDropped} is {@code null}
+     * @see #sample(long, TimeUnit, Scheduler, SampleConfig)
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @NonNull
+    default Streamable<T> throttleLast(long intervalDuration, @NonNull TimeUnit unit, @NonNull Scheduler scheduler,
+            @NonNull Consumer<? super T> onDropped) {
+        return sample(intervalDuration, unit, scheduler, new SampleConfig<>(false, onDropped));
+    }
+
+    /**
      * Applies a timeout to each upstream item on the default computation {@link Scheduler}
      * and signals a {@link TimeoutException} if the upstream doesn't produce an item within
      * the given timeout period.

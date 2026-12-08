@@ -690,6 +690,11 @@ public class CheckParamValidationTest extends RxJavaTest {
         addOverride(new ParamOverride(Streamable.class, 0, ParamMode.ANY, "delaySubscription", Long.TYPE, TimeUnit.class));
         addOverride(new ParamOverride(Streamable.class, 0, ParamMode.ANY, "delaySubscription", Long.TYPE, TimeUnit.class, Scheduler.class));
 
+        // negative time is considered as zero time
+        addOverride(new ParamOverride(Streamable.class, 0, ParamMode.ANY, "throttleLast", Long.TYPE, TimeUnit.class));
+        addOverride(new ParamOverride(Streamable.class, 0, ParamMode.ANY, "throttleLast", Long.TYPE, TimeUnit.class, Scheduler.class));
+        addOverride(new ParamOverride(Streamable.class, 0, ParamMode.ANY, "throttleLast", Long.TYPE, TimeUnit.class, Scheduler.class, Consumer.class));
+
         // -----------------------------------------------------------------------------------
 
         defaultValues = new HashMap<>();
