@@ -311,6 +311,22 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Returns a {@code Streamable} that invokes the specified {@link Action} for each
+     * subscriber and then completes without emitting any items, or signals any exception
+     * thrown by the action.
+     * @param <T> the target element type of the sequence
+     * @param action the action to invoke
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code action} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    static <@NonNull T> Streamable<T> fromAction(@NonNull Action action) {
+        Objects.requireNonNull(action, "action is null");
+        return fromCompletable(Completable.fromAction(action));
+    }
+
+    /**
      * Streams all elements of the given items array.
      * @param <T> the element type of the items
      * @param items the array of items to stream
@@ -326,6 +342,21 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Returns a {@code Streamable} that, when streamed, invokes the specified {@link Callable}
+     * and emits its returned item, or signals any exception thrown by the callable.
+     * @param <T> the element type of the sequence
+     * @param callable the callable producing the item
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code callable} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    static <@NonNull T> Streamable<T> fromCallable(@NonNull Callable<? extends T> callable) {
+        Objects.requireNonNull(callable, "callable is null");
+        return fromSingle(Single.fromCallable(callable));
+    }
+
+    /**
      * Convert a {@link CompletableSource} into a {@code Streamable} and
      * relay its terminal events.
      * <p>
@@ -338,6 +369,22 @@ public interface Streamable<@NonNull T> {
     static <@NonNull T> Streamable<T> fromCompletable(@NonNull CompletableSource source) {
         Objects.requireNonNull(source, "source is null");
         return RxJavaPlugins.onAssembly(new StreamableFromCompletable<T>(source));
+    }
+
+    /**
+     * Converts a {@link CompletionStage} into a {@code Streamable} that emits the stage's
+     * completion value or signals its failure. If the stage completes with {@code null}, a
+     * {@link NullPointerException} is signaled.
+     * @param <T> the element type of the sequence
+     * @param stage the source {@code CompletionStage} to convert
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code stage} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    static <@NonNull T> Streamable<T> fromCompletionStage(@NonNull CompletionStage<T> stage) {
+        Objects.requireNonNull(stage, "stage is null");
+        return fromSingle(Single.fromCompletionStage(stage));
     }
 
     /**
@@ -367,6 +414,23 @@ public interface Streamable<@NonNull T> {
     static <@NonNull T> Streamable<T> fromMaybe(@NonNull MaybeSource<T> source) {
         Objects.requireNonNull(source, "source is null");
         return RxJavaPlugins.onAssembly(new StreamableFromMaybe<T>(source));
+    }
+
+    /**
+     * Converts an {@link Optional} into a {@code Streamable} that emits the contained item
+     * if present or completes empty otherwise.
+     * @param <T> the element type of the optional value
+     * @param optional the optional value to convert
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code optional} is {@code null}
+     * @see #just(Object)
+     * @see #empty()
+     */
+    @CheckReturnValue
+    @NonNull
+    static <@NonNull T> Streamable<T> fromOptional(@NonNull Optional<T> optional) {
+        Objects.requireNonNull(optional, "optional is null");
+        return optional.map(Streamable::just).orElseGet(Streamable::empty);
     }
 
     /**
@@ -400,6 +464,22 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Returns a {@code Streamable} that invokes the specified {@link Runnable} for each
+     * subscriber and then completes without emitting any items, or signals any exception
+     * thrown by the runnable.
+     * @param <T> the target element type of the sequence
+     * @param run the runnable to invoke
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code run} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    static <@NonNull T> Streamable<T> fromRunnable(@NonNull Runnable run) {
+        Objects.requireNonNull(run, "run is null");
+        return fromCompletable(Completable.fromRunnable(run));
+    }
+
+    /**
      * Convert a {@link SingleSource} into a {@code Streamable} and
      * relay its terminal events.
      * <p>
@@ -426,6 +506,21 @@ public interface Streamable<@NonNull T> {
     static <@NonNull T> Streamable<T> fromStream(@NonNull Stream<? extends T> items) {
         Objects.requireNonNull(items, "items is null");
         return RxJavaPlugins.onAssembly(new StreamableFromStream<>(items));
+    }
+
+    /**
+     * Returns a {@code Streamable} that, when streamed, invokes the specified {@link Supplier}
+     * and emits its returned item, or signals any exception thrown by the supplier.
+     * @param <T> the element type of the sequence
+     * @param supplier the supplier producing the item
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code supplier} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    static <@NonNull T> Streamable<T> fromSupplier(@NonNull Supplier<? extends T> supplier) {
+        Objects.requireNonNull(supplier, "supplier is null");
+        return fromSingle(Single.fromSupplier(supplier));
     }
 
     /**
