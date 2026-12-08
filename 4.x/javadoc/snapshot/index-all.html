@@ -3046,6 +3046,11 @@ per-item basis.</div>
 <dd>
 <div class="block">Delays the actual subscription to the current <code>Single</code> until the given time delay elapsed.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#delaySubscription(long,java.util.concurrent.TimeUnit)" class="member-name-link">delaySubscription(long, TimeUnit)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Delays the subscription to the current <code>Streamable</code> by the given time amount
+while the wait happens on the <a href="io/reactivex/rxjava4/schedulers/Schedulers.html#computation()"><code>computation</code></a> scheduler.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Completable.html#delaySubscription(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">delaySubscription(long, TimeUnit, Scheduler)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Completable.html" title="class in io.reactivex.rxjava4.core">Completable</a></dt>
 <dd>
 <div class="block">Returns a <code>Completable</code> that delays the subscription to the upstream by a given amount of time,
@@ -3069,6 +3074,11 @@ both waiting and subscribing on a given <a href="io/reactivex/rxjava4/core/Sched
 <dt><a href="io/reactivex/rxjava4/core/Single.html#delaySubscription(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">delaySubscription(long, TimeUnit, Scheduler)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Single.html" title="class in io.reactivex.rxjava4.core">Single</a></dt>
 <dd>
 <div class="block">Delays the actual subscription to the current <code>Single</code> until the given time delay elapsed.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#delaySubscription(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">delaySubscription(long, TimeUnit, Scheduler)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Delays the subscription to the current <code>Streamable</code> by the given time amount
+while the wait happens on the given <a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Single.html#delaySubscription(io.reactivex.rxjava4.core.CompletableSource)" class="member-name-link">delaySubscription(CompletableSource)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Single.html" title="class in io.reactivex.rxjava4.core">Single</a></dt>
 <dd>
@@ -5721,6 +5731,16 @@ after each <code>period</code> of time thereafter, on a specified <a href="io/re
 <div class="block">Returns an <code>Observable</code> that emits a <code>0L</code> after the <code>initialDelay</code> and ever increasing numbers
 after each <code>period</code> of time thereafter, on a specified <a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#interval(long,long,java.util.concurrent.TimeUnit)" class="member-name-link">interval(long, long, TimeUnit)</a> - Static method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Constructs a <code>Streamable</code> that after the initial delay, starts emitting an ever increasing
+numbers with the given period.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#interval(long,long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">interval(long, long, TimeUnit, Scheduler)</a> - Static method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Constructs a <code>Streamable</code> that after the initial delay, starts emitting an ever increasing
+numbers with the given period.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#interval(long,java.util.concurrent.TimeUnit)" class="member-name-link">interval(long, TimeUnit)</a> - Static method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a <code>Flowable</code> that emits a sequential number every specified interval of time.</div>
@@ -5738,6 +5758,16 @@ specified <a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.
 <dd>
 <div class="block">Returns an <code>Observable</code> that emits a sequential number every specified interval of time, on a
 specified <a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#interval(long,java.util.concurrent.TimeUnit)" class="member-name-link">interval(long, TimeUnit)</a> - Static method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Constructs a <code>Streamable</code> that emits an ever increasing number every given period,
+where the first item is emitted after the same period.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#interval(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">interval(long, TimeUnit, Scheduler)</a> - Static method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Constructs a <code>Streamable</code> that emits an ever increasing number every given period,
+where the first item is emitted after the same period.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#intervalRange(long,long,long,long,java.util.concurrent.TimeUnit)" class="member-name-link">intervalRange(long, long, long, long, TimeUnit)</a> - Static method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
@@ -9719,10 +9749,20 @@ sorted order.</div>
 <div class="block">Returns an <code>Observable</code> that emits the events emitted by the current <code>Observable</code>, in a
 sorted order.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#sorted()" class="member-name-link">sorted()</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Collects all upstream items, sorts them with their natural ordering
+and relays them in that order.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Observable.html#sorted(java.util.Comparator)" class="member-name-link">sorted(Comparator)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Observable.html" title="class in io.reactivex.rxjava4.core">Observable</a></dt>
 <dd>
 <div class="block">Returns an <code>Observable</code> that emits the events emitted by the current <code>Observable</code>, in a
 sorted order based on a specified comparison function.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#sorted(java.util.Comparator)" class="member-name-link">sorted(Comparator)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Collects all upstream items, sorts them with the given comparator
+and relays them in that order.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/parallel/ParallelFlowable.html#sorted(java.util.Comparator)" class="member-name-link">sorted(Comparator)</a> - Method in class io.reactivex.rxjava4.parallel.<a href="io/reactivex/rxjava4/parallel/ParallelFlowable.html" title="class in io.reactivex.rxjava4.parallel">ParallelFlowable</a></dt>
 <dd>
@@ -11725,6 +11765,12 @@ mapped by the keys returned by a specified <code>keySelector</code> function.</d
 current and finite <code>Observable</code>, mapped by the keys returned by a specified
 <code>keySelector</code> function.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#toMap(io.reactivex.rxjava4.functions.Function)" class="member-name-link">toMap(Function)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Collects all upstream items into a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/Map.html" title="interface in java.util" class="external-link"><code>Map</code></a> where the given key selector
+function assigns each upstream item its key and the item itself is used as the
+value, then emits this map as the success value of the returned <code>Single</code>.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#toMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function)" class="member-name-link">toMap(Function, Function)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/Single.html" title="class in io.reactivex.rxjava4.core"><code>Single</code></a> that emits a single <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/HashMap.html" title="class in java.util" class="external-link"><code>HashMap</code></a> containing values corresponding to items emitted by the
@@ -11735,6 +11781,12 @@ finite source <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.b
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/Single.html" title="class in io.reactivex.rxjava4.core"><code>Single</code></a> that emits a single <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/HashMap.html" title="class in java.util" class="external-link"><code>HashMap</code></a> containing values corresponding to items emitted by the
 current and finite <code>Observable</code>, mapped by the keys and values returned by the given selector functions.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#toMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function)" class="member-name-link">toMap(Function, Function)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Collects all upstream items into a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/Map.html" title="interface in java.util" class="external-link"><code>Map</code></a> where the given key and value
+selector functions assign each upstream item its key and value, then emits this
+map as the success value of the returned <code>Single</code>.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#toMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Supplier)" class="member-name-link">toMap(Function, Function, Supplier)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/Single.html" title="class in io.reactivex.rxjava4.core"><code>Single</code></a> that emits a single <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/Map.html" title="interface in java.util" class="external-link"><code>Map</code></a>, returned by a specified <code>mapFactory</code> function, that
@@ -11744,6 +11796,12 @@ contains keys and values extracted from the items emitted by the finite source <
 <dd>
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/Single.html" title="class in io.reactivex.rxjava4.core"><code>Single</code></a> that emits a single <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/Map.html" title="interface in java.util" class="external-link"><code>Map</code></a> (subclass), returned by a specified <code>mapFactory</code> function, that
 contains keys and values extracted from the items, via selector functions, emitted by the current and finite <code>Observable</code>.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#toMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Supplier)" class="member-name-link">toMap(Function, Function, Supplier)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Collects all upstream items into a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/Map.html" title="interface in java.util" class="external-link"><code>Map</code></a> the given supplier provides, where
+the given key and value selector functions assign each upstream item its key and
+value, then emits this map as the success value of the returned <code>Single</code>.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Completable.html#toMaybe()" class="member-name-link">toMaybe()</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Completable.html" title="class in io.reactivex.rxjava4.core">Completable</a></dt>
 <dd>
@@ -11763,6 +11821,13 @@ finite source <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.b
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/Single.html" title="class in io.reactivex.rxjava4.core"><code>Single</code></a> that emits a single <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/HashMap.html" title="class in java.util" class="external-link"><code>HashMap</code></a> that contains an <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/ArrayList.html" title="class in java.util" class="external-link"><code>ArrayList</code></a> of items emitted by the
 current and finite <code>Observable</code> keyed by a specified <code>keySelector</code> function.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#toMultimap(io.reactivex.rxjava4.functions.Function)" class="member-name-link">toMultimap(Function)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Collects all upstream items into a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/Map.html" title="interface in java.util" class="external-link"><code>Map</code></a> of <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/Collection.html" title="interface in java.util" class="external-link"><code>Collection</code></a>s where the
+given key selector function assigns each upstream item its key, the item itself is
+used as the value and items with equal keys are accumulated into a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/List.html" title="interface in java.util" class="external-link"><code>List</code></a> per
+key, then emits this map as the success value of the returned <code>Single</code>.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#toMultimap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function)" class="member-name-link">toMultimap(Function, Function)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/Single.html" title="class in io.reactivex.rxjava4.core"><code>Single</code></a> that emits a single <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/HashMap.html" title="class in java.util" class="external-link"><code>HashMap</code></a> that contains an <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/ArrayList.html" title="class in java.util" class="external-link"><code>ArrayList</code></a> of values extracted by a
@@ -11774,6 +11839,13 @@ specified <code>keySelector</code> function.</div>
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/Single.html" title="class in io.reactivex.rxjava4.core"><code>Single</code></a> that emits a single <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/HashMap.html" title="class in java.util" class="external-link"><code>HashMap</code></a> that contains an <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/ArrayList.html" title="class in java.util" class="external-link"><code>ArrayList</code></a> of values extracted by a
 specified <code>valueSelector</code> function from items emitted by the current and finite <code>Observable</code>,
 keyed by a specified <code>keySelector</code> function.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#toMultimap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function)" class="member-name-link">toMultimap(Function, Function)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Collects all upstream items into a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/Map.html" title="interface in java.util" class="external-link"><code>Map</code></a> of <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/Collection.html" title="interface in java.util" class="external-link"><code>Collection</code></a>s where the
+given key and value selector functions assign each upstream item its key and value,
+and items with equal keys are accumulated into a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/List.html" title="interface in java.util" class="external-link"><code>List</code></a> per key, then emits
+this map as the success value of the returned <code>Single</code>.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#toMultimap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Supplier,io.reactivex.rxjava4.functions.Function)" class="member-name-link">toMultimap(Function, Function, Supplier, Function)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
@@ -11787,6 +11859,14 @@ items emitted by the finite source <a href="https://docs.oracle.com/en/java/java
 contains a custom <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/Collection.html" title="interface in java.util" class="external-link"><code>Collection</code></a> of values, extracted by a specified <code>valueSelector</code> function from
 items emitted by the current and finite <code>Observable</code>, and keyed by the <code>keySelector</code> function.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#toMultimap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Supplier,io.reactivex.rxjava4.functions.Function)" class="member-name-link">toMultimap(Function, Function, Supplier, Function)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Collects all upstream items into a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/Map.html" title="interface in java.util" class="external-link"><code>Map</code></a> of <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/Collection.html" title="interface in java.util" class="external-link"><code>Collection</code></a>s the given
+supplier provides, where the given key and value selector functions assign each
+upstream item its key and value, and items with equal keys are accumulated into
+a collection the given collection factory creates per key, then emits this map as
+the success value of the returned <code>Single</code>.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#toMultimap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Supplier)" class="member-name-link">toMultimap(Function, Function, Supplier)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/Single.html" title="class in io.reactivex.rxjava4.core"><code>Single</code></a> that emits a single <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/Map.html" title="interface in java.util" class="external-link"><code>Map</code></a>, returned by a specified <code>mapFactory</code> function, that
@@ -11798,6 +11878,14 @@ emitted by the finite source <a href="https://docs.oracle.com/en/java/javase/26/
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/Single.html" title="class in io.reactivex.rxjava4.core"><code>Single</code></a> that emits a single <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/Map.html" title="interface in java.util" class="external-link"><code>Map</code></a> (subclass), returned by a specified <code>mapFactory</code> function, that
 contains an <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/ArrayList.html" title="class in java.util" class="external-link"><code>ArrayList</code></a> of values, extracted by a specified <code>valueSelector</code> function from items
 emitted by the current and finite <code>Observable</code> and keyed by the <code>keySelector</code> function.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#toMultimap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Supplier)" class="member-name-link">toMultimap(Function, Function, Supplier)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Collects all upstream items into a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/Map.html" title="interface in java.util" class="external-link"><code>Map</code></a> of <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/Collection.html" title="interface in java.util" class="external-link"><code>Collection</code></a>s the given
+supplier provides, where the given key and value selector functions assign each
+upstream item its key and value, and items with equal keys are accumulated into
+a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/List.html" title="interface in java.util" class="external-link"><code>List</code></a> per key, then emits this map as the success value of the returned
+<code>Single</code>.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Completable.html#toObservable()" class="member-name-link">toObservable()</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Completable.html" title="class in io.reactivex.rxjava4.core">Completable</a></dt>
 <dd>
