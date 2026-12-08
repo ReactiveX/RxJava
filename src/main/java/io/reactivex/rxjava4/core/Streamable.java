@@ -2033,6 +2033,23 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Calls the specified {@link Action} once the sequence ends: after the upstream completes,
+     * fails or the consumer stops early, when the stream is finished.
+     * <p>
+     * If the action throws, the exception is relayed through the {@code finish()} stage of the
+     * stream, combined with the upstream failure, if any.
+     * @param onFinally the action to invoke when the sequence ends for any reason
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code onFinally} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> doFinally(@NonNull Action onFinally) {
+        Objects.requireNonNull(onFinally, "onFinally is null");
+        return intercept(StreamableHelper.createOnFinally(onFinally));
+    }
+
+    /**
      * Calls the specified {@link Action} when the upstream completes normally without an error.
      * @param onComplete the action to invoke upon normal completion
      * @return the new {@code Streamable} instance
