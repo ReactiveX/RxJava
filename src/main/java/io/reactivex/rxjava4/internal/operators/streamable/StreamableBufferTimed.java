@@ -40,6 +40,15 @@ import io.reactivex.rxjava4.internal.util.*;
  * emitted once it has been collecting for {@code timespan}.
  * @param <T> the upstream value type
  * @param <U> the buffer collection type
+ * @param source the upstream sequence
+ * @param timespan the period of time each collection collects upstream items before it is relayed
+ * @param timeskip the interval at which a new collection is started
+ * @param unit the unit of time that applies to the {@code timespan} and {@code timeskip} arguments
+ * @param scheduler the {@code Scheduler} to use when starting and relaying the collections
+ * @param bufferSupplier the callback providing an individual collection for each buffer
+ * @param maxSize the maximum size of each collection before it is relayed and a new one is started
+ * @param restartTimerOnMaxSize if {@code true}, the time window is restarted when the maximum size
+ *                              of the current collection is reached
  */
 public record StreamableBufferTimed<T, U extends Collection<? super T>>(
         Streamable<T> source,

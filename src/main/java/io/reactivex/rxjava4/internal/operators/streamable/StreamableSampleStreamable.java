@@ -29,6 +29,9 @@ import io.reactivex.rxjava4.internal.util.*;
  * given sampler {@code Streamable} produces an item.
  * @param <T> the upstream value type
  * @param <U> the sampler value type
+ * @param source the upstream sequence
+ * @param sampler the {@code Streamable} whose items trigger sampling of this {@code Streamable}
+ * @param emitLast if {@code true}, any unsampled latest item is emitted upon completion
  */
 public record StreamableSampleStreamable<T, U>(
         Streamable<T> source,

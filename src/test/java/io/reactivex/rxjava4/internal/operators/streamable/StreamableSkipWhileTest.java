@@ -15,7 +15,6 @@ package io.reactivex.rxjava4.internal.operators.streamable;
 
 import java.io.IOException;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.*;
 
 import org.junit.jupiter.api.Test;
 
@@ -27,7 +26,7 @@ public class StreamableSkipWhileTest extends StreamableBaseTest {
     @Test
     public void passthrough() throws Throwable {
         Streamable.range(1, 5)
-        .skipWhile(v -> false)
+        .skipWhile(_ -> false)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertResult(1, 2, 3, 4, 5);
@@ -56,7 +55,7 @@ public class StreamableSkipWhileTest extends StreamableBaseTest {
     @Test
     public void skipAll() throws Throwable {
         Streamable.range(1, 5)
-        .skipWhile(v -> true)
+        .skipWhile(_ -> true)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertResult();
@@ -65,7 +64,7 @@ public class StreamableSkipWhileTest extends StreamableBaseTest {
     @Test
     public void errorPassthrough() throws Throwable {
         Streamable.<Integer>error(new TestException())
-        .skipWhile(v -> true)
+        .skipWhile(_ -> true)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(TestException.class);

@@ -79,7 +79,7 @@ public class StreamableToMultimapTest extends StreamableBaseTest {
         expected.put(0, new ArrayList<>(List.of(2)));
 
         Streamable.range(1, 3)
-        .toMultimap(v -> v % 2, v -> v, HashMap::new, k -> new ArrayList<>())
+        .toMultimap(v -> v % 2, v -> v, HashMap::new, _ -> new ArrayList<>())
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertResult(expected);
@@ -100,7 +100,7 @@ public class StreamableToMultimapTest extends StreamableBaseTest {
         expected.put(1, new ArrayList<>(List.of(1, 1, 1)));
 
         Streamable.fromArray(1, 1, 1)
-        .toMultimap(v -> 1)
+        .toMultimap(_ -> 1)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertResult(expected);
@@ -118,7 +118,7 @@ public class StreamableToMultimapTest extends StreamableBaseTest {
     @Test
     public void keySelectorFailurePropagated() {
         Streamable.just(1)
-        .toMultimap(v -> {
+        .toMultimap(_ -> {
             throw new TestException();
         })
         .test()

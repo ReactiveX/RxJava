@@ -31,6 +31,12 @@ import io.reactivex.rxjava4.internal.util.*;
  * Periodically samples the most recently produced item from the upstream {@link Streamable}
  * within fixed time intervals on the specified {@link Scheduler}.
  * @param <T> the value type
+ * @param source the upstream sequence
+ * @param period the sampling interval
+ * @param unit the time unit of {@code period}
+ * @param scheduler the {@code Scheduler} on which the periodic sampling occurs
+ * @param emitLast if {@code true}, any unsampled latest item is emitted upon completion
+ * @param onDropped the consumer to call with an unsampled and thus dropped item
  */
 public record StreamableSampleTimed<T>(
         Streamable<T> source,

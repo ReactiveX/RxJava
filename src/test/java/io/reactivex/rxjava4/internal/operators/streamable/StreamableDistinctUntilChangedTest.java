@@ -67,7 +67,7 @@ public class StreamableDistinctUntilChangedTest extends StreamableBaseTest {
     @Test
     public void distinctUntilChangedKeySelectorCrashes() throws Throwable {
         Streamable.just(1, 2)
-        .distinctUntilChanged(v -> { throw new IOException(); })
+        .distinctUntilChanged(_ -> { throw new IOException(); })
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(IOException.class);
@@ -112,7 +112,7 @@ public class StreamableDistinctUntilChangedTest extends StreamableBaseTest {
     @Test
     public void distinctUntilChangedComparerCrashes() throws Throwable {
         Streamable.just(1, 2)
-        .distinctUntilChanged((a, b) -> { throw new IOException(); })
+        .distinctUntilChanged((_, _) -> { throw new IOException(); })
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(IOException.class, 1);

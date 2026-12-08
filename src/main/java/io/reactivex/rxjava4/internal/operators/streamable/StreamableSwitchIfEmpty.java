@@ -29,6 +29,8 @@ import io.reactivex.rxjava4.internal.fuseable.HasUpstreamStreamableSource;
  * Consume the main {@code Streamable} and, only if it turned out to be empty,
  * consume the alternate {@code Streamable}.
  * @param <T> the element type of the main and alternate sequences
+ * @param source the upstream sequence
+ * @param other the alternate {@code Streamable} to consume when the current one is empty
  */
 public record StreamableSwitchIfEmpty<T>(
         Streamable<T> source,
@@ -66,6 +68,9 @@ public record StreamableSwitchIfEmpty<T>(
             if (switched) {
                 return fallback.next();
             }
+            if (hasItems) {
+                return upstream.next();
+            }
             var result = new CompletableFuture<Boolean>();
             upstream.next().whenComplete((hasItem, ex) -> {
                 if (ex != null) {
@@ -74,9 +79,6 @@ public record StreamableSwitchIfEmpty<T>(
                 if (hasItem) {
                     hasItems = true;
                     result.complete(true);
-                } else
-                if (hasItems) {
-                    result.complete(false);
                 } else {
                     switched = true;
                     fallback = other.stream(cancellation.derive());

@@ -1675,7 +1675,7 @@ public interface Streamable<@NonNull T> {
     @NonNull
     default <@NonNull U> Streamable<T> delay(@NonNull Function<? super T, ? extends Streamable<U>> itemDelayIndicator) {
         Objects.requireNonNull(itemDelayIndicator, "itemDelayIndicator is null");
-        return flatMap(v -> fromSingle(itemDelayIndicator.apply(v).elementAt(0).map(u -> v).defaultIfEmpty(v)),
+        return flatMap(v -> fromSingle(itemDelayIndicator.apply(v).elementAt(0).map(_ -> v).defaultIfEmpty(v)),
                 StandardConcurrentConfig.DEFAULT);
     }
 
@@ -1773,7 +1773,7 @@ public interface Streamable<@NonNull T> {
         Objects.requireNonNull(subscriptionIndicator, "subscriptionIndicator is null");
         Objects.requireNonNull(itemDelayIndicator, "itemDelayIndicator is null");
         return subscriptionIndicator.take(1)
-                .flatMap(v -> Streamable.<T>empty(), StandardConcurrentConfig.DEFAULT)
+                .flatMap(_ -> Streamable.<T>empty(), StandardConcurrentConfig.DEFAULT)
                 .concatWith(this.delay(itemDelayIndicator));
     }
 
@@ -1797,7 +1797,7 @@ public interface Streamable<@NonNull T> {
     default <@NonNull U> Streamable<T> delaySubscription(@NonNull Streamable<U> subscriptionIndicator) {
         Objects.requireNonNull(subscriptionIndicator, "subscriptionIndicator is null");
         return subscriptionIndicator.take(1)
-                .flatMap(v -> Streamable.<T>empty(), StandardConcurrentConfig.DEFAULT)
+                .flatMap(_ -> Streamable.<T>empty(), StandardConcurrentConfig.DEFAULT)
                 .concatWith(this);
     }
 
@@ -2344,7 +2344,7 @@ public interface Streamable<@NonNull T> {
     @CheckReturnValue
     @NonNull
     default Streamable<T> onErrorComplete() {
-        return onErrorResumeNext(e -> empty());
+        return onErrorResumeNext(_ -> empty());
     }
 
     /**
@@ -2389,7 +2389,7 @@ public interface Streamable<@NonNull T> {
     @NonNull
     default Streamable<T> onErrorResumeWith(@NonNull Streamable<? extends T> fallback) {
         Objects.requireNonNull(fallback, "fallback is null");
-        return onErrorResumeNext(e -> fallback);
+        return onErrorResumeNext(_ -> fallback);
     }
 
     /**
@@ -2420,7 +2420,7 @@ public interface Streamable<@NonNull T> {
     @NonNull
     default Streamable<T> onErrorReturnItem(@NonNull T item) {
         Objects.requireNonNull(item, "item is null");
-        return onErrorResumeNext(e -> just(item));
+        return onErrorResumeNext(_ -> just(item));
     }
 
     /**
@@ -2468,7 +2468,7 @@ public interface Streamable<@NonNull T> {
      * @param reducer the callback that combines the previously accumulated value with the current upstream item
      * @return the new {@code Single} instance
      * @throws NullPointerException if {@code seedSupplier} or {@code reducer} is {@code null}
-     * @see #reduce(R, BiFunction)
+     * @see #reduce(Object, BiFunction)
      */
     @CheckReturnValue
     @NonNull
@@ -2489,7 +2489,7 @@ public interface Streamable<@NonNull T> {
     @CheckReturnValue
     @NonNull
     default Streamable<T> repeat() {
-        return RxJavaPlugins.onAssembly(new StreamableRepeat<>(this, v -> Streamer.NEXT_TRUE));
+        return RxJavaPlugins.onAssembly(new StreamableRepeat<>(this, _ -> Streamer.NEXT_TRUE));
     }
 
     /**
@@ -2531,7 +2531,7 @@ public interface Streamable<@NonNull T> {
     default Streamable<T> repeatUntil(BooleanSupplier stop) {
         Objects.requireNonNull(stop, "stop is null");
         return RxJavaPlugins.onAssembly(new StreamableRepeat<>(this,
-                v -> stop.getAsBoolean() ? Streamer.NEXT_FALSE : Streamer.NEXT_TRUE));
+                _ -> stop.getAsBoolean() ? Streamer.NEXT_FALSE : Streamer.NEXT_TRUE));
     }
 
     /**
@@ -2563,7 +2563,7 @@ public interface Streamable<@NonNull T> {
     @CheckReturnValue
     @NonNull
     default Streamable<T> retry() {
-        return RxJavaPlugins.onAssembly(new StreamableRetry<>(this, (v, e) -> Streamer.NEXT_TRUE));
+        return RxJavaPlugins.onAssembly(new StreamableRetry<>(this, (_, _) -> Streamer.NEXT_TRUE));
     }
 
     /**
@@ -2658,7 +2658,7 @@ public interface Streamable<@NonNull T> {
     default Streamable<T> retryUntil(BooleanSupplier stop) {
         Objects.requireNonNull(stop, "stop is null");
         return RxJavaPlugins.onAssembly(new StreamableRetry<>(this,
-                (v, e) -> stop.getAsBoolean() ? CompletableFuture.failedStage(e) : Streamer.NEXT_TRUE));
+                (_, e) -> stop.getAsBoolean() ? CompletableFuture.failedStage(e) : Streamer.NEXT_TRUE));
     }
 
     /**
@@ -2809,7 +2809,7 @@ public interface Streamable<@NonNull T> {
      * @param accumulator the callback that combines the previously accumulated value with the current upstream item
      * @return the new {@code Streamable} instance
      * @throws NullPointerException if {@code seedSupplier} or {@code accumulator} is {@code null}
-     * @see #scan(R, BiFunction)
+     * @see #scan(Object, BiFunction)
      */
     @CheckReturnValue
     @NonNull
@@ -3009,7 +3009,7 @@ public interface Streamable<@NonNull T> {
     @NonNull
     default Streamable<T> sorted(@NonNull Comparator<? super T> comparator) {
         Objects.requireNonNull(comparator, "comparator is null");
-        return RxJavaPlugins.onAssembly(new StreamableSorted<>(this, comparator));
+        return RxJavaPlugins.onAssembly(toSortedList(comparator).flattenAsStreamable(v -> v));
     }
 
     /**
@@ -3073,6 +3073,7 @@ public interface Streamable<@NonNull T> {
      * @return the new {@code Streamable} instance
      * @throws NullPointerException if {@code items} is {@code null}
      */
+    @SuppressWarnings("unchecked")
     @CheckReturnValue
     @NonNull
     default Streamable<T> startWithArray(@NonNull T... items) {
@@ -3438,7 +3439,6 @@ public interface Streamable<@NonNull T> {
         Objects.requireNonNull(valueSelector, "valueSelector is null");
         return this.<Map<K, V>>collect(HashMapSupplier.asSupplier(), Functions.toMapKeyValueSelector(keySelector, valueSelector)).lastOrError();
     }
-
 
     /**
      * Collects all upstream items into a {@link Map} the given supplier provides, where

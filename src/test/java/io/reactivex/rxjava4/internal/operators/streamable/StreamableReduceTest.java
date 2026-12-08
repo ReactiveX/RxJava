@@ -65,7 +65,7 @@ public class StreamableReduceTest extends StreamableBaseTest {
     @Test
     public void reduceCrash() throws Throwable {
         Streamable.just(1, 2)
-        .reduce((a, b) -> { throw new TestException("reducer"); })
+        .reduce((_, _) -> { throw new TestException("reducer"); })
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(TestException.class);
@@ -141,9 +141,9 @@ public class StreamableReduceTest extends StreamableBaseTest {
     @Test
     public void nullArguments() {
         assertThrows(NullPointerException.class, () -> Streamable.just(1).reduce((BiFunction<Integer, Integer, Integer>) null));
-        assertThrows(NullPointerException.class, () -> Streamable.<Integer>just(1).reduce(null, (a, b) -> a));
+        assertThrows(NullPointerException.class, () -> Streamable.<Integer>just(1).reduce(null, (a, _) -> a));
         assertThrows(NullPointerException.class, () -> Streamable.<Integer>just(1).reduce(0, null));
-        assertThrows(NullPointerException.class, () -> Streamable.<Integer>just(1).reduceWith(null, (a, b) -> a));
+        assertThrows(NullPointerException.class, () -> Streamable.<Integer>just(1).reduceWith(null, (a, _) -> a));
         assertThrows(NullPointerException.class, () -> Streamable.<Integer>just(1).reduceWith(() -> 0, null));
     }
 }

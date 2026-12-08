@@ -47,7 +47,7 @@ public class StreamableAllTest extends StreamableBaseTest {
     @Test
     public void allEmpty() {
         Streamable.<Integer>empty()
-        .all(v -> false)
+        .all(_ -> false)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertResult(true);
@@ -65,7 +65,7 @@ public class StreamableAllTest extends StreamableBaseTest {
     @Test
     public void allErrorPassthrough() {
         Streamable.<Integer>error(new TestException())
-        .all(v -> true)
+        .all(_ -> true)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(TestException.class);
@@ -74,7 +74,7 @@ public class StreamableAllTest extends StreamableBaseTest {
     @Test
     public void allPredicateCrashes() {
         Streamable.just(1, 2)
-        .all(v -> {
+        .all(_ -> {
             throw new IOException();
         })
         .test()

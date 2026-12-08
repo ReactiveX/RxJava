@@ -184,7 +184,7 @@ public class StreamableBufferBoundaryTest extends StreamableBaseTest {
 
         var to = Streamable.intervalRange(1, 10, 0, 100, TimeUnit.MILLISECONDS, scheduler)
         .buffer(Streamable.intervalRange(1, 1, 150, 1, TimeUnit.MILLISECONDS, scheduler)
-                .map(v -> {
+                .map(_ -> {
                     throw new TestException("boundary");
                 }))
         .toObservable()

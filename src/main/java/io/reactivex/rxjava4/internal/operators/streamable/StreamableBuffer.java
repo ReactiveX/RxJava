@@ -34,6 +34,10 @@ import io.reactivex.rxjava4.internal.util.ArrayListSupplier;
  * upstream completes are relayed as well, and an empty upstream results in an empty sequence.
  * @param <T> the upstream value type
  * @param <C> the buffer collection type
+ * @param source the upstream sequence
+ * @param itemCount the maximum number of upstream items per buffer
+ * @param skip the number of upstream items between the start of consecutive buffers
+ * @param bufferSupplier the supplier that creates a fresh collection for each buffer
  */
 public record StreamableBuffer<T, C extends Collection<? super T>>(
         Streamable<T> source,

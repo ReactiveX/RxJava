@@ -86,7 +86,7 @@ public class StreamableSortedTest extends StreamableBaseTest {
         var reads = new AtomicInteger();
 
         Streamable.just(3, 1, 2)
-        .doOnNext(v -> reads.incrementAndGet())
+        .doOnNext(_ -> reads.incrementAndGet())
         .sorted()
         .test()
         .awaitDone(5, TimeUnit.SECONDS)

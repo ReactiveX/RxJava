@@ -17,7 +17,6 @@ import java.io.IOException;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.*;
 
 import org.junit.jupiter.api.Test;
 
@@ -79,7 +78,7 @@ public class StreamableDistinctTest extends StreamableBaseTest {
     @Test
     public void distinctKeySelectorCrashes() throws Throwable {
         Streamable.just(1, 2)
-        .distinct(v -> { throw new IOException(); })
+        .distinct(_ -> { throw new IOException(); })
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(IOException.class);

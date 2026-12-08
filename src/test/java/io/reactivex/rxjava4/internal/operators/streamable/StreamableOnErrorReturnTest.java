@@ -24,14 +24,13 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import io.reactivex.rxjava4.core.Streamable;
 import io.reactivex.rxjava4.exceptions.TestException;
-import io.reactivex.rxjava4.functions.Function;
 
 public class StreamableOnErrorReturnTest extends StreamableBaseTest {
 
     @Test
     public void errorReplacedByItem() {
         Streamable.error(new TestException())
-        .onErrorReturn(e -> 5)
+        .onErrorReturn(_ -> 5)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertResult(5);
@@ -40,7 +39,7 @@ public class StreamableOnErrorReturnTest extends StreamableBaseTest {
     @Test
     public void errorAfterItems() {
         Streamable.concat(List.of(Streamable.just(1, 2), Streamable.error(new TestException())))
-        .onErrorReturn(e -> 3)
+        .onErrorReturn(_ -> 3)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertResult(1, 2, 3);
@@ -49,7 +48,7 @@ public class StreamableOnErrorReturnTest extends StreamableBaseTest {
     @Test
     public void normalUntouched() {
         Streamable.range(1, 5)
-        .onErrorReturn(e -> 10)
+        .onErrorReturn(_ -> 10)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertResult(1, 2, 3, 4, 5);
@@ -58,7 +57,7 @@ public class StreamableOnErrorReturnTest extends StreamableBaseTest {
     @Test
     public void emptyUntouched() {
         Streamable.empty()
-        .onErrorReturn(e -> 10)
+        .onErrorReturn(_ -> 10)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertResult();
@@ -68,7 +67,7 @@ public class StreamableOnErrorReturnTest extends StreamableBaseTest {
     public void fallbackOnlyOnError() {
         var counter = new AtomicInteger();
         Streamable.concat(List.of(Streamable.just(1), Streamable.<Integer>error(new TestException())))
-        .onErrorReturn(e -> counter.incrementAndGet())
+        .onErrorReturn(_ -> counter.incrementAndGet())
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertResult(1, 1);
@@ -92,7 +91,7 @@ public class StreamableOnErrorReturnTest extends StreamableBaseTest {
     @Test
     public void functionThrows() {
         Streamable.error(new TestException())
-        .onErrorReturn(e -> { throw new IllegalArgumentException("thrown"); })
+        .onErrorReturn(_ -> { throw new IllegalArgumentException("thrown"); })
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(IllegalArgumentException.class);
@@ -101,7 +100,7 @@ public class StreamableOnErrorReturnTest extends StreamableBaseTest {
     @Test
     public void functionReturnsNull() {
         Streamable.<Integer>error(new TestException())
-        .onErrorReturn(e -> null)
+        .onErrorReturn(_ -> null)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(NullPointerException.class);
@@ -112,7 +111,7 @@ public class StreamableOnErrorReturnTest extends StreamableBaseTest {
         // concat stops at the first erroring inner source (ErrorMode.IMMEDIATE), the
         // returned item of onErrorReturn ends the outer sequence
         Streamable.concat(List.of(Streamable.<Integer>error(new TestException()), Streamable.just(9)))
-        .onErrorReturn(e -> 7)
+        .onErrorReturn(_ -> 7)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertResult(7);

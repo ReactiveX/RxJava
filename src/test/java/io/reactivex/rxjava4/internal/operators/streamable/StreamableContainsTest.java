@@ -77,7 +77,7 @@ public class StreamableContainsTest extends StreamableBaseTest {
     public void shortCircuitsOnFoundItem() {
         assertTrue(Streamable.concat(List.of(
                 Streamable.just(1),
-                Streamable.fromPublisher(s -> {
+                Streamable.fromPublisher(_ -> {
                     throw new AssertionError("Upstream continued after the item was found");
                 })))
                 .contains(1)
