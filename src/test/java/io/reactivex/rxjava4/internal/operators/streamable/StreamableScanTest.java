@@ -64,7 +64,7 @@ public class StreamableScanTest extends StreamableBaseTest {
     @Test
     public void scanAccumulatorCrash() throws Throwable {
         Streamable.just(1, 2)
-        .scan((a, b) -> { throw new TestException("accumulator"); })
+        .scan((_, _) -> { throw new TestException("accumulator"); })
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(TestException.class, 1);
@@ -141,9 +141,9 @@ public class StreamableScanTest extends StreamableBaseTest {
     @Test
     public void nullArguments() {
         assertThrows(NullPointerException.class, () -> Streamable.just(1).scan(null));
-        assertThrows(NullPointerException.class, () -> Streamable.<Integer>just(1).scan(null, (a, b) -> a));
+        assertThrows(NullPointerException.class, () -> Streamable.<Integer>just(1).scan(null, (a, _) -> a));
         assertThrows(NullPointerException.class, () -> Streamable.<Integer>just(1).scan(0, null));
-        assertThrows(NullPointerException.class, () -> Streamable.<Integer>just(1).scanWith(null, (a, b) -> a));
+        assertThrows(NullPointerException.class, () -> Streamable.<Integer>just(1).scanWith(null, (a, _) -> a));
         assertThrows(NullPointerException.class, () -> Streamable.<Integer>just(1).scanWith(() -> 0, null));
     }
 }

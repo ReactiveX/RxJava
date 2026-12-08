@@ -40,6 +40,9 @@ import io.reactivex.rxjava4.internal.util.*;
  * @param <T> the upstream value type
  * @param <B> the boundary value type (ignored)
  * @param <C> the buffer collection type
+ * @param source the upstream sequence
+ * @param boundary the boundary indicator {@code Streamable}
+ * @param bufferSupplier the callback providing an individual collection for each buffer
  */
 public record StreamableBufferBoundary<T, B, C extends Collection<? super T>>(
         Streamable<T> source,

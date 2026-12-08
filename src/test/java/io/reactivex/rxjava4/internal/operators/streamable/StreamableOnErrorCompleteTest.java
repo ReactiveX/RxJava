@@ -83,7 +83,7 @@ public class StreamableOnErrorCompleteTest extends StreamableBaseTest {
     @Test
     public void predicateRejected() {
         Streamable.error(new TestException())
-        .onErrorComplete(e -> false)
+        .onErrorComplete(_ -> false)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(TestException.class);
@@ -110,7 +110,7 @@ public class StreamableOnErrorCompleteTest extends StreamableBaseTest {
     @Test
     public void predicateRejectedKeepsItems() {
         Streamable.concat(List.of(Streamable.just(1, 2), Streamable.error(new TestException())))
-        .onErrorComplete(e -> false)
+        .onErrorComplete(_ -> false)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(TestException.class, 1, 2);
@@ -119,7 +119,7 @@ public class StreamableOnErrorCompleteTest extends StreamableBaseTest {
     @Test
     public void predicateNormalUntouched() {
         Streamable.range(1, 5)
-        .onErrorComplete(e -> true)
+        .onErrorComplete(_ -> true)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertResult(1, 2, 3, 4, 5);

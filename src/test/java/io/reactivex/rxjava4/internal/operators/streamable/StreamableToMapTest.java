@@ -87,7 +87,7 @@ public class StreamableToMapTest extends StreamableBaseTest {
         expected.put(1, 3);
 
         Streamable.range(1, 3)
-        .toMap(v -> 1)
+        .toMap(_ -> 1)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertResult(expected);
@@ -105,7 +105,7 @@ public class StreamableToMapTest extends StreamableBaseTest {
     @Test
     public void keySelectorFailurePropagated() {
         Streamable.just(1)
-        .toMap(v -> {
+        .toMap(_ -> {
             throw new TestException();
         })
         .test()

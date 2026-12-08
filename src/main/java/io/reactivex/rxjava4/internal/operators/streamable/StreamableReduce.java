@@ -31,6 +31,9 @@ import io.reactivex.rxjava4.internal.fuseable.HasUpstreamStreamableSource;
  * one and only item of the sequence; an empty upstream emits the seed value.
  * @param <T> the upstream value type
  * @param <R> the accumulator and output type
+ * @param source the upstream sequence
+ * @param seedSupplier provides the initial accumulator value for each individual streamer
+ * @param reducer the callback that combines the previously accumulated value with the current upstream item
  */
 public record StreamableReduce<T, R>(
         Streamable<T> source,

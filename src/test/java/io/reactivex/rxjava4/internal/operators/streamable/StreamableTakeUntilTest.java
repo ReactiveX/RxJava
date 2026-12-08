@@ -186,7 +186,7 @@ public class StreamableTakeUntilTest extends StreamableBaseTest {
     @Test
     public void predicateStopsAtFirst() throws Throwable {
         Streamable.range(1, 5)
-        .takeUntil((Integer v) -> true)
+        .takeUntil((Integer _) -> true)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertResult(1);
@@ -204,7 +204,7 @@ public class StreamableTakeUntilTest extends StreamableBaseTest {
     @Test
     public void predicateCrashes() throws Throwable {
         Streamable.range(1, 5)
-        .takeUntil((Integer v) -> { throw new IOException(); })
+        .takeUntil((Integer _) -> { throw new IOException(); })
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(IOException.class);

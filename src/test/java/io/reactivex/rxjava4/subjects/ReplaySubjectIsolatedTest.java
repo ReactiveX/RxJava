@@ -20,7 +20,6 @@ import org.junit.jupiter.api.parallel.Isolated;
 
 import io.reactivex.rxjava4.core.*;
 import io.reactivex.rxjava4.observers.*;
-import io.reactivex.rxjava4.subjects.ReplaySubject.*;
 import io.reactivex.rxjava4.testsupport.*;
 
 @Isolated

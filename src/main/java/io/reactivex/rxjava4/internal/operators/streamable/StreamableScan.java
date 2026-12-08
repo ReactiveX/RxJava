@@ -33,6 +33,9 @@ import io.reactivex.rxjava4.internal.util.ExceptionHelper;
  * first upstream item. An empty upstream is relayed as an empty sequence either way.
  * @param <T> the upstream value type
  * @param <R> the accumulator and output type
+ * @param source the upstream sequence
+ * @param seedSupplier the function that produces a seed per streamer
+ * @param accumulator the callback that combines the previously accumulated value with the current upstream item
  */
 public record StreamableScan<T, R>(
         Streamable<T> source,

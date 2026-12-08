@@ -33,6 +33,9 @@ import io.reactivex.rxjava4.internal.fuseable.HasUpstreamStreamableSource;
  * signals its first item, then relay the rest of the main items as they are.
  * @param <T> the element type of the main sequence
  * @param <U> the element type of the indicator sequence (ignored)
+ * @param source the upstream sequence
+ * @param other the indicator {@code Streamable} whose first item
+ *              starts the relay of the upstream items
  */
 public record StreamableSkipUntil<T, U>(
         Streamable<T> source,
@@ -110,15 +113,11 @@ public record StreamableSkipUntil<T, U>(
                 }
             });
 
-            otherFirst.whenComplete((v, ex) -> {
+            otherFirst.whenComplete((_, ex) -> {
                 if (winner.compareAndSet(0, 1)) {
                     if (ex != null) {
                         result.completeExceptionally(ex);
                     } else {
-                        if (false) {
-                            unlocked = true;
-                            otherCancellation.dispose();
-                        }
                         mainResult.whenComplete((hasItem, e2) -> handleMain(hasItem, e2, result));
                     }
                 }

@@ -85,7 +85,7 @@ public class StreamableDelayTest extends StreamableBaseTest {
     @Test
     public void itemDelayNormal() throws Throwable {
         Streamable.just(1)
-        .delay(v -> Streamable.timer(1, TimeUnit.MILLISECONDS, Schedulers.single()))
+        .delay(_ -> Streamable.timer(1, TimeUnit.MILLISECONDS, Schedulers.single()))
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertResult(1);
@@ -94,7 +94,7 @@ public class StreamableDelayTest extends StreamableBaseTest {
     @Test
     public void itemDelayEmptyIndicatorSignalsItem() throws Throwable {
         Streamable.range(1, 5)
-        .delay(v -> Streamable.empty())
+        .delay(_ -> Streamable.empty())
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertValueSet(1, 2, 3, 4, 5)
@@ -105,7 +105,7 @@ public class StreamableDelayTest extends StreamableBaseTest {
     @Test
     public void itemDelayUpstreamErrorPropagatesImmediately() throws Throwable {
         Streamable.error(new TestException())
-        .delay(v -> Streamable.just(1))
+        .delay(_ -> Streamable.just(1))
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(TestException.class);
@@ -142,7 +142,7 @@ public class StreamableDelayTest extends StreamableBaseTest {
     @Test
     public void itemDelayIndicatorErrorPropagates() throws Throwable {
         Streamable.just(1)
-        .delay(v -> Streamable.error(new TestException()))
+        .delay(_ -> Streamable.error(new TestException()))
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(TestException.class);
@@ -151,7 +151,7 @@ public class StreamableDelayTest extends StreamableBaseTest {
     @Test
     public void itemDelayIndicatorCrashPropagates() throws Throwable {
         Streamable.just(1)
-        .delay(v -> { throw new TestException(); })
+        .delay(_ -> { throw new TestException(); })
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(TestException.class);
@@ -159,7 +159,7 @@ public class StreamableDelayTest extends StreamableBaseTest {
 
     @Test
     public void itemDelayNullIndicatorStreamable() throws Throwable {
-        Function<Integer, Streamable<Integer>> nullIndicator = v -> null;
+        Function<Integer, Streamable<Integer>> nullIndicator = _ -> null;
         Streamable.just(1)
         .delay(nullIndicator)
         .test()
@@ -241,7 +241,7 @@ public class StreamableDelayTest extends StreamableBaseTest {
     @Test
     public void twoIndicatorsEmptyItemDelayIndicatorRelaysImmediately() throws Throwable {
         Streamable.just(1, 2)
-        .delay(Streamable.just(1), v -> Streamable.<Integer>empty())
+        .delay(Streamable.just(1), _ -> Streamable.<Integer>empty())
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertResult(1, 2);
@@ -250,7 +250,7 @@ public class StreamableDelayTest extends StreamableBaseTest {
     @Test
     public void twoIndicatorsSubscriptionIndicatorErrorNotSubscribing() throws Throwable {
         Streamable.just(1)
-        .delay(Streamable.<Integer>error(new TestException()), v -> Streamable.never())
+        .delay(Streamable.<Integer>error(new TestException()), _ -> Streamable.never())
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(TestException.class);
@@ -268,7 +268,7 @@ public class StreamableDelayTest extends StreamableBaseTest {
     @Test
     public void twoIndicatorsItemDelayIndicatorErrorPropagates() throws Throwable {
         Streamable.just(1)
-        .delay(Streamable.just(1), v -> Streamable.<Integer>error(new TestException()))
+        .delay(Streamable.just(1), _ -> Streamable.<Integer>error(new TestException()))
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(TestException.class);
@@ -281,7 +281,7 @@ public class StreamableDelayTest extends StreamableBaseTest {
 
     @Test
     public void twoIndicatorsNullItemDelayIndicator() {
-        Function<Integer, Streamable<Integer>> nullIndicator = v -> null;
+        Function<Integer, Streamable<Integer>> nullIndicator = _ -> null;
         Streamable.just(1)
         .delay(Streamable.just(1), nullIndicator)
         .test()
