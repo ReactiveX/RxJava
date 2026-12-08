@@ -428,6 +428,92 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Constructs a {@code Streamable} that emits an ever increasing number every given period,
+     * where the first item is emitted after the same period.
+     * <p>
+     * The emissions happen on the {@link Schedulers#computation() computation} scheduler.
+     * <p>
+     * If there are processing delays, this source may emit multiple queued up items in a quick succession.
+     * @param period the period of how often emit the next item
+     * @param unit the time unit of the period
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} is {@code null}
+     * @see #intervalRange(long, long, long, long, TimeUnit)
+     */
+    @SchedulerSupport(SchedulerSupport.COMPUTATION)
+    @CheckReturnValue
+    @NonNull
+    static Streamable<Long> interval(long period, TimeUnit unit) {
+        Objects.requireNonNull(unit, "unit is null");
+        return intervalRange(0, Long.MAX_VALUE, Math.max(0L, period), Math.max(0L, period), unit);
+    }
+
+    /**
+     * Constructs a {@code Streamable} that emits an ever increasing number every given period,
+     * where the first item is emitted after the same period.
+     * <p>
+     * If there are processing delays, this source may emit multiple queued up items in a quick succession.
+     * @param period the period of how often emit the next item
+     * @param unit the time unit of the period
+     * @param scheduler the scheduler to use for the timed waiting
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
+     * @see #intervalRange(long, long, long, long, TimeUnit, Scheduler)
+     */
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @CheckReturnValue
+    @NonNull
+    static Streamable<Long> interval(long period, TimeUnit unit, Scheduler scheduler) {
+        Objects.requireNonNull(unit, "unit is null");
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        return intervalRange(0, Long.MAX_VALUE, Math.max(0L, period), Math.max(0L, period), unit, scheduler);
+    }
+
+    /**
+     * Constructs a {@code Streamable} that after the initial delay, starts emitting an ever increasing
+     * numbers with the given period.
+     * <p>
+     * The emissions happen on the {@link Schedulers#computation() computation} scheduler.
+     * <p>
+     * If there are processing delays, this source may emit multiple queued up items in a quick succession.
+     * @param initialDelay the time to delay before the {@code 0} item is emitted
+     * @param period the period of how often emit the next item
+     * @param unit the time unit for both {@code initialDelay} and {@code period}
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} is {@code null}
+     * @see #intervalRange(long, long, long, long, TimeUnit)
+     */
+    @SchedulerSupport(SchedulerSupport.COMPUTATION)
+    @CheckReturnValue
+    @NonNull
+    static Streamable<Long> interval(long initialDelay, long period, TimeUnit unit) {
+        Objects.requireNonNull(unit, "unit is null");
+        return intervalRange(0, Long.MAX_VALUE, Math.max(0L, initialDelay), Math.max(0L, period), unit);
+    }
+
+    /**
+     * Constructs a {@code Streamable} that after the initial delay, starts emitting an ever increasing
+     * numbers with the given period.
+     * <p>
+     * If there are processing delays, this source may emit multiple queued up items in a quick succession.
+     * @param initialDelay the time to delay before the {@code 0} item is emitted
+     * @param period the period of how often emit the next item
+     * @param unit the time unit for both {@code initialDelay} and {@code period}
+     * @param scheduler the scheduler to use for the timed waiting
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
+     * @see #intervalRange(long, long, long, long, TimeUnit, Scheduler)
+     */
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @CheckReturnValue
+    @NonNull
+    static Streamable<Long> interval(long initialDelay, long period, TimeUnit unit, Scheduler scheduler) {
+        Objects.requireNonNull(unit, "unit is null");
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        return intervalRange(0, Long.MAX_VALUE, Math.max(0L, initialDelay), Math.max(0L, period), unit, scheduler);
+    }
+
+    /**
      * Constructs a {@code Streamable} that after the initial delay, starts emitting an ever increasing
      * numbers from {@code start} up to {@code start + count} exclusive with the given period.
      * <p>
