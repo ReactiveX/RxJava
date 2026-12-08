@@ -3468,6 +3468,111 @@ public interface Streamable<@NonNull T> {
         return this.<Map<K, V>>collect(mapSupplier, Functions.toMapKeyValueSelector(keySelector, valueSelector)).lastOrError();
     }
 
+    /**
+     * Collects all upstream items into a {@link Map} of {@link Collection}s where the
+     * given key selector function assigns each upstream item its key, the item itself is
+     * used as the value and items with equal keys are accumulated into a {@link List} per
+     * key, then emits this map as the success value of the returned {@code Single}.
+     * @param <K> the key type of the resulting {@code Map}
+     * @param keySelector the function that returns the {@code Map} key for each upstream item
+     * @return the new {@code Single} instance
+     * @throws NullPointerException if {@code keySelector} is {@code null}
+     * @see #toMultimap(Function, Function)
+     * @see #toMultimap(Function, Function, Supplier)
+     * @see #toMultimap(Function, Function, Supplier, Function)
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull K> Single<Map<K, Collection<T>>> toMultimap(@NonNull Function<? super T, ? extends K> keySelector) {
+        Objects.requireNonNull(keySelector, "keySelector is null");
+        return toMultimap(keySelector, Functions.identity(), HashMapSupplier.asSupplier(), ArrayListSupplier.asFunction());
+    }
+
+    /**
+     * Collects all upstream items into a {@link Map} of {@link Collection}s where the
+     * given key and value selector functions assign each upstream item its key and value,
+     * and items with equal keys are accumulated into a {@link List} per key, then emits
+     * this map as the success value of the returned {@code Single}.
+     * @param <K> the key type of the resulting {@code Map}
+     * @param <V> the value type of the resulting {@code Map}
+     * @param keySelector the function that returns the {@code Map} key for each upstream item
+     * @param valueSelector the function that returns the {@code Map} value for each upstream item
+     * @return the new {@code Single} instance
+     * @throws NullPointerException if {@code keySelector} or {@code valueSelector} is {@code null}
+     * @see #toMultimap(Function)
+     * @see #toMultimap(Function, Function, Supplier)
+     * @see #toMultimap(Function, Function, Supplier, Function)
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull K, @NonNull V> Single<Map<K, Collection<V>>> toMultimap(@NonNull Function<? super T, ? extends K> keySelector,
+            @NonNull Function<? super T, ? extends V> valueSelector) {
+        Objects.requireNonNull(keySelector, "keySelector is null");
+        Objects.requireNonNull(valueSelector, "valueSelector is null");
+        return toMultimap(keySelector, valueSelector, HashMapSupplier.asSupplier(), ArrayListSupplier.asFunction());
+    }
+
+    /**
+     * Collects all upstream items into a {@link Map} of {@link Collection}s the given
+     * supplier provides, where the given key and value selector functions assign each
+     * upstream item its key and value, and items with equal keys are accumulated into
+     * a {@link List} per key, then emits this map as the success value of the returned
+     * {@code Single}.
+     * @param <K> the key type of the resulting {@code Map}
+     * @param <V> the value type of the resulting {@code Map}
+     * @param keySelector the function that returns the {@code Map} key for each upstream item
+     * @param valueSelector the function that returns the {@code Map} value for each upstream item
+     * @param mapSupplier the supplier that returns the mutable {@code Map} to collect upstream items into
+     * @return the new {@code Single} instance
+     * @throws NullPointerException if {@code keySelector}, {@code valueSelector}
+     *                              or {@code mapSupplier} is {@code null}
+     * @see #toMultimap(Function)
+     * @see #toMultimap(Function, Function)
+     * @see #toMultimap(Function, Function, Supplier, Function)
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull K, @NonNull V> Single<Map<K, Collection<V>>> toMultimap(@NonNull Function<? super T, ? extends K> keySelector,
+            @NonNull Function<? super T, ? extends V> valueSelector,
+            @NonNull Supplier<Map<K, Collection<V>>> mapSupplier) {
+        Objects.requireNonNull(keySelector, "keySelector is null");
+        Objects.requireNonNull(valueSelector, "valueSelector is null");
+        Objects.requireNonNull(mapSupplier, "mapSupplier is null");
+        return toMultimap(keySelector, valueSelector, mapSupplier, ArrayListSupplier.asFunction());
+    }
+
+    /**
+     * Collects all upstream items into a {@link Map} of {@link Collection}s the given
+     * supplier provides, where the given key and value selector functions assign each
+     * upstream item its key and value, and items with equal keys are accumulated into
+     * a collection the given collection factory creates per key, then emits this map as
+     * the success value of the returned {@code Single}.
+     * @param <K> the key type of the resulting {@code Map}
+     * @param <V> the value type of the resulting {@code Map}
+     * @param keySelector the function that returns the {@code Map} key for each upstream item
+     * @param valueSelector the function that returns the {@code Map} value for each upstream item
+     * @param mapSupplier the supplier that returns the mutable {@code Map} to collect upstream items into
+     * @param collectionFactory the function that returns the mutable {@code Collection} to collect
+     *                          values for each distinct key into
+     * @return the new {@code Single} instance
+     * @throws NullPointerException if {@code keySelector}, {@code valueSelector},
+     *                              {@code mapSupplier} or {@code collectionFactory} is {@code null}
+     * @see #toMultimap(Function)
+     * @see #toMultimap(Function, Function)
+     * @see #toMultimap(Function, Function, Supplier)
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull K, @NonNull V> Single<Map<K, Collection<V>>> toMultimap(@NonNull Function<? super T, ? extends K> keySelector,
+            @NonNull Function<? super T, ? extends V> valueSelector,
+            @NonNull Supplier<? extends Map<K, Collection<V>>> mapSupplier,
+            @NonNull Function<? super K, ? extends Collection<? super V>> collectionFactory) {
+        Objects.requireNonNull(keySelector, "keySelector is null");
+        Objects.requireNonNull(valueSelector, "valueSelector is null");
+        Objects.requireNonNull(mapSupplier, "mapSupplier is null");
+        Objects.requireNonNull(collectionFactory, "collectionFactory is null");
+        return this.<Map<K, Collection<V>>>collect(mapSupplier, Functions.toMultimapKeyValueSelector(keySelector, valueSelector, collectionFactory)).lastOrError();
+    }
 
     /**
 
