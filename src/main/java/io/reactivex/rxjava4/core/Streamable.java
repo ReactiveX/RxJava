@@ -1938,6 +1938,19 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Calls the specified {@link Action} when the upstream completes normally without an error.
+     * @param onComplete the action to invoke upon normal completion
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code onComplete} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> doOnComplete(@NonNull Action onComplete) {
+        Objects.requireNonNull(onComplete, "onComplete is null");
+        return intercept(StreamableHelper.createOnComplete(onComplete));
+    }
+
+    /**
      * Calls the specific {@link Consumer} if there is an error from the upstream.
      * @param consumer the consumer to call with the Throwable
      * @return the new {@code Streamable} instance

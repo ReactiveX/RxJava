@@ -24,6 +24,7 @@ import io.reactivex.rxjava4.core.*;
 import io.reactivex.rxjava4.core.config.StreamableInterceptConfig;
 import io.reactivex.rxjava4.disposables.Disposable;
 import io.reactivex.rxjava4.exceptions.*;
+import io.reactivex.rxjava4.functions.Action;
 import io.reactivex.rxjava4.functions.Consumer;
 import io.reactivex.rxjava4.internal.util.*;
 
@@ -374,6 +375,37 @@ public enum StreamableHelper {
                 }
             }
         }
+    }
+
+    /**
+     * Create a {@link StreamableInterceptConfig} that invokes an {@link Action} when
+     * the {@link Streamer#next()} completes normally without further items.
+     * @param <T> the element type of the {@link Streamable}
+     * @param onComplete the action to be called on normal completion
+     * @return the new {@code StreamableInterceptConfig} instance
+     */
+    public static <T> StreamableInterceptConfig<T> createOnComplete(Action onComplete) {
+        return new StreamableInterceptConfig<>((_, v) -> v, (_, v) -> {
+            var cf = new CompletableFuture<Boolean>();
+            v.whenComplete((u, e) -> {
+                if (e != null) {
+                    cf.completeExceptionally(e);
+                } else
+                if (u) {
+                    cf.complete(true);
+                } else {
+                    try {
+                        onComplete.run();
+                    } catch (Throwable ex) {
+                        Exceptions.throwIfFatal(ex);
+                        cf.completeExceptionally(ex);
+                        return;
+                    }
+                    cf.complete(false);
+                }
+            });
+            return cf;
+        }, v -> v, (_, v) -> v);
     }
 
     /**
