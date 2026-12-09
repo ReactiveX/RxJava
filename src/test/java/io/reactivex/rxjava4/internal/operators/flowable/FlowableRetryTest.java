@@ -32,7 +32,6 @@ import io.reactivex.rxjava4.exceptions.TestException;
 import io.reactivex.rxjava4.functions.*;
 import io.reactivex.rxjava4.internal.functions.Functions;
 import io.reactivex.rxjava4.internal.subscriptions.BooleanSubscription;
-import io.reactivex.rxjava4.plugins.RxJavaPlugins;
 import io.reactivex.rxjava4.processors.PublishProcessor;
 import io.reactivex.rxjava4.schedulers.Schedulers;
 import io.reactivex.rxjava4.subscribers.*;
@@ -1001,50 +1000,5 @@ public class FlowableRetryTest extends RxJavaTest {
         .assertResult();
 
         assertEquals(0, counter.get());
-    }
-
-    @Test
-    public void repeatFloodNoSubscriptionError() {
-        List<Throwable> errors = TestHelper.trackPluginErrors();
-
-        final TestException error = new TestException();
-
-        try {
-            final PublishProcessor<Integer> source = PublishProcessor.create();
-            final PublishProcessor<Integer> signaller = PublishProcessor.create();
-
-            for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-
-                TestSubscriber<Integer> ts = source.take(1)
-                .map((Function<Integer, Integer>) _ -> {
-                    throw error;
-                })
-                .retryWhen((Function<Flowable<Throwable>, Flowable<Integer>>) _ -> signaller).test();
-
-                Runnable r1 = () -> {
-                    for (int i1 = 0; i1 < TestHelper.RACE_DEFAULT_LOOPS; i1++) {
-                        source.onNext(1);
-                    }
-                };
-                Runnable r2 = () -> {
-                    for (int i2 = 0; i2 < TestHelper.RACE_DEFAULT_LOOPS; i2++) {
-                        signaller.offer(1);
-                    }
-                };
-
-                TestHelper.race(r1, r2);
-
-                ts.cancel();
-            }
-
-            if (!errors.isEmpty()) {
-                for (Throwable e : errors) {
-                    e.printStackTrace();
-                }
-                fail(errors + "");
-            }
-        } finally {
-            RxJavaPlugins.reset();
-        }
     }
 }

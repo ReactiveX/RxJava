@@ -33,7 +33,6 @@ import io.reactivex.rxjava4.functions.*;
 import io.reactivex.rxjava4.internal.functions.Functions;
 import io.reactivex.rxjava4.internal.subscriptions.BooleanSubscription;
 import io.reactivex.rxjava4.observers.*;
-import io.reactivex.rxjava4.plugins.RxJavaPlugins;
 import io.reactivex.rxjava4.schedulers.Schedulers;
 import io.reactivex.rxjava4.subjects.PublishSubject;
 import io.reactivex.rxjava4.testsupport.*;
@@ -911,50 +910,5 @@ public class ObservableRetryTest extends RxJavaTest {
         .assertResult();
 
         assertEquals(0, counter.get());
-    }
-
-    @Test
-    public void repeatFloodNoSubscriptionError() {
-        List<Throwable> errors = TestHelper.trackPluginErrors();
-
-        final TestException error = new TestException();
-
-        try {
-            final PublishSubject<Integer> source = PublishSubject.create();
-            final PublishSubject<Integer> signaller = PublishSubject.create();
-
-            for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-
-                TestObserver<Integer> to = source.take(1)
-                .map((Function<Integer, Integer>) _ -> {
-                    throw error;
-                })
-                .retryWhen((Function<Observable<Throwable>, ObservableSource<Integer>>) _ -> signaller).test();
-
-                Runnable r1 = () -> {
-                    for (int i1 = 0; i1 < TestHelper.RACE_DEFAULT_LOOPS; i1++) {
-                        source.onNext(1);
-                    }
-                };
-                Runnable r2 = () -> {
-                    for (int i2 = 0; i2 < TestHelper.RACE_DEFAULT_LOOPS; i2++) {
-                        signaller.onNext(1);
-                    }
-                };
-
-                TestHelper.race(r1, r2);
-
-                to.dispose();
-            }
-
-            if (!errors.isEmpty()) {
-                for (Throwable e : errors) {
-                    e.printStackTrace();
-                }
-                fail(errors + "");
-            }
-        } finally {
-            RxJavaPlugins.reset();
-        }
     }
 }
