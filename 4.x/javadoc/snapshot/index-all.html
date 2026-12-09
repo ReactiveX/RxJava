@@ -3705,6 +3705,11 @@ just before this <code>Maybe</code> completes normally or with an exception.</di
 <div class="block">Returns a <code>Single</code> instance that calls the given <code>onTerminate</code> callback
 just before this <code>Single</code> completes normally or with an exception.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#doOnTerminate(io.reactivex.rxjava4.functions.Action)" class="member-name-link">doOnTerminate(Action)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Calls the specified <a href="io/reactivex/rxjava4/functions/Action.html" title="interface in io.reactivex.rxjava4.functions"><code>Action</code></a> when the upstream completes normally or fails,
+before the terminal signal is relayed downstream.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/BackpressureStrategy.html#DROP" class="member-name-link">DROP</a> - Enum constant in enum class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/BackpressureStrategy.html" title="enum class in io.reactivex.rxjava4.core">BackpressureStrategy</a></dt>
 <dd>
 <div class="block">Drops the most recent <code>onNext</code> value if the downstream can't keep up.</div>
