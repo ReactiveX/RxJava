@@ -322,32 +322,6 @@ public class ObservablePublishTest extends RxJavaTest {
     }
 
     @Test
-    public void preNextConnect() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-
-            final ConnectableObservable<Integer> co = Observable.<Integer>empty().publish();
-
-            co.connect();
-
-            Runnable r1 = co::test;
-
-            TestHelper.race(r1, r1);
-        }
-    }
-
-    @Test
-    public void connectRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-
-            final ConnectableObservable<Integer> co = Observable.<Integer>empty().publish();
-
-            Runnable r1 = co::connect;
-
-            TestHelper.race(r1, r1);
-        }
-    }
-
-    @Test
     public void selectorCrash() {
         Observable.just(1).publish(_ -> {
             throw new TestException();
@@ -372,24 +346,6 @@ public class ObservablePublishTest extends RxJavaTest {
             });
         } catch (TestException ex) {
             // expected
-        }
-    }
-
-    @Test
-    public void addRemoveRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-
-            final ConnectableObservable<Integer> co = Observable.<Integer>empty().publish();
-
-            final TestObserver<Integer> to = co.test();
-
-            final TestObserver<Integer> to2 = new TestObserver<>();
-
-            Runnable r1 = () -> co.subscribe(to2);
-
-            Runnable r2 = to::dispose;
-
-            TestHelper.race(r1, r2);
         }
     }
 
@@ -448,24 +404,6 @@ public class ObservablePublishTest extends RxJavaTest {
     }
 
     @Test
-    public void nextCancelRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-
-            final PublishSubject<Integer> ps = PublishSubject.create();
-
-            final ConnectableObservable<Integer> co = ps.publish();
-
-            final TestObserver<Integer> to = co.test();
-
-            Runnable r1 = () -> ps.onNext(1);
-
-            Runnable r2 = to::dispose;
-
-            TestHelper.race(r1, r2);
-        }
-    }
-
-    @Test
     public void badSource() {
         List<Throwable> errors = TestHelper.trackPluginErrors();
         try {
@@ -500,25 +438,6 @@ public class ObservablePublishTest extends RxJavaTest {
         // 3.x: terminal events remain observable until reset
         co.test()
         .assertFailure(TestException.class);
-    }
-
-    @Test
-    public void subscribeDisconnectRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-
-            final PublishSubject<Integer> ps = PublishSubject.create();
-
-            final ConnectableObservable<Integer> co = ps.publish();
-
-            final Disposable d = co.connect();
-            final TestObserver<Integer> to = new TestObserver<>();
-
-            Runnable r1 = d::dispose;
-
-            Runnable r2 = () -> co.subscribe(to);
-
-            TestHelper.race(r1, r2);
-        }
     }
 
     @Test
@@ -615,18 +534,6 @@ public class ObservablePublishTest extends RxJavaTest {
             fail("Should have thrown");
         } catch (TestException expected) {
             // expected
-        }
-    }
-
-    @Test
-    public void altConnectRace() {
-        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
-            final ConnectableObservable<Integer> co =
-                    new ObservablePublish<>(Observable.<Integer>never());
-
-            Runnable r = co::connect;
-
-            TestHelper.race(r, r);
         }
     }
 

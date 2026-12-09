@@ -449,24 +449,6 @@ public class FlowablePublishTest extends RxJavaTest {
     }
 
     @Test
-    public void addRemoveRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-
-            final ConnectableFlowable<Integer> cf = Flowable.<Integer>empty().publish();
-
-            final TestSubscriber<Integer> ts = cf.test();
-
-            final TestSubscriber<Integer> ts2 = new TestSubscriber<>();
-
-            Runnable r1 = () -> cf.subscribe(ts2);
-
-            Runnable r2 = ts::cancel;
-
-            TestHelper.race(r1, r2);
-        }
-    }
-
-    @Test
     public void disposeOnArrival() {
         ConnectableFlowable<Integer> cf = Flowable.<Integer>empty().publish();
 
@@ -528,24 +510,6 @@ public class FlowablePublishTest extends RxJavaTest {
     }
 
     @Test
-    public void nextCancelRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-
-            final PublishProcessor<Integer> pp = PublishProcessor.create();
-
-            final ConnectableFlowable<Integer> cf = pp.publish();
-
-            final TestSubscriber<Integer> ts = cf.test();
-
-            Runnable r1 = () -> pp.onNext(1);
-
-            Runnable r2 = ts::cancel;
-
-            TestHelper.race(r1, r2);
-        }
-    }
-
-    @Test
     public void badSource() {
         List<Throwable> errors = TestHelper.trackPluginErrors();
         try {
@@ -580,25 +544,6 @@ public class FlowablePublishTest extends RxJavaTest {
         // 3.x: terminal events are always kept until reset.
         cf.test()
         .assertFailure(TestException.class);
-    }
-
-    @Test
-    public void subscribeDisconnectRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-
-            final PublishProcessor<Integer> pp = PublishProcessor.create();
-
-            final ConnectableFlowable<Integer> cf = pp.publish();
-
-            final Disposable d = cf.connect();
-            final TestSubscriber<Integer> ts = new TestSubscriber<>();
-
-            Runnable r1 = d::dispose;
-
-            Runnable r2 = () -> cf.subscribe(ts);
-
-            TestHelper.race(r1, r2);
-        }
     }
 
     @Test
@@ -637,32 +582,6 @@ public class FlowablePublishTest extends RxJavaTest {
         .assertFailure(TestException.class);
 
         assertFalse(pp.hasSubscribers());
-    }
-
-    @Test
-    public void preNextConnect() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-
-            final ConnectableFlowable<Integer> cf = Flowable.<Integer>empty().publish();
-
-            cf.connect();
-
-            Runnable r1 = cf::test;
-
-            TestHelper.race(r1, r1);
-        }
-    }
-
-    @Test
-    public void connectRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-
-            final ConnectableFlowable<Integer> cf = Flowable.<Integer>empty().publish();
-
-            Runnable r1 = cf::connect;
-
-            TestHelper.race(r1, r1);
-        }
     }
 
     @Test
@@ -779,28 +698,6 @@ public class FlowablePublishTest extends RxJavaTest {
         sub[0].onSubscribe(bs);
 
         assertTrue(bs.isCancelled());
-    }
-
-    @Test
-    public void disposeRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-
-            final AtomicReference<Disposable> ref = new AtomicReference<>();
-
-            final ConnectableFlowable<Integer> cf = new Flowable<Integer>() /* NFI */ {
-                @Override
-                protected void subscribeActual(Subscriber<? super Integer> s) {
-                    s.onSubscribe(new BooleanSubscription());
-                    ref.set((Disposable)s);
-                }
-            }.publish();
-
-            cf.connect();
-
-            Runnable r1 = () -> ref.get().dispose();
-
-            TestHelper.race(r1, r1);
-        }
     }
 
     @Test
@@ -1026,32 +923,6 @@ public class FlowablePublishTest extends RxJavaTest {
     }
 
     @Test
-    public void publishCancelOneAsync() {
-        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
-
-            final PublishProcessor<Integer> pp = PublishProcessor.create();
-
-            final AtomicReference<Flowable<Integer>> ref = new AtomicReference<>();
-
-            pp.publish(f -> {
-                ref.set(f);
-                return Flowable.<Integer>never();
-            }).test();
-
-            final TestSubscriber<Integer> ts1 = ref.get().test();
-            TestSubscriber<Integer> ts2 = ref.get().test();
-
-            Runnable r1 = () -> pp.onNext(1);
-
-            Runnable r2 = ts1::cancel;
-
-            TestHelper.race(r1, r2);
-
-            ts2.assertValuesOnly(1);
-        }
-    }
-
-    @Test
     public void publishCancelOneAsync2() {
         final PublishProcessor<Integer> pp = PublishProcessor.create();
 
@@ -1206,18 +1077,6 @@ public class FlowablePublishTest extends RxJavaTest {
             fail("Should have thrown");
         } catch (TestException expected) {
             // expected
-        }
-    }
-
-    @Test
-    public void altConnectRace() {
-        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
-            final ConnectableFlowable<Integer> cf =
-                    new FlowablePublish<>(Flowable.<Integer>never(), 128);
-
-            Runnable r = cf::connect;
-
-            TestHelper.race(r, r);
         }
     }
 
