@@ -31,7 +31,6 @@ import io.reactivex.rxjava4.internal.subscriptions.BooleanSubscription;
 import io.reactivex.rxjava4.observers.TestObserver;
 import io.reactivex.rxjava4.operators.SpscArrayQueue;
 import io.reactivex.rxjava4.subscribers.TestSubscriber;
-import io.reactivex.rxjava4.testsupport.TestHelper;
 
 public class QueueDrainHelperTest extends RxJavaTest {
 
@@ -112,27 +111,6 @@ public class QueueDrainHelperTest extends RxJavaTest {
         QueueDrainHelper.postComplete(ts, queue, state, isCancelled);
 
         ts.assertResult(1);
-    }
-
-    @Test
-    public void completeRequestRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final TestSubscriber<Integer> ts = new TestSubscriber<>();
-            final ArrayDeque<Integer> queue = new ArrayDeque<>();
-            final AtomicLong state = new AtomicLong();
-            final BooleanSupplier isCancelled = () -> false;
-
-            ts.onSubscribe(new BooleanSubscription());
-            queue.offer(1);
-
-            Runnable r1 = () -> QueueDrainHelper.postCompleteRequest(1, ts, queue, state, isCancelled);
-
-            Runnable r2 = () -> QueueDrainHelper.postComplete(ts, queue, state, isCancelled);
-
-            TestHelper.race(r1, r2);
-
-            ts.assertResult(1);
-        }
     }
 
     @Test

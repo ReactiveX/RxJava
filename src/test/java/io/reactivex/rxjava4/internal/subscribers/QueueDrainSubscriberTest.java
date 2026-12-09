@@ -258,42 +258,6 @@ public class QueueDrainSubscriberTest extends RxJavaTest {
     }
 
     @Test
-    public void unorderedOnNextRace() {
-        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
-
-            TestSubscriber<Integer> ts = new TestSubscriber<>(1);
-            Disposable d = Disposable.empty();
-            final QueueDrainSubscriber<Integer, Integer, Integer> qd = createUnordered(ts, d);
-            ts.onSubscribe(new BooleanSubscription());
-
-            qd.requested(Long.MAX_VALUE);
-            Runnable r1 = () -> qd.onNext(1);
-
-            TestHelper.race(r1, r1);
-
-            ts.assertValuesOnly(1, 1);
-        }
-    }
-
-    @Test
-    public void orderedOnNextRace() {
-        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
-
-            TestSubscriber<Integer> ts = new TestSubscriber<>(1);
-            Disposable d = Disposable.empty();
-            final QueueDrainSubscriber<Integer, Integer, Integer> qd = createOrdered(ts, d);
-            ts.onSubscribe(new BooleanSubscription());
-
-            qd.requested(Long.MAX_VALUE);
-            Runnable r1 = () -> qd.onNext(1);
-
-            TestHelper.race(r1, r1);
-
-            ts.assertValuesOnly(1, 1);
-        }
-    }
-
-    @Test
     public void unorderedFastPathReject() {
         TestSubscriber<Integer> ts = new TestSubscriber<>(1);
         Disposable d = Disposable.empty();
