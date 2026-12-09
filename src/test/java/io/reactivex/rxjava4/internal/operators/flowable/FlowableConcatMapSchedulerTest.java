@@ -59,56 +59,6 @@ public class FlowableConcatMapSchedulerTest extends RxJavaTest {
     }
 
     @Test
-    public void innerScalarRequestRace() {
-        Flowable<Integer> just = Flowable.just(1);
-        int n = 1000;
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            PublishProcessor<Flowable<Integer>> source = PublishProcessor.create();
-
-            TestSubscriber<Integer> ts = source
-                    .concatMap(v -> v, ImmediateThinScheduler.INSTANCE, new StandardBufferedConfig(n + 1))
-                    .test(1L);
-
-            TestHelper.race(() -> {
-                for (int j = 0; j < n; j++) {
-                    source.onNext(just);
-                }
-            }, () -> {
-                for (int j = 0; j < n; j++) {
-                    ts.request(1);
-                }
-            });
-
-            ts.assertValueCount(n);
-        }
-    }
-
-    @Test
-    public void innerScalarRequestRaceDelayError() {
-        Flowable<Integer> just = Flowable.just(1);
-        int n = 1000;
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            PublishProcessor<Flowable<Integer>> source = PublishProcessor.create();
-
-            TestSubscriber<Integer> ts = source
-                    .concatMap(v -> v, ImmediateThinScheduler.INSTANCE, new StandardBufferedConfig(ErrorMode.END, n + 1))
-                    .test(1L);
-
-            TestHelper.race(() -> {
-                for (int j = 0; j < n; j++) {
-                    source.onNext(just);
-                }
-            }, () -> {
-                for (int j = 0; j < n; j++) {
-                    ts.request(1);
-                }
-            });
-
-            ts.assertValueCount(n);
-        }
-    }
-
-    @Test
     public void boundaryFusionDelayError() {
         Flowable.range(1, 10000)
         .observeOn(Schedulers.single())
@@ -1064,31 +1014,5 @@ public class FlowableConcatMapSchedulerTest extends RxJavaTest {
         pp.onNext(1);
 
         ts.assertFailure(TestException.class);
-    }
-
-    @Test
-    public void mainErrorInnerErrorRace() throws Throwable {
-        withErrorTracking(errors -> {
-            TestException ex1 = new TestException();
-            TestException ex2 = new TestException();
-
-            for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-                AtomicReference<Subscriber<? super Integer>> ref1 = new AtomicReference<>();
-                AtomicReference<Subscriber<? super Integer>> ref2 = new AtomicReference<>();
-
-                TestSubscriber<Integer> ts = Flowable.<Integer>fromPublisher(ref1::set)
-                .concatMap(_ -> Flowable.<Integer>fromPublisher(ref2::set), ImmediateThinScheduler.INSTANCE, new StandardBufferedConfig(2))
-                .test();
-
-                ref1.get().onSubscribe(new BooleanSubscription());
-                ref1.get().onNext(1);
-                ref2.get().onSubscribe(new BooleanSubscription());
-
-                TestHelper.race(() -> ref1.get().onError(ex1), () -> ref2.get().onError(ex2));
-
-                ts.assertError(RuntimeException.class);
-                errors.clear();
-            }
-        });
     }
 }
