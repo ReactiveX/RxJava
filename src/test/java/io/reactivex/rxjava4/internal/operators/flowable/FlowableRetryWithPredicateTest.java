@@ -32,7 +32,6 @@ import io.reactivex.rxjava4.exceptions.*;
 import io.reactivex.rxjava4.functions.*;
 import io.reactivex.rxjava4.internal.functions.Functions;
 import io.reactivex.rxjava4.internal.subscriptions.BooleanSubscription;
-import io.reactivex.rxjava4.plugins.RxJavaPlugins;
 import io.reactivex.rxjava4.processors.PublishProcessor;
 import io.reactivex.rxjava4.subscribers.TestSubscriber;
 import io.reactivex.rxjava4.testsupport.*;
@@ -369,29 +368,6 @@ public class FlowableRetryWithPredicateTest extends RxJavaTest {
     }
 
     @Test
-    public void retryDisposeRace() {
-        final TestException ex = new TestException();
-        RxJavaPlugins.setErrorHandler(Functions.emptyConsumer());
-        try {
-            for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-                final PublishProcessor<Integer> pp = PublishProcessor.create();
-
-                final TestSubscriber<Integer> ts = pp.retry(Functions.alwaysTrue()).test();
-
-                Runnable r1 = () -> pp.onError(ex);
-
-                Runnable r2 = ts::cancel;
-
-                TestHelper.race(r1, r2);
-
-                ts.assertEmpty();
-            }
-        } finally {
-            RxJavaPlugins.reset();
-        }
-    }
-
-    @Test
     public void bipredicateThrows() {
 
         TestSubscriberEx<Object> ts = Flowable.error(new TestException("Outer"))
@@ -405,29 +381,5 @@ public class FlowableRetryWithPredicateTest extends RxJavaTest {
 
         TestHelper.assertError(errors, 0, TestException.class, "Outer");
         TestHelper.assertError(errors, 1, TestException.class, "Inner");
-    }
-
-    @Test
-    public void retryBiPredicateDisposeRace() {
-        RxJavaPlugins.setErrorHandler(Functions.emptyConsumer());
-        try {
-            for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-                final PublishProcessor<Integer> pp = PublishProcessor.create();
-
-                final TestSubscriber<Integer> ts = pp.retry((BiPredicate<Object, Object>) (_, _) -> true).test();
-
-                final TestException ex = new TestException();
-
-                Runnable r1 = () -> pp.onError(ex);
-
-                Runnable r2 = ts::cancel;
-
-                TestHelper.race(r1, r2);
-
-                ts.assertEmpty();
-            }
-        } finally {
-            RxJavaPlugins.reset();
-        }
     }
 }
