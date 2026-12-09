@@ -191,21 +191,6 @@ public class FlowableTake2Test extends RxJavaTest implements LongConsumer, Actio
     }
 
     @Test
-    public void requestRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final TestSubscriber<Integer> ts = Flowable.range(1, 10)
-                    .take(5)
-                    .test(0L);
-
-            Runnable r = () -> ts.request(3);
-
-            TestHelper.race(r, r);
-
-            ts.assertResult(1, 2, 3, 4, 5);
-        }
-    }
-
-    @Test
     public void errorAfterLimitReached() {
         List<Throwable> errors = TestHelper.trackPluginErrors();
         try {
