@@ -378,6 +378,33 @@ public enum StreamableHelper {
     }
 
     /**
+     * Create a {@link StreamableInterceptConfig} that calls the action once the {@link Streamer#finish()}
+     * stage completes, for any reason.
+     * @param <T> the element type of the {@link Streamable}
+     * @param onFinally the action to call
+     * @return the new {@code StreamableInterceptConfig} instance
+     */
+    public static <T> StreamableInterceptConfig<T> createOnFinally(Action onFinally) {
+        return new StreamableInterceptConfig<>((_, v) -> v, (_, v) -> v, v -> v, (_, v) -> {
+            var cf = new CompletableFuture<Void>();
+            v.whenComplete((_, e) -> {
+                try {
+                    onFinally.run();
+                } catch (Throwable ex) {
+                    Exceptions.throwIfFatal(ex);
+                    e = ExceptionHelper.unwrapAndCombine(e, ex);
+                }
+                if (e != null) {
+                    cf.completeExceptionally(e);
+                } else {
+                    cf.complete(null);
+                }
+            });
+            return cf;
+        });
+    }
+
+    /**
      * Create a {@link StreamableInterceptConfig} that invokes an {@link Action} when
      * the {@link Streamer#next()} completes normally without further items.
      * @param <T> the element type of the {@link Streamable}
