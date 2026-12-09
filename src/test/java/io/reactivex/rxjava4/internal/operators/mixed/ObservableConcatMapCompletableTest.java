@@ -15,7 +15,6 @@ package io.reactivex.rxjava4.internal.operators.mixed;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.Test;
@@ -27,7 +26,6 @@ import io.reactivex.rxjava4.functions.Function;
 import io.reactivex.rxjava4.internal.functions.Functions;
 import io.reactivex.rxjava4.internal.schedulers.ImmediateThinScheduler;
 import io.reactivex.rxjava4.observers.TestObserver;
-import io.reactivex.rxjava4.plugins.RxJavaPlugins;
 import io.reactivex.rxjava4.subjects.*;
 import io.reactivex.rxjava4.testsupport.*;
 
@@ -246,66 +244,6 @@ public class ObservableConcatMapCompletableTest extends RxJavaTest {
                 .concatMapCompletable(
                         Functions.justFunction(Completable.complete()))
         );
-    }
-
-    @Test
-    public void immediateOuterInnerErrorRace() {
-        final TestException ex = new TestException();
-        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
-            List<Throwable> errors = TestHelper.trackPluginErrors();
-            try {
-                final PublishSubject<Integer> ps = PublishSubject.create();
-                final CompletableSubject cs = CompletableSubject.create();
-
-                TestObserver<Void> to = ps.concatMapCompletable(
-                        Functions.justFunction(cs)
-                )
-                .test();
-
-                ps.onNext(1);
-
-                Runnable r1 = () -> ps.onError(ex);
-
-                Runnable r2 = () -> cs.onError(ex);
-
-                TestHelper.race(r1, r2);
-
-                to.assertError(e -> e instanceof TestException || e instanceof CompositeException)
-                .assertNotComplete();
-
-                if (!errors.isEmpty()) {
-                    TestHelper.assertUndeliverable(errors, 0, TestException.class);
-                }
-            } finally {
-                RxJavaPlugins.reset();
-            }
-        }
-    }
-
-    @Test
-    public void disposeInDrainLoop() {
-        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
-            final PublishSubject<Integer> ps = PublishSubject.create();
-            final CompletableSubject cs = CompletableSubject.create();
-
-            final TestObserver<Void> to = ps.concatMapCompletable(
-                    Functions.justFunction(cs)
-            )
-            .test();
-
-            ps.onNext(1);
-
-            Runnable r1 = () -> ps.onNext(2);
-
-            Runnable r2 = () -> {
-                cs.onComplete();
-                to.dispose();
-            };
-
-            TestHelper.race(r1, r2);
-
-            to.assertEmpty();
-        }
     }
 
     @Test

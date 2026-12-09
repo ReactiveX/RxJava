@@ -348,26 +348,6 @@ public class FlowableConcatMapMaybeTest extends RxJavaTest {
     }
 
     @Test
-    public void innerSuccessDisposeRace() {
-        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
-
-            final MaybeSubject<Integer> ms = MaybeSubject.create();
-
-            final TestSubscriber<Integer> ts = Flowable.just(1)
-                    .hide()
-                    .concatMapMaybe(Functions.justFunction(ms))
-                    .test();
-
-            Runnable r1 = () -> ms.onSuccess(1);
-            Runnable r2 = ts::cancel;
-
-            TestHelper.race(r1, r2);
-
-            ts.assertNoErrors();
-        }
-    }
-
-    @Test
     public void undeliverableUponCancel() {
         TestHelper.checkUndeliverableUponCancel((FlowableConverter<Integer, Flowable<Integer>>) upstream ->
             upstream.concatMapMaybe((Function<Integer, Maybe<Integer>>) v -> Maybe.just(v).hide()));

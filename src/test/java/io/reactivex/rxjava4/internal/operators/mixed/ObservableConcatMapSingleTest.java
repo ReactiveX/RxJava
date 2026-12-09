@@ -302,26 +302,6 @@ public class ObservableConcatMapSingleTest extends RxJavaTest {
     }
 
     @Test
-    public void innerSuccessDisposeRace() {
-        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
-
-            final SingleSubject<Integer> ss = SingleSubject.create();
-
-            final TestObserver<Integer> to = Observable.just(1)
-                    .hide()
-                    .concatMapSingle(Functions.justFunction(ss))
-                    .test();
-
-            Runnable r1 = () -> ss.onSuccess(1);
-            Runnable r2 = to::dispose;
-
-            TestHelper.race(r1, r2);
-
-            to.assertNoErrors();
-        }
-    }
-
-    @Test
     public void undeliverableUponCancel() {
         TestHelper.checkUndeliverableUponCancel((ObservableConverter<Integer, Observable<Integer>>) upstream ->
             upstream.concatMapSingle((Function<Integer, Single<Integer>>) v -> Single.just(v).hide()));

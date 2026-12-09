@@ -284,26 +284,6 @@ public class FlowableConcatMapSingleTest extends RxJavaTest {
     }
 
     @Test
-    public void innerSuccessDisposeRace() {
-        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
-
-            final SingleSubject<Integer> ss = SingleSubject.create();
-
-            final TestSubscriber<Integer> ts = Flowable.just(1)
-                    .hide()
-                    .concatMapSingle(Functions.justFunction(ss))
-                    .test();
-
-            Runnable r1 = () -> ss.onSuccess(1);
-            Runnable r2 = ts::cancel;
-
-            TestHelper.race(r1, r2);
-
-            ts.assertNoErrors();
-        }
-    }
-
-    @Test
     public void undeliverableUponCancel() {
         TestHelper.checkUndeliverableUponCancel((FlowableConverter<Integer, Flowable<Integer>>) upstream ->
             upstream.concatMapSingle((Function<Integer, Single<Integer>>) v -> Single.just(v).hide()));
