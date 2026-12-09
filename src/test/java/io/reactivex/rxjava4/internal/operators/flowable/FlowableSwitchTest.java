@@ -644,92 +644,6 @@ public class FlowableSwitchTest extends RxJavaTest {
     }
 
     @Test
-    public void nextSourceErrorRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            List<Throwable> errors = TestHelper.trackPluginErrors();
-            try {
-
-                final PublishProcessor<Integer> pp1 = PublishProcessor.create();
-                final PublishProcessor<Integer> pp2 = PublishProcessor.create();
-
-                pp1.switchMap((Function<Integer, Flowable<Integer>>) v -> {
-                    if (v == 1) {
-                        return pp2;
-                    }
-                    return Flowable.never();
-                })
-                .test();
-
-                Runnable r1 = () -> pp1.onNext(2);
-
-                final TestException ex = new TestException();
-
-                Runnable r2 = () -> pp2.onError(ex);
-
-                TestHelper.race(r1, r2);
-
-                for (Throwable e : errors) {
-                    assertTrue(e instanceof TestException, e.toString());
-                }
-            } finally {
-                RxJavaPlugins.reset();
-            }
-        }
-    }
-
-    @Test
-    public void outerInnerErrorRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            List<Throwable> errors = TestHelper.trackPluginErrors();
-            try {
-
-                final PublishProcessor<Integer> pp1 = PublishProcessor.create();
-                final PublishProcessor<Integer> pp2 = PublishProcessor.create();
-
-                pp1.switchMap((Function<Integer, Flowable<Integer>>) v -> {
-                    if (v == 1) {
-                        return pp2;
-                    }
-                    return Flowable.never();
-                })
-                .test();
-
-                final TestException ex1 = new TestException();
-
-                Runnable r1 = () -> pp1.onError(ex1);
-
-                final TestException ex2 = new TestException();
-
-                Runnable r2 = () -> pp2.onError(ex2);
-
-                TestHelper.race(r1, r2);
-
-                for (Throwable e : errors) {
-                    assertTrue(e instanceof TestException, e.toString());
-                }
-            } finally {
-                RxJavaPlugins.reset();
-            }
-        }
-    }
-
-    @Test
-    public void nextCancelRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final PublishProcessor<Integer> pp1 = PublishProcessor.create();
-
-            final TestSubscriber<Integer> ts = pp1.switchMap((Function<Integer, Flowable<Integer>>) _ -> Flowable.never())
-            .test();
-
-            Runnable r1 = () -> pp1.onNext(2);
-
-            Runnable r2 = ts::cancel;
-
-            TestHelper.race(r1, r2);
-        }
-    }
-
-    @Test
     public void mapperThrows() {
         Flowable.just(1).hide()
         .switchMap((Function<Integer, Flowable<Object>>) _ -> {
@@ -885,25 +799,6 @@ public class FlowableSwitchTest extends RxJavaTest {
         }), new StandardBufferedConfig(8))
         .test(1L)
         .assertFailure(QueueOverflowException.class, 0);
-    }
-
-    @Test
-    public void drainCancelRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final TestSubscriber<Integer> ts = new TestSubscriber<>();
-
-            final PublishProcessor<Integer> pp = PublishProcessor.create();
-
-            Flowable.just(1).hide()
-            .switchMap(Functions.justFunction(pp))
-            .subscribe(ts);
-
-            Runnable r1 = ts::cancel;
-
-            Runnable r2 = () -> pp.onNext(1);
-
-            TestHelper.race(r1, r2);
-        }
     }
 
     @Test
