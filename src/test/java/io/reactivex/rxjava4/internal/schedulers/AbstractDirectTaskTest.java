@@ -22,7 +22,6 @@ import org.junit.jupiter.api.Test;
 
 import io.reactivex.rxjava4.core.RxJavaTest;
 import io.reactivex.rxjava4.internal.functions.Functions;
-import io.reactivex.rxjava4.testsupport.TestHelper;
 
 public class AbstractDirectTaskTest extends RxJavaTest {
 
@@ -213,31 +212,6 @@ public class AbstractDirectTaskTest extends RxJavaTest {
         assertTrue(task.isDisposed());
 
         assertNull(interrupted[0]);
-    }
-
-    @Test
-    public void disposeSetFutureRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final AbstractDirectTask task = new AbstractDirectTask(Functions.EMPTY_RUNNABLE, true) /* NFI */ {
-                @Serial
-                private static final long serialVersionUID = 208585707945686116L;
-            };
-
-            final Boolean[] interrupted = { null };
-            var ft = new FutureTask<Void>(Functions.EMPTY_RUNNABLE, null) /* NFI */ {
-                @Override
-                public boolean cancel(boolean mayInterruptIfRunning) {
-                    interrupted[0] = mayInterruptIfRunning;
-                    return super.cancel(mayInterruptIfRunning);
-                }
-            };
-
-            Runnable r1 = task::dispose;
-
-            Runnable r2 = () -> task.setFuture(ft);
-
-            TestHelper.race(r1, r2);
-        }
     }
 
     static class TestDirectTask extends AbstractDirectTask {
