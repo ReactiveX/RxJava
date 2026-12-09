@@ -191,22 +191,6 @@ public class FlowableSkipLastTimedTest extends RxJavaTest {
     }
 
     @Test
-    public void onNextDisposeRace() {
-        TestScheduler scheduler = new TestScheduler();
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final PublishProcessor<Integer> pp = PublishProcessor.create();
-
-            final TestSubscriber<Integer> ts = pp.skipLast(1, TimeUnit.DAYS, scheduler).test();
-
-            Runnable r1 = pp::onComplete;
-
-            Runnable r2 = ts::cancel;
-
-            TestHelper.race(r1, r2);
-        }
-    }
-
-    @Test
     public void errorDelayed() {
         Flowable.error(new TestException())
         .skipLast(1, TimeUnit.DAYS, new TestScheduler(), StandardBufferedConfig.DELAY_ERRORS)

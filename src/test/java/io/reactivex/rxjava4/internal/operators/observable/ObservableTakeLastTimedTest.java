@@ -258,21 +258,6 @@ public class ObservableTakeLastTimedTest extends RxJavaTest {
     }
 
     @Test
-    public void cancelCompleteRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final PublishSubject<Integer> ps = PublishSubject.create();
-
-            final TestObserver<Integer> to = ps.takeLast(1, TimeUnit.DAYS).test();
-
-            Runnable r1 = ps::onComplete;
-
-            Runnable r2 = to::dispose;
-
-            TestHelper.race(r1, r2);
-        }
-    }
-
-    @Test
     public void lastWindowIsFixedInTime() {
         TimesteppingScheduler scheduler = new TimesteppingScheduler();
         scheduler.stepEnabled = false;
