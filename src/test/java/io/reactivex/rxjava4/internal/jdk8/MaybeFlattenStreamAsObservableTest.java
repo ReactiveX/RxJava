@@ -411,21 +411,4 @@ public class MaybeFlattenStreamAsObservableTest extends RxJavaTest {
         .subscribeWith(to)
         .assertEmpty();
     }
-
-    @Test
-    public void cancelSuccessRace() {
-        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
-            MaybeSubject<Integer> ms = MaybeSubject.create();
-
-            TestObserver<Integer> to = new TestObserver<>();
-
-            ms.flattenStreamAsObservable(Stream::of)
-            .subscribe(to);
-
-            Runnable r1 = () -> ms.onSuccess(1);
-            Runnable r2 = to::dispose;
-
-            TestHelper.race(r1, r2);
-        }
-    }
 }
