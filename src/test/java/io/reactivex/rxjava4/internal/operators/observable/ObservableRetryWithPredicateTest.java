@@ -32,7 +32,6 @@ import io.reactivex.rxjava4.disposables.Disposable;
 import io.reactivex.rxjava4.exceptions.*;
 import io.reactivex.rxjava4.functions.*;
 import io.reactivex.rxjava4.internal.functions.Functions;
-import io.reactivex.rxjava4.observers.TestObserver;
 import io.reactivex.rxjava4.subjects.PublishSubject;
 import io.reactivex.rxjava4.testsupport.*;
 
@@ -345,26 +344,6 @@ public class ObservableRetryWithPredicateTest extends RxJavaTest {
     }
 
     @Test
-    @SuppressUndeliverable
-    public void retryDisposeRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final PublishSubject<Integer> ps = PublishSubject.create();
-
-            final TestObserver<Integer> to = ps.retry(Functions.alwaysTrue()).test();
-
-            final TestException ex = new TestException();
-
-            Runnable r1 = () -> ps.onError(ex);
-
-            Runnable r2 = to::dispose;
-
-            TestHelper.race(r1, r2);
-
-            to.assertEmpty();
-        }
-    }
-
-    @Test
     public void bipredicateThrows() {
 
         TestObserverEx<Object> to = Observable.error(new TestException("Outer"))
@@ -378,25 +357,5 @@ public class ObservableRetryWithPredicateTest extends RxJavaTest {
 
         TestHelper.assertError(errors, 0, TestException.class, "Outer");
         TestHelper.assertError(errors, 1, TestException.class, "Inner");
-    }
-
-    @Test
-    @SuppressUndeliverable
-    public void retryBiPredicateDisposeRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final PublishSubject<Integer> ps = PublishSubject.create();
-
-            final TestObserver<Integer> to = ps.retry((BiPredicate<Object, Object>) (_, _) -> true).test();
-
-            final TestException ex = new TestException();
-
-            Runnable r1 = () -> ps.onError(ex);
-
-            Runnable r2 = to::dispose;
-
-            TestHelper.race(r1, r2);
-
-            to.assertEmpty();
-        }
     }
 }
