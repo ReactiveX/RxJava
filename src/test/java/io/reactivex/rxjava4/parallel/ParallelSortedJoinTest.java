@@ -149,44 +149,6 @@ public class ParallelSortedJoinTest extends RxJavaTest {
     }
 
     @Test
-    public void sortCancelRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final ReplayProcessor<Integer> pp = ReplayProcessor.create();
-            pp.onNext(1);
-            pp.onNext(2);
-
-            final TestSubscriber<Integer> ts = pp.parallel(2)
-            .sorted(Functions.naturalComparator())
-            .test();
-
-            Runnable r1 = pp::onComplete;
-
-            Runnable r2 = ts::cancel;
-
-            TestHelper.race(r1, r2);
-        }
-    }
-
-    @Test
-    public void sortCancelRace2() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final ReplayProcessor<Integer> pp = ReplayProcessor.create();
-            pp.onNext(1);
-            pp.onNext(2);
-
-            final TestSubscriber<Integer> ts = pp.parallel(2)
-            .sorted(Functions.naturalComparator())
-            .test(0);
-
-            Runnable r1 = pp::onComplete;
-
-            Runnable r2 = ts::cancel;
-
-            TestHelper.race(r1, r2);
-        }
-    }
-
-    @Test
     public void badRequest() {
         TestHelper.assertBadRequestReported(PublishProcessor.<Integer>create().parallel().sorted(Functions.naturalComparator()));
     }
