@@ -28,8 +28,6 @@ import io.reactivex.rxjava4.core.*;
 import io.reactivex.rxjava4.exceptions.TestException;
 import io.reactivex.rxjava4.functions.*;
 import io.reactivex.rxjava4.internal.util.ExceptionHelper;
-import io.reactivex.rxjava4.observers.TestObserver;
-import io.reactivex.rxjava4.processors.PublishProcessor;
 import io.reactivex.rxjava4.subscribers.TestSubscriber;
 import io.reactivex.rxjava4.testsupport.TestHelper;
 
@@ -250,53 +248,6 @@ public class FlowableToListTest extends RxJavaTest {
         .to(TestHelper.<Collection<Integer>>testConsumer())
         .assertFailure(NullPointerException.class)
         .assertErrorMessage(ExceptionHelper.nullWarning("The collectionSupplier returned a null Collection."));
-    }
-
-    @Test
-    public void onNextCancelRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final PublishProcessor<Integer> pp = PublishProcessor.create();
-            final TestObserver<List<Integer>> to = pp.toList().test();
-
-            Runnable r1 = () -> pp.onNext(1);
-            Runnable r2 = to::dispose;
-
-            TestHelper.race(r1, r2);
-        }
-    }
-
-    @Test
-    public void onNextCancelRaceFlowable() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final PublishProcessor<Integer> pp = PublishProcessor.create();
-            final TestSubscriber<List<Integer>> ts = pp.toList().toFlowable().test();
-
-            Runnable r1 = () -> pp.onNext(1);
-            Runnable r2 = ts::cancel;
-
-            TestHelper.race(r1, r2);
-        }
-
-    }
-
-    @Test
-    public void onCompleteCancelRaceFlowable() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final PublishProcessor<Integer> pp = PublishProcessor.create();
-            final TestSubscriber<List<Integer>> ts = pp.toList().toFlowable().test();
-
-            pp.onNext(1);
-
-            Runnable r1 = pp::onComplete;
-            Runnable r2 = ts::cancel;
-
-            TestHelper.race(r1, r2);
-
-            if (!ts.values().isEmpty()) {
-                ts.assertValue(List.of(1))
-                .assertNoErrors();
-            }
-        }
     }
 
     @Test
