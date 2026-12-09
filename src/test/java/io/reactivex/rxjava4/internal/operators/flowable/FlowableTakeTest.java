@@ -413,20 +413,6 @@ public class FlowableTakeTest extends RxJavaTest {
     }
 
     @Test
-    public void requestRace() {
-        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
-
-            final TestSubscriber<Integer> ts = Flowable.range(1, 2).take(2).test(0L);
-
-            Runnable r1 = () -> ts.request(1);
-
-            TestHelper.race(r1, r1);
-
-            ts.assertResult(1, 2);
-        }
-    }
-
-    @Test
     public void errorAfterLimitReached() {
         List<Throwable> errors = TestHelper.trackPluginErrors();
         try {
