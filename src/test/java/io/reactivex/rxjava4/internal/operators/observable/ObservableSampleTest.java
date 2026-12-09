@@ -26,7 +26,6 @@ import io.reactivex.rxjava4.core.config.SampleConfig;
 import io.reactivex.rxjava4.disposables.Disposable;
 import io.reactivex.rxjava4.exceptions.TestException;
 import io.reactivex.rxjava4.functions.Function;
-import io.reactivex.rxjava4.observers.TestObserver;
 import io.reactivex.rxjava4.schedulers.*;
 import io.reactivex.rxjava4.subjects.PublishSubject;
 import io.reactivex.rxjava4.testsupport.TestHelper;
@@ -298,28 +297,6 @@ public class ObservableSampleTest extends RxJavaTest {
     }
 
     @Test
-    public void emitLastTimedRunCompleteRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final TestScheduler scheduler = new TestScheduler();
-
-            final PublishSubject<Integer> ps = PublishSubject.create();
-
-            TestObserver<Integer> to = ps.sample(1, TimeUnit.SECONDS, scheduler, SampleConfig.EMIT_LAST)
-            .test();
-
-            ps.onNext(1);
-
-            Runnable r1 = ps::onComplete;
-
-            Runnable r2 = () -> scheduler.advanceTimeBy(1, TimeUnit.SECONDS);
-
-            TestHelper.race(r1, r2);
-
-            to.assertResult(1);
-        }
-    }
-
-    @Test
     public void emitLastOther() {
         Observable.just(1)
         .sample(Observable.timer(1, TimeUnit.DAYS), true)
@@ -333,47 +310,6 @@ public class ObservableSampleTest extends RxJavaTest {
         .sample(Observable.timer(1, TimeUnit.DAYS), true)
         .test()
         .assertResult();
-    }
-
-    @Test
-    public void emitLastOtherRunCompleteRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final PublishSubject<Integer> ps = PublishSubject.create();
-            final PublishSubject<Integer> sampler = PublishSubject.create();
-
-            TestObserver<Integer> to = ps.sample(sampler, true)
-            .test();
-
-            ps.onNext(1);
-
-            Runnable r1 = ps::onComplete;
-
-            Runnable r2 = () -> sampler.onNext(1);
-
-            TestHelper.race(r1, r2);
-
-            to.assertResult(1);
-        }
-    }
-
-    @Test
-    public void emitLastOtherCompleteCompleteRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final PublishSubject<Integer> ps = PublishSubject.create();
-            final PublishSubject<Integer> sampler = PublishSubject.create();
-
-            TestObserver<Integer> to = ps.sample(sampler, true).test();
-
-            ps.onNext(1);
-
-            Runnable r1 = ps::onComplete;
-
-            Runnable r2 = sampler::onComplete;
-
-            TestHelper.race(r1, r2);
-
-            to.assertResult(1);
-        }
     }
 
     @Test

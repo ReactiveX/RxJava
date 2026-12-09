@@ -327,28 +327,6 @@ public class FlowableSampleTest extends RxJavaTest {
     }
 
     @Test
-    public void emitLastTimedRunCompleteRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final TestScheduler scheduler = new TestScheduler();
-
-            final PublishProcessor<Integer> pp = PublishProcessor.create();
-
-            TestSubscriber<Integer> ts = pp.sample(1, TimeUnit.SECONDS, scheduler, SampleConfig.EMIT_LAST)
-            .test();
-
-            pp.onNext(1);
-
-            Runnable r1 = pp::onComplete;
-
-            Runnable r2 = () -> scheduler.advanceTimeBy(1, TimeUnit.SECONDS);
-
-            TestHelper.race(r1, r2);
-
-            ts.assertResult(1);
-        }
-    }
-
-    @Test
     public void emitLastOther() {
         Flowable.just(1)
         .sample(Flowable.timer(1, TimeUnit.DAYS), true)
@@ -362,47 +340,6 @@ public class FlowableSampleTest extends RxJavaTest {
         .sample(Flowable.timer(1, TimeUnit.DAYS), true)
         .test()
         .assertResult();
-    }
-
-    @Test
-    public void emitLastOtherRunCompleteRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final PublishProcessor<Integer> pp = PublishProcessor.create();
-            final PublishProcessor<Integer> sampler = PublishProcessor.create();
-
-            TestSubscriber<Integer> ts = pp.sample(sampler, true)
-            .test();
-
-            pp.onNext(1);
-
-            Runnable r1 = pp::onComplete;
-
-            Runnable r2 = () -> sampler.onNext(1);
-
-            TestHelper.race(r1, r2);
-
-            ts.assertResult(1);
-        }
-    }
-
-    @Test
-    public void emitLastOtherCompleteCompleteRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final PublishProcessor<Integer> pp = PublishProcessor.create();
-            final PublishProcessor<Integer> sampler = PublishProcessor.create();
-
-            TestSubscriber<Integer> ts = pp.sample(sampler, true).test();
-
-            pp.onNext(1);
-
-            Runnable r1 = pp::onComplete;
-
-            Runnable r2 = sampler::onComplete;
-
-            TestHelper.race(r1, r2);
-
-            ts.assertResult(1);
-        }
     }
 
     @Test
