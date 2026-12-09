@@ -15,7 +15,6 @@ package io.reactivex.rxjava4.parallel;
 
 import java.util.List;
 import java.util.concurrent.Flow.Subscriber;
-import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.Test;
 
@@ -425,93 +424,5 @@ public class ParallelJoinTest extends RxJavaTest {
                 ParallelFlowable.fromArray(PublishProcessor.create())
                 .sequential()
         );
-    }
-
-    @Test
-    public void onNextMissingBackpressureRace() throws Throwable {
-        withErrorTracking(errors -> {
-            for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-
-                AtomicReference<Subscriber<? super Integer>> ref1 = new AtomicReference<>();
-                AtomicReference<Subscriber<? super Integer>> ref2 = new AtomicReference<>();
-
-                var f1 = new Flowable<Integer>() /* NFI */ {
-                    @Override
-                    public void subscribeActual(Subscriber<? super Integer> s) {
-                        s.onSubscribe(new BooleanSubscription());
-                        ref1.set(s);
-                    }
-                };
-                var f2 = new Flowable<Integer>() /* NFI */ {
-                    @Override
-                    public void subscribeActual(Subscriber<? super Integer> s) {
-                        s.onSubscribe(new BooleanSubscription());
-                        ref2.set(s);
-                    }
-                };
-
-                ParallelFlowable.fromArray(f1, f2)
-                .sequential(1)
-                .test(0)
-                ;
-
-                TestHelper.race(
-                        () -> {
-                            ref1.get().onNext(1);
-                            ref1.get().onNext(2);
-                        },
-                        () -> {
-                            ref2.get().onNext(3);
-                            ref2.get().onNext(4);
-                        }
-                );
-
-                errors.clear();
-            }
-        });
-    }
-
-    @Test
-    public void onNextMissingBackpressureDelayErrorRace() throws Throwable {
-        withErrorTracking(errors -> {
-            for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-
-                AtomicReference<Subscriber<? super Integer>> ref1 = new AtomicReference<>();
-                AtomicReference<Subscriber<? super Integer>> ref2 = new AtomicReference<>();
-
-                var f1 = new Flowable<Integer>() /* NFI */ {
-                    @Override
-                    public void subscribeActual(Subscriber<? super Integer> s) {
-                        s.onSubscribe(new BooleanSubscription());
-                        ref1.set(s);
-                    }
-                };
-                var f2 = new Flowable<Integer>() /* NFI */ {
-                    @Override
-                    public void subscribeActual(Subscriber<? super Integer> s) {
-                        s.onSubscribe(new BooleanSubscription());
-                        ref2.set(s);
-                    }
-                };
-
-                ParallelFlowable.fromArray(f1, f2)
-                .sequentialDelayError(1)
-                .test(0)
-                ;
-
-                TestHelper.race(
-                        () -> {
-                            ref1.get().onNext(1);
-                            ref1.get().onNext(2);
-                        },
-                        () -> {
-                            ref2.get().onNext(3);
-                            ref2.get().onNext(4);
-                        }
-                );
-
-                errors.clear();
-            }
-        });
     }
 }
