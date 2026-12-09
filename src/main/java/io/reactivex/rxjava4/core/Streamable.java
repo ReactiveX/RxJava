@@ -2089,6 +2089,25 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Calls the specified {@link Action} when the upstream completes normally or fails,
+     * before the terminal signal is relayed downstream.
+     * <p>
+     * Unlike {@link #doFinally(Action)}, the action is not called if the consumer stops early.
+     * If the action throws, its exception replaces the normal completion, or is added as
+     * suppressed to the upstream failure.
+     * @param onTerminate the action to invoke upon normal completion or failure
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code onTerminate} is {@code null}
+     * @see #doFinally(Action)
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> doOnTerminate(@NonNull Action onTerminate) {
+        Objects.requireNonNull(onTerminate, "onTerminate is null");
+        return intercept(StreamableHelper.createOnTerminate(onTerminate));
+    }
+
+    /**
      * Returns a {@link Maybe} that emits the item found at a specified index in a sequence of emissions from
      * this {@code Streamable} or completes if this {@code Streamable} has fewer elements than index.
      * @param index the zero-based index of the item to retrieve
