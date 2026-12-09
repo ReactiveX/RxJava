@@ -59,9 +59,24 @@ dependencies {
 // === Experimental JDK handling for Outreach Program ===
 def experimental = System.getenv("JDK_EXPERIMENTAL")
 def toolchainJdk = "26"   // default / baseline
-
 if (experimental != null && !experimental.trim().isEmpty()) {
-    toolchainJdk = experimental  // e.g. "27"
+    toolchainJdk = experimental
+}
+
+def enablePreview = (System.getenv("JDK_ENABLE_PREVIEW") ?: "false").trim().toBoolean()
+if (enablePreview) {
+    if (toolchainJdk == "26") {
+        throw new GradleException("JDK_ENABLE_PREVIEW requires JDK_EXPERIMENTAL to be set")
+    }
+    logger.lifecycle("Running with --enable-preview on JDK {}", toolchainJdk)
+}
+
+// Runtime: this is what the value-types outreach needs
+tasks.withType(Test).configureEach {
+    if (enablePreview) jvmArgs "--enable-preview"
+}
+tasks.withType(JavaExec).configureEach {
+    if (enablePreview) jvmArgs "--enable-preview"
 }
 
 java {
