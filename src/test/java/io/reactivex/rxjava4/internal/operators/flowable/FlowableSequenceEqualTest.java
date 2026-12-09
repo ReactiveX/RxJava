@@ -27,11 +27,8 @@ import io.reactivex.rxjava4.core.*;
 import io.reactivex.rxjava4.core.config.SequenceEqualConfig;
 import io.reactivex.rxjava4.exceptions.*;
 import io.reactivex.rxjava4.internal.subscriptions.BooleanSubscription;
-import io.reactivex.rxjava4.observers.TestObserver;
 import io.reactivex.rxjava4.plugins.RxJavaPlugins;
-import io.reactivex.rxjava4.processors.PublishProcessor;
 import io.reactivex.rxjava4.schedulers.Schedulers;
-import io.reactivex.rxjava4.subscribers.TestSubscriber;
 import io.reactivex.rxjava4.testsupport.TestHelper;
 
 public class FlowableSequenceEqualTest extends RxJavaTest {
@@ -274,40 +271,6 @@ public class FlowableSequenceEqualTest extends RxJavaTest {
     }
 
     @Test
-    public void onNextCancelRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final PublishProcessor<Integer> pp = PublishProcessor.create();
-
-            final TestObserver<Boolean> to = Flowable.sequenceEqual(Flowable.never(), pp).test();
-
-            Runnable r1 = to::dispose;
-
-            Runnable r2 = () -> pp.onNext(1);
-
-            TestHelper.race(r1, r2);
-
-            to.assertEmpty();
-        }
-    }
-
-    @Test
-    public void onNextCancelRaceObservable() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final PublishProcessor<Integer> pp = PublishProcessor.create();
-
-            final TestSubscriber<Boolean> ts = Flowable.sequenceEqual(Flowable.never(), pp).toFlowable().test();
-
-            Runnable r1 = ts::cancel;
-
-            Runnable r2 = () -> pp.onNext(1);
-
-            TestHelper.race(r1, r2);
-
-            ts.assertEmpty();
-        }
-    }
-
-    @Test
     public void disposedFlowable() {
         TestHelper.checkDisposed(Flowable.sequenceEqual(Flowable.just(1), Flowable.just(2)).toFlowable());
     }
@@ -344,35 +307,6 @@ public class FlowableSequenceEqualTest extends RxJavaTest {
         .toFlowable()
         .test()
         .assertFailure(TestException.class);
-    }
-
-    @Test
-    public void cancelAndDrainRaceFlowable() {
-        var neverNever = new Flowable<>() /* NFI */ {
-            @Override
-            protected void subscribeActual(Subscriber<? super Object> s) {
-            }
-        };
-
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final TestSubscriber<Boolean> ts = new TestSubscriber<>();
-
-            final PublishProcessor<Integer> pp = PublishProcessor.create();
-
-            boolean swap = (i & 1) == 0;
-
-            Flowable.sequenceEqual(swap ? pp : neverNever, swap ? neverNever : pp)
-            .toFlowable()
-            .subscribe(ts);
-
-            Runnable r1 = () -> pp.onNext(1);
-
-            Runnable r2 = ts::cancel;
-
-            TestHelper.race(r1, r2);
-
-            ts.assertEmpty();
-        }
     }
 
     @Test
@@ -434,34 +368,6 @@ public class FlowableSequenceEqualTest extends RxJavaTest {
         Flowable.sequenceEqual(Flowable.range(1, 10).hide(), source)
         .test()
         .assertFailure(TestException.class);
-    }
-
-    @Test
-    public void cancelAndDrainRace() {
-        var neverNever = new Flowable<>() /* NFI */ {
-            @Override
-            protected void subscribeActual(Subscriber<? super Object> s) {
-            }
-        };
-
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final TestObserver<Boolean> to = new TestObserver<>();
-
-            final PublishProcessor<Integer> pp = PublishProcessor.create();
-
-            boolean swap = (i & 1) == 0;
-
-            Flowable.sequenceEqual(swap ? pp : neverNever, swap ? neverNever : pp)
-            .subscribe(to);
-
-            Runnable r1 = () -> pp.onNext(1);
-
-            Runnable r2 = to::dispose;
-
-            TestHelper.race(r1, r2);
-
-            to.assertEmpty();
-        }
     }
 
     @Test

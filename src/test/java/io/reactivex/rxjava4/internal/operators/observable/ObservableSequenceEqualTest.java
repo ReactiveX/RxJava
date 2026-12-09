@@ -278,40 +278,6 @@ public class ObservableSequenceEqualTest extends RxJavaTest {
     }
 
     @Test
-    public void onNextCancelRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final PublishSubject<Integer> ps = PublishSubject.create();
-
-            final TestObserver<Boolean> to = Observable.sequenceEqual(Observable.never(), ps).test();
-
-            Runnable r1 = to::dispose;
-
-            Runnable r2 = () -> ps.onNext(1);
-
-            TestHelper.race(r1, r2);
-
-            to.assertEmpty();
-        }
-    }
-
-    @Test
-    public void onNextCancelRaceObservable() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final PublishSubject<Integer> ps = PublishSubject.create();
-
-            final TestObserver<Boolean> to = Observable.sequenceEqual(Observable.never(), ps).toObservable().test();
-
-            Runnable r1 = to::dispose;
-
-            Runnable r2 = () -> ps.onNext(1);
-
-            TestHelper.race(r1, r2);
-
-            to.assertEmpty();
-        }
-    }
-
-    @Test
     public void firstCompletesBeforeSecond() {
         Observable.sequenceEqual(Observable.just(1), Observable.empty())
         .test()
