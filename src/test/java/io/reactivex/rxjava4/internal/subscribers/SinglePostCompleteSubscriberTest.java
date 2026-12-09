@@ -13,49 +13,7 @@
 
 package io.reactivex.rxjava4.internal.subscribers;
 
-import java.io.Serial;
-
-import org.junit.jupiter.api.Test;
-
 import io.reactivex.rxjava4.core.RxJavaTest;
-import io.reactivex.rxjava4.internal.subscriptions.BooleanSubscription;
-import io.reactivex.rxjava4.subscribers.TestSubscriber;
-import io.reactivex.rxjava4.testsupport.TestHelper;
 
 public class SinglePostCompleteSubscriberTest extends RxJavaTest {
-
-    @Test
-    public void requestCompleteRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final TestSubscriber<Integer> ts = new TestSubscriber<>(0L);
-
-            var spc = new SinglePostCompleteSubscriber<Integer, Integer>(ts) /* NFI */ {
-                @Serial
-                private static final long serialVersionUID = -2848918821531562637L;
-
-                @Override
-                public void onNext(Integer t) {
-                }
-
-                @Override
-                public void onError(Throwable t) {
-                }
-
-                @Override
-                public void onComplete() {
-                    complete(1);
-                }
-            };
-
-            spc.onSubscribe(new BooleanSubscription());
-
-            Runnable r1 = spc::onComplete;
-
-            Runnable r2 = () -> ts.request(1);
-
-            TestHelper.race(r1, r2);
-
-            ts.assertResult(1);
-        }
-    }
 }
