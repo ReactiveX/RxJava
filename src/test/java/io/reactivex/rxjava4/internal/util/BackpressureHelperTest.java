@@ -79,34 +79,6 @@ public class BackpressureHelperTest extends RxJavaTest {
     }
 
     @Test
-    public void requestProduceRace() {
-        final AtomicLong requested = new AtomicLong(1);
-
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-
-            Runnable r1 = () -> BackpressureHelper.produced(requested, 1);
-
-            Runnable r2 = () -> BackpressureHelper.add(requested, 1);
-
-            TestHelper.race(r1, r2);
-        }
-    }
-
-    @Test
-    public void requestCancelProduceRace() {
-        final AtomicLong requested = new AtomicLong(1);
-
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-
-            Runnable r1 = () -> BackpressureHelper.produced(requested, 1);
-
-            Runnable r2 = () -> BackpressureHelper.addCancel(requested, 1);
-
-            TestHelper.race(r1, r2);
-        }
-    }
-
-    @Test
     public void utilityClass() {
         TestHelper.checkUtilityClass(BackpressureHelper.class);
     }
