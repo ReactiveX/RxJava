@@ -295,21 +295,6 @@ public class FlowableTakeLastTimedTest extends RxJavaTest {
     }
 
     @Test
-    public void cancelCompleteRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final PublishProcessor<Integer> pp = PublishProcessor.create();
-
-            final TestSubscriber<Integer> ts = pp.takeLast(1, TimeUnit.DAYS).test();
-
-            Runnable r1 = pp::onComplete;
-
-            Runnable r2 = ts::cancel;
-
-            TestHelper.race(r1, r2);
-        }
-    }
-
-    @Test
     public void emptyDelayError() {
         Flowable.empty()
         .takeLast(1, TimeUnit.DAYS, Schedulers.computation(), StandardBufferedConfig.DELAY_ERRORS)

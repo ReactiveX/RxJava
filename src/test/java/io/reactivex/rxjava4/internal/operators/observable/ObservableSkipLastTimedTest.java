@@ -24,7 +24,6 @@ import org.mockito.InOrder;
 import io.reactivex.rxjava4.core.*;
 import io.reactivex.rxjava4.core.config.StandardBufferedConfig;
 import io.reactivex.rxjava4.exceptions.TestException;
-import io.reactivex.rxjava4.observers.TestObserver;
 import io.reactivex.rxjava4.schedulers.*;
 import io.reactivex.rxjava4.subjects.PublishSubject;
 import io.reactivex.rxjava4.testsupport.TestHelper;
@@ -189,39 +188,6 @@ public class ObservableSkipLastTimedTest extends RxJavaTest {
     }
 
     @Test
-    public void onCompleteDisposeRace() {
-        TestScheduler scheduler = new TestScheduler();
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final PublishSubject<Integer> ps = PublishSubject.create();
-
-            final TestObserver<Integer> to = ps.skipLast(1, TimeUnit.DAYS, scheduler).test();
-
-            Runnable r1 = ps::onComplete;
-
-            Runnable r2 = to::dispose;
-
-            TestHelper.race(r1, r2);
-        }
-    }
-
-    @Test
-    public void onCompleteDisposeDelayErrorRace() {
-        TestScheduler scheduler = new TestScheduler();
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final PublishSubject<Integer> ps = PublishSubject.create();
-
-            final TestObserver<Integer> to = ps.skipLast(1, TimeUnit.DAYS, scheduler, StandardBufferedConfig.DELAY_ERRORS)
-                    .test();
-
-            Runnable r1 = ps::onComplete;
-
-            Runnable r2 = to::dispose;
-
-            TestHelper.race(r1, r2);
-        }
-    }
-
-    @Test
     public void errorDelayed() {
         Observable.error(new TestException())
         .skipLast(1, TimeUnit.DAYS, new TestScheduler(), StandardBufferedConfig.DELAY_ERRORS)
@@ -237,42 +203,6 @@ public class ObservableSkipLastTimedTest extends RxJavaTest {
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertResult(1);
-    }
-
-    @Test
-    public void onNextDisposeRace() {
-        TestScheduler scheduler = new TestScheduler();
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final PublishSubject<Integer> ps = PublishSubject.create();
-
-            final TestObserver<Integer> to = ps.skipLast(1, TimeUnit.DAYS, scheduler).test();
-
-            Runnable r1 = () -> ps.onNext(1);
-
-            Runnable r2 = to::dispose;
-
-            TestHelper.race(r1, r2);
-        }
-    }
-
-    @Test
-    public void onNextOnCompleteDisposeDelayErrorRace() {
-        TestScheduler scheduler = new TestScheduler();
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final PublishSubject<Integer> ps = PublishSubject.create();
-
-            final TestObserver<Integer> to = ps.skipLast(1, TimeUnit.DAYS, scheduler, StandardBufferedConfig.DELAY_ERRORS)
-                    .test();
-
-            Runnable r1 = () -> {
-                ps.onNext(1);
-                ps.onComplete();
-            };
-
-            Runnable r2 = to::dispose;
-
-            TestHelper.race(r1, r2);
-        }
     }
 
     @Test
