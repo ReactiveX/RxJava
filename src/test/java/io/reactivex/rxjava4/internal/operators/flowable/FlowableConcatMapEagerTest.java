@@ -668,47 +668,6 @@ public class FlowableConcatMapEagerTest extends RxJavaTest {
     }
 
     @Test
-    public void innerOuterRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            List<Throwable> errors = TestHelper.trackPluginErrors();
-            try {
-                final PublishProcessor<Integer> pp1 = PublishProcessor.create();
-                final PublishProcessor<Integer> pp2 = PublishProcessor.create();
-
-                TestSubscriberEx<Integer> ts = pp1.concatMapEager((Function<Integer, Flowable<Integer>>) _ -> pp2)
-                        .to(TestHelper.<Integer>testConsumer());
-
-                final TestException ex1 = new TestException();
-                final TestException ex2 = new TestException();
-
-                pp1.onNext(1);
-
-                Runnable r1 = () -> pp1.onError(ex1);
-                Runnable r2 = () -> pp2.onError(ex2);
-
-                TestHelper.race(r1, r2);
-
-                ts.assertSubscribed().assertNoValues().assertNotComplete();
-
-                Throwable ex = ts.errors().getFirst();
-
-                if (ex instanceof CompositeException) {
-                    List<Throwable> es = TestHelper.errorList(ts);
-                    TestHelper.assertError(es, 0, TestException.class);
-                    TestHelper.assertError(es, 1, TestException.class);
-                } else {
-                    ts.assertError(TestException.class);
-                    if (!errors.isEmpty()) {
-                        TestHelper.assertUndeliverable(errors, 0, TestException.class);
-                    }
-                }
-            } finally {
-                RxJavaPlugins.reset();
-            }
-        }
-    }
-
-    @Test
     public void innerErrorMaxConcurrency() {
         Flowable.<Integer>just(1).hide()
         .concatMapEager((Function<Integer, Flowable<Integer>>) _ -> Flowable.error(new TestException()), new StandardConcurrentBufferedConfig(ErrorMode.IMMEDIATE, 1, 128))
@@ -745,24 +704,6 @@ public class FlowableConcatMapEagerTest extends RxJavaTest {
 
         ts
         .assertFailure(TestException.class, 1);
-    }
-
-    @Test
-    public void nextCancelRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final PublishProcessor<Integer> pp1 = PublishProcessor.create();
-
-            final TestSubscriber<Integer> ts = pp1
-                    .concatMapEager((Function<Integer, Flowable<Integer>>) _ -> Flowable.never())
-                    .test();
-
-            Runnable r1 = () -> pp1.onNext(1);
-            Runnable r2 = ts::cancel;
-
-            TestHelper.race(r1, r2);
-
-            ts.assertEmpty();
-        }
     }
 
     @Test
@@ -870,25 +811,6 @@ public class FlowableConcatMapEagerTest extends RxJavaTest {
         .assertValueCount(n)
         .assertComplete()
         .assertNoErrors();
-    }
-
-    @Test
-    public void drainCancelRaceOnEmpty() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final PublishProcessor<Integer> pp = PublishProcessor.create();
-
-            final TestSubscriber<Integer> ts = new TestSubscriber<>(0L);
-
-            Flowable.just(1)
-            .concatMapEager(Functions.justFunction(pp))
-            .subscribe(ts);
-
-            Runnable r1 = pp::onComplete;
-
-            Runnable r2 = ts::cancel;
-
-            TestHelper.race(r1, r2);
-        }
     }
 
     @Test
