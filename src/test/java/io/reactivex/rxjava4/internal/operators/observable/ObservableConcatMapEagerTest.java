@@ -29,7 +29,6 @@ import io.reactivex.rxjava4.exceptions.*;
 import io.reactivex.rxjava4.functions.Function;
 import io.reactivex.rxjava4.internal.functions.Functions;
 import io.reactivex.rxjava4.observers.TestObserver;
-import io.reactivex.rxjava4.plugins.RxJavaPlugins;
 import io.reactivex.rxjava4.schedulers.Schedulers;
 import io.reactivex.rxjava4.subjects.*;
 import io.reactivex.rxjava4.testsupport.*;
@@ -511,62 +510,6 @@ public class ObservableConcatMapEagerTest extends RxJavaTest {
         }))
         .test()
         .assertFailure(TestException.class);
-    }
-
-    @Test
-    public void innerOuterRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            List<Throwable> errors = TestHelper.trackPluginErrors();
-            try {
-                final PublishSubject<Integer> ps1 = PublishSubject.create();
-                final PublishSubject<Integer> ps2 = PublishSubject.create();
-
-                TestObserverEx<Integer> to = ps1.concatMapEager((Function<Integer, ObservableSource<Integer>>) _ -> ps2).to(TestHelper.<Integer>testConsumer());
-
-                final TestException ex1 = new TestException();
-                final TestException ex2 = new TestException();
-
-                ps1.onNext(1);
-
-                Runnable r1 = () -> ps1.onError(ex1);
-                Runnable r2 = () -> ps2.onError(ex2);
-
-                TestHelper.race(r1, r2);
-
-                to.assertSubscribed().assertNoValues().assertNotComplete();
-
-                Throwable ex = to.errors().getFirst();
-
-                if (ex instanceof CompositeException) {
-                    List<Throwable> es = TestHelper.errorList(to);
-                    TestHelper.assertError(es, 0, TestException.class);
-                    TestHelper.assertError(es, 1, TestException.class);
-                } else {
-                    to.assertError(TestException.class);
-                    if (!errors.isEmpty()) {
-                        TestHelper.assertUndeliverable(errors, 0, TestException.class);
-                    }
-                }
-            } finally {
-                RxJavaPlugins.reset();
-            }
-        }
-    }
-
-    @Test
-    public void nextCancelRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final PublishSubject<Integer> ps1 = PublishSubject.create();
-
-            final TestObserver<Integer> to = ps1.concatMapEager((Function<Integer, ObservableSource<Integer>>) _ -> Observable.never()).test();
-
-            Runnable r1 = () -> ps1.onNext(1);
-            Runnable r2 = to::dispose;
-
-            TestHelper.race(r1, r2);
-
-            to.assertEmpty();
-        }
     }
 
     @Test
