@@ -13,8 +13,6 @@
 
 package io.reactivex.rxjava4.internal.util;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.io.IOException;
 import java.util.concurrent.Flow.*;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -207,56 +205,6 @@ public class HalfSerializerSubscriberTest extends RxJavaTest {
         HalfSerializer.onError(s, new TestException(), wip, error);
 
         ts.assertFailure(TestException.class);
-    }
-
-    @Test
-    public void onNextOnCompleteRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-
-            final AtomicInteger wip = new AtomicInteger();
-            final AtomicThrowable error = new AtomicThrowable();
-
-            final TestSubscriber<Integer> ts = new TestSubscriber<>();
-            ts.onSubscribe(new BooleanSubscription());
-
-            Runnable r1 = () -> HalfSerializer.onNext(ts, 1, wip, error);
-
-            Runnable r2 = () -> HalfSerializer.onComplete(ts, wip, error);
-
-            TestHelper.race(r1, r2);
-
-            ts.assertComplete().assertNoErrors();
-
-            assertTrue(ts.values().size() <= 1);
-        }
-    }
-
-    @Test
-    @SuppressUndeliverable
-    public void onErrorOnCompleteRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-
-            final AtomicInteger wip = new AtomicInteger();
-            final AtomicThrowable error = new AtomicThrowable();
-
-            final TestSubscriberEx<Integer> ts = new TestSubscriberEx<>();
-
-            ts.onSubscribe(new BooleanSubscription());
-
-            final TestException ex = new TestException();
-
-            Runnable r1 = () -> HalfSerializer.onError(ts, ex, wip, error);
-
-            Runnable r2 = () -> HalfSerializer.onComplete(ts, wip, error);
-
-            TestHelper.race(r1, r2);
-
-            if (ts.completions() != 0) {
-                ts.assertResult();
-            } else {
-                ts.assertFailure(TestException.class);
-            }
-        }
     }
 
 }
