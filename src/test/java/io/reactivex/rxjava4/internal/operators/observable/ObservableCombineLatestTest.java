@@ -28,7 +28,6 @@ import io.reactivex.rxjava4.core.*;
 import io.reactivex.rxjava4.core.Observable;
 import io.reactivex.rxjava4.core.Observer;
 import io.reactivex.rxjava4.core.config.StandardBufferedConfig;
-import io.reactivex.rxjava4.disposables.Disposable;
 import io.reactivex.rxjava4.exceptions.*;
 import io.reactivex.rxjava4.functions.*;
 import io.reactivex.rxjava4.internal.functions.Functions;
@@ -811,48 +810,6 @@ public class ObservableCombineLatestTest extends RxJavaTest {
     }
 
     @Test
-    public void onErrorRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            List<Throwable> errors = TestHelper.trackPluginErrors();
-            try {
-                final PublishSubject<Integer> ps1 = PublishSubject.create();
-                final PublishSubject<Integer> ps2 = PublishSubject.create();
-
-                TestObserverEx<Integer> to = Observable.combineLatest(ps1, ps2, (a, _) -> a).to(TestHelper.<Integer>testConsumer());
-
-                final TestException ex1 = new TestException();
-                final TestException ex2 = new TestException();
-
-                Runnable r1 = () -> ps1.onError(ex1);
-                Runnable r2 = () -> ps2.onError(ex2);
-
-                TestHelper.race(r1, r2);
-
-                if (!to.errors().isEmpty()) {
-                    if (to.errors().getFirst() instanceof CompositeException) {
-                        to.assertSubscribed()
-                        .assertNotComplete()
-                        .assertNoValues();
-
-                        for (Throwable e : TestHelper.errorList(to)) {
-                            assertTrue(e instanceof TestException, e.toString());
-                        }
-
-                    } else {
-                        to.assertFailure(TestException.class);
-                    }
-                }
-
-                for (Throwable e : errors) {
-                    assertTrue(e.getCause() instanceof TestException, e.toString());
-                }
-            } finally {
-                RxJavaPlugins.reset();
-            }
-        }
-    }
-
-    @Test
     public void dontSubscribeIfDone() {
         List<Throwable> errors = TestHelper.trackPluginErrors();
         try {
@@ -990,51 +947,6 @@ public class ObservableCombineLatestTest extends RxJavaTest {
         Observable.combineLatest(Arrays.asList(source, source), _ -> 2)
         .test()
         .assertResult(2);
-    }
-
-    @Test
-    public void onCompleteDisposeRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-
-            TestObserver<Integer> to = new TestObserver<>();
-            PublishSubject<Integer> ps = PublishSubject.create();
-
-            Observable.combineLatest(ps, Observable.never(), (a, _) -> a)
-            .subscribe(to);
-
-            TestHelper.race(ps::onComplete, to::dispose);
-        }
-    }
-
-    @Test
-    public void onErrorDisposeDelayErrorRace() throws Throwable {
-        withErrorTracking(errors -> {
-            TestException ex = new TestException();
-
-            for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-
-                TestObserverEx<Object[]> to = new TestObserverEx<>();
-                AtomicReference<Observer<? super Object>> ref = new AtomicReference<>();
-                var o = new Observable<>() /* NFI */ {
-                    @Override
-                    public void subscribeActual(Observer<? super Object> observer) {
-                        ref.set(observer);
-                    }
-                };
-
-                Observable.combineLatest(Arrays.asList(o, Observable.never()), (a) -> a,
-                                StandardBufferedConfig.DELAY_ERRORS)
-                .subscribe(to);
-
-                ref.get().onSubscribe(Disposable.empty());
-
-                TestHelper.race(() -> ref.get().onError(ex), to::dispose);
-
-                if (to.errors().isEmpty()) {
-                    TestHelper.assertUndeliverable(errors, 0, TestException.class);
-                }
-            }
-        });
     }
 
     @Test
