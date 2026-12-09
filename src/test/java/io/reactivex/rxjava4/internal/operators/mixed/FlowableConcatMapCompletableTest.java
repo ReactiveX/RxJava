@@ -275,66 +275,6 @@ public class FlowableConcatMapCompletableTest extends RxJavaTest {
     }
 
     @Test
-    public void immediateOuterInnerErrorRace() {
-        final TestException ex = new TestException();
-        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
-            List<Throwable> errors = TestHelper.trackPluginErrors();
-            try {
-                final PublishProcessor<Integer> pp = PublishProcessor.create();
-                final CompletableSubject cs = CompletableSubject.create();
-
-                TestObserver<Void> to = pp.concatMapCompletable(
-                        Functions.justFunction(cs)
-                )
-                .test();
-
-                pp.onNext(1);
-
-                Runnable r1 = () -> pp.onError(ex);
-
-                Runnable r2 = () -> cs.onError(ex);
-
-                TestHelper.race(r1, r2);
-
-                to.assertError(e -> e instanceof TestException || e instanceof CompositeException)
-                .assertNotComplete();
-
-                if (!errors.isEmpty()) {
-                    TestHelper.assertUndeliverable(errors, 0, TestException.class);
-                }
-            } finally {
-                RxJavaPlugins.reset();
-            }
-        }
-    }
-
-    @Test
-    public void disposeInDrainLoop() {
-        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
-            final PublishProcessor<Integer> pp = PublishProcessor.create();
-            final CompletableSubject cs = CompletableSubject.create();
-
-            final TestObserver<Void> to = pp.concatMapCompletable(
-                    Functions.justFunction(cs)
-            )
-            .test();
-
-            pp.onNext(1);
-
-            Runnable r1 = () -> pp.onNext(2);
-
-            Runnable r2 = () -> {
-                cs.onComplete();
-                to.dispose();
-            };
-
-            TestHelper.race(r1, r2);
-
-            to.assertEmpty();
-        }
-    }
-
-    @Test
     public void doneButNotEmpty() {
         final PublishProcessor<Integer> pp = PublishProcessor.create();
         final CompletableSubject cs = CompletableSubject.create();

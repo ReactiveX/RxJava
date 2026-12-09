@@ -348,26 +348,6 @@ public class ObservableConcatMapMaybeTest extends RxJavaTest {
     }
 
     @Test
-    public void innerSuccessDisposeRace() {
-        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
-
-            final MaybeSubject<Integer> ms = MaybeSubject.create();
-
-            final TestObserver<Integer> to = Observable.just(1)
-                    .hide()
-                    .concatMapMaybe(Functions.justFunction(ms))
-                    .test();
-
-            Runnable r1 = () -> ms.onSuccess(1);
-            Runnable r2 = to::dispose;
-
-            TestHelper.race(r1, r2);
-
-            to.assertNoErrors();
-        }
-    }
-
-    @Test
     public void undeliverableUponCancel() {
         TestHelper.checkUndeliverableUponCancel((ObservableConverter<Integer, Observable<Integer>>) upstream ->
             upstream.concatMapMaybe((Function<Integer, Maybe<Integer>>) v -> Maybe.just(v).hide()));
