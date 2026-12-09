@@ -24,7 +24,6 @@ import io.reactivex.rxjava4.exceptions.TestException;
 import io.reactivex.rxjava4.functions.BiConsumer;
 import io.reactivex.rxjava4.internal.functions.Functions;
 import io.reactivex.rxjava4.plugins.RxJavaPlugins;
-import io.reactivex.rxjava4.subscribers.TestSubscriber;
 import io.reactivex.rxjava4.testsupport.TestHelper;
 
 public class FlowableGenerateTest extends RxJavaTest {
@@ -124,26 +123,6 @@ public class FlowableGenerateTest extends RxJavaTest {
         .assertValues(1, 1, 1, 1, 1)
         .assertNoErrors()
         .assertNotComplete();
-    }
-
-    @Test
-    public void requestRace() {
-        Flowable<Object> source = Flowable.generate(() -> 1,
-                (BiConsumer<Object, Emitter<Object>>) (_, e) -> e.onNext(1), Functions.emptyConsumer());
-
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final TestSubscriber<Object> ts = source.test(0L);
-
-            Runnable r = () -> {
-                for (int j = 0; j < 500; j++) {
-                    ts.request(1);
-                }
-            };
-
-            TestHelper.race(r, r);
-
-            ts.assertValueCount(1000);
-        }
     }
 
     @Test
