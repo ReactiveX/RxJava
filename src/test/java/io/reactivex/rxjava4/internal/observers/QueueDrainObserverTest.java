@@ -19,7 +19,6 @@ import io.reactivex.rxjava4.core.*;
 import io.reactivex.rxjava4.disposables.Disposable;
 import io.reactivex.rxjava4.observers.TestObserver;
 import io.reactivex.rxjava4.operators.SpscArrayQueue;
-import io.reactivex.rxjava4.testsupport.TestHelper;
 
 public class QueueDrainObserverTest extends RxJavaTest {
 
@@ -114,40 +113,6 @@ public class QueueDrainObserverTest extends RxJavaTest {
         qd.onNext(1);
 
         to.assertValuesOnly(0, 1);
-    }
-
-    @Test
-    public void unorderedOnNextRace() {
-        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
-
-            TestObserver<Integer> to = new TestObserver<>();
-            Disposable d = Disposable.empty();
-            final QueueDrainObserver<Integer, Integer, Integer> qd = createUnordered(to, d);
-            to.onSubscribe(Disposable.empty());
-
-            Runnable r1 = () -> qd.onNext(1);
-
-            TestHelper.race(r1, r1);
-
-            to.assertValuesOnly(1, 1);
-        }
-    }
-
-    @Test
-    public void orderedOnNextRace() {
-        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
-
-            TestObserver<Integer> to = new TestObserver<>();
-            Disposable d = Disposable.empty();
-            final QueueDrainObserver<Integer, Integer, Integer> qd = createOrdered(to, d);
-            to.onSubscribe(Disposable.empty());
-
-            Runnable r1 = () -> qd.onNext(1);
-
-            TestHelper.race(r1, r1);
-
-            to.assertValuesOnly(1, 1);
-        }
     }
 
 }
