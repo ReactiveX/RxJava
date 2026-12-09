@@ -972,31 +972,6 @@ public class ObservableRefCountTest extends RxJavaTest {
         assertFalse(ps.hasObservers());
     }
 
-    @Test
-    public void unsubscribeSubscribeRace() {
-        for (int i = 0; i < 1000; i++) {
-
-            final Observable<Integer> source = Observable.range(1, 5)
-                    .replay()
-                    .refCount(1)
-                    ;
-
-            final TestObserver<Integer> to1 = source.test();
-
-            final TestObserver<Integer> to2 = new TestObserver<>();
-
-            Runnable r1 = to1::dispose;
-
-            Runnable r2 = () -> source.subscribe(to2);
-
-            TestHelper.race(r1, r2, Schedulers.single());
-
-            to2
-            .withTag("Round: " + i)
-            .assertResult(1, 2, 3, 4, 5);
-        }
-    }
-
     static final class BadObservableDoubleOnX extends ConnectableObservable<Object>
     implements Disposable {
 

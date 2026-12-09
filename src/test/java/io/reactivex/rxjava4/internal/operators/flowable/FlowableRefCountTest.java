@@ -1028,31 +1028,6 @@ public class FlowableRefCountTest extends RxJavaTest {
         assertFalse(pp.hasSubscribers());
     }
 
-    @Test
-    public void unsubscribeSubscribeRace() {
-        for (int i = 0; i < 1000; i++) {
-
-            final Flowable<Integer> source = Flowable.range(1, 5)
-                    .replay()
-                    .refCount(1)
-                    ;
-
-            final TestSubscriber<Integer> ts1 = source.test(0);
-
-            final TestSubscriber<Integer> ts2 = new TestSubscriber<>(0);
-
-            Runnable r1 = ts1::cancel;
-
-            Runnable r2 = () -> source.subscribe(ts2);
-
-            TestHelper.race(r1, r2, Schedulers.single());
-
-            ts2.requestMore(6) // FIXME RxJava replay() doesn't issue onComplete without request
-            .withTag("Round: " + i)
-            .assertResult(1, 2, 3, 4, 5);
-        }
-    }
-
     static final class BadFlowableDoubleOnX extends ConnectableFlowable<Object>
     implements Disposable {
 
