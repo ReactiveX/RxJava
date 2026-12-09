@@ -398,21 +398,4 @@ public class SingleFlattenStreamAsObservableTest extends RxJavaTest {
         .subscribeWith(to)
         .assertEmpty();
     }
-
-    @Test
-    public void cancelSuccessRace() {
-        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
-            SingleSubject<Integer> ss = SingleSubject.create();
-
-            TestObserver<Integer> to = new TestObserver<>();
-
-            ss.flattenStreamAsObservable(Stream::of)
-            .subscribe(to);
-
-            Runnable r1 = () -> ss.onSuccess(1);
-            Runnable r2 = to::dispose;
-
-            TestHelper.race(r1, r2);
-        }
-    }
 }

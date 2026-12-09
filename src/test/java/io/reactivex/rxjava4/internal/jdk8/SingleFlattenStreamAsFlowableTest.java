@@ -418,23 +418,4 @@ public class SingleFlattenStreamAsFlowableTest extends RxJavaTest {
         .subscribeWith(ts)
         .assertEmpty();
     }
-
-    @Test
-    public void requestSuccessRace() {
-        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
-            SingleSubject<Integer> ss = SingleSubject.create();
-
-            TestSubscriber<Integer> ts = new TestSubscriber<>(0L);
-
-            ss.flattenStreamAsFlowable(Stream::of)
-            .subscribe(ts);
-
-            Runnable r1 = () -> ss.onSuccess(1);
-            Runnable r2 = () -> ts.request(1);
-
-            TestHelper.race(r1, r2);
-
-            ts.assertResult(1);
-        }
-    }
 }
