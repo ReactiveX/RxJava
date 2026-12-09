@@ -15,12 +15,24 @@ permissions:
 
 jobs:
   build:
+    name: JDK ${{ matrix.jdk }}${{ matrix.preview && ' (--enable-preview)' || '' }}
     runs-on: ubuntu-latest
     continue-on-error: true
     strategy:
       fail-fast: false
       matrix:
-        jdk: [27, 28]   # add 28-ea etc. later
+        include:
+        - jdk: 27
+          preview: false
+        - jdk: 28
+          preview: false
+        - jdk: 28
+          preview: true      # value types (JEP 401) preview
+          # matrix values can be used at job level; booleans arrive as "true"/"false"
+
+    env:
+      JDK_EXPERIMENTAL: ${{ matrix.jdk }}
+      JDK_ENABLE_PREVIEW: ${{ matrix.preview }}
 
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -49,17 +61,14 @@ jobs:
 
     - name: Run Validity Tests Upfront
       env:
-        JDK_EXPERIMENTAL: ${{ matrix.jdk }}
         JAVA_HOME: ${{ env.JAVA_HOME_26_X64 }}
       run: ./gradlew test --tests "io.reactivex.rxjava4.validators.*" --stacktrace --no-daemon
     - name: Build RxJava
       env:
-        JDK_EXPERIMENTAL: ${{ matrix.jdk }}
         JAVA_HOME: ${{ env.JAVA_HOME_26_X64 }}
       run: ./gradlew build --stacktrace
     - name: Generate Javadoc
       env:
-        JDK_EXPERIMENTAL: ${{ matrix.jdk }}
         JAVA_HOME: ${{ env.JAVA_HOME_26_X64 }}
       run: ./gradlew javadoc --stacktrace
 
