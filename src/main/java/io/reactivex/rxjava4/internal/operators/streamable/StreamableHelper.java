@@ -406,6 +406,37 @@ public enum StreamableHelper {
 
     /**
      * Create a {@link StreamableInterceptConfig} that invokes an {@link Action} when
+     * the {@link Streamer#next()} completes normally without further items or fails.
+     * @param <T> the element type of the {@link Streamable}
+     * @param onTerminate the action to be called on normal completion or failure
+     * @return the new {@code StreamableInterceptConfig} instance
+     */
+    public static <T> StreamableInterceptConfig<T> createOnTerminate(Action onTerminate) {
+        return new StreamableInterceptConfig<>((_, v) -> v, (_, v) -> {
+            var cf = new CompletableFuture<Boolean>();
+            v.whenComplete((u, e) -> {
+                if (e == null && u) {
+                    cf.complete(true);
+                    return;
+                }
+                try {
+                    onTerminate.run();
+                } catch (Throwable ex) {
+                    Exceptions.throwIfFatal(ex);
+                    e = ExceptionHelper.unwrapAndCombine(e, ex);
+                }
+                if (e != null) {
+                    cf.completeExceptionally(e);
+                } else {
+                    cf.complete(false);
+                }
+            });
+            return cf;
+        }, v -> v, (_, v) -> v);
+    }
+
+    /**
+     * Create a {@link StreamableInterceptConfig} that invokes an {@link Action} when
      * the {@link Streamer#next()} completes normally without further items.
      * @param <T> the element type of the {@link Streamable}
      * @param onComplete the action to be called on normal completion
