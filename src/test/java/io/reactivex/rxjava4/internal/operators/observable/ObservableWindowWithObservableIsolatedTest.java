@@ -1,0 +1,211 @@
+/*
+ * Copyright (c) 2016-present, RxJava Contributors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in
+ * compliance with the License. You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under the License is
+ * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
+ * the License for the specific language governing permissions and limitations under the License.
+ */
+
+package io.reactivex.rxjava4.internal.operators.observable;
+
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Isolated;
+
+import io.reactivex.rxjava4.core.Observable;
+import io.reactivex.rxjava4.core.Observer;
+import io.reactivex.rxjava4.core.RxJavaTest;
+import io.reactivex.rxjava4.disposables.Disposable;
+import io.reactivex.rxjava4.exceptions.TestException;
+import io.reactivex.rxjava4.plugins.RxJavaPlugins;
+import io.reactivex.rxjava4.testsupport.SuppressUndeliverable;
+import io.reactivex.rxjava4.testsupport.TestHelper;
+
+@Isolated
+public class ObservableWindowWithObservableIsolatedTest extends RxJavaTest {
+
+    @Test
+    public void mainCompleteBoundaryErrorRace() {
+        final TestException ex = new TestException();
+
+        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
+            List<Throwable> errors = TestHelper.trackPluginErrors();
+            try {
+                final AtomicReference<Observer<? super Object>> refMain = new AtomicReference<>();
+                final AtomicReference<Observer<? super Object>> ref = new AtomicReference<>();
+
+                var to = new Observable<>() /* NFI */ {
+                    @Override
+                    protected void subscribeActual(Observer<? super Object> observer) {
+                        observer.onSubscribe(Disposable.empty());
+                        refMain.set(observer);
+                    }
+                }
+                .window(new Observable<>() /* NFI */ {
+                    @Override
+                    protected void subscribeActual(Observer<? super Object> observer) {
+                        observer.onSubscribe(Disposable.empty());
+                        ref.set(observer);
+                    }
+                })
+                .to(TestHelper.<Observable<Object>>testConsumer());
+
+                Runnable r1 = () -> refMain.get().onComplete();
+                Runnable r2 = () -> ref.get().onError(ex);
+
+                TestHelper.race(r1, r2);
+
+                to
+                .assertValueCount(1)
+                .assertTerminated();
+
+                if (!errors.isEmpty()) {
+                    TestHelper.assertUndeliverable(errors, 0, TestException.class);
+                }
+            } finally {
+                RxJavaPlugins.reset();
+            }
+        }
+    }
+
+    @Test
+    public void mainNextBoundaryNextRace() {
+        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
+            final AtomicReference<Observer<? super Object>> refMain = new AtomicReference<>();
+            final AtomicReference<Observer<? super Object>> ref = new AtomicReference<>();
+
+            var to = new Observable<>() /* NFI */ {
+                @Override
+                protected void subscribeActual(Observer<? super Object> observer) {
+                    observer.onSubscribe(Disposable.empty());
+                    refMain.set(observer);
+                }
+            }
+            .window(new Observable<>() /* NFI */ {
+                @Override
+                protected void subscribeActual(Observer<? super Object> observer) {
+                    observer.onSubscribe(Disposable.empty());
+                    ref.set(observer);
+                }
+            })
+            .test();
+
+            Runnable r1 = () -> refMain.get().onNext(1);
+            Runnable r2 = () -> ref.get().onNext(1);
+
+            TestHelper.race(r1, r2);
+
+            to
+            .assertValueCount(2)
+            .assertNotComplete()
+            .assertNoErrors();
+        }
+    }
+
+    @Test
+    public void disposeMainBoundaryCompleteRace() {
+        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
+            final AtomicReference<Observer<? super Object>> refMain = new AtomicReference<>();
+            final AtomicReference<Observer<? super Object>> ref = new AtomicReference<>();
+
+            var to = new Observable<>() /* NFI */ {
+                @Override
+                protected void subscribeActual(Observer<? super Object> observer) {
+                    observer.onSubscribe(Disposable.empty());
+                    refMain.set(observer);
+                }
+            }
+            .window(new Observable<>() /* NFI */ {
+                @Override
+                protected void subscribeActual(Observer<? super Object> observer) {
+                    final AtomicInteger counter = new AtomicInteger();
+                    observer.onSubscribe(new Disposable() /* NFI */ {
+
+                        @Override
+                        public void dispose() {
+                            // about a microsecond
+                            for (int i = 0; i < 100; i++) {
+                                counter.incrementAndGet();
+                            }
+                        }
+
+                        @Override
+                        public boolean isDisposed() {
+                            return false;
+                        }
+                    });
+                    ref.set(observer);
+                }
+            })
+            .test();
+
+            Runnable r1 = to::dispose;
+            Runnable r2 = () -> {
+                Observer<Object> o = ref.get();
+                o.onNext(1);
+                o.onComplete();
+            };
+
+            TestHelper.race(r1, r2);
+        }
+    }
+
+    @Test
+    @SuppressUndeliverable
+    public void disposeMainBoundaryErrorRace() {
+        final TestException ex = new TestException();
+
+        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
+            final AtomicReference<Observer<? super Object>> refMain = new AtomicReference<>();
+            final AtomicReference<Observer<? super Object>> ref = new AtomicReference<>();
+
+            var to = new Observable<>() /* NFI */ {
+                @Override
+                protected void subscribeActual(Observer<? super Object> observer) {
+                    observer.onSubscribe(Disposable.empty());
+                    refMain.set(observer);
+                }
+            }
+            .window(new Observable<>() /* NFI */ {
+                @Override
+                protected void subscribeActual(Observer<? super Object> observer) {
+                    final AtomicInteger counter = new AtomicInteger();
+                    observer.onSubscribe(new Disposable() /* NFI */ {
+
+                        @Override
+                        public void dispose() {
+                            // about a microsecond
+                            for (int i = 0; i < 100; i++) {
+                                counter.incrementAndGet();
+                            }
+                        }
+
+                        @Override
+                        public boolean isDisposed() {
+                            return false;
+                        }
+                    });
+                    ref.set(observer);
+                }
+            })
+            .test();
+
+            Runnable r1 = to::dispose;
+            Runnable r2 = () -> {
+                Observer<Object> o = ref.get();
+                o.onNext(1);
+                o.onError(ex);
+            };
+
+            TestHelper.race(r1, r2);
+        }
+    }
+}
