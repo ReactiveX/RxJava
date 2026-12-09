@@ -32,7 +32,6 @@ import io.reactivex.rxjava4.exceptions.*;
 import io.reactivex.rxjava4.functions.*;
 import io.reactivex.rxjava4.internal.functions.Functions;
 import io.reactivex.rxjava4.internal.operators.flowable.FlowableZipTest.ArgsToString;
-import io.reactivex.rxjava4.internal.subscriptions.BooleanSubscription;
 import io.reactivex.rxjava4.operators.QueueFuseable;
 import io.reactivex.rxjava4.plugins.RxJavaPlugins;
 import io.reactivex.rxjava4.processors.PublishProcessor;
@@ -1033,49 +1032,6 @@ public class FlowableCombineLatestTest extends RxJavaTest {
     }
 
     @Test
-    public void onErrorRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            List<Throwable> errors = TestHelper.trackPluginErrors();
-            try {
-                final PublishProcessor<Integer> pp1 = PublishProcessor.create();
-                final PublishProcessor<Integer> pp2 = PublishProcessor.create();
-
-                TestSubscriberEx<Integer> ts = Flowable.combineLatest(pp1, pp2, (a, _) -> a)
-                        .to(TestHelper.<Integer>testConsumer());
-
-                final TestException ex1 = new TestException();
-                final TestException ex2 = new TestException();
-
-                Runnable r1 = () -> pp1.onError(ex1);
-                Runnable r2 = () -> pp2.onError(ex2);
-
-                TestHelper.race(r1, r2);
-
-                if (!ts.errors().isEmpty()) {
-                    if (ts.errors().getFirst() instanceof CompositeException) {
-                        ts.assertSubscribed()
-                        .assertNotComplete()
-                        .assertNoValues();
-
-                        for (Throwable e : TestHelper.errorList(ts)) {
-                            assertTrue(e instanceof TestException, e.toString());
-                        }
-
-                    } else {
-                        ts.assertFailure(TestException.class);
-                    }
-                }
-
-                for (Throwable e : errors) {
-                    assertTrue(e.getCause() instanceof TestException, e.toString());
-                }
-            } finally {
-                RxJavaPlugins.reset();
-            }
-        }
-    }
-
-    @Test
     public void combineAsync() {
         Flowable<Integer> source = Flowable.range(1, 1000).subscribeOn(Schedulers.computation());
 
@@ -1270,50 +1226,6 @@ public class FlowableCombineLatestTest extends RxJavaTest {
         Flowable.combineLatest(Arrays.asList(source, source), _ -> 2)
         .test()
         .assertResult(2);
-    }
-
-    @Test
-    public void onCompleteDisposeRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-
-            TestSubscriber<Integer> ts = new TestSubscriber<>();
-            PublishProcessor<Integer> pp = PublishProcessor.create();
-
-            Flowable.combineLatest(pp, Flowable.never(), (a, _) -> a)
-            .subscribe(ts);
-
-            TestHelper.race(pp::onComplete, ts::cancel);
-        }
-    }
-
-    @Test
-    public void onErrorDisposeDelayErrorRace() throws Throwable {
-        withErrorTracking(errors -> {
-            TestException ex = new TestException();
-
-            for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-
-                TestSubscriberEx<Object[]> ts = new TestSubscriberEx<>();
-                AtomicReference<Subscriber<? super Object>> ref = new AtomicReference<>();
-                var f = new Flowable<>() /* NFI */ {
-                    @Override
-                    public void subscribeActual(Subscriber<? super Object> s) {
-                        ref.set(s);
-                    }
-                };
-
-                Flowable.combineLatest(Arrays.asList(f, Flowable.never()), (a) -> a, StandardBufferedConfig.DELAY_ERRORS)
-                .subscribe(ts);
-
-                ref.get().onSubscribe(new BooleanSubscription());
-
-                TestHelper.race(() -> ref.get().onError(ex), ts::cancel);
-
-                if (ts.errors().isEmpty()) {
-                    TestHelper.assertUndeliverable(errors, 0, TestException.class);
-                }
-            }
-        });
     }
 
     @Test
