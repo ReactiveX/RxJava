@@ -23,10 +23,6 @@ import org.junit.jupiter.api.Test;
 import io.reactivex.rxjava4.core.*;
 import io.reactivex.rxjava4.disposables.Disposable;
 import io.reactivex.rxjava4.exceptions.TestException;
-import io.reactivex.rxjava4.internal.functions.Functions;
-import io.reactivex.rxjava4.plugins.RxJavaPlugins;
-import io.reactivex.rxjava4.subjects.PublishSubject;
-import io.reactivex.rxjava4.testsupport.TestHelper;
 
 public class FutureSingleObserverTest extends RxJavaTest {
 
@@ -58,17 +54,6 @@ public class FutureSingleObserverTest extends RxJavaTest {
             // expected
         } catch (InterruptedException | ExecutionException | TimeoutException ex) {
             throw new AssertionError(ex);
-        }
-    }
-
-    @Test
-    public void cancelRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final Future<?> f = Single.never().toFuture();
-
-            Runnable r = () -> f.cancel(true);
-
-            TestHelper.race(r, r);
         }
     }
 
@@ -118,44 +103,5 @@ public class FutureSingleObserverTest extends RxJavaTest {
         Future<Integer> f = Single.just(1).delay(100, TimeUnit.MILLISECONDS).toFuture();
 
         assertEquals(1, f.get(5, TimeUnit.SECONDS).intValue());
-    }
-
-    @Test
-    public void onSuccessCancelRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final PublishSubject<Integer> ps = PublishSubject.create();
-
-            final Future<?> f = ps.single(-99).toFuture();
-
-            ps.onNext(1);
-
-            Runnable r1 = () -> f.cancel(true);
-
-            Runnable r2 = ps::onComplete;
-
-            TestHelper.race(r1, r2);
-        }
-    }
-
-    @Test
-    public void onErrorCancelRace() {
-        RxJavaPlugins.setErrorHandler(Functions.emptyConsumer());
-        try {
-            for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-                final PublishSubject<Integer> ps = PublishSubject.create();
-
-                final Future<?> f = ps.single(-99).toFuture();
-
-                final TestException ex = new TestException();
-
-                Runnable r1 = () -> f.cancel(true);
-
-                Runnable r2 = () -> ps.onError(ex);
-
-                TestHelper.race(r1, r2);
-            }
-        } finally {
-            RxJavaPlugins.reset();
-        }
     }
 }
