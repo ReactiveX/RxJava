@@ -2063,6 +2063,22 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Calls the given consumer with a {@link Notification} for each upstream signal:
+     * an item wrapped into {@code Notification.createOnNext}, the normal completion
+     * wrapped into {@code Notification.createOnComplete} and a failure wrapped into
+     * {@code Notification.createOnError}, before the signal is relayed downstream.
+     * @param onNotification the callback to invoke with the {@code Notification} of each signal
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code onNotification} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> doOnEach(@NonNull Consumer<@NonNull ? super Notification<T>> onNotification) {
+        Objects.requireNonNull(onNotification, "onNotification is null");
+        return intercept(StreamableHelper.createOnEach(onNotification));
+    }
+
+    /**
      * Calls the specific {@link Consumer} if there is an error from the upstream.
      * @param consumer the consumer to call with the Throwable
      * @return the new {@code Streamable} instance
