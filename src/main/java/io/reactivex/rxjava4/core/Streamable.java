@@ -3662,7 +3662,35 @@ public interface Streamable<@NonNull T> {
     default Streamable<T> throttleFirst(long skipDuration, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
         Objects.requireNonNull(unit, "unit is null");
         Objects.requireNonNull(scheduler, "scheduler is null");
-        return RxJavaPlugins.onAssembly(new StreamableThrottleFirstTimed<>(this, skipDuration, unit, scheduler));
+        return RxJavaPlugins.onAssembly(new StreamableThrottleFirstTimed<>(this, skipDuration, unit, scheduler, null));
+    }
+
+    /**
+     * Emits only the first item emitted by this {@code Streamable} during sequential time windows
+     * of a specified duration on the specified {@link Scheduler}, dropping the rest and calling
+     * the specified callback with each dropped item.
+     * <p>
+     * This differs from {@link #throttleLast(long, TimeUnit, Scheduler)} in that this only tracks
+     * the passage of time whereas {@code throttleLast} ticks at scheduled intervals.
+     * @param skipDuration the length of the window in {@code unit}s
+     * @param unit the unit of time that applies to the {@code skipDuration} argument
+     * @param scheduler the {@code Scheduler} on which the periodic window boundaries occur
+     * @param onDropped the callback called with an item that was dropped because it arrived
+     *                  while the window gate was closed
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit}, {@code scheduler} or {@code onDropped} is {@code null}
+     * @see #throttleLast(long, TimeUnit, Scheduler)
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @NonNull
+    default Streamable<T> throttleFirst(long skipDuration, @NonNull TimeUnit unit, @NonNull Scheduler scheduler,
+            @NonNull Consumer<? super T> onDropped) {
+        Objects.requireNonNull(unit, "unit is null");
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        Objects.requireNonNull(onDropped, "onDropped is null");
+        return RxJavaPlugins.onAssembly(new StreamableThrottleFirstTimed<>(this, skipDuration, unit, scheduler,
+                onDropped));
     }
 
         /**
