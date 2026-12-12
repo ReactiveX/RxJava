@@ -126,8 +126,9 @@ public final class SingleFlatMapPublisher<T, R> extends Flowable<R> {
 
         @Override
         public void cancel() {
-            disposable.dispose();
+            // mark cancelled first so an onSuccess triggered by the dispose skips the inner Publisher
             SubscriptionHelper.cancel(parent);
+            disposable.dispose();
         }
     }
 

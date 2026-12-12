@@ -21,8 +21,10 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import org.junit.jupiter.api.Test;
 
 import io.reactivex.rxjava4.core.*;
+import io.reactivex.rxjava4.disposables.Disposable;
 import io.reactivex.rxjava4.exceptions.TestException;
 import io.reactivex.rxjava4.functions.Function;
+import io.reactivex.rxjava4.subscribers.TestSubscriber;
 import io.reactivex.rxjava4.testsupport.*;
 
 public class SingleFlatMapTest extends RxJavaTest {
@@ -214,5 +216,19 @@ public class SingleFlatMapTest extends RxJavaTest {
     @Test
     public void doubleOnSubscribe() {
         TestHelper.checkDoubleOnSubscribeSingle(s -> s.flatMap(Single::just));
+    }
+
+    @Test
+    public void flatMapPublisherSuccessDuringCancelDoesNotSubscribeInner() {
+        // the upstream signals onSuccess while it is being disposed by the cancel
+        Single<Integer> source = Single.unsafeCreate(observer -> observer.onSubscribe(Disposable.fromAction(() -> observer.onSuccess(1))));
+
+        TestSubscriber<Integer> ts = source
+        .flatMapPublisher(_ -> Flowable.<Integer>error(new TestException()))
+        .test();
+
+        ts.cancel();
+
+        ts.assertEmpty();
     }
 }

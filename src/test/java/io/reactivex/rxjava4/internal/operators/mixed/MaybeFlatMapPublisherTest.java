@@ -18,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 
 import io.reactivex.rxjava4.core.*;
+import io.reactivex.rxjava4.disposables.Disposable;
 import io.reactivex.rxjava4.exceptions.TestException;
 import io.reactivex.rxjava4.internal.functions.Functions;
 import io.reactivex.rxjava4.processors.PublishProcessor;
@@ -78,5 +79,19 @@ public class MaybeFlatMapPublisherTest extends RxJavaTest {
     @Test
     public void doubleOnSubscribe() {
         TestHelper.checkDoubleOnSubscribeMaybeToFlowable(m -> m.flatMapPublisher(Functions.justFunction(Flowable.never())));
+    }
+
+    @Test
+    public void successDuringCancelDoesNotSubscribeInner() {
+        // the upstream signals onSuccess while it is being disposed by the cancel
+        Maybe<Integer> source = Maybe.unsafeCreate(observer -> observer.onSubscribe(Disposable.fromAction(() -> observer.onSuccess(1))));
+
+        TestSubscriber<Integer> ts = source
+        .flatMapPublisher(_ -> Flowable.<Integer>error(new TestException()))
+        .test();
+
+        ts.cancel();
+
+        ts.assertEmpty();
     }
 }
