@@ -15,6 +15,7 @@ package io.reactivex.rxjava4.core;
 
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.*;
 
 import io.reactivex.rxjava4.annotations.*;
@@ -29,6 +30,7 @@ import io.reactivex.rxjava4.internal.util.ExceptionHelper;
 import io.reactivex.rxjava4.internal.util.HashMapSupplier;
 import io.reactivex.rxjava4.plugins.RxJavaPlugins;
 import io.reactivex.rxjava4.schedulers.Schedulers;
+import io.reactivex.rxjava4.schedulers.Timed;
 import io.reactivex.rxjava4.subscribers.TestSubscriber;
 
 /// Represents a virtual-thread capable, multi-valued (a)synchronous sequence of values that
@@ -3414,6 +3416,76 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Wraps each upstream item into a {@link Timed} record carrying the elapsed time between
+     * the current and the previous item (or between subscription and the first item) measured
+     * in milliseconds on the default computation {@link Scheduler}.
+     * @return the new {@code Streamable} instance
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.COMPUTATION)
+    @NonNull
+    default Streamable<Timed<T>> timeInterval() {
+        return timeInterval(TimeUnit.MILLISECONDS, Schedulers.computation());
+    }
+
+    /**
+     * Wraps each upstream item into a {@link Timed} record carrying the elapsed time between
+     * the current and the previous item (or between subscription and the first item) measured
+     * in milliseconds on the specified {@link Scheduler}.
+     * @param scheduler the {@code Scheduler} used to measure the elapsed time
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code scheduler} is {@code null}
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @NonNull
+    default Streamable<Timed<T>> timeInterval(@NonNull Scheduler scheduler) {
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        return timeInterval(TimeUnit.MILLISECONDS, scheduler);
+    }
+
+    /**
+     * Wraps each upstream item into a {@link Timed} record carrying the elapsed time between
+     * the current and the previous item (or between subscription and the first item) measured
+     * in the given time unit on the default computation {@link Scheduler}.
+     * @param unit the time unit of the elapsed time
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} is {@code null}
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @NonNull
+    default Streamable<Timed<T>> timeInterval(@NonNull TimeUnit unit) {
+        Objects.requireNonNull(unit, "unit is null");
+        return timeInterval(unit, Schedulers.computation());
+    }
+
+    /**
+     * Wraps each upstream item into a {@link Timed} record carrying the elapsed time between
+     * the current and the previous item (or between subscription and the first item) measured
+     * in the given time unit on the specified {@link Scheduler}.
+     * @param unit the time unit of the elapsed time
+     * @param scheduler the {@code Scheduler} used to measure the elapsed time
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @NonNull
+    default Streamable<Timed<T>> timeInterval(@NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
+        Objects.requireNonNull(unit, "unit is null");
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        return defer(() -> {
+            // per-subscription tracker of the previous item's (or subscription's) timestamp
+            var prevNow = new AtomicLong(scheduler.now(unit));
+            return map(v -> {
+                long now = scheduler.now(unit);
+                return new Timed<>(v, now - prevNow.getAndSet(now), unit);
+            });
+        });
+    }
+
+    /**
      * Applies a timeout to each upstream item on the default computation {@link Scheduler}
      * and signals a {@link TimeoutException} if the upstream doesn't produce an item within
      * the given timeout period.
@@ -3488,6 +3560,66 @@ public interface Streamable<@NonNull T> {
         Objects.requireNonNull(scheduler, "scheduler is null");
         Objects.requireNonNull(fallback, "fallback is null");
         return RxJavaPlugins.onAssembly(new StreamableTimeout<>(this, timeout, unit, scheduler, fallback));
+    }
+
+    /**
+     * Wraps each upstream item into a {@link Timed} record carrying the absolute timestamp
+     * of the item's arrival measured in milliseconds on the default computation {@link Scheduler}.
+     * @return the new {@code Streamable} instance
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.COMPUTATION)
+    @NonNull
+    default Streamable<Timed<T>> timestamp() {
+        return timestamp(TimeUnit.MILLISECONDS, Schedulers.computation());
+    }
+
+    /**
+     * Wraps each upstream item into a {@link Timed} record carrying the absolute timestamp
+     * of the item's arrival measured in milliseconds on the specified {@link Scheduler}.
+     * @param scheduler the {@code Scheduler} used to timestamp the items
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code scheduler} is {@code null}
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @NonNull
+    default Streamable<Timed<T>> timestamp(@NonNull Scheduler scheduler) {
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        return timestamp(TimeUnit.MILLISECONDS, scheduler);
+    }
+
+    /**
+     * Wraps each upstream item into a {@link Timed} record carrying the absolute timestamp
+     * of the item's arrival measured in the given time unit on the default computation
+     * {@link Scheduler}.
+     * @param unit the time unit of the timestamp
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} is {@code null}
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @NonNull
+    default Streamable<Timed<T>> timestamp(@NonNull TimeUnit unit) {
+        Objects.requireNonNull(unit, "unit is null");
+        return timestamp(unit, Schedulers.computation());
+    }
+
+    /**
+     * Wraps each upstream item into a {@link Timed} record carrying the absolute timestamp
+     * of the item's arrival measured in the given time unit on the specified {@link Scheduler}.
+     * @param unit the time unit of the timestamp
+     * @param scheduler the {@code Scheduler} used to timestamp the items
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @NonNull
+    default Streamable<Timed<T>> timestamp(@NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
+        Objects.requireNonNull(unit, "unit is null");
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        return map(v -> new Timed<>(v, scheduler.now(unit), unit));
     }
 
     /**
