@@ -2734,6 +2734,12 @@ current <code>Flowable</code> that are followed by newer items before a timeout 
 <div class="block">Returns an <code>Observable</code> that mirrors the current <code>Observable</code>, except that it drops items emitted by the
 current <code>Observable</code> that are followed by newer items before a timeout value expires.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#debounce(long,java.util.concurrent.TimeUnit)" class="member-name-link">debounce(long, TimeUnit)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Debounces the current <code>Streamable</code> by holding back each item for the given
+time window on the computation <a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>: the latest held item is emitted
+when a window turns out to be quiet, items superseded within their window are dropped.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#debounce(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">debounce(long, TimeUnit, Scheduler)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a <code>Flowable</code> that mirrors the current <code>Flowable</code>, except that it drops items emitted by the
@@ -2745,6 +2751,12 @@ current <code>Flowable</code> that are followed by newer items before a timeout 
 <div class="block">Returns an <code>Observable</code> that mirrors the current <code>Observable</code>, except that it drops items emitted by the
 current <code>Observable</code> that are followed by newer items before a timeout value expires on a specified
 <a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#debounce(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">debounce(long, TimeUnit, Scheduler)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Debounces the current <code>Streamable</code> by holding back each item for the given
+time window on the specified <a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>: the latest held item is emitted
+when a window turns out to be quiet, items superseded within their window are dropped.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#debounce(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,io.reactivex.rxjava4.functions.Consumer)" class="member-name-link">debounce(long, TimeUnit, Scheduler, Consumer)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
@@ -2758,11 +2770,24 @@ current <code>Flowable</code> that are followed by newer items before a timeout 
 current <code>Observable</code> that are followed by newer items before a timeout value expires on a specified
 <a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#debounce(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,io.reactivex.rxjava4.functions.Consumer)" class="member-name-link">debounce(long, TimeUnit, Scheduler, Consumer)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Debounces the current <code>Streamable</code> by holding back each item for the given
+time window on the specified <a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>: the latest held item is emitted
+when a window turns out to be quiet and items superseded within their window are
+reported via <code>onDropped</code> and dropped.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Observable.html#debounce(io.reactivex.rxjava4.functions.Function)" class="member-name-link">debounce(Function)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Observable.html" title="class in io.reactivex.rxjava4.core">Observable</a></dt>
 <dd>
 <div class="block">Returns an <code>Observable</code> that mirrors the current <code>Observable</code>, except that it drops items emitted by the
 current <code>Observable</code> that are followed by another item within a computed debounce duration
 denoted by an item emission or completion from a generated inner <a href="io/reactivex/rxjava4/core/ObservableSource.html" title="interface in io.reactivex.rxjava4.core"><code>ObservableSource</code></a> for that original item.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#debounce(io.reactivex.rxjava4.functions.Function)" class="member-name-link">debounce(Function)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Debounces the current <code>Streamable</code> via a per-item indicator <code>Streamable</code>:
+each item is held back and emitted only when the indicator returned for it emitted
+its first item; an item superseded by a subsequent item is dropped.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#debounce(io.reactivex.rxjava4.functions.Function)" class="member-name-link">debounce(Function)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
