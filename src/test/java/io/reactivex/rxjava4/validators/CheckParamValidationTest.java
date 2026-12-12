@@ -665,6 +665,8 @@ public class CheckParamValidationTest extends RxJavaTest {
         addIgnore(new ParamIgnore(Streamable.class, "intervalRange", Long.TYPE, Long.TYPE, Long.TYPE, Long.TYPE, TimeUnit.class));
         // zero take is allowed
         addOverride(new ParamOverride(Streamable.class, 0, ParamMode.NON_NEGATIVE, "take", Long.TYPE));
+        // negative takeLast count is rejected
+        addOverride(new ParamOverride(Streamable.class, 0, ParamMode.NON_NEGATIVE, "takeLast", Integer.TYPE));
         // negative take time is considered as zero take time
         addOverride(new ParamOverride(Streamable.class, 0, ParamMode.ANY, "take", Long.TYPE, TimeUnit.class));
         addOverride(new ParamOverride(Streamable.class, 0, ParamMode.ANY, "take", Long.TYPE, TimeUnit.class, Scheduler.class));
