@@ -310,6 +310,7 @@ implements Streamable<T>, HasUpstreamStreamableSource<T> {
                 } else {
                     mainFinish.complete(v);
                 }
+                worker.dispose();
             });
         }
 
