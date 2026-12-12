@@ -5071,6 +5071,12 @@ different type and allows throwing a checked exception.</div>
 <dd>
 <div class="block">Returns a cold, synchronous, stateless and backpressure-aware generator of values.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#generate(io.reactivex.rxjava4.functions.Consumer)" class="member-name-link">generate(Consumer)</a> - Static method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a cold, synchronous and stateless generator of items where the generator callback
+is invoked once per downstream pull and should call exactly one of <a href="io/reactivex/rxjava4/core/Emitter.html#onNext(T)"><code>Emitter.onNext(T)</code></a>,
+<a href="io/reactivex/rxjava4/core/Emitter.html#onError(java.lang.Throwable)"><code>Emitter.onError(Throwable)</code></a> or <a href="io/reactivex/rxjava4/core/Emitter.html#onComplete()"><code>Emitter.onComplete()</code></a> per invocation.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Observable.html#generate(io.reactivex.rxjava4.functions.Consumer)" class="member-name-link">generate(Consumer)</a> - Static method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Observable.html" title="class in io.reactivex.rxjava4.core">Observable</a></dt>
 <dd>
 <div class="block">Returns a cold, synchronous and stateless generator of values.</div>
@@ -5083,6 +5089,12 @@ different type and allows throwing a checked exception.</div>
 <dd>
 <div class="block">Returns a cold, synchronous and stateful generator of values.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#generate(io.reactivex.rxjava4.functions.Supplier,io.reactivex.rxjava4.functions.BiConsumer)" class="member-name-link">generate(Supplier, BiConsumer)</a> - Static method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a cold, synchronous and stateful generator of items where the generator callback
+is invoked once per downstream pull with the current state and should call exactly one of
+<a href="io/reactivex/rxjava4/core/Emitter.html#onNext(T)"><code>Emitter.onNext(T)</code></a>, <a href="io/reactivex/rxjava4/core/Emitter.html#onError(java.lang.Throwable)"><code>Emitter.onError(Throwable)</code></a> or <a href="io/reactivex/rxjava4/core/Emitter.html#onComplete()"><code>Emitter.onComplete()</code></a> per invocation.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#generate(io.reactivex.rxjava4.functions.Supplier,io.reactivex.rxjava4.functions.BiConsumer,io.reactivex.rxjava4.functions.Consumer)" class="member-name-link">generate(Supplier, BiConsumer, Consumer)</a> - Static method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a cold, synchronous, stateful and backpressure-aware generator of values.</div>
@@ -5091,13 +5103,33 @@ different type and allows throwing a checked exception.</div>
 <dd>
 <div class="block">Returns a cold, synchronous and stateful generator of values.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#generate(io.reactivex.rxjava4.functions.Supplier,io.reactivex.rxjava4.functions.BiConsumer,io.reactivex.rxjava4.functions.Consumer)" class="member-name-link">generate(Supplier, BiConsumer, Consumer)</a> - Static method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a cold, synchronous and stateful generator of items where the generator callback
+is invoked once per downstream pull with the current state and should call exactly one of
+<a href="io/reactivex/rxjava4/core/Emitter.html#onNext(T)"><code>Emitter.onNext(T)</code></a>, <a href="io/reactivex/rxjava4/core/Emitter.html#onError(java.lang.Throwable)"><code>Emitter.onError(Throwable)</code></a> or <a href="io/reactivex/rxjava4/core/Emitter.html#onComplete()"><code>Emitter.onComplete()</code></a> per invocation;
+the last state is disposed via <code>disposeState</code> upon termination, error or cancellation.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#generate(io.reactivex.rxjava4.functions.Supplier,io.reactivex.rxjava4.functions.BiFunction)" class="member-name-link">generate(Supplier, BiFunction)</a> - Static method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a cold, synchronous, stateful and backpressure-aware generator of values.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#generate(io.reactivex.rxjava4.functions.Supplier,io.reactivex.rxjava4.functions.BiFunction)" class="member-name-link">generate(Supplier, BiFunction)</a> - Static method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a cold, synchronous and stateful generator of items where the generator callback
+is invoked once per downstream pull with the current state and should call exactly one of
+<a href="io/reactivex/rxjava4/core/Emitter.html#onNext(T)"><code>Emitter.onNext(T)</code></a>, <a href="io/reactivex/rxjava4/core/Emitter.html#onError(java.lang.Throwable)"><code>Emitter.onError(Throwable)</code></a> or <a href="io/reactivex/rxjava4/core/Emitter.html#onComplete()"><code>Emitter.onComplete()</code></a> per invocation.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#generate(io.reactivex.rxjava4.functions.Supplier,io.reactivex.rxjava4.functions.BiFunction,io.reactivex.rxjava4.functions.Consumer)" class="member-name-link">generate(Supplier, BiFunction, Consumer)</a> - Static method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a cold, synchronous, stateful and backpressure-aware generator of values.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#generate(io.reactivex.rxjava4.functions.Supplier,io.reactivex.rxjava4.functions.BiFunction,io.reactivex.rxjava4.functions.Consumer)" class="member-name-link">generate(Supplier, BiFunction, Consumer)</a> - Static method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a cold, synchronous and stateful generator of items where the generator callback
+is invoked once per downstream pull with the current state and should call exactly one of
+<a href="io/reactivex/rxjava4/core/Emitter.html#onNext(T)"><code>Emitter.onNext(T)</code></a>, <a href="io/reactivex/rxjava4/core/Emitter.html#onError(java.lang.Throwable)"><code>Emitter.onError(Throwable)</code></a> or <a href="io/reactivex/rxjava4/core/Emitter.html#onComplete()"><code>Emitter.onComplete()</code></a> per invocation;
+the last state is disposed via <code>disposeState</code> upon termination, error or cancellation.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Observable.html#generate(io.reactivex.rxjava4.functions.Supplier,io.reactivex.rxjava4.functions.BiFunction)" class="member-name-link">generate(Supplier, BiFunction)</a> - Static method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Observable.html" title="class in io.reactivex.rxjava4.core">Observable</a></dt>
 <dd>
