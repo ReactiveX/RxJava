@@ -3361,6 +3361,23 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Relays the last {@code count} items of this {@code Streamable} in order once it
+     * completes normally; if an error occurs, the buffered items are dropped and the
+     * error is relayed.
+     * @param count the number of last items to relay
+     * @return the new {@code Streamable} instance
+     * @throws IllegalArgumentException if {@code count} is negative
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> takeLast(int count) {
+        if (count < 0) {
+            throw new IllegalArgumentException("count >= 0 required but it was " + count);
+        }
+        return RxJavaPlugins.onAssembly(new StreamableTakeLast<>(this, count));
+    }
+
+    /**
      * Emits only the last item emitted by this {@code Streamable} during sequential time windows
      * of a specified duration on the default computation {@link Scheduler}.
      * @param intervalDuration the length of the window in {@code unit}s
