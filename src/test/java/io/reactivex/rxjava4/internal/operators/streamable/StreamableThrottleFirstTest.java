@@ -15,6 +15,8 @@ package io.reactivex.rxjava4.internal.operators.streamable;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.Test;
@@ -140,5 +142,57 @@ public class StreamableThrottleFirstTest extends StreamableBaseTest {
     public void throttleFirstNullChecks() {
         assertThrows(NullPointerException.class, () -> Streamable.just(1).throttleFirst(1, null));
         assertThrows(NullPointerException.class, () -> Streamable.just(1).throttleFirst(1, TimeUnit.SECONDS, null));
+        assertThrows(NullPointerException.class,
+                () -> Streamable.just(1).throttleFirst(1, TimeUnit.SECONDS, Schedulers.single(), null));
+    }
+
+    @Test
+    public void throttleFirstOnDropped() {
+        var scheduler = new TestScheduler();
+        var dropped = new ArrayList<Long>();
+
+        var to = Streamable.intervalRange(1, 5, 0, 100, TimeUnit.MILLISECONDS, scheduler)
+                .throttleFirst(250, TimeUnit.MILLISECONDS, scheduler, dropped::add)
+                .toObservable()
+                .test();
+
+        scheduler.advanceTimeBy(1, TimeUnit.SECONDS);
+
+        to.assertResult(1L, 4L);
+        // the items 2, 3 and 5 arrived while the window gate was closed
+        assertEquals(List.of(2L, 3L, 5L), dropped);
+    }
+
+    @Test
+    public void throttleFirstOnDroppedNotInvokedWithoutDrops() {
+        var scheduler = new TestScheduler();
+        var dropped = new ArrayList<Long>();
+
+        var to = Streamable.intervalRange(1, 3, 0, 100, TimeUnit.MILLISECONDS, scheduler)
+                .throttleFirst(50, TimeUnit.MILLISECONDS, scheduler, dropped::add)
+                .toObservable()
+                .test();
+
+        scheduler.advanceTimeBy(1, TimeUnit.SECONDS);
+
+        // every item opens its own window, none is dropped
+        to.assertResult(1L, 2L, 3L);
+        assertEquals(List.of(), dropped);
+    }
+
+    @Test
+    public void throttleFirstOnDroppedCrash() {
+        var scheduler = new TestScheduler();
+
+        var to = Streamable.intervalRange(1, 5, 0, 100, TimeUnit.MILLISECONDS, scheduler)
+                .throttleFirst(250, TimeUnit.MILLISECONDS, scheduler, v -> {
+                    throw new TestException("drop crash");
+                })
+                .toObservable()
+                .test();
+
+        scheduler.advanceTimeBy(1, TimeUnit.SECONDS);
+
+        to.assertFailure(TestException.class, 1L);
     }
 }
