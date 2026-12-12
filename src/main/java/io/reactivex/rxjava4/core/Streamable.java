@@ -1621,6 +1621,57 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Collects the upstream items into buffers whose lifetimes are driven by an opening
+     * indicator and per-opening closing indicators: each emission of the {@code openingIndicator}
+     * starts a new buffer that is emitted when the {@code Streamable} returned by the
+     * {@code closingIndicator} for that opening token emits its first item or completes;
+     * the upstream completion flushes all open buffers before completing, and if any of the
+     * involved sequences fail, the failure is propagated immediately.
+     * @param <TOpening> the opening indicator value type
+     * @param <TClosing> the closing indicator value type (ignored)
+     * @param openingIndicator the {@code Streamable} whose emissions open new buffers
+     * @param closingIndicator the function mapping an opening token to the closing indicator {@code Streamable}
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code openingIndicator} or {@code closingIndicator} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull TOpening, @NonNull TClosing> Streamable<List<T>> buffer(
+            @NonNull Streamable<? extends TOpening> openingIndicator,
+            @NonNull Function<? super TOpening, ? extends Streamable<? extends TClosing>> closingIndicator) {
+        return buffer(openingIndicator, closingIndicator, ArrayListSupplier.asSupplier());
+    }
+
+    /**
+     * Collects the upstream items into custom collections whose lifetimes are driven by an
+     * opening indicator and per-opening closing indicators: each emission of the
+     * {@code openingIndicator} starts a new collection that is emitted when the {@code Streamable}
+     * returned by the {@code closingIndicator} for that opening token emits its first item or
+     * completes; the upstream completion flushes all open collections before completing, and if
+     * any of the involved sequences fail, the failure is propagated immediately.
+     * @param <TOpening> the opening indicator value type
+     * @param <TClosing> the closing indicator value type (ignored)
+     * @param <U> the collection subclass type to buffer into
+     * @param openingIndicator the {@code Streamable} whose emissions open new buffers
+     * @param closingIndicator the function mapping an opening token to the closing indicator {@code Streamable}
+     * @param bufferSupplier the callback providing an individual collection for each buffer
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code openingIndicator}, {@code closingIndicator}
+     *                              or {@code bufferSupplier} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull TOpening, @NonNull TClosing, @NonNull U extends Collection<? super T>> Streamable<U> buffer(
+            @NonNull Streamable<? extends TOpening> openingIndicator,
+            @NonNull Function<? super TOpening, ? extends Streamable<? extends TClosing>> closingIndicator,
+            @NonNull Supplier<U> bufferSupplier) {
+        Objects.requireNonNull(openingIndicator, "openingIndicator is null");
+        Objects.requireNonNull(closingIndicator, "closingIndicator is null");
+        Objects.requireNonNull(bufferSupplier, "bufferSupplier is null");
+        return RxJavaPlugins.onAssembly(new StreamableBufferOpenClose<>(this, openingIndicator, closingIndicator, bufferSupplier));
+    }
+
+    /**
      * Collects the upstream items into non-overlapping lists, each relayed after the
      * {@code timespan} elapses; the upstream completion relays the latest list before
      * completing, and if the upstream fails, the failure is propagated immediately.
