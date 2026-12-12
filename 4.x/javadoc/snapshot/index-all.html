@@ -11581,6 +11581,18 @@ doesn't arrive within time windows defined by indicator <a href="io/reactivex/rx
 the first item emitted by the current <code>Observable</code> or any subsequent item doesn't arrive within time windows
 defined by indicator <code>ObservableSource</code>s.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#timeout(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function)" class="member-name-link">timeout(Streamable, Function)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a <code>Streamable</code> that mirrors the current <code>Streamable</code>, but signals a
+<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeoutException.html" title="class in java.util.concurrent" class="external-link"><code>TimeoutException</code></a> if either the first item or any subsequent item doesn't arrive
+within time windows defined by indicator <code>Streamable</code>s.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#timeout(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.Streamable)" class="member-name-link">timeout(Streamable, Function, Streamable)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a <code>Streamable</code> that mirrors the current <code>Streamable</code>, but switches to the
+fallback <code>Streamable</code> if either the first item or any subsequent item doesn't arrive
+within time windows defined by indicator <code>Streamable</code>s.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Observable.html#timeout(io.reactivex.rxjava4.functions.Function)" class="member-name-link">timeout(Function)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Observable.html" title="class in io.reactivex.rxjava4.core">Observable</a></dt>
 <dd>
 <div class="block">Returns an <code>Observable</code> that mirrors the current <code>Observable</code>, but notifies observers of a
@@ -11594,6 +11606,20 @@ is a function of the previous item.</div>
 an item emitted by the current <code>Observable</code> doesn't arrive within a window of time after the emission of the
 previous item, where that period of time is measured by an <code>ObservableSource</code> that is a function of the previous
 item.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#timeout(io.reactivex.rxjava4.functions.Function)" class="member-name-link">timeout(Function)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a <code>Streamable</code> that mirrors the current <code>Streamable</code>, but signals a
+<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeoutException.html" title="class in java.util.concurrent" class="external-link"><code>TimeoutException</code></a> if an item doesn't arrive within a window of time after the
+emission of the previous item, where that window is determined by a <code>Streamable</code>
+that is a function of the previous item.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#timeout(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.Streamable)" class="member-name-link">timeout(Function, Streamable)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a <code>Streamable</code> that mirrors the current <code>Streamable</code>, but switches to the
+fallback <code>Streamable</code> if an item doesn't arrive within a window of time after the emission
+of the previous item, where that window is determined by a <code>Streamable</code> that is a function
+of the previous item.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#timeout(io.reactivex.rxjava4.functions.Function)" class="member-name-link">timeout(Function)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>

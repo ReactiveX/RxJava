@@ -274,6 +274,10 @@ initTheme();
 <li><a href="#timeout(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Streamable)" tabindex="0">timeout(long, TimeUnit, Streamable)</a></li>
 <li><a href="#timeout(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" tabindex="0">timeout(long, TimeUnit, Scheduler)</a></li>
 <li><a href="#timeout(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,io.reactivex.rxjava4.core.Streamable)" tabindex="0">timeout(long, TimeUnit, Scheduler, Streamable)</a></li>
+<li><a href="#timeout(io.reactivex.rxjava4.functions.Function)" tabindex="0">timeout(Function)</a></li>
+<li><a href="#timeout(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.Streamable)" tabindex="0">timeout(Function, Streamable)</a></li>
+<li><a href="#timeout(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function)" tabindex="0">timeout(Streamable, Function)</a></li>
+<li><a href="#timeout(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.Streamable)" tabindex="0">timeout(Streamable, Function, Streamable)</a></li>
 <li><a href="#timeInterval()" tabindex="0">timeInterval()</a></li>
 <li><a href="#timeInterval(io.reactivex.rxjava4.core.Scheduler)" tabindex="0">timeInterval(Scheduler)</a></li>
 <li><a href="#timeInterval(java.util.concurrent.TimeUnit)" tabindex="0">timeInterval(TimeUnit)</a></li>
@@ -1947,6 +1951,40 @@ if the upstream doesn't produce an item within the given timeout period.</div>
 <div class="block">Applies a timeout to each upstream item on the default computation <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>
 and switches to the fallback <code>Streamable</code> if the upstream doesn't produce an item
 within the given timeout period.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> U, <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> V&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#timeout(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function)" class="member-name-link">timeout</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> U&gt;&nbsp;firstTimeoutIndicator,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> V&gt;&gt;&nbsp;itemTimeoutIndicator)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Returns a <code>Streamable</code> that mirrors the current <code>Streamable</code>, but signals a
+<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeoutException.html" title="class in java.util.concurrent" class="external-link"><code>TimeoutException</code></a> if either the first item or any subsequent item doesn't arrive
+within time windows defined by indicator <code>Streamable</code>s.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> U, <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> V&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#timeout(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.Streamable)" class="member-name-link">timeout</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> U&gt;&nbsp;firstTimeoutIndicator,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> V&gt;&gt;&nbsp;itemTimeoutIndicator,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&nbsp;fallback)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Returns a <code>Streamable</code> that mirrors the current <code>Streamable</code>, but switches to the
+fallback <code>Streamable</code> if either the first item or any subsequent item doesn't arrive
+within time windows defined by indicator <code>Streamable</code>s.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> V&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#timeout(io.reactivex.rxjava4.functions.Function)" class="member-name-link">timeout</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> V&gt;&gt;&nbsp;itemTimeoutIndicator)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Returns a <code>Streamable</code> that mirrors the current <code>Streamable</code>, but signals a
+<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeoutException.html" title="class in java.util.concurrent" class="external-link"><code>TimeoutException</code></a> if an item doesn't arrive within a window of time after the
+emission of the previous item, where that window is determined by a <code>Streamable</code>
+that is a function of the previous item.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> V&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#timeout(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.Streamable)" class="member-name-link">timeout</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> V&gt;&gt;&nbsp;itemTimeoutIndicator,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&nbsp;fallback)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Returns a <code>Streamable</code> that mirrors the current <code>Streamable</code>, but switches to the
+fallback <code>Streamable</code> if an item doesn't arrive within a window of time after the emission
+of the previous item, where that window is determined by a <code>Streamable</code> that is a function
+of the previous item.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1"><code>static <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Long.html" title="class in java.lang" class="external-link">Long</a>&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1"><code><a href="#timer(long,java.util.concurrent.TimeUnit)" class="member-name-link">timer</a><wbr>(long&nbsp;delay,
@@ -7703,6 +7741,148 @@ if the upstream doesn't produce an item within the given timeout period.</div>
 <dd>the new <code>Streamable</code> instance</dd>
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>unit</code> or <code>scheduler</code> or <code>fallback</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="timeout(io.reactivex.rxjava4.functions.Function)">
+<h3>timeout</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("none")
+<a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> V&gt;</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">timeout</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> V&gt;&gt;&nbsp;itemTimeoutIndicator)</span></div>
+<div class="block">Returns a <code>Streamable</code> that mirrors the current <code>Streamable</code>, but signals a
+<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeoutException.html" title="class in java.util.concurrent" class="external-link"><code>TimeoutException</code></a> if an item doesn't arrive within a window of time after the
+emission of the previous item, where that window is determined by a <code>Streamable</code>
+that is a function of the previous item.
+<p>
+The first item of the current <code>Streamable</code> is never timed out and an indicator
+turning out to be empty means the next item has no time window.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="timeout(io.reactivex.rxjava4.functions.Function)-type-param-V"><code>V</code> - the element type of the indicator sequences (ignored)</span></dd>
+<dt>Parameters:</dt>
+<dd><code>itemTimeoutIndicator</code> - the function that returns a <code>Streamable</code> for each upstream
+                            item to indicate the time window the next item has to arrive within</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>itemTimeoutIndicator</code> is <code>null</code>
+                             or returns a <code>null</code> <code>Streamable</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="timeout(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.Streamable)">
+<h3>timeout</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("none")
+<a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> V&gt;</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">timeout</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> V&gt;&gt;&nbsp;itemTimeoutIndicator,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&nbsp;fallback)</span></div>
+<div class="block">Returns a <code>Streamable</code> that mirrors the current <code>Streamable</code>, but switches to the
+fallback <code>Streamable</code> if an item doesn't arrive within a window of time after the emission
+of the previous item, where that window is determined by a <code>Streamable</code> that is a function
+of the previous item.
+<p>
+The first item of the current <code>Streamable</code> is never timed out and an indicator
+turning out to be empty means the next item has no time window.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="timeout(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.Streamable)-type-param-V"><code>V</code> - the element type of the indicator sequences (ignored)</span></dd>
+<dt>Parameters:</dt>
+<dd><code>itemTimeoutIndicator</code> - the function that returns a <code>Streamable</code> for each upstream
+                            item to indicate the time window the next item has to arrive within</dd>
+<dd><code>fallback</code> - the <code>Streamable</code> to switch to if a subsequent item doesn't arrive
+                within its time window</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>itemTimeoutIndicator</code> or <code>fallback</code> is <code>null</code>
+                             or <code>itemTimeoutIndicator</code> returns a <code>null</code> <code>Streamable</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="timeout(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function)">
+<h3>timeout</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("none")
+<a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> U, <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> V&gt;</span>
+<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">timeout</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> U&gt;&nbsp;firstTimeoutIndicator,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> V&gt;&gt;&nbsp;itemTimeoutIndicator)</span></div>
+<div class="block">Returns a <code>Streamable</code> that mirrors the current <code>Streamable</code>, but signals a
+<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeoutException.html" title="class in java.util.concurrent" class="external-link"><code>TimeoutException</code></a> if either the first item or any subsequent item doesn't arrive
+within time windows defined by indicator <code>Streamable</code>s.
+<p>
+An indicator turning out to be empty means the item it guards has no time window.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="timeout(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function)-type-param-U"><code>U</code> - the element type of the first-item indicator sequence (ignored)</span></dd>
+<dd><span id="timeout(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function)-type-param-V"><code>V</code> - the element type of the per-item indicator sequences (ignored)</span></dd>
+<dt>Parameters:</dt>
+<dd><code>firstTimeoutIndicator</code> - the <code>Streamable</code> indicating the time window the first
+                             upstream item has to arrive within</dd>
+<dd><code>itemTimeoutIndicator</code> - the function that returns a <code>Streamable</code> for each upstream
+                            item to indicate the time window the next item has to arrive within</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>firstTimeoutIndicator</code> or <code>itemTimeoutIndicator</code>
+                             is <code>null</code> or <code>itemTimeoutIndicator</code> returns a
+                             <code>null</code> <code>Streamable</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="timeout(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.Streamable)">
+<h3>timeout</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("none")
+<a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> U, <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> V&gt;</span>
+<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">timeout</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> U&gt;&nbsp;firstTimeoutIndicator,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> V&gt;&gt;&nbsp;itemTimeoutIndicator,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&nbsp;fallback)</span></div>
+<div class="block">Returns a <code>Streamable</code> that mirrors the current <code>Streamable</code>, but switches to the
+fallback <code>Streamable</code> if either the first item or any subsequent item doesn't arrive
+within time windows defined by indicator <code>Streamable</code>s.
+<p>
+An indicator turning out to be empty means the item it guards has no time window.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="timeout(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.Streamable)-type-param-U"><code>U</code> - the element type of the first-item indicator sequence (ignored)</span></dd>
+<dd><span id="timeout(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.Streamable)-type-param-V"><code>V</code> - the element type of the per-item indicator sequences (ignored)</span></dd>
+<dt>Parameters:</dt>
+<dd><code>firstTimeoutIndicator</code> - the <code>Streamable</code> indicating the time window the first
+                             upstream item has to arrive within</dd>
+<dd><code>itemTimeoutIndicator</code> - the function that returns a <code>Streamable</code> for each upstream
+                            item to indicate the time window the next item has to arrive within</dd>
+<dd><code>fallback</code> - the <code>Streamable</code> to switch to if an item doesn't arrive within its
+                time window</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>firstTimeoutIndicator</code>, <code>itemTimeoutIndicator</code>
+                             or <code>fallback</code> is <code>null</code> or <code>itemTimeoutIndicator</code>
+                             returns a <code>null</code> <code>Streamable</code></dd>
 </dl>
 </div>
 </section>
