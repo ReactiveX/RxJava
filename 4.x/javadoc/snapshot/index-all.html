@@ -3527,6 +3527,13 @@ object when the current <code>Observable</code> signals an item or terminates.</
 <div class="block">Invokes a <a href="io/reactivex/rxjava4/functions/Consumer.html" title="interface in io.reactivex.rxjava4.functions"><code>Consumer</code></a> with a <a href="io/reactivex/rxjava4/core/Notification.html" title="class in io.reactivex.rxjava4.core"><code>Notification</code></a> instances matching the signals emitted by the current <code>Flowable</code>
 before they are forwarded to the downstream.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#doOnEach(io.reactivex.rxjava4.functions.Consumer)" class="member-name-link">doOnEach(Consumer)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Calls the given consumer with a <a href="io/reactivex/rxjava4/core/Notification.html" title="class in io.reactivex.rxjava4.core"><code>Notification</code></a> for each upstream signal:
+an item wrapped into <code>Notification.createOnNext</code>, the normal completion
+wrapped into <code>Notification.createOnComplete</code> and a failure wrapped into
+<code>Notification.createOnError</code>, before the signal is relayed downstream.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#doOnEach(java.util.concurrent.Flow.Subscriber)" class="member-name-link">doOnEach(Flow.Subscriber)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Calls the appropriate methods of the given <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/Flow.Subscriber.html" title="interface in java.util.concurrent" class="external-link"><code>Flow.Subscriber</code></a> when the current <code>Flowable</code> signals events before forwarding it
