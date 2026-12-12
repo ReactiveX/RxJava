@@ -667,6 +667,21 @@ public class CheckParamValidationTest extends RxJavaTest {
         addOverride(new ParamOverride(Streamable.class, 0, ParamMode.NON_NEGATIVE, "take", Long.TYPE));
         // negative takeLast count is rejected
         addOverride(new ParamOverride(Streamable.class, 0, ParamMode.NON_NEGATIVE, "takeLast", Integer.TYPE));
+        // negative takeLast time is considered as an empty window
+        addOverride(new ParamOverride(Streamable.class, 0, ParamMode.ANY, "takeLast", Long.TYPE, TimeUnit.class));
+        addOverride(new ParamOverride(Streamable.class, 0, ParamMode.ANY, "takeLast", Long.TYPE, TimeUnit.class, Scheduler.class));
+        addOverride(new ParamOverride(Streamable.class, 0, ParamMode.ANY, "takeLast", Long.TYPE, TimeUnit.class, Scheduler.class,
+                StandardBufferedConfig.class));
+        addOverride(new ParamOverride(Streamable.class, 0, ParamMode.NON_NEGATIVE, "takeLast", Long.TYPE, Long.TYPE, TimeUnit.class));
+        addOverride(new ParamOverride(Streamable.class, 0, ParamMode.NON_NEGATIVE, "takeLast", Long.TYPE, Long.TYPE, TimeUnit.class,
+                Scheduler.class));
+        addOverride(new ParamOverride(Streamable.class, 0, ParamMode.NON_NEGATIVE, "takeLast", Long.TYPE, Long.TYPE, TimeUnit.class,
+                Scheduler.class, StandardBufferedConfig.class));
+        addOverride(new ParamOverride(Streamable.class, 1, ParamMode.ANY, "takeLast", Long.TYPE, Long.TYPE, TimeUnit.class));
+        addOverride(new ParamOverride(Streamable.class, 1, ParamMode.ANY, "takeLast", Long.TYPE, Long.TYPE, TimeUnit.class,
+                Scheduler.class));
+        addOverride(new ParamOverride(Streamable.class, 1, ParamMode.ANY, "takeLast", Long.TYPE, Long.TYPE, TimeUnit.class,
+                Scheduler.class, StandardBufferedConfig.class));
         // negative take time is considered as zero take time
         addOverride(new ParamOverride(Streamable.class, 0, ParamMode.ANY, "take", Long.TYPE, TimeUnit.class));
         addOverride(new ParamOverride(Streamable.class, 0, ParamMode.ANY, "take", Long.TYPE, TimeUnit.class, Scheduler.class));
