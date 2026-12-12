@@ -11265,6 +11265,12 @@ current <code>Observable</code>.</div>
 of the current <code>Single</code> and signals it as a tuple (<a href="io/reactivex/rxjava4/schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers"><code>Timed</code></a>)
 success value.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#timeInterval()" class="member-name-link">timeInterval()</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Wraps each upstream item into a <a href="io/reactivex/rxjava4/schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers"><code>Timed</code></a> record carrying the elapsed time between
+the current and the previous item (or between subscription and the first item) measured
+in milliseconds on the default computation <a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#timeInterval(io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">timeInterval(Scheduler)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a <code>Flowable</code> that emits records of the time interval between consecutive items emitted by the
@@ -11286,6 +11292,12 @@ current <code>Observable</code>, where this interval is computed on a specified 
 <div class="block">Measures the time (in milliseconds) between the subscription and success item emission
 of the current <code>Single</code> and signals it as a tuple (<a href="io/reactivex/rxjava4/schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers"><code>Timed</code></a>)
 success value.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#timeInterval(io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">timeInterval(Scheduler)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Wraps each upstream item into a <a href="io/reactivex/rxjava4/schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers"><code>Timed</code></a> record carrying the elapsed time between
+the current and the previous item (or between subscription and the first item) measured
+in milliseconds on the specified <a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#timeInterval(java.util.concurrent.TimeUnit)" class="member-name-link">timeInterval(TimeUnit)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
@@ -11309,6 +11321,12 @@ current <code>Observable</code>.</div>
 of the current <code>Single</code> and signals it as a tuple (<a href="io/reactivex/rxjava4/schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers"><code>Timed</code></a>)
 success value.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#timeInterval(java.util.concurrent.TimeUnit)" class="member-name-link">timeInterval(TimeUnit)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Wraps each upstream item into a <a href="io/reactivex/rxjava4/schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers"><code>Timed</code></a> record carrying the elapsed time between
+the current and the previous item (or between subscription and the first item) measured
+in the given time unit on the default computation <a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#timeInterval(java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">timeInterval(TimeUnit, Scheduler)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a <code>Flowable</code> that emits records of the time interval between consecutive items emitted by the
@@ -11330,6 +11348,12 @@ current <code>Observable</code>, where this interval is computed on a specified 
 <div class="block">Measures the time between the subscription and success item emission
 of the current <code>Single</code> and signals it as a tuple (<a href="io/reactivex/rxjava4/schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers"><code>Timed</code></a>)
 success value.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#timeInterval(java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">timeInterval(TimeUnit, Scheduler)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Wraps each upstream item into a <a href="io/reactivex/rxjava4/schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers"><code>Timed</code></a> record carrying the elapsed time between
+the current and the previous item (or between subscription and the first item) measured
+in the given time unit on the specified <a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/observers/BaseTestConsumer.html#timeout" class="member-name-link">timeout</a> - Variable in class io.reactivex.rxjava4.observers.<a href="io/reactivex/rxjava4/observers/BaseTestConsumer.html" title="class in io.reactivex.rxjava4.observers">BaseTestConsumer</a></dt>
 <dd>
@@ -11612,6 +11636,11 @@ then signals them as a <a href="io/reactivex/rxjava4/schedulers/Timed.html" titl
 its reception, using the <code>computation</code> <a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a> as time source,
 then signals them as a <a href="io/reactivex/rxjava4/schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers"><code>Timed</code></a> instance.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#timestamp()" class="member-name-link">timestamp()</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Wraps each upstream item into a <a href="io/reactivex/rxjava4/schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers"><code>Timed</code></a> record carrying the absolute timestamp
+of the item's arrival measured in milliseconds on the default computation <a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#timestamp(io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">timestamp(Scheduler)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a <code>Flowable</code> that emits each item emitted by the current <code>Flowable</code>, wrapped in a
@@ -11633,6 +11662,11 @@ then signals them as a <a href="io/reactivex/rxjava4/schedulers/Timed.html" titl
 <div class="block">Combines the success value from the current <code>Single</code> with the current time (in milliseconds) of
 its reception, using the given <a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a> as time source,
 then signals them as a <a href="io/reactivex/rxjava4/schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers"><code>Timed</code></a> instance.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#timestamp(io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">timestamp(Scheduler)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Wraps each upstream item into a <a href="io/reactivex/rxjava4/schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers"><code>Timed</code></a> record carrying the absolute timestamp
+of the item's arrival measured in milliseconds on the specified <a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#timestamp(java.util.concurrent.TimeUnit)" class="member-name-link">timestamp(TimeUnit)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
@@ -11656,6 +11690,12 @@ then signals it as a <a href="io/reactivex/rxjava4/schedulers/Timed.html" title=
 its reception, using the <code>computation</code> <a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a> as time source,
 then signals it as a <a href="io/reactivex/rxjava4/schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers"><code>Timed</code></a> instance.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#timestamp(java.util.concurrent.TimeUnit)" class="member-name-link">timestamp(TimeUnit)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Wraps each upstream item into a <a href="io/reactivex/rxjava4/schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers"><code>Timed</code></a> record carrying the absolute timestamp
+of the item's arrival measured in the given time unit on the default computation
+<a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#timestamp(java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">timestamp(TimeUnit, Scheduler)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a <code>Flowable</code> that emits each item emitted by the current <code>Flowable</code>, wrapped in a
@@ -11677,6 +11717,11 @@ then signals it as a <a href="io/reactivex/rxjava4/schedulers/Timed.html" title=
 <div class="block">Combines the success value from the current <code>Single</code> with the current time of
 its reception, using the given <a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a> as time source,
 then signals it as a <a href="io/reactivex/rxjava4/schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers"><code>Timed</code></a> instance.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#timestamp(java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">timestamp(TimeUnit, Scheduler)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Wraps each upstream item into a <a href="io/reactivex/rxjava4/schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers"><code>Timed</code></a> record carrying the absolute timestamp
+of the item's arrival measured in the given time unit on the specified <a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Completable.html#to(io.reactivex.rxjava4.core.CompletableConverter)" class="member-name-link">to(CompletableConverter)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Completable.html" title="class in io.reactivex.rxjava4.core">Completable</a></dt>
 <dd>

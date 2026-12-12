@@ -255,10 +255,18 @@ initTheme();
 <li><a href="#throttleLast(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,io.reactivex.rxjava4.functions.Consumer)" tabindex="0">throttleLast(long, TimeUnit, Scheduler, Consumer)</a></li>
 <li><a href="#throttleFirst(long,java.util.concurrent.TimeUnit)" tabindex="0">throttleFirst(long, TimeUnit)</a></li>
 <li><a href="#throttleFirst(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" tabindex="0">throttleFirst(long, TimeUnit, Scheduler)</a></li>
+<li><a href="#timestamp()" tabindex="0">timestamp()</a></li>
+<li><a href="#timestamp(io.reactivex.rxjava4.core.Scheduler)" tabindex="0">timestamp(Scheduler)</a></li>
+<li><a href="#timestamp(java.util.concurrent.TimeUnit)" tabindex="0">timestamp(TimeUnit)</a></li>
+<li><a href="#timestamp(java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" tabindex="0">timestamp(TimeUnit, Scheduler)</a></li>
 <li><a href="#timeout(long,java.util.concurrent.TimeUnit)" tabindex="0">timeout(long, TimeUnit)</a></li>
 <li><a href="#timeout(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Streamable)" tabindex="0">timeout(long, TimeUnit, Streamable)</a></li>
 <li><a href="#timeout(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" tabindex="0">timeout(long, TimeUnit, Scheduler)</a></li>
 <li><a href="#timeout(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,io.reactivex.rxjava4.core.Streamable)" tabindex="0">timeout(long, TimeUnit, Scheduler, Streamable)</a></li>
+<li><a href="#timeInterval()" tabindex="0">timeInterval()</a></li>
+<li><a href="#timeInterval(io.reactivex.rxjava4.core.Scheduler)" tabindex="0">timeInterval(Scheduler)</a></li>
+<li><a href="#timeInterval(java.util.concurrent.TimeUnit)" tabindex="0">timeInterval(TimeUnit)</a></li>
+<li><a href="#timeInterval(java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" tabindex="0">timeInterval(TimeUnit, Scheduler)</a></li>
 <li><a href="#to(io.reactivex.rxjava4.core.StreamableConverter)" tabindex="0">to(StreamableConverter)</a></li>
 <li><a href="#toFlowable()" tabindex="0">toFlowable()</a></li>
 <li><a href="#toFlowable(java.util.concurrent.ExecutorService)" tabindex="0">toFlowable(ExecutorService)</a></li>
@@ -1756,6 +1764,35 @@ of a specified duration on the specified <a href="Scheduler.html" title="class i
 of a specified duration on the specified <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>, notifying a callback whenever an
 upstream item is dropped due to being replaced by a newer item.</div>
 </div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="../schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers">Timed</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#timeInterval()" class="member-name-link">timeInterval</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Wraps each upstream item into a <a href="../schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers"><code>Timed</code></a> record carrying the elapsed time between
+the current and the previous item (or between subscription and the first item) measured
+in milliseconds on the default computation <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="../schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers">Timed</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#timeInterval(io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">timeInterval</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Wraps each upstream item into a <a href="../schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers"><code>Timed</code></a> record carrying the elapsed time between
+the current and the previous item (or between subscription and the first item) measured
+in milliseconds on the specified <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="../schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers">Timed</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#timeInterval(java.util.concurrent.TimeUnit)" class="member-name-link">timeInterval</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Wraps each upstream item into a <a href="../schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers"><code>Timed</code></a> record carrying the elapsed time between
+the current and the previous item (or between subscription and the first item) measured
+in the given time unit on the default computation <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="../schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers">Timed</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#timeInterval(java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">timeInterval</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Wraps each upstream item into a <a href="../schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers"><code>Timed</code></a> record carrying the elapsed time between
+the current and the previous item (or between subscription and the first item) measured
+in the given time unit on the specified <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#timeout(long,java.util.concurrent.TimeUnit)" class="member-name-link">timeout</a><wbr>(long&nbsp;timeout,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit)</code></div>
@@ -1810,6 +1847,32 @@ within the given timeout period.</div>
  <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/ExecutorService.html" title="interface in java.util.concurrent" class="external-link">ExecutorService</a>&nbsp;executor)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1">
 <div class="block">Signals a single 0L and completes after the given delay amount of time.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="../schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers">Timed</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#timestamp()" class="member-name-link">timestamp</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Wraps each upstream item into a <a href="../schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers"><code>Timed</code></a> record carrying the absolute timestamp
+of the item's arrival measured in milliseconds on the default computation <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="../schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers">Timed</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#timestamp(io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">timestamp</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Wraps each upstream item into a <a href="../schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers"><code>Timed</code></a> record carrying the absolute timestamp
+of the item's arrival measured in milliseconds on the specified <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="../schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers">Timed</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#timestamp(java.util.concurrent.TimeUnit)" class="member-name-link">timestamp</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Wraps each upstream item into a <a href="../schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers"><code>Timed</code></a> record carrying the absolute timestamp
+of the item's arrival measured in the given time unit on the default computation
+<a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="../schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers">Timed</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#timestamp(java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">timestamp</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Wraps each upstream item into a <a href="../schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers"><code>Timed</code></a> record carrying the absolute timestamp
+of the item's arrival measured in the given time unit on the specified <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;<br>R</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#to(io.reactivex.rxjava4.core.StreamableConverter)" class="member-name-link">to</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="StreamableConverter.html" title="interface in io.reactivex.rxjava4.core">StreamableConverter</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;&nbsp;converter)</code></div>
@@ -6964,6 +7027,93 @@ the passage of time whereas <code>throttleLast</code> ticks at scheduled interva
 </section>
 </li>
 <li>
+<section class="detail" id="timestamp()">
+<h3>timestamp</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("io.reactivex:computation")
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers">Timed</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</span>&nbsp;<span class="element-name">timestamp</span>()</div>
+<div class="block">Wraps each upstream item into a <a href="../schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers"><code>Timed</code></a> record carrying the absolute timestamp
+of the item's arrival measured in milliseconds on the default computation <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="timestamp(io.reactivex.rxjava4.core.Scheduler)">
+<h3>timestamp</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("custom")
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers">Timed</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</span>&nbsp;<span class="element-name">timestamp</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler)</span></div>
+<div class="block">Wraps each upstream item into a <a href="../schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers"><code>Timed</code></a> record carrying the absolute timestamp
+of the item's arrival measured in milliseconds on the specified <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>scheduler</code> - the <code>Scheduler</code> used to timestamp the items</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>scheduler</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="timestamp(java.util.concurrent.TimeUnit)">
+<h3>timestamp</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("custom")
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers">Timed</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</span>&nbsp;<span class="element-name">timestamp</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit)</span></div>
+<div class="block">Wraps each upstream item into a <a href="../schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers"><code>Timed</code></a> record carrying the absolute timestamp
+of the item's arrival measured in the given time unit on the default computation
+<a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>unit</code> - the time unit of the timestamp</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>unit</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="timestamp(java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)">
+<h3>timestamp</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("custom")
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers">Timed</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</span>&nbsp;<span class="element-name">timestamp</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler)</span></div>
+<div class="block">Wraps each upstream item into a <a href="../schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers"><code>Timed</code></a> record carrying the absolute timestamp
+of the item's arrival measured in the given time unit on the specified <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>unit</code> - the time unit of the timestamp</dd>
+<dd><code>scheduler</code> - the <code>Scheduler</code> used to timestamp the items</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>unit</code> or <code>scheduler</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
 <section class="detail" id="timeout(long,java.util.concurrent.TimeUnit)">
 <h3>timeout</h3>
 <div class="horizontal-scroll">
@@ -7072,6 +7222,96 @@ if the upstream doesn't produce an item within the given timeout period.</div>
 <dd>the new <code>Streamable</code> instance</dd>
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>unit</code> or <code>scheduler</code> or <code>fallback</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="timeInterval()">
+<h3>timeInterval</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("io.reactivex:computation")
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers">Timed</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</span>&nbsp;<span class="element-name">timeInterval</span>()</div>
+<div class="block">Wraps each upstream item into a <a href="../schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers"><code>Timed</code></a> record carrying the elapsed time between
+the current and the previous item (or between subscription and the first item) measured
+in milliseconds on the default computation <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="timeInterval(io.reactivex.rxjava4.core.Scheduler)">
+<h3>timeInterval</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("custom")
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers">Timed</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</span>&nbsp;<span class="element-name">timeInterval</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler)</span></div>
+<div class="block">Wraps each upstream item into a <a href="../schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers"><code>Timed</code></a> record carrying the elapsed time between
+the current and the previous item (or between subscription and the first item) measured
+in milliseconds on the specified <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>scheduler</code> - the <code>Scheduler</code> used to measure the elapsed time</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>scheduler</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="timeInterval(java.util.concurrent.TimeUnit)">
+<h3>timeInterval</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("custom")
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers">Timed</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</span>&nbsp;<span class="element-name">timeInterval</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit)</span></div>
+<div class="block">Wraps each upstream item into a <a href="../schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers"><code>Timed</code></a> record carrying the elapsed time between
+the current and the previous item (or between subscription and the first item) measured
+in the given time unit on the default computation <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>unit</code> - the time unit of the elapsed time</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>unit</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="timeInterval(java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)">
+<h3>timeInterval</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("custom")
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers">Timed</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</span>&nbsp;<span class="element-name">timeInterval</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler)</span></div>
+<div class="block">Wraps each upstream item into a <a href="../schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers"><code>Timed</code></a> record carrying the elapsed time between
+the current and the previous item (or between subscription and the first item) measured
+in the given time unit on the specified <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>unit</code> - the time unit of the elapsed time</dd>
+<dd><code>scheduler</code> - the <code>Scheduler</code> used to measure the elapsed time</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>unit</code> or <code>scheduler</code> is <code>null</code></dd>
 </dl>
 </div>
 </section>
