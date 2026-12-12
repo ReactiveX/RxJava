@@ -3181,6 +3181,66 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Drops the items of this {@code Streamable} that were emitted within a specified time
+     * window before it completes normally, on the default computation {@link Scheduler};
+     * if an error occurs, the held-back items are dropped and the error is relayed.
+     * @param time the length of the time window
+     * @param unit the time unit of {@code time}
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} is {@code null}
+     * @see #skipLast(long, TimeUnit, Scheduler)
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.COMPUTATION)
+    @NonNull
+    default Streamable<T> skipLast(long time, @NonNull TimeUnit unit) {
+        return skipLast(time, unit, Schedulers.computation(), StandardBufferedConfig.DEFAULT);
+    }
+
+    /**
+     * Drops the items of this {@code Streamable} that were emitted within a specified time
+     * window before it completes normally, where the timing is provided by a specified
+     * {@link Scheduler}; if an error occurs, the held-back items are dropped and the
+     * error is relayed.
+     * @param time the length of the time window
+     * @param unit the time unit of {@code time}
+     * @param scheduler the {@code Scheduler} that provides the timestamps for the observed items
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @NonNull
+    default Streamable<T> skipLast(long time, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
+        return skipLast(time, unit, scheduler, StandardBufferedConfig.DEFAULT);
+    }
+
+    /**
+     * Drops the items of this {@code Streamable} that were emitted within a specified time
+     * window before it completes normally, where the timing is provided by a specified
+     * {@link Scheduler} and the error handling mode by the configuration;
+     * if an error occurs immediately, the held-back items are dropped and the error is relayed,
+     * with a delayed error mode the already emit-ready items are relayed first.
+     * @param time the length of the time window
+     * @param unit the time unit of {@code time}
+     * @param scheduler the {@code Scheduler} that provides the timestamps for the observed items
+     * @param config the configuration record for this operator
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit}, {@code scheduler} or {@code config} is {@code null}
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @NonNull
+    default Streamable<T> skipLast(long time, @NonNull TimeUnit unit, @NonNull Scheduler scheduler,
+            @NonNull StandardBufferedConfig config) {
+        Objects.requireNonNull(unit, "unit is null");
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        Objects.requireNonNull(config, "config is null");
+        return RxJavaPlugins.onAssembly(new StreamableSkipLastTimed<>(this, time, unit, scheduler,
+                config.delayErrors()));
+    }
+
+    /**
      * Drops the leading items while the predicate returns {@code true} for them
      * and relays the rest, including the first item the predicate returned
      * {@code false} for.
