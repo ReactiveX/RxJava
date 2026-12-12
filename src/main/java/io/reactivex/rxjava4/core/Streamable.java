@@ -3167,6 +3167,531 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Returns a {@link ConnectableStreamable} that shares a single streaming of the underlying
+     * {@code Streamable} that will replay all of its items and notifications to any future
+     * consumer. A connectable {@code Streamable} resembles an ordinary {@code Streamable},
+     * except that it does not begin streaming items when it is realized by a consumer,
+     * but only when its {@code connect} method is called.
+     * <p>
+     * The connection is demand-driven: consumer pulls are served from the replay buffer when
+     * possible, otherwise a single shared upstream pull is issued whose result is recorded
+     * once and delivered to every waiting consumer; the upstream is never pulled without
+     * downstream demand.
+     * <dl>
+     *  <dt><b>Scheduler:</b></dt>
+     *  <dd>This version of {@code replay} does not operate by default on a particular {@link Scheduler}.</dd>
+     * </dl>
+     *
+     * @return the new {@code ConnectableStreamable} instance
+     * @see <a href="http://reactivex.io/documentation/operators/replay.html">ReactiveX operators documentation: Replay</a>
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @NonNull
+    default ConnectableStreamable<T> replay() {
+        return StreamableReplay.createFrom(this);
+    }
+
+    /**
+     * Returns a {@code Streamable} that emits items that are the results of invoking a
+     * specified selector on the items emitted by a {@link ConnectableStreamable} that shares
+     * a single streaming of the current {@code Streamable}.
+     * <p>
+     * Each consumer of the returned {@code Streamable} gets its own fresh connectable
+     * session, applies the selector to it and keeps it connected for the lifetime of
+     * the consumer's streaming.
+     * <dl>
+     *  <dt><b>Scheduler:</b></dt>
+     *  <dd>This version of {@code replay} does not operate by default on a particular {@link Scheduler}.</dd>
+     * </dl>
+     *
+     * @param <R> the result type
+     * @param selector the function that receives a {@code Streamable} and should return
+     *                 another {@code Streamable} that will be streamed to the consumer
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code selector} is {@code null}
+     * @see <a href="http://reactivex.io/documentation/operators/replay.html">ReactiveX operators documentation: Replay</a>
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @NonNull
+    default <@NonNull R> Streamable<R> replay(@NonNull Function<? super Streamable<T>, ? extends Streamable<R>> selector) {
+        Objects.requireNonNull(selector, "selector is null");
+        return StreamableReplay.multicastSelector(() -> StreamableReplay.createFrom(this), selector);
+    }
+
+    /**
+     * Returns a {@link ConnectableStreamable} that shares a single streaming of the underlying
+     * {@code Streamable} and replays at most {@code bufferSize} items emitted by it to late
+     * consumers. A connectable {@code Streamable} resembles an ordinary {@code Streamable},
+     * except that it does not begin streaming items when it is realized by a consumer,
+     * but only when its {@code connect} method is called.
+     * <dl>
+     *  <dt><b>Scheduler:</b></dt>
+     *  <dd>This version of {@code replay} does not operate by default on a particular {@link Scheduler}.</dd>
+     * </dl>
+     *
+     * @param bufferSize the maximum number of buffered items to replay to late consumers
+     * @return the new {@code ConnectableStreamable} instance
+     * @throws IllegalArgumentException if {@code bufferSize} is non-positive
+     * @see <a href="http://reactivex.io/documentation/operators/replay.html">ReactiveX operators documentation: Replay</a>
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @NonNull
+    default ConnectableStreamable<T> replay(int bufferSize) {
+        ObjectHelper.verifyPositive(bufferSize, "bufferSize");
+        return StreamableReplay.create(this, bufferSize, false);
+    }
+
+    /**
+     * Returns a {@code Streamable} that emits items that are the results of invoking a
+     * specified selector on the items emitted by a {@link ConnectableStreamable} that shares
+     * a single streaming of the current {@code Streamable}, replaying at most
+     * {@code bufferSize} items to each consumer.
+     * <dl>
+     *  <dt><b>Scheduler:</b></dt>
+     *  <dd>This version of {@code replay} does not operate by default on a particular {@link Scheduler}.</dd>
+     * </dl>
+     *
+     * @param <R> the result type
+     * @param selector the function that receives a {@code Streamable} and should return
+     *                 another {@code Streamable} that will be streamed to the consumer
+     * @param bufferSize the maximum number of buffered items to replay to each consumer
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code selector} is {@code null}
+     * @throws IllegalArgumentException if {@code bufferSize} is non-positive
+     * @see <a href="http://reactivex.io/documentation/operators/replay.html">ReactiveX operators documentation: Replay</a>
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @NonNull
+    default <@NonNull R> Streamable<R> replay(@NonNull Function<? super Streamable<T>, ? extends Streamable<R>> selector,
+            int bufferSize) {
+        Objects.requireNonNull(selector, "selector is null");
+        ObjectHelper.verifyPositive(bufferSize, "bufferSize");
+        return StreamableReplay.multicastSelector(() -> StreamableReplay.create(this, bufferSize, false), selector);
+    }
+
+    /**
+     * Returns a {@link ConnectableStreamable} that shares a single streaming of the underlying
+     * {@code Streamable} and replays at most {@code bufferSize} items emitted by it to late
+     * consumers. A connectable {@code Streamable} resembles an ordinary {@code Streamable},
+     * except that it does not begin streaming items when it is realized by a consumer,
+     * but only when its {@code connect} method is called.
+     * <dl>
+     *  <dt><b>Scheduler:</b></dt>
+     *  <dd>This version of {@code replay} does not operate by default on a particular {@link Scheduler}.</dd>
+     * </dl>
+     *
+     * @param bufferSize the maximum number of buffered items to replay to late consumers
+     * @param eagerTruncate if true, the head reference is refreshed to avoid unwanted item retention
+     * @return the new {@code ConnectableStreamable} instance
+     * @throws IllegalArgumentException if {@code bufferSize} is non-positive
+     * @see <a href="http://reactivex.io/documentation/operators/replay.html">ReactiveX operators documentation: Replay</a>
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @NonNull
+    default ConnectableStreamable<T> replay(int bufferSize, boolean eagerTruncate) {
+        ObjectHelper.verifyPositive(bufferSize, "bufferSize");
+        return StreamableReplay.create(this, bufferSize, eagerTruncate);
+    }
+
+    /**
+     * Returns a {@code Streamable} that emits items that are the results of invoking a
+     * specified selector on the items emitted by a {@link ConnectableStreamable} that shares
+     * a single streaming of the current {@code Streamable}, replaying at most
+     * {@code bufferSize} items to each consumer.
+     * <dl>
+     *  <dt><b>Scheduler:</b></dt>
+     *  <dd>This version of {@code replay} does not operate by default on a particular {@link Scheduler}.</dd>
+     * </dl>
+     *
+     * @param <R> the result type
+     * @param selector the function that receives a {@code Streamable} and should return
+     *                 another {@code Streamable} that will be streamed to the consumer
+     * @param bufferSize the maximum number of buffered items to replay to each consumer
+     * @param eagerTruncate if true, the head reference is refreshed to avoid unwanted item retention
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code selector} is {@code null}
+     * @throws IllegalArgumentException if {@code bufferSize} is non-positive
+     * @see <a href="http://reactivex.io/documentation/operators/replay.html">ReactiveX operators documentation: Replay</a>
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @NonNull
+    default <@NonNull R> Streamable<R> replay(@NonNull Function<? super Streamable<T>, ? extends Streamable<R>> selector,
+            int bufferSize, boolean eagerTruncate) {
+        Objects.requireNonNull(selector, "selector is null");
+        ObjectHelper.verifyPositive(bufferSize, "bufferSize");
+        return StreamableReplay.multicastSelector(() -> StreamableReplay.create(this, bufferSize, eagerTruncate), selector);
+    }
+
+    /**
+     * Returns a {@link ConnectableStreamable} that shares a single streaming of the current
+     * {@code Streamable} and replays all items emitted by it within a specified time window
+     * to late consumers, on the default computation {@link Scheduler}.
+     * <dl>
+     *  <dt><b>Scheduler:</b></dt>
+     *  <dd>This version of {@code replay} operates by default on the {@code computation} {@link Scheduler}.</dd>
+     * </dl>
+     *
+     * @param time the duration of the window in which the replayed items must have been emitted
+     * @param unit the time unit of {@code time}
+     * @return the new {@code ConnectableStreamable} instance
+     * @throws NullPointerException if {@code unit} is {@code null}
+     * @throws IllegalArgumentException if {@code time} is non-positive
+     * @see <a href="http://reactivex.io/documentation/operators/replay.html">ReactiveX operators documentation: Replay</a>
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.COMPUTATION)
+    @NonNull
+    default ConnectableStreamable<T> replay(long time, @NonNull TimeUnit unit) {
+        return replay(time, unit, Schedulers.computation());
+    }
+
+    /**
+     * Returns a {@code Streamable} that emits items that are the results of invoking a
+     * specified selector on the items emitted by a {@link ConnectableStreamable} that shares
+     * a single streaming of the current {@code Streamable}, replaying all items emitted
+     * within a specified time window, on the default computation {@link Scheduler}.
+     * <dl>
+     *  <dt><b>Scheduler:</b></dt>
+     *  <dd>This version of {@code replay} operates by default on the {@code computation} {@link Scheduler}.</dd>
+     * </dl>
+     *
+     * @param <R> the result type
+     * @param selector the function that receives a {@code Streamable} and should return
+     *                 another {@code Streamable} that will be streamed to the consumer
+     * @param time the duration of the window in which the replayed items must have been emitted
+     * @param unit the time unit of {@code time}
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code selector} or {@code unit} is {@code null}
+     * @throws IllegalArgumentException if {@code time} is non-positive
+     * @see <a href="http://reactivex.io/documentation/operators/replay.html">ReactiveX operators documentation: Replay</a>
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.COMPUTATION)
+    @NonNull
+    default <@NonNull R> Streamable<R> replay(@NonNull Function<? super Streamable<T>, ? extends Streamable<R>> selector,
+            long time, @NonNull TimeUnit unit) {
+        return replay(selector, time, unit, Schedulers.computation());
+    }
+
+    /**
+     * Returns a {@link ConnectableStreamable} that shares a single streaming of the current
+     * {@code Streamable} and replays all items emitted by it within a specified time window
+     * to late consumers.
+     * <dl>
+     *  <dt><b>Scheduler:</b></dt>
+     *  <dd>This version of {@code replay} operates on the {@link Scheduler} the consumer specifies.</dd>
+     * </dl>
+     *
+     * @param time the duration of the window in which the replayed items must have been emitted
+     * @param unit the time unit of {@code time}
+     * @param scheduler the {@link Scheduler} providing the current time of the window
+     * @return the new {@code ConnectableStreamable} instance
+     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
+     * @throws IllegalArgumentException if {@code time} is non-positive
+     * @see <a href="http://reactivex.io/documentation/operators/replay.html">ReactiveX operators documentation: Replay</a>
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @NonNull
+    default ConnectableStreamable<T> replay(long time, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
+        Objects.requireNonNull(unit, "unit is null");
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        ObjectHelper.verifyPositive(time, "time");
+        return StreamableReplay.create(this, time, unit, scheduler, false);
+    }
+
+    /**
+     * Returns a {@code Streamable} that emits items that are the results of invoking a
+     * specified selector on the items emitted by a {@link ConnectableStreamable} that shares
+     * a single streaming of the current {@code Streamable}, replaying all items emitted
+     * within a specified time window.
+     * <dl>
+     *  <dt><b>Scheduler:</b></dt>
+     *  <dd>This version of {@code replay} operates on the {@link Scheduler} the consumer specifies.</dd>
+     * </dl>
+     *
+     * @param <R> the result type
+     * @param selector the function that receives a {@code Streamable} and should return
+     *                 another {@code Streamable} that will be streamed to the consumer
+     * @param time the duration of the window in which the replayed items must have been emitted
+     * @param unit the time unit of {@code time}
+     * @param scheduler the {@link Scheduler} providing the current time of the window
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code selector}, {@code unit} or {@code scheduler} is {@code null}
+     * @throws IllegalArgumentException if {@code time} is non-positive
+     * @see <a href="http://reactivex.io/documentation/operators/replay.html">ReactiveX operators documentation: Replay</a>
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @NonNull
+    default <@NonNull R> Streamable<R> replay(@NonNull Function<? super Streamable<T>, ? extends Streamable<R>> selector,
+            long time, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
+        Objects.requireNonNull(selector, "selector is null");
+        Objects.requireNonNull(unit, "unit is null");
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        ObjectHelper.verifyPositive(time, "time");
+        return StreamableReplay.multicastSelector(
+                () -> StreamableReplay.create(this, time, unit, scheduler, false), selector);
+    }
+
+    /**
+     * Returns a {@link ConnectableStreamable} that shares a single streaming of the current
+     * {@code Streamable} and replays all items emitted by it within a specified time window
+     * to late consumers.
+     * <dl>
+     *  <dt><b>Scheduler:</b></dt>
+     *  <dd>This version of {@code replay} operates on the {@link Scheduler} the consumer specifies.</dd>
+     * </dl>
+     *
+     * @param time the duration of the window in which the replayed items must have been emitted
+     * @param unit the time unit of {@code time}
+     * @param scheduler the {@link Scheduler} providing the current time of the window
+     * @param eagerTruncate if true, the head reference is refreshed to avoid unwanted item retention
+     * @return the new {@code ConnectableStreamable} instance
+     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
+     * @throws IllegalArgumentException if {@code time} is non-positive
+     * @see <a href="http://reactivex.io/documentation/operators/replay.html">ReactiveX operators documentation: Replay</a>
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @NonNull
+    default ConnectableStreamable<T> replay(long time, @NonNull TimeUnit unit, @NonNull Scheduler scheduler,
+            boolean eagerTruncate) {
+        Objects.requireNonNull(unit, "unit is null");
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        ObjectHelper.verifyPositive(time, "time");
+        return StreamableReplay.create(this, time, unit, scheduler, eagerTruncate);
+    }
+
+    /**
+     * Returns a {@code Streamable} that emits items that are the results of invoking a
+     * specified selector on the items emitted by a {@link ConnectableStreamable} that shares
+     * a single streaming of the current {@code Streamable}, replaying all items emitted
+     * within a specified time window.
+     * <dl>
+     *  <dt><b>Scheduler:</b></dt>
+     *  <dd>This version of {@code replay} operates on the {@link Scheduler} the consumer specifies.</dd>
+     * </dl>
+     *
+     * @param <R> the result type
+     * @param selector the function that receives a {@code Streamable} and should return
+     *                 another {@code Streamable} that will be streamed to the consumer
+     * @param time the duration of the window in which the replayed items must have been emitted
+     * @param unit the time unit of {@code time}
+     * @param scheduler the {@link Scheduler} providing the current time of the window
+     * @param eagerTruncate if true, the head reference is refreshed to avoid unwanted item retention
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code selector}, {@code unit} or {@code scheduler} is {@code null}
+     * @throws IllegalArgumentException if {@code time} is non-positive
+     * @see <a href="http://reactivex.io/documentation/operators/replay.html">ReactiveX operators documentation: Replay</a>
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @NonNull
+    default <@NonNull R> Streamable<R> replay(@NonNull Function<? super Streamable<T>, ? extends Streamable<R>> selector,
+            long time, @NonNull TimeUnit unit, @NonNull Scheduler scheduler, boolean eagerTruncate) {
+        Objects.requireNonNull(selector, "selector is null");
+        Objects.requireNonNull(unit, "unit is null");
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        ObjectHelper.verifyPositive(time, "time");
+        return StreamableReplay.multicastSelector(
+                () -> StreamableReplay.create(this, time, unit, scheduler, eagerTruncate), selector);
+    }
+
+    /**
+     * Returns a {@link ConnectableStreamable} that shares a single streaming of the current
+     * {@code Streamable} and replays at most {@code bufferSize} items emitted by it within
+     * a specified time window to late consumers, on the default computation {@link Scheduler}.
+     * <dl>
+     *  <dt><b>Scheduler:</b></dt>
+     *  <dd>This version of {@code replay} operates by default on the {@code computation} {@link Scheduler}.</dd>
+     * </dl>
+     *
+     * @param bufferSize the maximum number of buffered items to replay to late consumers
+     * @param time the duration of the window in which the replayed items must have been emitted
+     * @param unit the time unit of {@code time}
+     * @return the new {@code ConnectableStreamable} instance
+     * @throws NullPointerException if {@code unit} is {@code null}
+     * @throws IllegalArgumentException if {@code bufferSize} or {@code time} is non-positive
+     * @see <a href="http://reactivex.io/documentation/operators/replay.html">ReactiveX operators documentation: Replay</a>
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.COMPUTATION)
+    @NonNull
+    default ConnectableStreamable<T> replay(int bufferSize, long time, @NonNull TimeUnit unit) {
+        return replay(bufferSize, time, unit, Schedulers.computation());
+    }
+
+    /**
+     * Returns a {@code Streamable} that emits items that are the results of invoking a
+     * specified selector on the items emitted by a {@link ConnectableStreamable} that shares
+     * a single streaming of the current {@code Streamable}, replaying at most
+     * {@code bufferSize} items emitted within a specified time window, on the default
+     * computation {@link Scheduler}.
+     * <dl>
+     *  <dt><b>Scheduler:</b></dt>
+     *  <dd>This version of {@code replay} operates by default on the {@code computation} {@link Scheduler}.</dd>
+     * </dl>
+     *
+     * @param <R> the result type
+     * @param selector the function that receives a {@code Streamable} and should return
+     *                 another {@code Streamable} that will be streamed to the consumer
+     * @param bufferSize the maximum number of buffered items to replay to each consumer
+     * @param time the duration of the window in which the replayed items must have been emitted
+     * @param unit the time unit of {@code time}
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code selector} or {@code unit} is {@code null}
+     * @throws IllegalArgumentException if {@code bufferSize} or {@code time} is non-positive
+     * @see <a href="http://reactivex.io/documentation/operators/replay.html">ReactiveX operators documentation: Replay</a>
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.COMPUTATION)
+    @NonNull
+    default <@NonNull R> Streamable<R> replay(@NonNull Function<? super Streamable<T>, ? extends Streamable<R>> selector,
+            int bufferSize, long time, @NonNull TimeUnit unit) {
+        return replay(selector, bufferSize, time, unit, Schedulers.computation());
+    }
+
+    /**
+     * Returns a {@link ConnectableStreamable} that shares a single streaming of the current
+     * {@code Streamable} and replays at most {@code bufferSize} items emitted by it within
+     * a specified time window to late consumers.
+     * <dl>
+     *  <dt><b>Scheduler:</b></dt>
+     *  <dd>This version of {@code replay} operates on the {@link Scheduler} the consumer specifies.</dd>
+     * </dl>
+     *
+     * @param bufferSize the maximum number of buffered items to replay to late consumers
+     * @param time the duration of the window in which the replayed items must have been emitted
+     * @param unit the time unit of {@code time}
+     * @param scheduler the {@link Scheduler} providing the current time of the window
+     * @return the new {@code ConnectableStreamable} instance
+     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
+     * @throws IllegalArgumentException if {@code bufferSize} or {@code time} is non-positive
+     * @see <a href="http://reactivex.io/documentation/operators/replay.html">ReactiveX operators documentation: Replay</a>
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @NonNull
+    default ConnectableStreamable<T> replay(int bufferSize, long time, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
+        Objects.requireNonNull(unit, "unit is null");
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        ObjectHelper.verifyPositive(bufferSize, "bufferSize");
+        ObjectHelper.verifyPositive(time, "time");
+        return StreamableReplay.create(this, bufferSize, time, unit, scheduler, false);
+    }
+
+    /**
+     * Returns a {@code Streamable} that emits items that are the results of invoking a
+     * specified selector on the items emitted by a {@link ConnectableStreamable} that shares
+     * a single streaming of the current {@code Streamable}, replaying at most
+     * {@code bufferSize} items emitted within a specified time window.
+     * <dl>
+     *  <dt><b>Scheduler:</b></dt>
+     *  <dd>This version of {@code replay} operates on the {@link Scheduler} the consumer specifies.</dd>
+     * </dl>
+     *
+     * @param <R> the result type
+     * @param selector the function that receives a {@code Streamable} and should return
+     *                 another {@code Streamable} that will be streamed to the consumer
+     * @param bufferSize the maximum number of buffered items to replay to each consumer
+     * @param time the duration of the window in which the replayed items must have been emitted
+     * @param unit the time unit of {@code time}
+     * @param scheduler the {@link Scheduler} providing the current time of the window
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code selector}, {@code unit} or {@code scheduler} is {@code null}
+     * @throws IllegalArgumentException if {@code bufferSize} or {@code time} is non-positive
+     * @see <a href="http://reactivex.io/documentation/operators/replay.html">ReactiveX operators documentation: Replay</a>
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @NonNull
+    default <@NonNull R> Streamable<R> replay(@NonNull Function<? super Streamable<T>, ? extends Streamable<R>> selector,
+            int bufferSize, long time, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
+        Objects.requireNonNull(selector, "selector is null");
+        Objects.requireNonNull(unit, "unit is null");
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        ObjectHelper.verifyPositive(bufferSize, "bufferSize");
+        ObjectHelper.verifyPositive(time, "time");
+        return StreamableReplay.multicastSelector(
+                () -> StreamableReplay.create(this, bufferSize, time, unit, scheduler, false), selector);
+    }
+
+    /**
+     * Returns a {@link ConnectableStreamable} that shares a single streaming of the current
+     * {@code Streamable} and replays at most {@code bufferSize} items emitted by it within
+     * a specified time window to late consumers.
+     * <dl>
+     *  <dt><b>Scheduler:</b></dt>
+     *  <dd>This version of {@code replay} operates on the {@link Scheduler} the consumer specifies.</dd>
+     * </dl>
+     *
+     * @param bufferSize the maximum number of buffered items to replay to late consumers
+     * @param time the duration of the window in which the replayed items must have been emitted
+     * @param unit the time unit of {@code time}
+     * @param scheduler the {@link Scheduler} providing the current time of the window
+     * @param eagerTruncate if true, the head reference is refreshed to avoid unwanted item retention
+     * @return the new {@code ConnectableStreamable} instance
+     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
+     * @throws IllegalArgumentException if {@code bufferSize} or {@code time} is non-positive
+     * @see <a href="http://reactivex.io/documentation/operators/replay.html">ReactiveX operators documentation: Replay</a>
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @NonNull
+    default ConnectableStreamable<T> replay(int bufferSize, long time, @NonNull TimeUnit unit,
+            @NonNull Scheduler scheduler, boolean eagerTruncate) {
+        Objects.requireNonNull(unit, "unit is null");
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        ObjectHelper.verifyPositive(bufferSize, "bufferSize");
+        ObjectHelper.verifyPositive(time, "time");
+        return StreamableReplay.create(this, bufferSize, time, unit, scheduler, eagerTruncate);
+    }
+
+    /**
+     * Returns a {@code Streamable} that emits items that are the results of invoking a
+     * specified selector on the items emitted by a {@link ConnectableStreamable} that shares
+     * a single streaming of the current {@code Streamable}, replaying at most
+     * {@code bufferSize} items emitted within a specified time window.
+     * <dl>
+     *  <dt><b>Scheduler:</b></dt>
+     *  <dd>This version of {@code replay} operates on the {@link Scheduler} the consumer specifies.</dd>
+     * </dl>
+     *
+     * @param <R> the result type
+     * @param selector the function that receives a {@code Streamable} and should return
+     *                 another {@code Streamable} that will be streamed to the consumer
+     * @param bufferSize the maximum number of buffered items to replay to each consumer
+     * @param time the duration of the window in which the replayed items must have been emitted
+     * @param unit the time unit of {@code time}
+     * @param scheduler the {@link Scheduler} providing the current time of the window
+     * @param eagerTruncate if true, the head reference is refreshed to avoid unwanted item retention
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code selector}, {@code unit} or {@code scheduler} is {@code null}
+     * @throws IllegalArgumentException if {@code bufferSize} or {@code time} is non-positive
+     * @see <a href="http://reactivex.io/documentation/operators/replay.html">ReactiveX operators documentation: Replay</a>
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @NonNull
+    default <@NonNull R> Streamable<R> replay(@NonNull Function<? super Streamable<T>, ? extends Streamable<R>> selector,
+            int bufferSize, long time, @NonNull TimeUnit unit, @NonNull Scheduler scheduler, boolean eagerTruncate) {
+        Objects.requireNonNull(selector, "selector is null");
+        Objects.requireNonNull(unit, "unit is null");
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        ObjectHelper.verifyPositive(bufferSize, "bufferSize");
+        ObjectHelper.verifyPositive(time, "time");
+        return StreamableReplay.multicastSelector(
+                () -> StreamableReplay.create(this, bufferSize, time, unit, scheduler, eagerTruncate), selector);
+    }
+
+    /**
      * Retries the upstream indefinitely while it keeps failing with any error.
      * <p>
      * Each failure of the upstream triggers another run; a successful run

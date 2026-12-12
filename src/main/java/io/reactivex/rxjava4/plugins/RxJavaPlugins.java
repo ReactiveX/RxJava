@@ -76,6 +76,10 @@ public final class RxJavaPlugins {
 
     @SuppressWarnings("rawtypes")
     @Nullable
+    static volatile Function<? super ConnectableStreamable, ? extends ConnectableStreamable> onConnectableStreamableAssembly;
+
+    @SuppressWarnings("rawtypes")
+    @Nullable
     static volatile Function<? super Observable, ? extends Observable> onObservableAssembly;
 
     @SuppressWarnings("rawtypes")
@@ -587,6 +591,8 @@ public final class RxJavaPlugins {
         setOnConnectableFlowableAssembly(null);
         setOnConnectableObservableAssembly(null);
 
+        setOnConnectableStreamableAssembly(null);
+
         setOnMaybeAssembly(null);
         setOnMaybeSubscribe(null);
 
@@ -780,6 +786,16 @@ public final class RxJavaPlugins {
      * Returns the current hook function.
      * @return the hook function, may be null
      */
+    @SuppressWarnings("rawtypes")
+    @Nullable
+    public static Function<? super ConnectableStreamable, ? extends ConnectableStreamable> getOnConnectableStreamableAssembly() {
+        return onConnectableStreamableAssembly;
+    }
+
+    /**
+     * Returns the current hook function.
+     * @return the hook function, may be null
+     */
     @Nullable
     @SuppressWarnings("rawtypes")
     public static BiFunction<? super Flowable, @NonNull ? super Subscriber, @NonNull ? extends Subscriber> getOnFlowableSubscribe() {
@@ -935,6 +951,18 @@ public final class RxJavaPlugins {
             throw new IllegalStateException("Plugins can't be changed anymore");
         }
         RxJavaPlugins.onConnectableFlowableAssembly = onConnectableFlowableAssembly;
+    }
+
+    /**
+     * Sets the specific hook function.
+     * @param onConnectableStreamableAssembly the hook function to set, null allowed
+     */
+    @SuppressWarnings("rawtypes")
+    public static void setOnConnectableStreamableAssembly(@Nullable Function<? super ConnectableStreamable, ? extends ConnectableStreamable> onConnectableStreamableAssembly) {
+        if (lockdown) {
+            throw new IllegalStateException("Plugins can't be changed anymore");
+        }
+        RxJavaPlugins.onConnectableStreamableAssembly = onConnectableStreamableAssembly;
     }
 
     /**
@@ -1164,6 +1192,22 @@ public final class RxJavaPlugins {
     @NonNull
     public static <@NonNull T> Streamable<T> onAssembly(@NonNull Streamable<T> source) {
         Function<? super Streamable, ? extends Streamable> f = onStreamableAssembly;
+        if (f != null) {
+            return apply(f, source);
+        }
+        return source;
+    }
+
+    /**
+     * Calls the associated hook function.
+     * @param <T> the value type
+     * @param source the hook's input value
+     * @return the value returned by the hook
+     */
+    @SuppressWarnings({ "rawtypes", "unchecked" })
+    @NonNull
+    public static <@NonNull T> ConnectableStreamable<T> onAssembly(@NonNull ConnectableStreamable<T> source) {
+        Function<? super ConnectableStreamable, ? extends ConnectableStreamable> f = onConnectableStreamableAssembly;
         if (f != null) {
             return apply(f, source);
         }
