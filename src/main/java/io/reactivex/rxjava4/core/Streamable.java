@@ -3444,6 +3444,134 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Relays the items of this {@code Streamable} that were emitted within a specified time
+     * window before it completes normally, on the default computation {@link Scheduler};
+     * if an error occurs, the buffered items are dropped and the error is relayed.
+     * @param time the length of the time window
+     * @param unit the time unit of {@code time}
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} is {@code null}
+     * @see #takeLast(long, TimeUnit, Scheduler)
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.COMPUTATION)
+    @NonNull
+    default Streamable<T> takeLast(long time, @NonNull TimeUnit unit) {
+        return takeLast(time, unit, Schedulers.computation(), StandardBufferedConfig.DEFAULT);
+    }
+
+    /**
+     * Relays the items of this {@code Streamable} that were emitted within a specified time
+     * window before it completes normally, where the timing is provided by a specified
+     * {@link Scheduler}; if an error occurs, the buffered items are dropped and the
+     * error is relayed.
+     * @param time the length of the time window
+     * @param unit the time unit of {@code time}
+     * @param scheduler the {@code Scheduler} that provides the timestamps for the observed items
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @NonNull
+    default Streamable<T> takeLast(long time, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
+        return takeLast(time, unit, scheduler, StandardBufferedConfig.DEFAULT);
+    }
+
+    /**
+     * Relays the items of this {@code Streamable} that were emitted within a specified time
+     * window before it completes normally, where the timing is provided by a specified
+     * {@link Scheduler} and the error handling mode by the configuration;
+     * if an error occurs immediately, the buffered items are dropped and the error is relayed,
+     * with a delayed error mode the buffered items are relayed first.
+     * @param time the length of the time window
+     * @param unit the time unit of {@code time}
+     * @param scheduler the {@code Scheduler} that provides the timestamps for the observed items
+     * @param config the configuration record for this operator
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit}, {@code scheduler} or {@code config} is {@code null}
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @NonNull
+    default Streamable<T> takeLast(long time, @NonNull TimeUnit unit, @NonNull Scheduler scheduler,
+            @NonNull StandardBufferedConfig config) {
+        Objects.requireNonNull(unit, "unit is null");
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        Objects.requireNonNull(config, "config is null");
+        return takeLast(Long.MAX_VALUE, time, unit, scheduler, config);
+    }
+
+    /**
+     * Relays at most the specified number of items of this {@code Streamable} that were emitted
+     * within a specified time window before it completes normally, on the default computation
+     * {@link Scheduler}; if an error occurs, the buffered items are dropped and the error is relayed.
+     * @param count the maximum number of last items to relay
+     * @param time the length of the time window
+     * @param unit the time unit of {@code time}
+     * @return the new {@code Streamable} instance
+     * @throws IllegalArgumentException if {@code count} is negative
+     * @throws NullPointerException if {@code unit} is {@code null}
+     * @see #takeLast(long, long, TimeUnit, Scheduler)
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.COMPUTATION)
+    @NonNull
+    default Streamable<T> takeLast(long count, long time, @NonNull TimeUnit unit) {
+        return takeLast(count, time, unit, Schedulers.computation());
+    }
+
+    /**
+     * Relays at most the specified number of items of this {@code Streamable} that were emitted
+     * within a specified time window before it completes normally, where the timing is provided
+     * by a specified {@link Scheduler}; if an error occurs, the buffered items are dropped
+     * and the error is relayed.
+     * @param count the maximum number of last items to relay
+     * @param time the length of the time window
+     * @param unit the time unit of {@code time}
+     * @param scheduler the {@code Scheduler} that provides the timestamps for the observed items
+     * @return the new {@code Streamable} instance
+     * @throws IllegalArgumentException if {@code count} is negative
+     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @NonNull
+    default Streamable<T> takeLast(long count, long time, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
+        return takeLast(count, time, unit, scheduler, StandardBufferedConfig.DEFAULT);
+    }
+
+    /**
+     * Relays at most the specified number of items of this {@code Streamable} that were emitted
+     * within a specified time window before it completes normally, where the timing is provided
+     * by a specified {@link Scheduler} and the error handling mode by the configuration;
+     * if an error occurs immediately, the buffered items are dropped and the error is relayed,
+     * with a delayed error mode the buffered items are relayed first.
+     * @param count the maximum number of last items to relay
+     * @param time the length of the time window
+     * @param unit the time unit of {@code time}
+     * @param scheduler the {@code Scheduler} that provides the timestamps for the observed items
+     * @param config the configuration record for this operator
+     * @return the new {@code Streamable} instance
+     * @throws IllegalArgumentException if {@code count} is negative
+     * @throws NullPointerException if {@code unit}, {@code scheduler} or {@code config} is {@code null}
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @NonNull
+    default Streamable<T> takeLast(long count, long time, @NonNull TimeUnit unit, @NonNull Scheduler scheduler,
+            @NonNull StandardBufferedConfig config) {
+        Objects.requireNonNull(unit, "unit is null");
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        Objects.requireNonNull(config, "config is null");
+        if (count < 0) {
+            throw new IllegalArgumentException("count >= 0 required but it was " + count);
+        }
+        return RxJavaPlugins.onAssembly(new StreamableTakeLastTimed<>(this, count, time, unit, scheduler,
+                config.delayErrors()));
+    }
+
+    /**
      * Emits only the last item emitted by this {@code Streamable} during sequential time windows
      * of a specified duration on the default computation {@link Scheduler}.
      * @param intervalDuration the length of the window in {@code unit}s
