@@ -494,6 +494,49 @@ public enum StreamableHelper {
     }
 
     /**
+     * Create a {@link StreamableInterceptConfig} that wraps each lifecycle signal of the
+     * {@link Streamer#next()} stage into a {@link Notification} and hands it to the consumer:
+     * an upstream item as {@link Notification#createOnNext(Object)}, normal completion as
+     * {@link Notification#createOnComplete()} and a failure as {@link Notification#createOnError(Throwable)}.
+     * @param <T> the element type of the {@link Streamable}
+     * @param onNotification the consumer to be called with the {@code Notification} of each signal
+     * @return the new {@code StreamableInterceptConfig} instance
+     */
+    public static <T> StreamableInterceptConfig<T> createOnEach(Consumer<? super Notification<T>> onNotification) {
+        return new StreamableInterceptConfig<>((_, v) -> v, (_, v) -> {
+            var cf = new CompletableFuture<Boolean>();
+            v.whenComplete((u, e) -> {
+                if (e != null) {
+                    try {
+                        onNotification.accept(Notification.createOnError(e));
+                    } catch (Throwable ex) {
+                        Exceptions.throwIfFatal(ex);
+                        ex.addSuppressed(e);
+                        e = ex;
+                    }
+                    cf.completeExceptionally(e);
+                } else
+                if (u) {
+                    cf.complete(true);
+                } else {
+                    try {
+                        onNotification.accept(Notification.createOnComplete());
+                    } catch (Throwable ex) {
+                        Exceptions.throwIfFatal(ex);
+                        cf.completeExceptionally(ex);
+                        return;
+                    }
+                    cf.complete(false);
+                }
+            });
+            return cf;
+        }, v -> {
+            onNotification.accept(Notification.createOnNext(v));
+            return v;
+        }, (_, v) -> v);
+    }
+
+    /**
      * Shortcuts the stage to call the consumer directly if it is detected as completed.
      * @param <T> the signal type of the {@link CompletionStage}
      * @param stage the stage to handle

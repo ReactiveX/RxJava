@@ -2065,6 +2065,22 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Calls the given consumer with a {@link Notification} for each upstream signal:
+     * an item wrapped into {@code Notification.createOnNext}, the normal completion
+     * wrapped into {@code Notification.createOnComplete} and a failure wrapped into
+     * {@code Notification.createOnError}, before the signal is relayed downstream.
+     * @param onNotification the callback to invoke with the {@code Notification} of each signal
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code onNotification} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> doOnEach(@NonNull Consumer<@NonNull ? super Notification<T>> onNotification) {
+        Objects.requireNonNull(onNotification, "onNotification is null");
+        return intercept(StreamableHelper.createOnEach(onNotification));
+    }
+
+    /**
      * Calls the specific {@link Consumer} if there is an error from the upstream.
      * @param consumer the consumer to call with the Throwable
      * @return the new {@code Streamable} instance
@@ -3117,6 +3133,25 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Drops the last {@code count} items of this {@code Streamable} and relays the rest;
+     * if an error occurs, the held-back items are dropped as well.
+     * @param count the number of last items to skip
+     * @return the new {@code Streamable} instance
+     * @throws IllegalArgumentException if {@code count} is negative
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> skipLast(int count) {
+        if (count < 0) {
+            throw new IllegalArgumentException("count >= 0 required but it was " + count);
+        }
+        if (count == 0) {
+            return RxJavaPlugins.onAssembly(this);
+        }
+        return RxJavaPlugins.onAssembly(new StreamableSkipLast<>(this, count));
+    }
+
+    /**
      * Drops the leading items while the predicate returns {@code true} for them
      * and relays the rest, including the first item the predicate returned
      * {@code false} for.
@@ -3360,6 +3395,23 @@ public interface Streamable<@NonNull T> {
     default Streamable<T> takeWhile(@NonNull Predicate<? super T> predicate) {
         Objects.requireNonNull(predicate, "predicate is null");
         return RxJavaPlugins.onAssembly(new StreamableTakeWhile<>(this, predicate));
+    }
+
+    /**
+     * Relays the last {@code count} items of this {@code Streamable} in order once it
+     * completes normally; if an error occurs, the buffered items are dropped and the
+     * error is relayed.
+     * @param count the number of last items to relay
+     * @return the new {@code Streamable} instance
+     * @throws IllegalArgumentException if {@code count} is negative
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> takeLast(int count) {
+        if (count < 0) {
+            throw new IllegalArgumentException("count >= 0 required but it was " + count);
+        }
+        return RxJavaPlugins.onAssembly(new StreamableTakeLast<>(this, count));
     }
 
     /**
