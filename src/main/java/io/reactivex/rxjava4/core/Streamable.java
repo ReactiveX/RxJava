@@ -3115,6 +3115,25 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Drops the last {@code count} items of this {@code Streamable} and relays the rest;
+     * if an error occurs, the held-back items are dropped as well.
+     * @param count the number of last items to skip
+     * @return the new {@code Streamable} instance
+     * @throws IllegalArgumentException if {@code count} is negative
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> skipLast(int count) {
+        if (count < 0) {
+            throw new IllegalArgumentException("count >= 0 required but it was " + count);
+        }
+        if (count == 0) {
+            return RxJavaPlugins.onAssembly(this);
+        }
+        return RxJavaPlugins.onAssembly(new StreamableSkipLast<>(this, count));
+    }
+
+    /**
      * Drops the leading items while the predicate returns {@code true} for them
      * and relays the rest, including the first item the predicate returned
      * {@code false} for.

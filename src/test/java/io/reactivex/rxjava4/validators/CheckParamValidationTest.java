@@ -670,6 +670,8 @@ public class CheckParamValidationTest extends RxJavaTest {
         addOverride(new ParamOverride(Streamable.class, 0, ParamMode.ANY, "take", Long.TYPE, TimeUnit.class, Scheduler.class));
         // negative skip count is ignored
         addOverride(new ParamOverride(Streamable.class, 0, ParamMode.NON_NEGATIVE, "skip", Long.TYPE));
+        // negative skipLast count is rejected
+        addOverride(new ParamOverride(Streamable.class, 0, ParamMode.NON_NEGATIVE, "skipLast", Integer.TYPE));
         // negative skip time is considered as zero skip time
         addOverride(new ParamOverride(Streamable.class, 0, ParamMode.ANY, "skip", Long.TYPE, TimeUnit.class));
         addOverride(new ParamOverride(Streamable.class, 0, ParamMode.ANY, "skip", Long.TYPE, TimeUnit.class, Scheduler.class));
