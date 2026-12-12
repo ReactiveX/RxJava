@@ -3539,6 +3539,11 @@ wrapped into <code>Notification.createOnComplete</code> and a failure wrapped in
 <div class="block">Calls the appropriate methods of the given <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/Flow.Subscriber.html" title="interface in java.util.concurrent" class="external-link"><code>Flow.Subscriber</code></a> when the current <code>Flowable</code> signals events before forwarding it
 to the downstream.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#doOnEach(java.util.concurrent.Flow.Subscriber)" class="member-name-link">doOnEach(Flow.Subscriber)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Calls the specified <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/Flow.Subscriber.html" title="interface in java.util.concurrent" class="external-link"><code>Flow.Subscriber</code></a>'s <code>onNext</code>, <code>onError</code> and <code>onComplete</code>
+methods with the respective upstream signals before the signal is relayed downstream.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Completable.html#doOnError(io.reactivex.rxjava4.functions.Consumer)" class="member-name-link">doOnError(Consumer)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Completable.html" title="class in io.reactivex.rxjava4.core">Completable</a></dt>
 <dd>
 <div class="block">Returns a <code>Completable</code> which calls the given <code>onError</code> <a href="io/reactivex/rxjava4/functions/Consumer.html" title="interface in io.reactivex.rxjava4.functions"><code>Consumer</code></a> if this <code>Completable</code> emits an error.</div>
