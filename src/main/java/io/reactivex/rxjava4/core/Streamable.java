@@ -1907,6 +1907,99 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Maps each upstream item onto a {@code Streamable} and relays the inner sequences
+     * one after the other: an inner sequence runs to completion before the next one starts.
+     * <p>
+     * In this pull-based variant the {@link StandardBufferedConfig#bufferSize() bufferSize} limits
+     * how many upstream items may be pulled ahead of the currently running inner sequence
+     * (the item being processed counts towards the budget), and the
+     * {@link StandardBufferedConfig#errorMode() errorMode} governs error handling:
+     * {@link ErrorMode#IMMEDIATE} stops at the failure, {@link ErrorMode#BOUNDARY} drops the
+     * buffered items and finishes the current inner sequence before signaling the error and
+     * {@link ErrorMode#END} still processes the buffered items and relays the error(s) at the very end.
+     * @param <R> the element type of the output sequence
+     * @param mapper the function that turns an upstream item into a {@code Streamable} inner sequence
+     * @param config the configuration record for this operator
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code mapper} or {@code config} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <R> Streamable<R> concatMap(@NonNull Function<? super T, ? extends Streamable<? extends R>> mapper,
+            @NonNull StandardBufferedConfig config) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        Objects.requireNonNull(config, "config is null");
+        return RxJavaPlugins.onAssembly(new StreamableConcatMap<>(this, mapper, config.bufferSize(), config.errorMode(), null));
+    }
+
+    /**
+     * Maps each upstream item onto a {@code Streamable} and relays the inner sequences
+     * one after the other: an inner sequence runs to completion before the next one starts,
+     * with the {@code mapper} function executed on the provided {@link Scheduler}.
+     * <p>
+     * The {@code config} behaves the same way as with
+     * {@link #concatMap(Function, StandardBufferedConfig)}.
+     * @param <R> the element type of the output sequence
+     * @param mapper the function that turns an upstream item into a {@code Streamable} inner sequence
+     * @param scheduler the scheduler where the {@code mapper} function is executed
+     * @param config the configuration record for this operator
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code mapper} or {@code scheduler} or {@code config} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @CheckReturnValue
+    @NonNull
+    default <R> Streamable<R> concatMap(@NonNull Function<? super T, ? extends Streamable<? extends R>> mapper,
+            @NonNull Scheduler scheduler, @NonNull StandardBufferedConfig config) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        Objects.requireNonNull(config, "config is null");
+        return RxJavaPlugins.onAssembly(new StreamableConcatMap<>(this, mapper, config.bufferSize(), config.errorMode(), scheduler));
+    }
+
+    /**
+     * Maps each upstream item onto a {@link CompletableSource} and subscribes to them one after
+     * the other completes.
+     * @param mapper the function that turns an upstream item into a {@code CompletableSource}
+     * @return the new {@code Completable} instance
+     * @throws NullPointerException if {@code mapper} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default Completable concatMapCompletable(@NonNull Function<? super T, ? extends CompletableSource> mapper) {
+        return concatMapCompletable(mapper, StandardBufferedConfig.MIN_DEFAULT);
+    }
+
+    /**
+     * Maps each upstream item onto a {@link CompletableSource} and subscribes to them one after
+     * the other completes.
+     * <p>
+     * In this pull-based variant the {@link StandardBufferedConfig#bufferSize() bufferSize} limits
+     * how many upstream items may be pulled ahead of the currently subscribed
+     * {@code CompletableSource} (the one being subscribed counts towards the budget), and the
+     * {@link StandardBufferedConfig#errorMode() errorMode} governs error handling:
+     * {@link ErrorMode#IMMEDIATE} stops at the failure and disposes the running source,
+     * {@link ErrorMode#BOUNDARY} drops the buffered items and lets the current source finish
+     * before signaling the error and {@link ErrorMode#END} still subscribes to the buffered
+     * sources and relays the error(s) at the very end.
+     * @param mapper the function that turns an upstream item into a {@code CompletableSource}
+     * @param config the configuration record for this operator
+     * @return the new {@code Completable} instance
+     * @throws NullPointerException if {@code mapper} or {@code config} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default Completable concatMapCompletable(@NonNull Function<? super T, ? extends CompletableSource> mapper,
+            @NonNull StandardBufferedConfig config) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        Objects.requireNonNull(config, "config is null");
+        return RxJavaPlugins.onAssembly(new StreamableConcatMapCompletable<>(this, mapper, config.errorMode(), config.bufferSize()));
+    }
+
+    /**
      * Maps each upstream item onto an {@link Iterable} and relays their elements one after
      * the other: the elements of an iterable are emitted before the next one starts.
      * @param <U> the element type of the output sequence
@@ -1920,6 +2013,147 @@ public interface Streamable<@NonNull T> {
     default <U> Streamable<U> concatMapIterable(@NonNull Function<? super T, ? extends Iterable<? extends U>> mapper) {
         Objects.requireNonNull(mapper, "mapper is null");
         return concat(map(v -> fromIterable(mapper.apply(v))));
+    }
+
+    /**
+     * Maps each upstream item onto an {@link Iterable} and relays their elements one after
+     * the other: the elements of an iterable are emitted before the next one starts.
+     * <p>
+     * In this pull-based variant the {@link StandardBufferedConfig#bufferSize() bufferSize} limits
+     * how many upstream items may be pulled ahead of the iterable currently being relayed
+     * (the item being processed counts towards the budget), and the
+     * {@link StandardBufferedConfig#errorMode() errorMode} governs error handling the same way
+     * as with {@link #concatMap(Function, StandardBufferedConfig)}.
+     * @param <U> the element type of the output sequence
+     * @param mapper the function that turns an upstream item into an {@code Iterable} of elements
+     * @param config the configuration record for this operator
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code mapper} or {@code config} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <U> Streamable<U> concatMapIterable(@NonNull Function<? super T, ? extends Iterable<? extends U>> mapper,
+            @NonNull StandardBufferedConfig config) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        Objects.requireNonNull(config, "config is null");
+        return RxJavaPlugins.onAssembly(new StreamableConcatMap<>(this, v -> fromIterable(mapper.apply(v)), config.bufferSize(), config.errorMode(), null));
+    }
+
+    /**
+     * Maps each upstream item onto a {@link MaybeSource} and relays the inner values one after
+     * the other: an inner source's value (if present) is emitted before the next one starts.
+     * @param <R> the element type of the output sequence
+     * @param mapper the function that turns an upstream item into a {@code MaybeSource}
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code mapper} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <R> Streamable<R> concatMapMaybe(@NonNull Function<? super T, ? extends MaybeSource<? extends R>> mapper) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        return concat(map(v -> fromMaybe(mapper.apply(v))));
+    }
+
+    /**
+     * Maps each upstream item onto a {@link MaybeSource} and relays the inner values one after
+     * the other: an inner source's value (if present) is emitted before the next one starts.
+     * <p>
+     * The {@code config} behaves the same way as with
+     * {@link #concatMap(Function, StandardBufferedConfig)}.
+     * @param <R> the element type of the output sequence
+     * @param mapper the function that turns an upstream item into a {@code MaybeSource}
+     * @param config the configuration record for this operator
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code mapper} or {@code config} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <R> Streamable<R> concatMapMaybe(@NonNull Function<? super T, ? extends MaybeSource<? extends R>> mapper,
+            @NonNull StandardBufferedConfig config) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        Objects.requireNonNull(config, "config is null");
+        return RxJavaPlugins.onAssembly(new StreamableConcatMap<>(this, v -> fromMaybe(mapper.apply(v)), config.bufferSize(), config.errorMode(), null));
+    }
+
+    /**
+     * Maps each upstream item onto a {@link SingleSource} and relays the inner values one after
+     * the other: an inner value is emitted before the next one starts.
+     * @param <R> the element type of the output sequence
+     * @param mapper the function that turns an upstream item into a {@code SingleSource}
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code mapper} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <R> Streamable<R> concatMapSingle(@NonNull Function<? super T, ? extends SingleSource<? extends R>> mapper) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        return concat(map(v -> fromSingle(mapper.apply(v))));
+    }
+
+    /**
+     * Maps each upstream item onto a {@link SingleSource} and relays the inner values one after
+     * the other: an inner value is emitted before the next one starts.
+     * <p>
+     * The {@code config} behaves the same way as with
+     * {@link #concatMap(Function, StandardBufferedConfig)}.
+     * @param <R> the element type of the output sequence
+     * @param mapper the function that turns an upstream item into a {@code SingleSource}
+     * @param config the configuration record for this operator
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code mapper} or {@code config} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <R> Streamable<R> concatMapSingle(@NonNull Function<? super T, ? extends SingleSource<? extends R>> mapper,
+            @NonNull StandardBufferedConfig config) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        Objects.requireNonNull(config, "config is null");
+        return RxJavaPlugins.onAssembly(new StreamableConcatMap<>(this, v -> fromSingle(mapper.apply(v)), config.bufferSize(), config.errorMode(), null));
+    }
+
+    /**
+     * Maps each upstream item onto a {@link Stream} and relays the inner values one after
+     * the other: the values of a stream are emitted before the next one starts. The stream
+     * is closed when its values have been relayed.
+     * @param <R> the element type of the output sequence
+     * @param mapper the function that turns an upstream item into a {@code Stream} of elements
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code mapper} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <R> Streamable<R> concatMapStream(@NonNull Function<? super T, ? extends Stream<? extends R>> mapper) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        return concat(map(v -> fromStream(mapper.apply(v))));
+    }
+
+    /**
+     * Maps each upstream item onto a {@link Stream} and relays the inner values one after
+     * the other: the values of a stream are emitted before the next one starts. The stream
+     * is closed when its values have been relayed.
+     * <p>
+     * The {@code config} behaves the same way as with
+     * {@link #concatMap(Function, StandardBufferedConfig)}.
+     * @param <R> the element type of the output sequence
+     * @param mapper the function that turns an upstream item into a {@code Stream} of elements
+     * @param config the configuration record for this operator
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code mapper} or {@code config} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <R> Streamable<R> concatMapStream(@NonNull Function<? super T, ? extends Stream<? extends R>> mapper,
+            @NonNull StandardBufferedConfig config) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        Objects.requireNonNull(config, "config is null");
+        return RxJavaPlugins.onAssembly(new StreamableConcatMap<>(this, v -> fromStream(mapper.apply(v)), config.bufferSize(), config.errorMode(), null));
     }
 
     /**
