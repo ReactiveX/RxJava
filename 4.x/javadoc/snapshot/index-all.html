@@ -2113,6 +2113,17 @@ where that function returns a <a href="io/reactivex/rxjava4/core/SingleSource.ht
 <div class="block">Maps each upstream item onto a <code>Streamable</code> and relays the inner sequences
 one after the other: an inner sequence runs to completion before the next one starts.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#concatMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.Scheduler,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" class="member-name-link">concatMap(Function, Scheduler, StandardBufferedConfig)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Maps each upstream item onto a <code>Streamable</code> and relays the inner sequences
+one after the other: an inner sequence runs to completion before the next one starts,
+with the <code>mapper</code> function executed on the provided <a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#concatMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" class="member-name-link">concatMap(Function, StandardBufferedConfig)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Maps each upstream item onto a <code>Streamable</code> and relays the inner sequences
+one after the other: an inner sequence runs to completion before the next one starts.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#concatMap(io.reactivex.rxjava4.functions.Function)" class="member-name-link">concatMap(Function)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a new <code>Flowable</code> that emits items resulting from applying a function that you supply to each item
@@ -2161,6 +2172,11 @@ order and waits until the upstream and all <code>CompletableSource</code>s compl
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/Completable.html" title="class in io.reactivex.rxjava4.core"><code>Completable</code></a> that completes based on applying a specified function to the item emitted by the
 current <code>Single</code>, where that function returns a <a href="io/reactivex/rxjava4/core/CompletableSource.html" title="interface in io.reactivex.rxjava4.core"><code>CompletableSource</code></a>.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#concatMapCompletable(io.reactivex.rxjava4.functions.Function)" class="member-name-link">concatMapCompletable(Function)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Maps each upstream item onto a <a href="io/reactivex/rxjava4/core/CompletableSource.html" title="interface in io.reactivex.rxjava4.core"><code>CompletableSource</code></a> and subscribes to them one after
+the other completes.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#concatMapCompletable(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" class="member-name-link">concatMapCompletable(Function, StandardBufferedConfig)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Maps the upstream items into <a href="io/reactivex/rxjava4/core/CompletableSource.html" title="interface in io.reactivex.rxjava4.core"><code>CompletableSource</code></a>s and subscribes to them one after the
@@ -2170,6 +2186,11 @@ other completes.</div>
 <dd>
 <div class="block">Maps each element of the current <code>Observable</code> into <a href="io/reactivex/rxjava4/core/CompletableSource.html" title="interface in io.reactivex.rxjava4.core"><code>CompletableSource</code></a>s, subscribes to them one at a time in
 order and waits until the upstream and all <code>CompletableSource</code>s complete.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#concatMapCompletable(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" class="member-name-link">concatMapCompletable(Function, StandardBufferedConfig)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Maps each upstream item onto a <a href="io/reactivex/rxjava4/core/CompletableSource.html" title="interface in io.reactivex.rxjava4.core"><code>CompletableSource</code></a> and subscribes to them one after
+the other completes.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/parallel/ParallelFlowable.html#concatMapDelayError(io.reactivex.rxjava4.functions.Function,boolean)" class="member-name-link">concatMapDelayError(Function, boolean)</a> - Method in class io.reactivex.rxjava4.parallel.<a href="io/reactivex/rxjava4/parallel/ParallelFlowable.html" title="class in io.reactivex.rxjava4.parallel">ParallelFlowable</a></dt>
 <dd>
@@ -2221,6 +2242,11 @@ completed.</div>
 <div class="block">Maps each upstream item onto an <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Iterable.html" title="interface in java.lang" class="external-link"><code>Iterable</code></a> and relays their elements one after
 the other: the elements of an iterable are emitted before the next one starts.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#concatMapIterable(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" class="member-name-link">concatMapIterable(Function, StandardBufferedConfig)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Maps each upstream item onto an <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Iterable.html" title="interface in java.lang" class="external-link"><code>Iterable</code></a> and relays their elements one after
+the other: the elements of an iterable are emitted before the next one starts.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#concatMapIterable(io.reactivex.rxjava4.functions.Function)" class="member-name-link">concatMapIterable(Function)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a <code>Flowable</code> that concatenate each item emitted by the current <code>Flowable</code> with the values in an
@@ -2253,6 +2279,11 @@ either the current <code>Observable</code> or the current inner <code>MaybeSourc
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/Maybe.html" title="class in io.reactivex.rxjava4.core"><code>Maybe</code></a> that is based on applying a specified function to the item emitted by the current <code>Single</code>,
 where that function returns a <a href="io/reactivex/rxjava4/core/MaybeSource.html" title="interface in io.reactivex.rxjava4.core"><code>MaybeSource</code></a>.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#concatMapMaybe(io.reactivex.rxjava4.functions.Function)" class="member-name-link">concatMapMaybe(Function)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Maps each upstream item onto a <a href="io/reactivex/rxjava4/core/MaybeSource.html" title="interface in io.reactivex.rxjava4.core"><code>MaybeSource</code></a> and relays the inner values one after
+the other: an inner source's value (if present) is emitted before the next one starts.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#concatMapMaybe(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" class="member-name-link">concatMapMaybe(Function, StandardBufferedConfig)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Maps the upstream items into <a href="io/reactivex/rxjava4/core/MaybeSource.html" title="interface in io.reactivex.rxjava4.core"><code>MaybeSource</code></a>s and subscribes to them one after the
@@ -2264,6 +2295,11 @@ either this <code>Flowable</code> or the current inner <code>MaybeSource</code> 
 <div class="block">Maps the upstream items into <a href="io/reactivex/rxjava4/core/MaybeSource.html" title="interface in io.reactivex.rxjava4.core"><code>MaybeSource</code></a>s and subscribes to them one after the
 other succeeds or completes, emits their success value if available or terminates immediately if
 either the current <code>Observable</code> or the current inner <code>MaybeSource</code> fail.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#concatMapMaybe(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" class="member-name-link">concatMapMaybe(Function, StandardBufferedConfig)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Maps each upstream item onto a <a href="io/reactivex/rxjava4/core/MaybeSource.html" title="interface in io.reactivex.rxjava4.core"><code>MaybeSource</code></a> and relays the inner values one after
+the other: an inner source's value (if present) is emitted before the next one starts.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#concatMapSingle(io.reactivex.rxjava4.functions.Function)" class="member-name-link">concatMapSingle(Function)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
@@ -2282,6 +2318,11 @@ current <code>Maybe</code>, where that function returns a <a href="io/reactivex/
 other succeeds, emits their success values or terminates immediately if
 either the current <code>Observable</code> or the current inner <code>SingleSource</code> fail.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#concatMapSingle(io.reactivex.rxjava4.functions.Function)" class="member-name-link">concatMapSingle(Function)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Maps each upstream item onto a <a href="io/reactivex/rxjava4/core/SingleSource.html" title="interface in io.reactivex.rxjava4.core"><code>SingleSource</code></a> and relays the inner values one after
+the other: an inner value is emitted before the next one starts.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#concatMapSingle(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" class="member-name-link">concatMapSingle(Function, StandardBufferedConfig)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Maps the upstream items into <a href="io/reactivex/rxjava4/core/SingleSource.html" title="interface in io.reactivex.rxjava4.core"><code>SingleSource</code></a>s and subscribes to them one after the
@@ -2293,6 +2334,21 @@ either this <code>Flowable</code> or the current inner <code>SingleSource</code>
 <div class="block">Maps the upstream items into <a href="io/reactivex/rxjava4/core/SingleSource.html" title="interface in io.reactivex.rxjava4.core"><code>SingleSource</code></a>s and subscribes to them one after the
 other succeeds, emits their success values or terminates immediately if
 either the current <code>Observable</code> or the current inner <code>SingleSource</code> fail.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#concatMapSingle(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" class="member-name-link">concatMapSingle(Function, StandardBufferedConfig)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Maps each upstream item onto a <a href="io/reactivex/rxjava4/core/SingleSource.html" title="interface in io.reactivex.rxjava4.core"><code>SingleSource</code></a> and relays the inner values one after
+the other: an inner value is emitted before the next one starts.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#concatMapStream(io.reactivex.rxjava4.functions.Function)" class="member-name-link">concatMapStream(Function)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Maps each upstream item onto a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/stream/Stream.html" title="interface in java.util.stream" class="external-link"><code>Stream</code></a> and relays the inner values one after
+the other: the values of a stream are emitted before the next one starts.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#concatMapStream(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" class="member-name-link">concatMapStream(Function, StandardBufferedConfig)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Maps each upstream item onto a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/stream/Stream.html" title="interface in java.util.stream" class="external-link"><code>Stream</code></a> and relays the inner values one after
+the other: the values of a stream are emitted before the next one starts.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#concatMapStream(io.reactivex.rxjava4.functions.Function)" class="member-name-link">concatMapStream(Function)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
