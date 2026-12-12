@@ -3414,6 +3414,47 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Emits only the first item emitted by this {@code Streamable} during sequential time windows
+     * of a specified duration on the default computation {@link Scheduler}, dropping the rest.
+     * <p>
+     * This differs from {@link #throttleLast(long, TimeUnit)} in that this only tracks the passage
+     * of time whereas {@code throttleLast} ticks at scheduled intervals.
+     * @param windowDuration the length of the window in {@code unit}s
+     * @param unit the unit of time that applies to the {@code windowDuration} argument
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} is {@code null}
+     * @see #throttleLast(long, TimeUnit)
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.COMPUTATION)
+    @NonNull
+    default Streamable<T> throttleFirst(long windowDuration, @NonNull TimeUnit unit) {
+        return throttleFirst(windowDuration, unit, Schedulers.computation());
+    }
+
+    /**
+     * Emits only the first item emitted by this {@code Streamable} during sequential time windows
+     * of a specified duration on the specified {@link Scheduler}, dropping the rest.
+     * <p>
+     * This differs from {@link #throttleLast(long, TimeUnit, Scheduler)} in that this only tracks
+     * the passage of time whereas {@code throttleLast} ticks at scheduled intervals.
+     * @param skipDuration the length of the window in {@code unit}s
+     * @param unit the unit of time that applies to the {@code skipDuration} argument
+     * @param scheduler the {@code Scheduler} on which the periodic window boundaries occur
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
+     * @see #throttleLast(long, TimeUnit, Scheduler)
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @NonNull
+    default Streamable<T> throttleFirst(long skipDuration, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
+        Objects.requireNonNull(unit, "unit is null");
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        return RxJavaPlugins.onAssembly(new StreamableThrottleFirstTimed<>(this, skipDuration, unit, scheduler));
+    }
+
+    /**
      * Applies a timeout to each upstream item on the default computation {@link Scheduler}
      * and signals a {@link TimeoutException} if the upstream doesn't produce an item within
      * the given timeout period.
