@@ -1634,6 +1634,38 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Maps each upstream item onto a {@code Streamable} and relays the inner sequences
+     * one after the other: an inner sequence runs to completion before the next one starts.
+     * @param <R> the element type of the output sequence
+     * @param mapper the function that turns an upstream item into a {@code Streamable} inner sequence
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code mapper} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <R> Streamable<R> concatMap(@NonNull Function<? super T, ? extends Streamable<? extends R>> mapper) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        return concat(map(mapper));
+    }
+
+    /**
+     * Maps each upstream item onto an {@link Iterable} and relays their elements one after
+     * the other: the elements of an iterable are emitted before the next one starts.
+     * @param <U> the element type of the output sequence
+     * @param mapper the function that turns an upstream item into an {@code Iterable} of elements
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code mapper} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <U> Streamable<U> concatMapIterable(@NonNull Function<? super T, ? extends Iterable<? extends U>> mapper) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        return concat(map(v -> fromIterable(mapper.apply(v))));
+    }
+
+    /**
      * Concatenates the current sequence with the given {@code Streamable}: all items of the current
      * {@code Streamable} are emitted, then the items of the other {@code Streamable}.
      * @param other the {@code Streamable} to append after the current sequence completes
