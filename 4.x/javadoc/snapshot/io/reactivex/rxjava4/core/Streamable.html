@@ -226,6 +226,24 @@ initTheme();
 <li><a href="#repeat(long)" tabindex="0">repeat(long)</a></li>
 <li><a href="#repeatUntil(io.reactivex.rxjava4.functions.BooleanSupplier)" tabindex="0">repeatUntil(BooleanSupplier)</a></li>
 <li><a href="#repeatWhen(io.reactivex.rxjava4.functions.Function)" tabindex="0">repeatWhen(Function)</a></li>
+<li><a href="#replay()" tabindex="0">replay()</a></li>
+<li><a href="#replay(io.reactivex.rxjava4.functions.Function)" tabindex="0">replay(Function)</a></li>
+<li><a href="#replay(int)" tabindex="0">replay(int)</a></li>
+<li><a href="#replay(io.reactivex.rxjava4.functions.Function,int)" tabindex="0">replay(Function, int)</a></li>
+<li><a href="#replay(int,boolean)" tabindex="0">replay(int, boolean)</a></li>
+<li><a href="#replay(io.reactivex.rxjava4.functions.Function,int,boolean)" tabindex="0">replay(Function, int, boolean)</a></li>
+<li><a href="#replay(long,java.util.concurrent.TimeUnit)" tabindex="0">replay(long, TimeUnit)</a></li>
+<li><a href="#replay(io.reactivex.rxjava4.functions.Function,long,java.util.concurrent.TimeUnit)" tabindex="0">replay(Function, long, TimeUnit)</a></li>
+<li><a href="#replay(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" tabindex="0">replay(long, TimeUnit, Scheduler)</a></li>
+<li><a href="#replay(io.reactivex.rxjava4.functions.Function,long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" tabindex="0">replay(Function, long, TimeUnit, Scheduler)</a></li>
+<li><a href="#replay(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,boolean)" tabindex="0">replay(long, TimeUnit, Scheduler, boolean)</a></li>
+<li><a href="#replay(io.reactivex.rxjava4.functions.Function,long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,boolean)" tabindex="0">replay(Function, long, TimeUnit, Scheduler, boolean)</a></li>
+<li><a href="#replay(int,long,java.util.concurrent.TimeUnit)" tabindex="0">replay(int, long, TimeUnit)</a></li>
+<li><a href="#replay(io.reactivex.rxjava4.functions.Function,int,long,java.util.concurrent.TimeUnit)" tabindex="0">replay(Function, int, long, TimeUnit)</a></li>
+<li><a href="#replay(int,long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" tabindex="0">replay(int, long, TimeUnit, Scheduler)</a></li>
+<li><a href="#replay(io.reactivex.rxjava4.functions.Function,int,long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" tabindex="0">replay(Function, int, long, TimeUnit, Scheduler)</a></li>
+<li><a href="#replay(int,long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,boolean)" tabindex="0">replay(int, long, TimeUnit, Scheduler, boolean)</a></li>
+<li><a href="#replay(io.reactivex.rxjava4.functions.Function,int,long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,boolean)" tabindex="0">replay(Function, int, long, TimeUnit, Scheduler, boolean)</a></li>
 <li><a href="#retry()" tabindex="0">retry()</a></li>
 <li><a href="#retry(long)" tabindex="0">retry(long)</a></li>
 <li><a href="#retry(long,io.reactivex.rxjava4.functions.Predicate)" tabindex="0">retry(long, Predicate)</a></li>
@@ -351,7 +369,7 @@ initTheme();
 </dl>
 <dl class="notes">
 <dt>All Known Subinterfaces:</dt>
-<dd><code><a href="StreamProcessor.html" title="interface in io.reactivex.rxjava4.core">StreamProcessor</a>&lt;In,<wbr>Out&gt;</code></dd>
+<dd><code><a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core">ConnectableStreamable</a>&lt;T&gt;, <a href="StreamProcessor.html" title="interface in io.reactivex.rxjava4.core">StreamProcessor</a>&lt;In,<wbr>Out&gt;</code></dd>
 </dl>
 <dl class="notes">
 <dt>All Known Implementing Classes:</dt>
@@ -1580,6 +1598,181 @@ upstream completes.</div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Repeats the upstream when the given function signals <code>true</code> via the
 <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link"><code>CompletionStage</code></a> for the count how many times the upstream was streamed.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core">ConnectableStreamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#replay()" class="member-name-link">replay</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Returns a <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares a single streaming of the underlying
+<code>Streamable</code> that will replay all of its items and notifications to any future
+consumer.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core">ConnectableStreamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#replay(int)" class="member-name-link">replay</a><wbr>(int&nbsp;bufferSize)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Returns a <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares a single streaming of the underlying
+<code>Streamable</code> and replays at most <code>bufferSize</code> items emitted by it to late
+consumers.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core">ConnectableStreamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#replay(int,boolean)" class="member-name-link">replay</a><wbr>(int&nbsp;bufferSize,
+ boolean&nbsp;eagerTruncate)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Returns a <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares a single streaming of the underlying
+<code>Streamable</code> and replays at most <code>bufferSize</code> items emitted by it to late
+consumers.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core">ConnectableStreamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#replay(int,long,java.util.concurrent.TimeUnit)" class="member-name-link">replay</a><wbr>(int&nbsp;bufferSize,
+ long&nbsp;time,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Returns a <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares a single streaming of the current
+<code>Streamable</code> and replays at most <code>bufferSize</code> items emitted by it within
+a specified time window to late consumers, on the default computation <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core">ConnectableStreamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#replay(int,long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">replay</a><wbr>(int&nbsp;bufferSize,
+ long&nbsp;time,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Returns a <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares a single streaming of the current
+<code>Streamable</code> and replays at most <code>bufferSize</code> items emitted by it within
+a specified time window to late consumers.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core">ConnectableStreamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#replay(int,long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,boolean)" class="member-name-link">replay</a><wbr>(int&nbsp;bufferSize,
+ long&nbsp;time,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler,
+ boolean&nbsp;eagerTruncate)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Returns a <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares a single streaming of the current
+<code>Streamable</code> and replays at most <code>bufferSize</code> items emitted by it within
+a specified time window to late consumers.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core">ConnectableStreamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#replay(long,java.util.concurrent.TimeUnit)" class="member-name-link">replay</a><wbr>(long&nbsp;time,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Returns a <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares a single streaming of the current
+<code>Streamable</code> and replays all items emitted by it within a specified time window
+to late consumers, on the default computation <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core">ConnectableStreamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#replay(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">replay</a><wbr>(long&nbsp;time,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Returns a <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares a single streaming of the current
+<code>Streamable</code> and replays all items emitted by it within a specified time window
+to late consumers.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core">ConnectableStreamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#replay(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,boolean)" class="member-name-link">replay</a><wbr>(long&nbsp;time,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler,
+ boolean&nbsp;eagerTruncate)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Returns a <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares a single streaming of the current
+<code>Streamable</code> and replays all items emitted by it within a specified time window
+to late consumers.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#replay(io.reactivex.rxjava4.functions.Function)" class="member-name-link">replay</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;&gt;&nbsp;selector)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Returns a <code>Streamable</code> that emits items that are the results of invoking a
+specified selector on the items emitted by a <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares
+a single streaming of the current <code>Streamable</code>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#replay(io.reactivex.rxjava4.functions.Function,int)" class="member-name-link">replay</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;&gt;&nbsp;selector,
+ int&nbsp;bufferSize)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Returns a <code>Streamable</code> that emits items that are the results of invoking a
+specified selector on the items emitted by a <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares
+a single streaming of the current <code>Streamable</code>, replaying at most
+<code>bufferSize</code> items to each consumer.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#replay(io.reactivex.rxjava4.functions.Function,int,boolean)" class="member-name-link">replay</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;&gt;&nbsp;selector,
+ int&nbsp;bufferSize,
+ boolean&nbsp;eagerTruncate)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Returns a <code>Streamable</code> that emits items that are the results of invoking a
+specified selector on the items emitted by a <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares
+a single streaming of the current <code>Streamable</code>, replaying at most
+<code>bufferSize</code> items to each consumer.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#replay(io.reactivex.rxjava4.functions.Function,int,long,java.util.concurrent.TimeUnit)" class="member-name-link">replay</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;&gt;&nbsp;selector,
+ int&nbsp;bufferSize,
+ long&nbsp;time,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Returns a <code>Streamable</code> that emits items that are the results of invoking a
+specified selector on the items emitted by a <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares
+a single streaming of the current <code>Streamable</code>, replaying at most
+<code>bufferSize</code> items emitted within a specified time window, on the default
+computation <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#replay(io.reactivex.rxjava4.functions.Function,int,long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">replay</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;&gt;&nbsp;selector,
+ int&nbsp;bufferSize,
+ long&nbsp;time,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Returns a <code>Streamable</code> that emits items that are the results of invoking a
+specified selector on the items emitted by a <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares
+a single streaming of the current <code>Streamable</code>, replaying at most
+<code>bufferSize</code> items emitted within a specified time window.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#replay(io.reactivex.rxjava4.functions.Function,int,long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,boolean)" class="member-name-link">replay</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;&gt;&nbsp;selector,
+ int&nbsp;bufferSize,
+ long&nbsp;time,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler,
+ boolean&nbsp;eagerTruncate)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Returns a <code>Streamable</code> that emits items that are the results of invoking a
+specified selector on the items emitted by a <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares
+a single streaming of the current <code>Streamable</code>, replaying at most
+<code>bufferSize</code> items emitted within a specified time window.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#replay(io.reactivex.rxjava4.functions.Function,long,java.util.concurrent.TimeUnit)" class="member-name-link">replay</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;&gt;&nbsp;selector,
+ long&nbsp;time,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Returns a <code>Streamable</code> that emits items that are the results of invoking a
+specified selector on the items emitted by a <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares
+a single streaming of the current <code>Streamable</code>, replaying all items emitted
+within a specified time window, on the default computation <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#replay(io.reactivex.rxjava4.functions.Function,long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">replay</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;&gt;&nbsp;selector,
+ long&nbsp;time,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Returns a <code>Streamable</code> that emits items that are the results of invoking a
+specified selector on the items emitted by a <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares
+a single streaming of the current <code>Streamable</code>, replaying all items emitted
+within a specified time window.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#replay(io.reactivex.rxjava4.functions.Function,long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,boolean)" class="member-name-link">replay</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;&gt;&nbsp;selector,
+ long&nbsp;time,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler,
+ boolean&nbsp;eagerTruncate)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Returns a <code>Streamable</code> that emits items that are the results of invoking a
+specified selector on the items emitted by a <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares
+a single streaming of the current <code>Streamable</code>, replaying all items emitted
+within a specified time window.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#retry()" class="member-name-link">retry</a>()</code></div>
@@ -6766,6 +6959,752 @@ The first repeat run will present 0 for the function.</div>
 <dd>the new <code>Streamable</code> instance</dd>
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>whenFunction</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="replay()">
+<h3>replay</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("none")
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core">ConnectableStreamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">replay</span>()</div>
+<div class="block">Returns a <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares a single streaming of the underlying
+<code>Streamable</code> that will replay all of its items and notifications to any future
+consumer. A connectable <code>Streamable</code> resembles an ordinary <code>Streamable</code>,
+except that it does not begin streaming items when it is realized by a consumer,
+but only when its <code>connect</code> method is called.
+<p>
+The connection is demand-driven: consumer pulls are served from the replay buffer when
+possible, otherwise a single shared upstream pull is issued whose result is recorded
+once and delivered to every waiting consumer; the upstream is never pulled without
+downstream demand.
+<dl>
+ <dt><b>Scheduler:</b></dt>
+ <dd>This version of <code>replay</code> does not operate by default on a particular <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</dd>
+</dl></div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the new <code>ConnectableStreamable</code> instance</dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="http://reactivex.io/documentation/operators/replay.html">ReactiveX operators documentation: Replay</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="replay(io.reactivex.rxjava4.functions.Function)">
+<h3>replay</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("none")
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;R&gt;</span>&nbsp;<span class="element-name">replay</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;&gt;&nbsp;selector)</span></div>
+<div class="block">Returns a <code>Streamable</code> that emits items that are the results of invoking a
+specified selector on the items emitted by a <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares
+a single streaming of the current <code>Streamable</code>.
+<p>
+Each consumer of the returned <code>Streamable</code> gets its own fresh connectable
+session, applies the selector to it and keeps it connected for the lifetime of
+the consumer's streaming.
+<dl>
+ <dt><b>Scheduler:</b></dt>
+ <dd>This version of <code>replay</code> does not operate by default on a particular <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</dd>
+</dl></div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="replay(io.reactivex.rxjava4.functions.Function)-type-param-R"><code>R</code> - the result type</span></dd>
+<dt>Parameters:</dt>
+<dd><code>selector</code> - the function that receives a <code>Streamable</code> and should return
+                another <code>Streamable</code> that will be streamed to the consumer</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>selector</code> is <code>null</code></dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="http://reactivex.io/documentation/operators/replay.html">ReactiveX operators documentation: Replay</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="replay(int)">
+<h3>replay</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("none")
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core">ConnectableStreamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">replay</span><wbr><span class="parameters">(int&nbsp;bufferSize)</span></div>
+<div class="block">Returns a <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares a single streaming of the underlying
+<code>Streamable</code> and replays at most <code>bufferSize</code> items emitted by it to late
+consumers. A connectable <code>Streamable</code> resembles an ordinary <code>Streamable</code>,
+except that it does not begin streaming items when it is realized by a consumer,
+but only when its <code>connect</code> method is called.
+<dl>
+ <dt><b>Scheduler:</b></dt>
+ <dd>This version of <code>replay</code> does not operate by default on a particular <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</dd>
+</dl></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>bufferSize</code> - the maximum number of buffered items to replay to late consumers</dd>
+<dt>Returns:</dt>
+<dd>the new <code>ConnectableStreamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link">IllegalArgumentException</a></code> - if <code>bufferSize</code> is non-positive</dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="http://reactivex.io/documentation/operators/replay.html">ReactiveX operators documentation: Replay</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="replay(io.reactivex.rxjava4.functions.Function,int)">
+<h3>replay</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("none")
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;R&gt;</span>&nbsp;<span class="element-name">replay</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;&gt;&nbsp;selector,
+ int&nbsp;bufferSize)</span></div>
+<div class="block">Returns a <code>Streamable</code> that emits items that are the results of invoking a
+specified selector on the items emitted by a <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares
+a single streaming of the current <code>Streamable</code>, replaying at most
+<code>bufferSize</code> items to each consumer.
+<dl>
+ <dt><b>Scheduler:</b></dt>
+ <dd>This version of <code>replay</code> does not operate by default on a particular <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</dd>
+</dl></div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="replay(io.reactivex.rxjava4.functions.Function,int)-type-param-R"><code>R</code> - the result type</span></dd>
+<dt>Parameters:</dt>
+<dd><code>selector</code> - the function that receives a <code>Streamable</code> and should return
+                another <code>Streamable</code> that will be streamed to the consumer</dd>
+<dd><code>bufferSize</code> - the maximum number of buffered items to replay to each consumer</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>selector</code> is <code>null</code></dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link">IllegalArgumentException</a></code> - if <code>bufferSize</code> is non-positive</dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="http://reactivex.io/documentation/operators/replay.html">ReactiveX operators documentation: Replay</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="replay(int,boolean)">
+<h3>replay</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("none")
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core">ConnectableStreamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">replay</span><wbr><span class="parameters">(int&nbsp;bufferSize,
+ boolean&nbsp;eagerTruncate)</span></div>
+<div class="block">Returns a <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares a single streaming of the underlying
+<code>Streamable</code> and replays at most <code>bufferSize</code> items emitted by it to late
+consumers. A connectable <code>Streamable</code> resembles an ordinary <code>Streamable</code>,
+except that it does not begin streaming items when it is realized by a consumer,
+but only when its <code>connect</code> method is called.
+<dl>
+ <dt><b>Scheduler:</b></dt>
+ <dd>This version of <code>replay</code> does not operate by default on a particular <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</dd>
+</dl></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>bufferSize</code> - the maximum number of buffered items to replay to late consumers</dd>
+<dd><code>eagerTruncate</code> - if true, the head reference is refreshed to avoid unwanted item retention</dd>
+<dt>Returns:</dt>
+<dd>the new <code>ConnectableStreamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link">IllegalArgumentException</a></code> - if <code>bufferSize</code> is non-positive</dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="http://reactivex.io/documentation/operators/replay.html">ReactiveX operators documentation: Replay</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="replay(io.reactivex.rxjava4.functions.Function,int,boolean)">
+<h3>replay</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("none")
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;R&gt;</span>&nbsp;<span class="element-name">replay</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;&gt;&nbsp;selector,
+ int&nbsp;bufferSize,
+ boolean&nbsp;eagerTruncate)</span></div>
+<div class="block">Returns a <code>Streamable</code> that emits items that are the results of invoking a
+specified selector on the items emitted by a <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares
+a single streaming of the current <code>Streamable</code>, replaying at most
+<code>bufferSize</code> items to each consumer.
+<dl>
+ <dt><b>Scheduler:</b></dt>
+ <dd>This version of <code>replay</code> does not operate by default on a particular <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</dd>
+</dl></div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="replay(io.reactivex.rxjava4.functions.Function,int,boolean)-type-param-R"><code>R</code> - the result type</span></dd>
+<dt>Parameters:</dt>
+<dd><code>selector</code> - the function that receives a <code>Streamable</code> and should return
+                another <code>Streamable</code> that will be streamed to the consumer</dd>
+<dd><code>bufferSize</code> - the maximum number of buffered items to replay to each consumer</dd>
+<dd><code>eagerTruncate</code> - if true, the head reference is refreshed to avoid unwanted item retention</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>selector</code> is <code>null</code></dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link">IllegalArgumentException</a></code> - if <code>bufferSize</code> is non-positive</dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="http://reactivex.io/documentation/operators/replay.html">ReactiveX operators documentation: Replay</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="replay(long,java.util.concurrent.TimeUnit)">
+<h3>replay</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("io.reactivex:computation")
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core">ConnectableStreamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">replay</span><wbr><span class="parameters">(long&nbsp;time,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit)</span></div>
+<div class="block">Returns a <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares a single streaming of the current
+<code>Streamable</code> and replays all items emitted by it within a specified time window
+to late consumers, on the default computation <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.
+<dl>
+ <dt><b>Scheduler:</b></dt>
+ <dd>This version of <code>replay</code> operates by default on the <code>computation</code> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</dd>
+</dl></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>time</code> - the duration of the window in which the replayed items must have been emitted</dd>
+<dd><code>unit</code> - the time unit of <code>time</code></dd>
+<dt>Returns:</dt>
+<dd>the new <code>ConnectableStreamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>unit</code> is <code>null</code></dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link">IllegalArgumentException</a></code> - if <code>time</code> is non-positive</dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="http://reactivex.io/documentation/operators/replay.html">ReactiveX operators documentation: Replay</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="replay(io.reactivex.rxjava4.functions.Function,long,java.util.concurrent.TimeUnit)">
+<h3>replay</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("io.reactivex:computation")
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;R&gt;</span>&nbsp;<span class="element-name">replay</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;&gt;&nbsp;selector,
+ long&nbsp;time,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit)</span></div>
+<div class="block">Returns a <code>Streamable</code> that emits items that are the results of invoking a
+specified selector on the items emitted by a <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares
+a single streaming of the current <code>Streamable</code>, replaying all items emitted
+within a specified time window, on the default computation <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.
+<dl>
+ <dt><b>Scheduler:</b></dt>
+ <dd>This version of <code>replay</code> operates by default on the <code>computation</code> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</dd>
+</dl></div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="replay(io.reactivex.rxjava4.functions.Function,long,java.util.concurrent.TimeUnit)-type-param-R"><code>R</code> - the result type</span></dd>
+<dt>Parameters:</dt>
+<dd><code>selector</code> - the function that receives a <code>Streamable</code> and should return
+                another <code>Streamable</code> that will be streamed to the consumer</dd>
+<dd><code>time</code> - the duration of the window in which the replayed items must have been emitted</dd>
+<dd><code>unit</code> - the time unit of <code>time</code></dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>selector</code> or <code>unit</code> is <code>null</code></dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link">IllegalArgumentException</a></code> - if <code>time</code> is non-positive</dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="http://reactivex.io/documentation/operators/replay.html">ReactiveX operators documentation: Replay</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="replay(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)">
+<h3>replay</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("custom")
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core">ConnectableStreamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">replay</span><wbr><span class="parameters">(long&nbsp;time,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler)</span></div>
+<div class="block">Returns a <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares a single streaming of the current
+<code>Streamable</code> and replays all items emitted by it within a specified time window
+to late consumers.
+<dl>
+ <dt><b>Scheduler:</b></dt>
+ <dd>This version of <code>replay</code> operates on the <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a> the consumer specifies.</dd>
+</dl></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>time</code> - the duration of the window in which the replayed items must have been emitted</dd>
+<dd><code>unit</code> - the time unit of <code>time</code></dd>
+<dd><code>scheduler</code> - the <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a> providing the current time of the window</dd>
+<dt>Returns:</dt>
+<dd>the new <code>ConnectableStreamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>unit</code> or <code>scheduler</code> is <code>null</code></dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link">IllegalArgumentException</a></code> - if <code>time</code> is non-positive</dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="http://reactivex.io/documentation/operators/replay.html">ReactiveX operators documentation: Replay</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="replay(io.reactivex.rxjava4.functions.Function,long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)">
+<h3>replay</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("custom")
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;R&gt;</span>&nbsp;<span class="element-name">replay</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;&gt;&nbsp;selector,
+ long&nbsp;time,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler)</span></div>
+<div class="block">Returns a <code>Streamable</code> that emits items that are the results of invoking a
+specified selector on the items emitted by a <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares
+a single streaming of the current <code>Streamable</code>, replaying all items emitted
+within a specified time window.
+<dl>
+ <dt><b>Scheduler:</b></dt>
+ <dd>This version of <code>replay</code> operates on the <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a> the consumer specifies.</dd>
+</dl></div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="replay(io.reactivex.rxjava4.functions.Function,long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)-type-param-R"><code>R</code> - the result type</span></dd>
+<dt>Parameters:</dt>
+<dd><code>selector</code> - the function that receives a <code>Streamable</code> and should return
+                another <code>Streamable</code> that will be streamed to the consumer</dd>
+<dd><code>time</code> - the duration of the window in which the replayed items must have been emitted</dd>
+<dd><code>unit</code> - the time unit of <code>time</code></dd>
+<dd><code>scheduler</code> - the <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a> providing the current time of the window</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>selector</code>, <code>unit</code> or <code>scheduler</code> is <code>null</code></dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link">IllegalArgumentException</a></code> - if <code>time</code> is non-positive</dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="http://reactivex.io/documentation/operators/replay.html">ReactiveX operators documentation: Replay</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="replay(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,boolean)">
+<h3>replay</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("custom")
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core">ConnectableStreamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">replay</span><wbr><span class="parameters">(long&nbsp;time,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler,
+ boolean&nbsp;eagerTruncate)</span></div>
+<div class="block">Returns a <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares a single streaming of the current
+<code>Streamable</code> and replays all items emitted by it within a specified time window
+to late consumers.
+<dl>
+ <dt><b>Scheduler:</b></dt>
+ <dd>This version of <code>replay</code> operates on the <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a> the consumer specifies.</dd>
+</dl></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>time</code> - the duration of the window in which the replayed items must have been emitted</dd>
+<dd><code>unit</code> - the time unit of <code>time</code></dd>
+<dd><code>scheduler</code> - the <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a> providing the current time of the window</dd>
+<dd><code>eagerTruncate</code> - if true, the head reference is refreshed to avoid unwanted item retention</dd>
+<dt>Returns:</dt>
+<dd>the new <code>ConnectableStreamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>unit</code> or <code>scheduler</code> is <code>null</code></dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link">IllegalArgumentException</a></code> - if <code>time</code> is non-positive</dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="http://reactivex.io/documentation/operators/replay.html">ReactiveX operators documentation: Replay</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="replay(io.reactivex.rxjava4.functions.Function,long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,boolean)">
+<h3>replay</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("custom")
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;R&gt;</span>&nbsp;<span class="element-name">replay</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;&gt;&nbsp;selector,
+ long&nbsp;time,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler,
+ boolean&nbsp;eagerTruncate)</span></div>
+<div class="block">Returns a <code>Streamable</code> that emits items that are the results of invoking a
+specified selector on the items emitted by a <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares
+a single streaming of the current <code>Streamable</code>, replaying all items emitted
+within a specified time window.
+<dl>
+ <dt><b>Scheduler:</b></dt>
+ <dd>This version of <code>replay</code> operates on the <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a> the consumer specifies.</dd>
+</dl></div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="replay(io.reactivex.rxjava4.functions.Function,long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,boolean)-type-param-R"><code>R</code> - the result type</span></dd>
+<dt>Parameters:</dt>
+<dd><code>selector</code> - the function that receives a <code>Streamable</code> and should return
+                another <code>Streamable</code> that will be streamed to the consumer</dd>
+<dd><code>time</code> - the duration of the window in which the replayed items must have been emitted</dd>
+<dd><code>unit</code> - the time unit of <code>time</code></dd>
+<dd><code>scheduler</code> - the <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a> providing the current time of the window</dd>
+<dd><code>eagerTruncate</code> - if true, the head reference is refreshed to avoid unwanted item retention</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>selector</code>, <code>unit</code> or <code>scheduler</code> is <code>null</code></dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link">IllegalArgumentException</a></code> - if <code>time</code> is non-positive</dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="http://reactivex.io/documentation/operators/replay.html">ReactiveX operators documentation: Replay</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="replay(int,long,java.util.concurrent.TimeUnit)">
+<h3>replay</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("io.reactivex:computation")
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core">ConnectableStreamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">replay</span><wbr><span class="parameters">(int&nbsp;bufferSize,
+ long&nbsp;time,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit)</span></div>
+<div class="block">Returns a <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares a single streaming of the current
+<code>Streamable</code> and replays at most <code>bufferSize</code> items emitted by it within
+a specified time window to late consumers, on the default computation <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.
+<dl>
+ <dt><b>Scheduler:</b></dt>
+ <dd>This version of <code>replay</code> operates by default on the <code>computation</code> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</dd>
+</dl></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>bufferSize</code> - the maximum number of buffered items to replay to late consumers</dd>
+<dd><code>time</code> - the duration of the window in which the replayed items must have been emitted</dd>
+<dd><code>unit</code> - the time unit of <code>time</code></dd>
+<dt>Returns:</dt>
+<dd>the new <code>ConnectableStreamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>unit</code> is <code>null</code></dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link">IllegalArgumentException</a></code> - if <code>bufferSize</code> or <code>time</code> is non-positive</dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="http://reactivex.io/documentation/operators/replay.html">ReactiveX operators documentation: Replay</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="replay(io.reactivex.rxjava4.functions.Function,int,long,java.util.concurrent.TimeUnit)">
+<h3>replay</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("io.reactivex:computation")
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;R&gt;</span>&nbsp;<span class="element-name">replay</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;&gt;&nbsp;selector,
+ int&nbsp;bufferSize,
+ long&nbsp;time,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit)</span></div>
+<div class="block">Returns a <code>Streamable</code> that emits items that are the results of invoking a
+specified selector on the items emitted by a <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares
+a single streaming of the current <code>Streamable</code>, replaying at most
+<code>bufferSize</code> items emitted within a specified time window, on the default
+computation <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.
+<dl>
+ <dt><b>Scheduler:</b></dt>
+ <dd>This version of <code>replay</code> operates by default on the <code>computation</code> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</dd>
+</dl></div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="replay(io.reactivex.rxjava4.functions.Function,int,long,java.util.concurrent.TimeUnit)-type-param-R"><code>R</code> - the result type</span></dd>
+<dt>Parameters:</dt>
+<dd><code>selector</code> - the function that receives a <code>Streamable</code> and should return
+                another <code>Streamable</code> that will be streamed to the consumer</dd>
+<dd><code>bufferSize</code> - the maximum number of buffered items to replay to each consumer</dd>
+<dd><code>time</code> - the duration of the window in which the replayed items must have been emitted</dd>
+<dd><code>unit</code> - the time unit of <code>time</code></dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>selector</code> or <code>unit</code> is <code>null</code></dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link">IllegalArgumentException</a></code> - if <code>bufferSize</code> or <code>time</code> is non-positive</dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="http://reactivex.io/documentation/operators/replay.html">ReactiveX operators documentation: Replay</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="replay(int,long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)">
+<h3>replay</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("custom")
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core">ConnectableStreamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">replay</span><wbr><span class="parameters">(int&nbsp;bufferSize,
+ long&nbsp;time,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler)</span></div>
+<div class="block">Returns a <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares a single streaming of the current
+<code>Streamable</code> and replays at most <code>bufferSize</code> items emitted by it within
+a specified time window to late consumers.
+<dl>
+ <dt><b>Scheduler:</b></dt>
+ <dd>This version of <code>replay</code> operates on the <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a> the consumer specifies.</dd>
+</dl></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>bufferSize</code> - the maximum number of buffered items to replay to late consumers</dd>
+<dd><code>time</code> - the duration of the window in which the replayed items must have been emitted</dd>
+<dd><code>unit</code> - the time unit of <code>time</code></dd>
+<dd><code>scheduler</code> - the <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a> providing the current time of the window</dd>
+<dt>Returns:</dt>
+<dd>the new <code>ConnectableStreamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>unit</code> or <code>scheduler</code> is <code>null</code></dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link">IllegalArgumentException</a></code> - if <code>bufferSize</code> or <code>time</code> is non-positive</dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="http://reactivex.io/documentation/operators/replay.html">ReactiveX operators documentation: Replay</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="replay(io.reactivex.rxjava4.functions.Function,int,long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)">
+<h3>replay</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("custom")
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;R&gt;</span>&nbsp;<span class="element-name">replay</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;&gt;&nbsp;selector,
+ int&nbsp;bufferSize,
+ long&nbsp;time,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler)</span></div>
+<div class="block">Returns a <code>Streamable</code> that emits items that are the results of invoking a
+specified selector on the items emitted by a <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares
+a single streaming of the current <code>Streamable</code>, replaying at most
+<code>bufferSize</code> items emitted within a specified time window.
+<dl>
+ <dt><b>Scheduler:</b></dt>
+ <dd>This version of <code>replay</code> operates on the <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a> the consumer specifies.</dd>
+</dl></div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="replay(io.reactivex.rxjava4.functions.Function,int,long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)-type-param-R"><code>R</code> - the result type</span></dd>
+<dt>Parameters:</dt>
+<dd><code>selector</code> - the function that receives a <code>Streamable</code> and should return
+                another <code>Streamable</code> that will be streamed to the consumer</dd>
+<dd><code>bufferSize</code> - the maximum number of buffered items to replay to each consumer</dd>
+<dd><code>time</code> - the duration of the window in which the replayed items must have been emitted</dd>
+<dd><code>unit</code> - the time unit of <code>time</code></dd>
+<dd><code>scheduler</code> - the <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a> providing the current time of the window</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>selector</code>, <code>unit</code> or <code>scheduler</code> is <code>null</code></dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link">IllegalArgumentException</a></code> - if <code>bufferSize</code> or <code>time</code> is non-positive</dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="http://reactivex.io/documentation/operators/replay.html">ReactiveX operators documentation: Replay</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="replay(int,long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,boolean)">
+<h3>replay</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("custom")
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core">ConnectableStreamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">replay</span><wbr><span class="parameters">(int&nbsp;bufferSize,
+ long&nbsp;time,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler,
+ boolean&nbsp;eagerTruncate)</span></div>
+<div class="block">Returns a <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares a single streaming of the current
+<code>Streamable</code> and replays at most <code>bufferSize</code> items emitted by it within
+a specified time window to late consumers.
+<dl>
+ <dt><b>Scheduler:</b></dt>
+ <dd>This version of <code>replay</code> operates on the <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a> the consumer specifies.</dd>
+</dl></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>bufferSize</code> - the maximum number of buffered items to replay to late consumers</dd>
+<dd><code>time</code> - the duration of the window in which the replayed items must have been emitted</dd>
+<dd><code>unit</code> - the time unit of <code>time</code></dd>
+<dd><code>scheduler</code> - the <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a> providing the current time of the window</dd>
+<dd><code>eagerTruncate</code> - if true, the head reference is refreshed to avoid unwanted item retention</dd>
+<dt>Returns:</dt>
+<dd>the new <code>ConnectableStreamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>unit</code> or <code>scheduler</code> is <code>null</code></dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link">IllegalArgumentException</a></code> - if <code>bufferSize</code> or <code>time</code> is non-positive</dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="http://reactivex.io/documentation/operators/replay.html">ReactiveX operators documentation: Replay</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="replay(io.reactivex.rxjava4.functions.Function,int,long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,boolean)">
+<h3>replay</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("custom")
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;R&gt;</span>&nbsp;<span class="element-name">replay</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;&gt;&nbsp;selector,
+ int&nbsp;bufferSize,
+ long&nbsp;time,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler,
+ boolean&nbsp;eagerTruncate)</span></div>
+<div class="block">Returns a <code>Streamable</code> that emits items that are the results of invoking a
+specified selector on the items emitted by a <a href="ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares
+a single streaming of the current <code>Streamable</code>, replaying at most
+<code>bufferSize</code> items emitted within a specified time window.
+<dl>
+ <dt><b>Scheduler:</b></dt>
+ <dd>This version of <code>replay</code> operates on the <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a> the consumer specifies.</dd>
+</dl></div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="replay(io.reactivex.rxjava4.functions.Function,int,long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,boolean)-type-param-R"><code>R</code> - the result type</span></dd>
+<dt>Parameters:</dt>
+<dd><code>selector</code> - the function that receives a <code>Streamable</code> and should return
+                another <code>Streamable</code> that will be streamed to the consumer</dd>
+<dd><code>bufferSize</code> - the maximum number of buffered items to replay to each consumer</dd>
+<dd><code>time</code> - the duration of the window in which the replayed items must have been emitted</dd>
+<dd><code>unit</code> - the time unit of <code>time</code></dd>
+<dd><code>scheduler</code> - the <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a> providing the current time of the window</dd>
+<dd><code>eagerTruncate</code> - if true, the head reference is refreshed to avoid unwanted item retention</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>selector</code>, <code>unit</code> or <code>scheduler</code> is <code>null</code></dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link">IllegalArgumentException</a></code> - if <code>bufferSize</code> or <code>time</code> is non-positive</dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="http://reactivex.io/documentation/operators/replay.html">ReactiveX operators documentation: Replay</a></li>
+</ul>
+</dd>
 </dl>
 </div>
 </section>

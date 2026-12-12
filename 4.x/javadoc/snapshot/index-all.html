@@ -526,6 +526,11 @@ when the first <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.
 <div class="block">Returns an <a href="io/reactivex/rxjava4/core/Observable.html" title="class in io.reactivex.rxjava4.core"><code>Observable</code></a> that automatically connects (at most once) to this <code>ConnectableObservable</code>
 when the first <a href="io/reactivex/rxjava4/core/Observer.html" title="interface in io.reactivex.rxjava4.core"><code>Observer</code></a> subscribes.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/ConnectableStreamable.html#autoConnect()" class="member-name-link">autoConnect()</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core">ConnectableStreamable</a></dt>
+<dd>
+<div class="block">Returns a <a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core"><code>Streamable</code></a> that automatically connects (at most once) to this <code>ConnectableStreamable</code>
+when the first consumer realizes it.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/ConnectableFlowable.html#autoConnect(int)" class="member-name-link">autoConnect(int)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/ConnectableFlowable.html" title="class in io.reactivex.rxjava4.core">ConnectableFlowable</a></dt>
 <dd>
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core"><code>Flowable</code></a> that automatically connects (at most once) to this <code>ConnectableFlowable</code>
@@ -535,6 +540,11 @@ when the specified number of <a href="https://docs.oracle.com/en/java/javase/26/
 <dd>
 <div class="block">Returns an <a href="io/reactivex/rxjava4/core/Observable.html" title="class in io.reactivex.rxjava4.core"><code>Observable</code></a> that automatically connects (at most once) to this <code>ConnectableObservable</code>
 when the specified number of <a href="io/reactivex/rxjava4/core/Observer.html" title="interface in io.reactivex.rxjava4.core"><code>Observer</code></a>s subscribe to it.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/ConnectableStreamable.html#autoConnect(int)" class="member-name-link">autoConnect(int)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core">ConnectableStreamable</a></dt>
+<dd>
+<div class="block">Returns a <a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core"><code>Streamable</code></a> that automatically connects (at most once) to this <code>ConnectableStreamable</code>
+when the specified number of consumers realize it.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/ConnectableFlowable.html#autoConnect(int,io.reactivex.rxjava4.functions.Consumer)" class="member-name-link">autoConnect(int, Consumer)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/ConnectableFlowable.html" title="class in io.reactivex.rxjava4.core">ConnectableFlowable</a></dt>
 <dd>
@@ -546,6 +556,12 @@ specified callback with the <a href="io/reactivex/rxjava4/disposables/Disposable
 <dd>
 <div class="block">Returns an <a href="io/reactivex/rxjava4/core/Observable.html" title="class in io.reactivex.rxjava4.core"><code>Observable</code></a> that automatically connects (at most once) to this <code>ConnectableObservable</code>
 when the specified number of <a href="io/reactivex/rxjava4/core/Observer.html" title="interface in io.reactivex.rxjava4.core"><code>Observer</code></a>s subscribe to it and calls the
+specified callback with the <a href="io/reactivex/rxjava4/disposables/Disposable.html" title="interface in io.reactivex.rxjava4.disposables"><code>Disposable</code></a> associated with the established connection.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/ConnectableStreamable.html#autoConnect(int,io.reactivex.rxjava4.functions.Consumer)" class="member-name-link">autoConnect(int, Consumer)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core">ConnectableStreamable</a></dt>
+<dd>
+<div class="block">Returns a <a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core"><code>Streamable</code></a> that automatically connects (at most once) to this <code>ConnectableStreamable</code>
+when the specified number of consumers realize it and calls the
 specified callback with the <a href="io/reactivex/rxjava4/disposables/Disposable.html" title="interface in io.reactivex.rxjava4.disposables"><code>Disposable</code></a> associated with the established connection.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/CompletionStageDisposable.html#await()" class="member-name-link">await()</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/CompletionStageDisposable.html" title="class in io.reactivex.rxjava4.core">CompletionStageDisposable</a></dt>
@@ -2379,6 +2395,11 @@ tells the caller the specified value has been accepted or not.</div>
 <div class="block">Instructs the <code>ConnectableObservable</code> to begin emitting the items from its underlying
 <a href="io/reactivex/rxjava4/core/Observable.html" title="class in io.reactivex.rxjava4.core"><code>Observable</code></a> to its <a href="io/reactivex/rxjava4/core/Observer.html" title="interface in io.reactivex.rxjava4.core"><code>Observer</code></a>s.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/ConnectableStreamable.html#connect()" class="member-name-link">connect()</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core">ConnectableStreamable</a></dt>
+<dd>
+<div class="block">Instructs the <code>ConnectableStreamable</code> to begin streaming the items from its underlying
+<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core"><code>Streamable</code></a> to its consumers.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/ConnectableFlowable.html#connect(io.reactivex.rxjava4.functions.Consumer)" class="member-name-link">connect(Consumer)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/ConnectableFlowable.html" title="class in io.reactivex.rxjava4.core">ConnectableFlowable</a></dt>
 <dd>
 <div class="block">Instructs the <code>ConnectableFlowable</code> to begin emitting the items from its underlying
@@ -2388,6 +2409,11 @@ tells the caller the specified value has been accepted or not.</div>
 <dd>
 <div class="block">Instructs the <code>ConnectableObservable</code> to begin emitting the items from its underlying
 <a href="io/reactivex/rxjava4/core/Observable.html" title="class in io.reactivex.rxjava4.core"><code>Observable</code></a> to its <a href="io/reactivex/rxjava4/core/Observer.html" title="interface in io.reactivex.rxjava4.core"><code>Observer</code></a>s.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/ConnectableStreamable.html#connect(io.reactivex.rxjava4.functions.Consumer)" class="member-name-link">connect(Consumer)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core">ConnectableStreamable</a></dt>
+<dd>
+<div class="block">Instructs the <code>ConnectableStreamable</code> to begin streaming the items from its underlying
+<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core"><code>Streamable</code></a> to its consumers.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/ConnectableFlowable.html" class="type-name-link" title="class in io.reactivex.rxjava4.core">ConnectableFlowable&lt;T&gt;</a> - Class in <a href="io/reactivex/rxjava4/core/package-summary.html">io.reactivex.rxjava4.core</a></dt>
 <dd>
@@ -2403,6 +2429,12 @@ emitting items when it is subscribed to, but only when its <a href="io/reactivex
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/ConnectableObservable.html#%3Cinit%3E()" class="member-name-link">ConnectableObservable()</a> - Constructor for class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/ConnectableObservable.html" title="class in io.reactivex.rxjava4.core">ConnectableObservable</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="io/reactivex/rxjava4/core/ConnectableStreamable.html" class="type-name-link" title="interface in io.reactivex.rxjava4.core">ConnectableStreamable&lt;T&gt;</a> - Interface in <a href="io/reactivex/rxjava4/core/package-summary.html">io.reactivex.rxjava4.core</a></dt>
+<dd>
+<div class="block">A <code>Streamable</code> that does not start streaming the underlying sequence until its
+<a href="io/reactivex/rxjava4/core/ConnectableStreamable.html#connect()"><code>ConnectableStreamable.connect()</code></a> method is called, sharing a single streaming of the
+underlying sequence with all its consumers.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/functions/Consumer.html" class="type-name-link" title="interface in io.reactivex.rxjava4.functions">Consumer&lt;T&gt;</a> - Interface in <a href="io/reactivex/rxjava4/functions/package-summary.html">io.reactivex.rxjava4.functions</a></dt>
 <dd>
 <div class="block">A functional interface (callback) that accepts a single value.</div>
@@ -5326,6 +5358,10 @@ is set.</div>
 <dd>
 <div class="block">Returns the current hook function.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/plugins/RxJavaPlugins.html#getOnConnectableStreamableAssembly()" class="member-name-link">getOnConnectableStreamableAssembly()</a> - Static method in class io.reactivex.rxjava4.plugins.<a href="io/reactivex/rxjava4/plugins/RxJavaPlugins.html" title="class in io.reactivex.rxjava4.plugins">RxJavaPlugins</a></dt>
+<dd>
+<div class="block">Returns the current hook function.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/plugins/RxJavaPlugins.html#getOnFlowableAssembly()" class="member-name-link">getOnFlowableAssembly()</a> - Static method in class io.reactivex.rxjava4.plugins.<a href="io/reactivex/rxjava4/plugins/RxJavaPlugins.html" title="class in io.reactivex.rxjava4.plugins">RxJavaPlugins</a></dt>
 <dd>
 <div class="block">Returns the current hook function.</div>
@@ -7205,6 +7241,10 @@ is an instance of the supplied <a href="https://docs.oracle.com/en/java/javase/2
 <dd>
 <div class="block">Calls the associated hook function.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/plugins/RxJavaPlugins.html#onAssembly(io.reactivex.rxjava4.core.ConnectableStreamable)" class="member-name-link">onAssembly(ConnectableStreamable)</a> - Static method in class io.reactivex.rxjava4.plugins.<a href="io/reactivex/rxjava4/plugins/RxJavaPlugins.html" title="class in io.reactivex.rxjava4.plugins">RxJavaPlugins</a></dt>
+<dd>
+<div class="block">Calls the associated hook function.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/plugins/RxJavaPlugins.html#onAssembly(io.reactivex.rxjava4.core.Flowable)" class="member-name-link">onAssembly(Flowable)</a> - Static method in class io.reactivex.rxjava4.plugins.<a href="io/reactivex/rxjava4/plugins/RxJavaPlugins.html" title="class in io.reactivex.rxjava4.plugins">RxJavaPlugins</a></dt>
 <dd>
 <div class="block">Calls the associated hook function.</div>
@@ -8300,6 +8340,11 @@ is at least one subscription to this <code>ConnectableFlowable</code>.</div>
 <div class="block">Returns an <a href="io/reactivex/rxjava4/core/Observable.html" title="class in io.reactivex.rxjava4.core"><code>Observable</code></a> that stays connected to this <code>ConnectableObservable</code> as long as there
 is at least one subscription to this <code>ConnectableObservable</code>.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/ConnectableStreamable.html#refCount()" class="member-name-link">refCount()</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core">ConnectableStreamable</a></dt>
+<dd>
+<div class="block">Returns a <a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core"><code>Streamable</code></a> that stays connected to this <code>ConnectableStreamable</code> as long as there
+is at least one active consumption of it.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/ConnectableFlowable.html#refCount(int)" class="member-name-link">refCount(int)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/ConnectableFlowable.html" title="class in io.reactivex.rxjava4.core">ConnectableFlowable</a></dt>
 <dd>
 <div class="block">Connects to the upstream <code>ConnectableFlowable</code> if the number of subscribed
@@ -8502,6 +8547,12 @@ that will replay all of its items and notifications to any future <a href="https
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/ConnectableObservable.html" title="class in io.reactivex.rxjava4.core"><code>ConnectableObservable</code></a> that shares a single subscription to the current <code>Observable</code>
 that will replay all of its items and notifications to any future <a href="io/reactivex/rxjava4/core/Observer.html" title="interface in io.reactivex.rxjava4.core"><code>Observer</code></a>.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#replay()" class="member-name-link">replay()</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a <a href="io/reactivex/rxjava4/core/ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares a single streaming of the underlying
+<code>Streamable</code> that will replay all of its items and notifications to any future
+consumer.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#replay(int)" class="member-name-link">replay(int)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/ConnectableFlowable.html" title="class in io.reactivex.rxjava4.core"><code>ConnectableFlowable</code></a> that shares a single subscription to the current <code>Flowable</code> and
@@ -8511,6 +8562,12 @@ replays at most <code>bufferSize</code> items to late <a href="https://docs.orac
 <dd>
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/ConnectableObservable.html" title="class in io.reactivex.rxjava4.core"><code>ConnectableObservable</code></a> that shares a single subscription to the current <code>Observable</code> that
 replays at most <code>bufferSize</code> items emitted by the current <code>Observable</code>.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#replay(int)" class="member-name-link">replay(int)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a <a href="io/reactivex/rxjava4/core/ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares a single streaming of the underlying
+<code>Streamable</code> and replays at most <code>bufferSize</code> items emitted by it to late
+consumers.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#replay(int,boolean)" class="member-name-link">replay(int, boolean)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
@@ -8522,6 +8579,12 @@ replays at most <code>bufferSize</code> items to late <a href="https://docs.orac
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/ConnectableObservable.html" title="class in io.reactivex.rxjava4.core"><code>ConnectableObservable</code></a> that shares a single subscription to the current <code>Observable</code> that
 replays at most <code>bufferSize</code> items emitted by the current <code>Observable</code>.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#replay(int,boolean)" class="member-name-link">replay(int, boolean)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a <a href="io/reactivex/rxjava4/core/ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares a single streaming of the underlying
+<code>Streamable</code> and replays at most <code>bufferSize</code> items emitted by it to late
+consumers.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#replay(int,long,java.util.concurrent.TimeUnit)" class="member-name-link">replay(int, long, TimeUnit)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/ConnectableFlowable.html" title="class in io.reactivex.rxjava4.core"><code>ConnectableFlowable</code></a> that shares a single subscription to the current <code>Flowable</code> and
@@ -8531,6 +8594,12 @@ replays at most <code>bufferSize</code> items that were emitted during a specifi
 <dd>
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/ConnectableObservable.html" title="class in io.reactivex.rxjava4.core"><code>ConnectableObservable</code></a> that shares a single subscription to the current <code>Observable</code> and
 replays at most <code>bufferSize</code> items that were emitted during a specified time window.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#replay(int,long,java.util.concurrent.TimeUnit)" class="member-name-link">replay(int, long, TimeUnit)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a <a href="io/reactivex/rxjava4/core/ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares a single streaming of the current
+<code>Streamable</code> and replays at most <code>bufferSize</code> items emitted by it within
+a specified time window to late consumers, on the default computation <a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#replay(int,long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">replay(int, long, TimeUnit, Scheduler)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
@@ -8542,6 +8611,12 @@ replays a maximum of <code>bufferSize</code> items that are emitted within a spe
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/ConnectableObservable.html" title="class in io.reactivex.rxjava4.core"><code>ConnectableObservable</code></a> that shares a single subscription to the current <code>Observable</code> and
 that replays a maximum of <code>bufferSize</code> items that are emitted within a specified time window.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#replay(int,long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">replay(int, long, TimeUnit, Scheduler)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a <a href="io/reactivex/rxjava4/core/ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares a single streaming of the current
+<code>Streamable</code> and replays at most <code>bufferSize</code> items emitted by it within
+a specified time window to late consumers.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#replay(int,long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,boolean)" class="member-name-link">replay(int, long, TimeUnit, Scheduler, boolean)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/ConnectableFlowable.html" title="class in io.reactivex.rxjava4.core"><code>ConnectableFlowable</code></a> that shares a single subscription to the current <code>Flowable</code> and
@@ -8551,6 +8626,12 @@ replays a maximum of <code>bufferSize</code> items that are emitted within a spe
 <dd>
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/ConnectableObservable.html" title="class in io.reactivex.rxjava4.core"><code>ConnectableObservable</code></a> that shares a single subscription to the current <code>Observable</code> and
 that replays a maximum of <code>bufferSize</code> items that are emitted within a specified time window.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#replay(int,long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,boolean)" class="member-name-link">replay(int, long, TimeUnit, Scheduler, boolean)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a <a href="io/reactivex/rxjava4/core/ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares a single streaming of the current
+<code>Streamable</code> and replays at most <code>bufferSize</code> items emitted by it within
+a specified time window to late consumers.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#replay(long,java.util.concurrent.TimeUnit)" class="member-name-link">replay(long, TimeUnit)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
@@ -8562,6 +8643,12 @@ replays all items emitted by it within a specified time window to late <a href="
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/ConnectableObservable.html" title="class in io.reactivex.rxjava4.core"><code>ConnectableObservable</code></a> that shares a single subscription to the current <code>Observable</code> and
 replays all items emitted by the current <code>Observable</code> within a specified time window.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#replay(long,java.util.concurrent.TimeUnit)" class="member-name-link">replay(long, TimeUnit)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a <a href="io/reactivex/rxjava4/core/ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares a single streaming of the current
+<code>Streamable</code> and replays all items emitted by it within a specified time window
+to late consumers, on the default computation <a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#replay(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">replay(long, TimeUnit, Scheduler)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/ConnectableFlowable.html" title="class in io.reactivex.rxjava4.core"><code>ConnectableFlowable</code></a> that shares a single subscription to the current <code>Flowable</code> and
@@ -8572,6 +8659,12 @@ replays all items emitted by it within a specified time window to late <a href="
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/ConnectableObservable.html" title="class in io.reactivex.rxjava4.core"><code>ConnectableObservable</code></a> that shares a single subscription to the current <code>Observable</code> and
 replays all items emitted by the current <code>Observable</code> within a specified time window.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#replay(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">replay(long, TimeUnit, Scheduler)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a <a href="io/reactivex/rxjava4/core/ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares a single streaming of the current
+<code>Streamable</code> and replays all items emitted by it within a specified time window
+to late consumers.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#replay(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,boolean)" class="member-name-link">replay(long, TimeUnit, Scheduler, boolean)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/ConnectableFlowable.html" title="class in io.reactivex.rxjava4.core"><code>ConnectableFlowable</code></a> that shares a single subscription to the current <code>Flowable</code> and
@@ -8581,6 +8674,12 @@ replays all items emitted by it within a specified time window to late <a href="
 <dd>
 <div class="block">Returns a <a href="io/reactivex/rxjava4/core/ConnectableObservable.html" title="class in io.reactivex.rxjava4.core"><code>ConnectableObservable</code></a> that shares a single subscription to the current <code>Observable</code> and
 replays all items emitted by the current <code>Observable</code> within a specified time window.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#replay(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,boolean)" class="member-name-link">replay(long, TimeUnit, Scheduler, boolean)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a <a href="io/reactivex/rxjava4/core/ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares a single streaming of the current
+<code>Streamable</code> and replays all items emitted by it within a specified time window
+to late consumers.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#replay(io.reactivex.rxjava4.functions.Function)" class="member-name-link">replay(Function)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
@@ -8688,6 +8787,69 @@ replaying all items that were emitted within a specified time window.</div>
 emitted by a <a href="io/reactivex/rxjava4/core/ConnectableObservable.html" title="class in io.reactivex.rxjava4.core"><code>ConnectableObservable</code></a> that shares a single subscription to the current <code>Observable</code>,
 replaying all items that were emitted within a specified time window.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#replay(io.reactivex.rxjava4.functions.Function)" class="member-name-link">replay(Function)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a <code>Streamable</code> that emits items that are the results of invoking a
+specified selector on the items emitted by a <a href="io/reactivex/rxjava4/core/ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares
+a single streaming of the current <code>Streamable</code>.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#replay(io.reactivex.rxjava4.functions.Function,int)" class="member-name-link">replay(Function, int)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a <code>Streamable</code> that emits items that are the results of invoking a
+specified selector on the items emitted by a <a href="io/reactivex/rxjava4/core/ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares
+a single streaming of the current <code>Streamable</code>, replaying at most
+<code>bufferSize</code> items to each consumer.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#replay(io.reactivex.rxjava4.functions.Function,int,boolean)" class="member-name-link">replay(Function, int, boolean)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a <code>Streamable</code> that emits items that are the results of invoking a
+specified selector on the items emitted by a <a href="io/reactivex/rxjava4/core/ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares
+a single streaming of the current <code>Streamable</code>, replaying at most
+<code>bufferSize</code> items to each consumer.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#replay(io.reactivex.rxjava4.functions.Function,int,long,java.util.concurrent.TimeUnit)" class="member-name-link">replay(Function, int, long, TimeUnit)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a <code>Streamable</code> that emits items that are the results of invoking a
+specified selector on the items emitted by a <a href="io/reactivex/rxjava4/core/ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares
+a single streaming of the current <code>Streamable</code>, replaying at most
+<code>bufferSize</code> items emitted within a specified time window, on the default
+computation <a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#replay(io.reactivex.rxjava4.functions.Function,int,long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">replay(Function, int, long, TimeUnit, Scheduler)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a <code>Streamable</code> that emits items that are the results of invoking a
+specified selector on the items emitted by a <a href="io/reactivex/rxjava4/core/ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares
+a single streaming of the current <code>Streamable</code>, replaying at most
+<code>bufferSize</code> items emitted within a specified time window.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#replay(io.reactivex.rxjava4.functions.Function,int,long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,boolean)" class="member-name-link">replay(Function, int, long, TimeUnit, Scheduler, boolean)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a <code>Streamable</code> that emits items that are the results of invoking a
+specified selector on the items emitted by a <a href="io/reactivex/rxjava4/core/ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares
+a single streaming of the current <code>Streamable</code>, replaying at most
+<code>bufferSize</code> items emitted within a specified time window.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#replay(io.reactivex.rxjava4.functions.Function,long,java.util.concurrent.TimeUnit)" class="member-name-link">replay(Function, long, TimeUnit)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a <code>Streamable</code> that emits items that are the results of invoking a
+specified selector on the items emitted by a <a href="io/reactivex/rxjava4/core/ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares
+a single streaming of the current <code>Streamable</code>, replaying all items emitted
+within a specified time window, on the default computation <a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#replay(io.reactivex.rxjava4.functions.Function,long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">replay(Function, long, TimeUnit, Scheduler)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a <code>Streamable</code> that emits items that are the results of invoking a
+specified selector on the items emitted by a <a href="io/reactivex/rxjava4/core/ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares
+a single streaming of the current <code>Streamable</code>, replaying all items emitted
+within a specified time window.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#replay(io.reactivex.rxjava4.functions.Function,long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,boolean)" class="member-name-link">replay(Function, long, TimeUnit, Scheduler, boolean)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a <code>Streamable</code> that emits items that are the results of invoking a
+specified selector on the items emitted by a <a href="io/reactivex/rxjava4/core/ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core"><code>ConnectableStreamable</code></a> that shares
+a single streaming of the current <code>Streamable</code>, replaying all items emitted
+within a specified time window.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/processors/ReplayProcessor.html" class="type-name-link" title="class in io.reactivex.rxjava4.processors">ReplayProcessor&lt;T&gt;</a> - Class in <a href="io/reactivex/rxjava4/processors/package-summary.html">io.reactivex.rxjava4.processors</a></dt>
 <dd>
 <div class="block">Replays events to Subscribers.</div>
@@ -8735,6 +8897,10 @@ onSubscribe already.</div>
 <dd>
 <div class="block">Resets this <code>ConnectableObservable</code> into its fresh state if it has terminated
 or has been disposed.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/ConnectableStreamable.html#reset()" class="member-name-link">reset()</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/ConnectableStreamable.html" title="interface in io.reactivex.rxjava4.core">ConnectableStreamable</a></dt>
+<dd>
+<div class="block">Resets this <code>ConnectableStreamable</code> into its fresh state if it has terminated.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/disposables/CompositeDisposable.html#reset()" class="member-name-link">reset()</a> - Method in class io.reactivex.rxjava4.disposables.<a href="io/reactivex/rxjava4/disposables/CompositeDisposable.html" title="class in io.reactivex.rxjava4.disposables">CompositeDisposable</a></dt>
 <dd>&nbsp;</dd>
@@ -9537,6 +9703,10 @@ and to signal an IllegalStateException instead.</div>
 <div class="block">Sets the specific hook function.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/plugins/RxJavaPlugins.html#setOnConnectableObservableAssembly(io.reactivex.rxjava4.functions.Function)" class="member-name-link">setOnConnectableObservableAssembly(Function)</a> - Static method in class io.reactivex.rxjava4.plugins.<a href="io/reactivex/rxjava4/plugins/RxJavaPlugins.html" title="class in io.reactivex.rxjava4.plugins">RxJavaPlugins</a></dt>
+<dd>
+<div class="block">Sets the specific hook function.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/plugins/RxJavaPlugins.html#setOnConnectableStreamableAssembly(io.reactivex.rxjava4.functions.Function)" class="member-name-link">setOnConnectableStreamableAssembly(Function)</a> - Static method in class io.reactivex.rxjava4.plugins.<a href="io/reactivex/rxjava4/plugins/RxJavaPlugins.html" title="class in io.reactivex.rxjava4.plugins">RxJavaPlugins</a></dt>
 <dd>
 <div class="block">Sets the specific hook function.</div>
 </dd>
