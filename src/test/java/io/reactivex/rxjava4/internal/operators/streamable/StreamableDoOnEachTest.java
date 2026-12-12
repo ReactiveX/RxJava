@@ -23,6 +23,8 @@ import org.junit.jupiter.api.Test;
 import io.reactivex.rxjava4.core.Notification;
 import io.reactivex.rxjava4.core.Streamable;
 import io.reactivex.rxjava4.exceptions.TestException;
+import io.reactivex.rxjava4.internal.subscriptions.EmptySubscription;
+import io.reactivex.rxjava4.subscribers.TestSubscriber;
 
 public class StreamableDoOnEachTest extends StreamableBaseTest {
 
@@ -107,6 +109,71 @@ public class StreamableDoOnEachTest extends StreamableBaseTest {
 
     @Test
     public void doOnEachNullCheck() {
-        assertThrows(NullPointerException.class, () -> Streamable.just(1).doOnEach(null));
+        assertThrows(NullPointerException.class, () -> Streamable.just(1).doOnEach((io.reactivex.rxjava4.functions.Consumer<Notification<Integer>>)null));
+        assertThrows(NullPointerException.class, () -> Streamable.just(1).doOnEach((java.util.concurrent.Flow.Subscriber<Integer>)null));
+    }
+
+    @Test
+    public void doOnEachSubscriberEvents() {
+        var callback = new TestSubscriber<Integer>();
+        callback.onSubscribe(EmptySubscription.INSTANCE);
+
+        Streamable.range(1, 3)
+                .doOnEach(callback)
+                .test()
+                .awaitDone(5, TimeUnit.SECONDS)
+                .assertResult(1, 2, 3);
+
+        callback.assertValueCount(3);
+        callback.assertComplete();
+    }
+
+    @Test
+    public void doOnEachSubscriberEmpty() {
+        var callback = new TestSubscriber<Integer>();
+        callback.onSubscribe(EmptySubscription.INSTANCE);
+
+        Streamable.<Integer>empty()
+                .doOnEach(callback)
+                .test()
+                .awaitDone(5, TimeUnit.SECONDS)
+                .assertResult();
+
+        callback.assertValueCount(0);
+        callback.assertComplete();
+    }
+
+    @Test
+    public void doOnEachSubscriberDirectError() {
+        var te = new TestException();
+        var callback = new TestSubscriber<Integer>();
+        callback.onSubscribe(EmptySubscription.INSTANCE);
+
+        Streamable.<Integer>error(te)
+                .doOnEach(callback)
+                .test()
+                .awaitDone(5, TimeUnit.SECONDS)
+                .assertFailure(TestException.class);
+
+        assertEquals(1, callback.errors().size());
+        assertSame(te, callback.errors().get(0), "doOnEach differs from TestSubscriber.onError?");
+    }
+
+    @Test
+    public void doOnEachSubscriberErrorAfterItems() {
+        var te = new TestException();
+        var callback = new TestSubscriber<Integer>();
+        callback.onSubscribe(EmptySubscription.INSTANCE);
+
+        Streamable.range(1, 2)
+                .concatWith(Streamable.<Integer>error(te))
+                .doOnEach(callback)
+                .test()
+                .awaitDone(5, TimeUnit.SECONDS)
+                .assertFailure(TestException.class, 1, 2);
+
+        callback.assertValueCount(2);
+        assertEquals(1, callback.errors().size());
+        assertSame(te, callback.errors().get(0).getCause(), "doOnEach error cause differs");
     }
 }

@@ -2080,6 +2080,36 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Calls the specified {@link Flow.Subscriber}'s {@code onNext}, {@code onError} and {@code onComplete}
+     * methods with the respective upstream signals before the signal is relayed downstream.
+     * <p>
+     * Any {@link Throwable} thrown from the {@code Subscriber}'s methods is relayed to the downstream
+     * as-is, replacing the original signal if any.
+     * @param subscriber
+     *            the {@code Subscriber} to be notified about {@code onNext}, {@code onError} and
+     *            {@code onComplete} events on its respective methods before the actual downstream
+     *            {@code Subscriber} gets notified
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code subscriber} is {@code null}
+     * @see <a href="http://reactivex.io/documentation/operators/do.html">ReactiveX operators documentation: Do</a>
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> doOnEach(@NonNull Flow.Subscriber<? super T> subscriber) {
+        Objects.requireNonNull(subscriber, "subscriber is null");
+        return doOnEach(notification -> {
+            if (notification.isOnNext()) {
+                subscriber.onNext(notification.getValue());
+            } else
+            if (notification.isOnError()) {
+                subscriber.onError(notification.getError());
+            } else {
+                subscriber.onComplete();
+            }
+        });
+    }
+
+    /**
      * Calls the specific {@link Consumer} if there is an error from the upstream.
      * @param consumer the consumer to call with the Throwable
      * @return the new {@code Streamable} instance
