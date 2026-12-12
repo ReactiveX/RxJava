@@ -525,6 +525,144 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Returns a cold, synchronous and stateless generator of items where the generator callback
+     * is invoked once per downstream pull and should call exactly one of {@link Emitter#onNext},
+     * {@link Emitter#onError} or {@link Emitter#onComplete} per invocation.
+     * <p>
+     * Signaling multiple {@code onNext} in one invocation makes the operator signal
+     * {@link IllegalStateException}.
+     * @param <T> the generated value type
+     * @param generator the {@code Consumer} invoked once per downstream pull to signal a value
+     *                  or a terminal event
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code generator} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    public static <@NonNull T> Streamable<T> generate(@NonNull Consumer<@NonNull Emitter<T>> generator) {
+        Objects.requireNonNull(generator, "generator is null");
+        return generate(Functions.nullSupplier(), (state, emitter) -> {
+            generator.accept(emitter);
+            return state;
+        }, Functions.emptyConsumer());
+    }
+
+    /**
+     * Returns a cold, synchronous and stateful generator of items where the generator callback
+     * is invoked once per downstream pull with the current state and should call exactly one of
+     * {@link Emitter#onNext}, {@link Emitter#onError} or {@link Emitter#onComplete} per invocation.
+     * <p>
+     * Signaling multiple {@code onNext} in one invocation makes the operator signal
+     * {@link IllegalStateException}.
+     * @param <T> the generated value type
+     * @param <S> the type of the per-streamer state
+     * @param initialState the {@code Supplier} of the initial state for each streamer
+     * @param generator the {@code Consumer} invoked with the current state once per downstream
+     *                  pull to signal a value or a terminal event
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code initialState} or {@code generator} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    public static <@NonNull T, @NonNull S> Streamable<T> generate(@NonNull Supplier<S> initialState,
+            @NonNull BiConsumer<S, Emitter<T>> generator) {
+        Objects.requireNonNull(initialState, "initialState is null");
+        Objects.requireNonNull(generator, "generator is null");
+        return generate(initialState, (state, emitter) -> {
+            generator.accept(state, emitter);
+            return state;
+        }, Functions.emptyConsumer());
+    }
+
+    /**
+     * Returns a cold, synchronous and stateful generator of items where the generator callback
+     * is invoked once per downstream pull with the current state and should call exactly one of
+     * {@link Emitter#onNext}, {@link Emitter#onError} or {@link Emitter#onComplete} per invocation;
+     * the last state is disposed via {@code disposeState} upon termination, error or cancellation.
+     * <p>
+     * Signaling multiple {@code onNext} in one invocation makes the operator signal
+     * {@link IllegalStateException}.
+     * @param <T> the generated value type
+     * @param <S> the type of the per-streamer state
+     * @param initialState the {@code Supplier} of the initial state for each streamer
+     * @param generator the {@code Consumer} invoked with the current state once per downstream
+     *                  pull to signal a value or a terminal event
+     * @param disposeState the {@code Consumer} invoked with the last state when the generator
+     *                     terminates the sequence or it gets cancelled
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code initialState}, {@code generator} or {@code disposeState} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    public static <@NonNull T, @NonNull S> Streamable<T> generate(@NonNull Supplier<S> initialState,
+            @NonNull BiConsumer<S, Emitter<T>> generator, @NonNull Consumer<? super S> disposeState) {
+        Objects.requireNonNull(initialState, "initialState is null");
+        Objects.requireNonNull(generator, "generator is null");
+        Objects.requireNonNull(disposeState, "disposeState is null");
+        return generate(initialState, (state, emitter) -> {
+            generator.accept(state, emitter);
+            return state;
+        }, disposeState);
+    }
+
+    /**
+     * Returns a cold, synchronous and stateful generator of items where the generator callback
+     * is invoked once per downstream pull with the current state and should call exactly one of
+     * {@link Emitter#onNext}, {@link Emitter#onError} or {@link Emitter#onComplete} per invocation.
+     * <p>
+     * Signaling multiple {@code onNext} in one invocation makes the operator signal
+     * {@link IllegalStateException}.
+     * @param <T> the generated value type
+     * @param <S> the type of the per-streamer state
+     * @param initialState the {@code Supplier} of the initial state for each streamer
+     * @param generator the function invoked with the current state once per downstream pull to
+     *                  signal a value or a terminal event and return the next state
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code initialState} or {@code generator} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    public static <@NonNull T, @NonNull S> Streamable<T> generate(@NonNull Supplier<S> initialState,
+            @NonNull BiFunction<S, @NonNull Emitter<T>, S> generator) {
+        Objects.requireNonNull(initialState, "initialState is null");
+        Objects.requireNonNull(generator, "generator is null");
+        return generate(initialState, generator, Functions.emptyConsumer());
+    }
+
+    /**
+     * Returns a cold, synchronous and stateful generator of items where the generator callback
+     * is invoked once per downstream pull with the current state and should call exactly one of
+     * {@link Emitter#onNext}, {@link Emitter#onError} or {@link Emitter#onComplete} per invocation;
+     * the last state is disposed via {@code disposeState} upon termination, error or cancellation.
+     * <p>
+     * Signaling multiple {@code onNext} in one invocation makes the operator signal
+     * {@link IllegalStateException}.
+     * @param <T> the generated value type
+     * @param <S> the type of the per-streamer state
+     * @param initialState the {@code Supplier} of the initial state for each streamer
+     * @param generator the function invoked with the current state once per downstream pull to
+     *                  signal a value or a terminal event and return the next state
+     * @param disposeState the {@code Consumer} invoked with the last state when the generator
+     *                     terminates the sequence or it gets cancelled
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code initialState}, {@code generator} or {@code disposeState} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    public static <@NonNull T, @NonNull S> Streamable<T> generate(@NonNull Supplier<S> initialState,
+            @NonNull BiFunction<S, @NonNull Emitter<T>, S> generator, @NonNull Consumer<? super S> disposeState) {
+        Objects.requireNonNull(initialState, "initialState is null");
+        Objects.requireNonNull(generator, "generator is null");
+        Objects.requireNonNull(disposeState, "disposeState is null");
+        return RxJavaPlugins.onAssembly(new StreamableGenerate<>(initialState, generator, disposeState));
+    }
+
+    /**
      * Constructs a {@code Streamable} that emits an ever increasing number every given period,
      * where the first item is emitted after the same period.
      * <p>
