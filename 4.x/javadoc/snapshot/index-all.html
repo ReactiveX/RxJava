@@ -11154,6 +11154,12 @@ time windows of a specified duration, where the windows are managed by a specifi
 <div class="block">Returns an <code>Observable</code> that emits only the first item emitted by the current <code>Observable</code> during sequential
 time windows of a specified duration, where the windows are managed by a specified <a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#throttleFirst(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,io.reactivex.rxjava4.functions.Consumer)" class="member-name-link">throttleFirst(long, TimeUnit, Scheduler, Consumer)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Emits only the first item emitted by this <code>Streamable</code> during sequential time windows
+of a specified duration on the specified <a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>, dropping the rest and calling
+the specified callback with each dropped item.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#throttleLast(long,java.util.concurrent.TimeUnit)" class="member-name-link">throttleLast(long, TimeUnit)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a <code>Flowable</code> that emits only the last item emitted by the current <code>Flowable</code> during sequential
