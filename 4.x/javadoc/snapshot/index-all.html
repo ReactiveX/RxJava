@@ -1222,6 +1222,24 @@ specified boundary <a href="io/reactivex/rxjava4/core/ObservableSource.html" tit
 <div class="block">Returns an <code>Observable</code> that emits non-overlapping buffered items from the current <code>Observable</code> each time the
 specified boundary <a href="io/reactivex/rxjava4/core/ObservableSource.html" title="interface in io.reactivex.rxjava4.core"><code>ObservableSource</code></a> emits an item.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#buffer(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function)" class="member-name-link">buffer(Streamable, Function)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Collects the upstream items into buffers whose lifetimes are driven by an opening
+indicator and per-opening closing indicators: each emission of the <code>openingIndicator</code>
+starts a new buffer that is emitted when the <code>Streamable</code> returned by the
+<code>closingIndicator</code> for that opening token emits its first item or completes;
+the upstream completion flushes all open buffers before completing, and if any of the
+involved sequences fail, the failure is propagated immediately.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#buffer(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Supplier)" class="member-name-link">buffer(Streamable, Function, Supplier)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Collects the upstream items into custom collections whose lifetimes are driven by an
+opening indicator and per-opening closing indicators: each emission of the
+<code>openingIndicator</code> starts a new collection that is emitted when the <code>Streamable</code>
+returned by the <code>closingIndicator</code> for that opening token emits its first item or
+completes; the upstream completion flushes all open collections before completing, and if
+any of the involved sequences fail, the failure is propagated immediately.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Streamable.html#buffer(io.reactivex.rxjava4.core.Streamable)" class="member-name-link">buffer(Streamable)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
 <dd>
 <div class="block">Collects the upstream items into non-overlapping lists, each relayed when the

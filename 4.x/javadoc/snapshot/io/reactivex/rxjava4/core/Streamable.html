@@ -140,6 +140,8 @@ initTheme();
 <li><a href="#buffer(io.reactivex.rxjava4.core.Streamable)" tabindex="0">buffer(Streamable)</a></li>
 <li><a href="#buffer(io.reactivex.rxjava4.core.Streamable,int)" tabindex="0">buffer(Streamable, int)</a></li>
 <li><a href="#buffer(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Supplier)" tabindex="0">buffer(Streamable, Supplier)</a></li>
+<li><a href="#buffer(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function)" tabindex="0">buffer(Streamable, Function)</a></li>
+<li><a href="#buffer(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Supplier)" tabindex="0">buffer(Streamable, Function, Supplier)</a></li>
 <li><a href="#buffer(long,java.util.concurrent.TimeUnit)" tabindex="0">buffer(long, TimeUnit)</a></li>
 <li><a href="#buffer(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" tabindex="0">buffer(long, TimeUnit, Scheduler)</a></li>
 <li><a href="#buffer(long,long,java.util.concurrent.TimeUnit)" tabindex="0">buffer(long, long, TimeUnit)</a></li>
@@ -591,6 +593,29 @@ after the <code>timespan</code> elapses or when it reaches <code>count</code> it
 if <code>restartTimerOnMaxSize</code> is <code>true</code>, reaching <code>count</code> items also restarts the
 time window, otherwise the timer keeps its original schedule; the upstream completion relays the
 latest collection before completing, and if the upstream fails, the failure is propagated immediately.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> TOpening, <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> TClosing&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/List.html" title="interface in java.util" class="external-link">List</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#buffer(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function)" class="member-name-link">buffer</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> TOpening&gt;&nbsp;openingIndicator,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> TOpening, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> TClosing&gt;&gt;&nbsp;closingIndicator)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Collects the upstream items into buffers whose lifetimes are driven by an opening
+indicator and per-opening closing indicators: each emission of the <code>openingIndicator</code>
+starts a new buffer that is emitted when the <code>Streamable</code> returned by the
+<code>closingIndicator</code> for that opening token emits its first item or completes;
+the upstream completion flushes all open buffers before completing, and if any of the
+involved sequences fail, the failure is propagated immediately.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> TOpening, <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> TClosing, <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> U extends <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/Collection.html" title="interface in java.util" class="external-link">Collection</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;U&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#buffer(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Supplier)" class="member-name-link">buffer</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> TOpening&gt;&nbsp;openingIndicator,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> TOpening, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> TClosing&gt;&gt;&nbsp;closingIndicator,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Supplier.html" title="interface in io.reactivex.rxjava4.functions">Supplier</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> U&gt;&nbsp;bufferSupplier)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Collects the upstream items into custom collections whose lifetimes are driven by an
+opening indicator and per-opening closing indicators: each emission of the
+<code>openingIndicator</code> starts a new collection that is emitted when the <code>Streamable</code>
+returned by the <code>closingIndicator</code> for that opening token emits its first item or
+completes; the upstream completion flushes all open collections before completing, and if
+any of the involved sequences fail, the failure is propagated immediately.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> B&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/List.html" title="interface in java.util" class="external-link">List</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#buffer(io.reactivex.rxjava4.core.Streamable)" class="member-name-link">buffer</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> B&gt;&nbsp;boundaryIndicator)</code></div>
@@ -4472,6 +4497,75 @@ either of them fails, the failure is propagated immediately.</div>
 <dd>the new <code>Streamable</code> instance</dd>
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>boundaryIndicator</code> or <code>bufferSupplier</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="buffer(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function)">
+<h3>buffer</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> TOpening, <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> TClosing&gt;</span>
+<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/List.html" title="interface in java.util" class="external-link">List</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</span>&nbsp;<span class="element-name">buffer</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> TOpening&gt;&nbsp;openingIndicator,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> TOpening, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> TClosing&gt;&gt;&nbsp;closingIndicator)</span></div>
+<div class="block">Collects the upstream items into buffers whose lifetimes are driven by an opening
+indicator and per-opening closing indicators: each emission of the <code>openingIndicator</code>
+starts a new buffer that is emitted when the <code>Streamable</code> returned by the
+<code>closingIndicator</code> for that opening token emits its first item or completes;
+the upstream completion flushes all open buffers before completing, and if any of the
+involved sequences fail, the failure is propagated immediately.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="buffer(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function)-type-param-TOpening"><code>TOpening</code> - the opening indicator value type</span></dd>
+<dd><span id="buffer(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function)-type-param-TClosing"><code>TClosing</code> - the closing indicator value type (ignored)</span></dd>
+<dt>Parameters:</dt>
+<dd><code>openingIndicator</code> - the <code>Streamable</code> whose emissions open new buffers</dd>
+<dd><code>closingIndicator</code> - the function mapping an opening token to the closing indicator <code>Streamable</code></dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>openingIndicator</code> or <code>closingIndicator</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="buffer(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Supplier)">
+<h3>buffer</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> TOpening, <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> TClosing, <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> U extends <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/Collection.html" title="interface in java.util" class="external-link">Collection</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</span>
+<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;U&gt;</span>&nbsp;<span class="element-name">buffer</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> TOpening&gt;&nbsp;openingIndicator,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> TOpening, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> TClosing&gt;&gt;&nbsp;closingIndicator,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Supplier.html" title="interface in io.reactivex.rxjava4.functions">Supplier</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> U&gt;&nbsp;bufferSupplier)</span></div>
+<div class="block">Collects the upstream items into custom collections whose lifetimes are driven by an
+opening indicator and per-opening closing indicators: each emission of the
+<code>openingIndicator</code> starts a new collection that is emitted when the <code>Streamable</code>
+returned by the <code>closingIndicator</code> for that opening token emits its first item or
+completes; the upstream completion flushes all open collections before completing, and if
+any of the involved sequences fail, the failure is propagated immediately.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="buffer(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Supplier)-type-param-TOpening"><code>TOpening</code> - the opening indicator value type</span></dd>
+<dd><span id="buffer(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Supplier)-type-param-TClosing"><code>TClosing</code> - the closing indicator value type (ignored)</span></dd>
+<dd><span id="buffer(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Supplier)-type-param-U"><code>U</code> - the collection subclass type to buffer into</span></dd>
+<dt>Parameters:</dt>
+<dd><code>openingIndicator</code> - the <code>Streamable</code> whose emissions open new buffers</dd>
+<dd><code>closingIndicator</code> - the function mapping an opening token to the closing indicator <code>Streamable</code></dd>
+<dd><code>bufferSupplier</code> - the callback providing an individual collection for each buffer</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>openingIndicator</code>, <code>closingIndicator</code>
+                             or <code>bufferSupplier</code> is <code>null</code></dd>
 </dl>
 </div>
 </section>
