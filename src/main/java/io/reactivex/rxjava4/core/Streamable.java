@@ -15,22 +15,15 @@ package io.reactivex.rxjava4.core;
 
 import java.util.*;
 import java.util.concurrent.*;
-import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.*;
 
 import io.reactivex.rxjava4.annotations.*;
 import io.reactivex.rxjava4.core.config.*;
 import io.reactivex.rxjava4.disposables.*;
 import io.reactivex.rxjava4.functions.*;
-import io.reactivex.rxjava4.internal.functions.Functions;
-import io.reactivex.rxjava4.internal.functions.ObjectHelper;
 import io.reactivex.rxjava4.internal.operators.streamable.*;
-import io.reactivex.rxjava4.internal.util.ArrayListSupplier;
-import io.reactivex.rxjava4.internal.util.ExceptionHelper;
-import io.reactivex.rxjava4.internal.util.HashMapSupplier;
 import io.reactivex.rxjava4.plugins.RxJavaPlugins;
 import io.reactivex.rxjava4.schedulers.Schedulers;
-import io.reactivex.rxjava4.schedulers.Timed;
 import io.reactivex.rxjava4.subscribers.TestSubscriber;
 
 /// Represents a virtual-thread capable, multi-valued (a)synchronous sequence of values that
@@ -122,32 +115,6 @@ public interface Streamable<@NonNull T> {
                 mainSource.await();
             }
         }, executor);
-    }
-
-    /**
-     * Streams the {@code Streamable}s one after the other from the given
-     * sequence of {@code Streamable}s.
-     * <p>
-     * The blocking waits run on a fresh virtual-thread executor per streaming,
-     * the same way the no-executor {@code forEach(...)} consumption methods do.
-     * @param <T> the common element type of the inner and resulting {@code Streamable}s
-     * @param sources the sequence of {@code Streamable}s.
-     * @return the new {@code Streamable} source
-     * @throws NullPointerException if {@code sources} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    static <@NonNull T> Streamable<T> concat(Streamable<? extends Streamable<? extends T>> sources) {
-        Objects.requireNonNull(sources, "sources is null");
-        return create(emitter -> {
-            try (var mainSource = sources.forEach(item -> {
-                try (var innerSource = item.forEach(emitter::emit, emitter.canceller().derive())) {
-                    innerSource.await();
-                }
-            }, emitter.canceller())) {
-                mainSource.await();
-            }
-        });
     }
 
     /**
@@ -313,22 +280,6 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
-     * Returns a {@code Streamable} that invokes the specified {@link Action} for each
-     * subscriber and then completes without emitting any items, or signals any exception
-     * thrown by the action.
-     * @param <T> the target element type of the sequence
-     * @param action the action to invoke
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code action} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    static <@NonNull T> Streamable<T> fromAction(@NonNull Action action) {
-        Objects.requireNonNull(action, "action is null");
-        return fromCompletable(Completable.fromAction(action));
-    }
-
-    /**
      * Streams all elements of the given items array.
      * @param <T> the element type of the items
      * @param items the array of items to stream
@@ -344,21 +295,6 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
-     * Returns a {@code Streamable} that, when streamed, invokes the specified {@link Callable}
-     * and emits its returned item, or signals any exception thrown by the callable.
-     * @param <T> the element type of the sequence
-     * @param callable the callable producing the item
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code callable} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    static <@NonNull T> Streamable<T> fromCallable(@NonNull Callable<? extends T> callable) {
-        Objects.requireNonNull(callable, "callable is null");
-        return fromSingle(Single.fromCallable(callable));
-    }
-
-    /**
      * Convert a {@link CompletableSource} into a {@code Streamable} and
      * relay its terminal events.
      * <p>
@@ -371,22 +307,6 @@ public interface Streamable<@NonNull T> {
     static <@NonNull T> Streamable<T> fromCompletable(@NonNull CompletableSource source) {
         Objects.requireNonNull(source, "source is null");
         return RxJavaPlugins.onAssembly(new StreamableFromCompletable<T>(source));
-    }
-
-    /**
-     * Converts a {@link CompletionStage} into a {@code Streamable} that emits the stage's
-     * completion value or signals its failure. If the stage completes with {@code null}, a
-     * {@link NullPointerException} is signaled.
-     * @param <T> the element type of the sequence
-     * @param stage the source {@code CompletionStage} to convert
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code stage} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    static <@NonNull T> Streamable<T> fromCompletionStage(@NonNull CompletionStage<T> stage) {
-        Objects.requireNonNull(stage, "stage is null");
-        return fromSingle(Single.fromCompletionStage(stage));
     }
 
     /**
@@ -416,23 +336,6 @@ public interface Streamable<@NonNull T> {
     static <@NonNull T> Streamable<T> fromMaybe(@NonNull MaybeSource<T> source) {
         Objects.requireNonNull(source, "source is null");
         return RxJavaPlugins.onAssembly(new StreamableFromMaybe<T>(source));
-    }
-
-    /**
-     * Converts an {@link Optional} into a {@code Streamable} that emits the contained item
-     * if present or completes empty otherwise.
-     * @param <T> the element type of the optional value
-     * @param optional the optional value to convert
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code optional} is {@code null}
-     * @see #just(Object)
-     * @see #empty()
-     */
-    @CheckReturnValue
-    @NonNull
-    static <@NonNull T> Streamable<T> fromOptional(@NonNull Optional<T> optional) {
-        Objects.requireNonNull(optional, "optional is null");
-        return optional.map(Streamable::just).orElseGet(Streamable::empty);
     }
 
     /**
@@ -466,22 +369,6 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
-     * Returns a {@code Streamable} that invokes the specified {@link Runnable} for each
-     * subscriber and then completes without emitting any items, or signals any exception
-     * thrown by the runnable.
-     * @param <T> the target element type of the sequence
-     * @param run the runnable to invoke
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code run} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    static <@NonNull T> Streamable<T> fromRunnable(@NonNull Runnable run) {
-        Objects.requireNonNull(run, "run is null");
-        return fromCompletable(Completable.fromRunnable(run));
-    }
-
-    /**
      * Convert a {@link SingleSource} into a {@code Streamable} and
      * relay its terminal events.
      * <p>
@@ -508,107 +395,6 @@ public interface Streamable<@NonNull T> {
     static <@NonNull T> Streamable<T> fromStream(@NonNull Stream<? extends T> items) {
         Objects.requireNonNull(items, "items is null");
         return RxJavaPlugins.onAssembly(new StreamableFromStream<>(items));
-    }
-
-    /**
-     * Returns a {@code Streamable} that, when streamed, invokes the specified {@link Supplier}
-     * and emits its returned item, or signals any exception thrown by the supplier.
-     * @param <T> the element type of the sequence
-     * @param supplier the supplier producing the item
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code supplier} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    static <@NonNull T> Streamable<T> fromSupplier(@NonNull Supplier<? extends T> supplier) {
-        Objects.requireNonNull(supplier, "supplier is null");
-        return fromSingle(Single.fromSupplier(supplier));
-    }
-
-    /**
-     * Constructs a {@code Streamable} that emits an ever increasing number every given period,
-     * where the first item is emitted after the same period.
-     * <p>
-     * The emissions happen on the {@link Schedulers#computation() computation} scheduler.
-     * <p>
-     * If there are processing delays, this source may emit multiple queued up items in a quick succession.
-     * @param period the period of how often emit the next item
-     * @param unit the time unit of the period
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code unit} is {@code null}
-     * @see #intervalRange(long, long, long, long, TimeUnit)
-     */
-    @SchedulerSupport(SchedulerSupport.COMPUTATION)
-    @CheckReturnValue
-    @NonNull
-    static Streamable<Long> interval(long period, TimeUnit unit) {
-        Objects.requireNonNull(unit, "unit is null");
-        return intervalRange(0, Long.MAX_VALUE, Math.max(0L, period), Math.max(0L, period), unit);
-    }
-
-    /**
-     * Constructs a {@code Streamable} that emits an ever increasing number every given period,
-     * where the first item is emitted after the same period.
-     * <p>
-     * If there are processing delays, this source may emit multiple queued up items in a quick succession.
-     * @param period the period of how often emit the next item
-     * @param unit the time unit of the period
-     * @param scheduler the scheduler to use for the timed waiting
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
-     * @see #intervalRange(long, long, long, long, TimeUnit, Scheduler)
-     */
-    @SchedulerSupport(SchedulerSupport.CUSTOM)
-    @CheckReturnValue
-    @NonNull
-    static Streamable<Long> interval(long period, TimeUnit unit, Scheduler scheduler) {
-        Objects.requireNonNull(unit, "unit is null");
-        Objects.requireNonNull(scheduler, "scheduler is null");
-        return intervalRange(0, Long.MAX_VALUE, Math.max(0L, period), Math.max(0L, period), unit, scheduler);
-    }
-
-    /**
-     * Constructs a {@code Streamable} that after the initial delay, starts emitting an ever increasing
-     * numbers with the given period.
-     * <p>
-     * The emissions happen on the {@link Schedulers#computation() computation} scheduler.
-     * <p>
-     * If there are processing delays, this source may emit multiple queued up items in a quick succession.
-     * @param initialDelay the time to delay before the {@code 0} item is emitted
-     * @param period the period of how often emit the next item
-     * @param unit the time unit for both {@code initialDelay} and {@code period}
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code unit} is {@code null}
-     * @see #intervalRange(long, long, long, long, TimeUnit)
-     */
-    @SchedulerSupport(SchedulerSupport.COMPUTATION)
-    @CheckReturnValue
-    @NonNull
-    static Streamable<Long> interval(long initialDelay, long period, TimeUnit unit) {
-        Objects.requireNonNull(unit, "unit is null");
-        return intervalRange(0, Long.MAX_VALUE, Math.max(0L, initialDelay), Math.max(0L, period), unit);
-    }
-
-    /**
-     * Constructs a {@code Streamable} that after the initial delay, starts emitting an ever increasing
-     * numbers with the given period.
-     * <p>
-     * If there are processing delays, this source may emit multiple queued up items in a quick succession.
-     * @param initialDelay the time to delay before the {@code 0} item is emitted
-     * @param period the period of how often emit the next item
-     * @param unit the time unit for both {@code initialDelay} and {@code period}
-     * @param scheduler the scheduler to use for the timed waiting
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
-     * @see #intervalRange(long, long, long, long, TimeUnit, Scheduler)
-     */
-    @SchedulerSupport(SchedulerSupport.CUSTOM)
-    @CheckReturnValue
-    @NonNull
-    static Streamable<Long> interval(long initialDelay, long period, TimeUnit unit, Scheduler scheduler) {
-        Objects.requireNonNull(unit, "unit is null");
-        Objects.requireNonNull(scheduler, "scheduler is null");
-        return intervalRange(0, Long.MAX_VALUE, Math.max(0L, initialDelay), Math.max(0L, period), unit, scheduler);
     }
 
     /**
@@ -680,30 +466,6 @@ public interface Streamable<@NonNull T> {
             throw new IllegalArgumentException("Overflow! start + count is bigger than Long.MAX_VALUE");
         }
         return RxJavaPlugins.onAssembly(new StreamableIntervalRange(start, count, initialDelay, period, unit, null, executor));
-    }
-
-    /**
-     * Constructs a {@code Streamable} that after the initial delay, starts emitting an ever increasing
-     * numbers from {@code start} up to {@code start + count} exclusive with the given period.
-     * <p>
-     * The emissions happen on the {@link Schedulers#computation() computation} scheduler.
-     * <p>
-     * If there are processing delays, this source may emit multiple queued up items in a quick succession.
-     * @param start the first long value to emit
-     * @param count the number of items to emit, use {@link Long#MAX_VALUE} for an unlimited range
-     * @param initialDelay the time to delay before the {@code start} item is emitted
-     * @param period the period of how often emit the next item
-     * @param unit the time unit for both {@code initialDelay} and {@code period}
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code unit} is {@code null}
-     * @throws IllegalArgumentException if {@code count} is negative
-     */
-    @SchedulerSupport(SchedulerSupport.COMPUTATION)
-    @CheckReturnValue
-    @NonNull
-    static Streamable<Long> intervalRange(long start, long count,
-            long initialDelay, long period, TimeUnit unit) {
-        return intervalRange(start, count, initialDelay, period, unit, Schedulers.computation());
     }
 
     /**
@@ -1049,22 +811,6 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
-     * Signals a single 0L and completes after the given delay amount of time.
-     * <p>
-     * The signal happens on the {@link Schedulers#computation() computation} scheduler.
-     * @param delay the amount to delay the signaling of a single item
-     * @param unit the time unit
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code unit} is {@code null}
-     */
-    @SchedulerSupport(SchedulerSupport.COMPUTATION)
-    @CheckReturnValue
-    @NonNull
-    static Streamable<Long> timer(long delay, TimeUnit unit) {
-        return timer(delay, unit, Schedulers.computation());
-    }
-
-    /**
      * For each incoming streamer, this operator creates a resource, then
      * uses that resource to create the actual {@code Streamable} instance to
      * stream value of and then uses a cleaner callback to dissolve the resource
@@ -1110,44 +856,6 @@ public interface Streamable<@NonNull T> {
     // oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
     // Operators
     // oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
-
-    /**
-     * Returns a {@link Single} that emits {@code true} if all items emitted by the current
-     * {@code Streamable} satisfy the given {@link Predicate}, otherwise {@code false}.
-     * <p>
-     * The predicate is evaluated for each item until it returns {@code false} for the first time,
-     * at which point {@code false} is emitted to the {@link Single} and the rest of the current
-     * {@code Streamable} is not consumed further.
-     * @param predicate the predicate that receives each item and is expected to return {@code true}
-     *                  for as long as the sequence is considered passing
-     * @return the new {@code Single} instance
-     * @throws NullPointerException if {@code predicate} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default Single<Boolean> all(@NonNull Predicate<? super T> predicate) {
-        Objects.requireNonNull(predicate, "predicate is null");
-        return filter(v -> !predicate.test(v)).take(1).elementAt(0).isEmpty();
-    }
-
-    /**
-     * Returns a {@link Single} that emits {@code true} if the current {@code Streamable}
-     * emits at least one item satisfying the given {@link Predicate}, otherwise {@code false}.
-     * <p>
-     * The predicate is evaluated for each item until it returns {@code true} for the first time,
-     * at which point {@code true} is emitted to the {@link Single} and the rest of the current
-     * {@code Streamable} is not consumed further.
-     * @param predicate the predicate that receives each item and is expected to return {@code true}
-     *                  for the first satisfying item
-     * @return the new {@code Single} instance
-     * @throws NullPointerException if {@code predicate} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default Single<Boolean> any(@NonNull Predicate<? super T> predicate) {
-        Objects.requireNonNull(predicate, "predicate is null");
-        return filter(predicate).take(1).elementAt(0).isEmpty().map(v -> !v);
-    }
 
     /**
      * Blocks the current thread until this {@code Streamable} produces one item, which is then returned.
@@ -1282,344 +990,6 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
-     * Collects the upstream items into fixed-size lists of the given size and relays those
-     * lists one by one; a final, possibly smaller list is relayed when the upstream completes
-     * with items left over, and an empty upstream results in an empty sequence.
-     * @param count the maximum number of upstream items per list
-     * @return the new {@code Streamable} instance
-     * @throws IllegalArgumentException if {@code count} is zero or negative
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<List<T>> buffer(int count) {
-        if (count <= 0) {
-            throw new IllegalArgumentException("count > 0 required but it was " + count);
-        }
-        return RxJavaPlugins.onAssembly(new StreamableBuffer<>(this, count));
-    }
-
-    /**
-     * Collects the upstream items into lists of at most {@code count} items each, starting a new
-     * list every {@code skip} items and relaying those lists one by one; lists still open when
-     * the upstream completes are relayed as well, and an empty upstream results in an empty sequence.
-     * @param count the maximum number of upstream items per list
-     * @param skip the number of upstream items between the start of consecutive lists
-     * @return the new {@code Streamable} instance
-     * @throws IllegalArgumentException if {@code count} or {@code skip} is zero or negative
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<List<T>> buffer(int count, int skip) {
-        return buffer(count, skip, ArrayListSupplier.asSupplier());
-    }
-
-    /**
-     * Collects the upstream items into buffers created by {@code bufferSupplier} of at most
-     * {@code count} items each and relays those buffers one by one; a final, possibly smaller
-     * buffer is relayed when the upstream completes with items left over, and an empty upstream
-     * results in an empty sequence.
-     * @param <U> the buffer collection type
-     * @param count the maximum number of upstream items per buffer
-     * @param bufferSupplier the supplier that creates a fresh collection for each buffer
-     * @return the new {@code Streamable} instance
-     * @throws IllegalArgumentException if {@code count} is zero or negative
-     * @throws NullPointerException if {@code bufferSupplier} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default <@NonNull U extends Collection<? super T>> Streamable<U> buffer(int count, @NonNull Supplier<U> bufferSupplier) {
-        return buffer(count, count, bufferSupplier);
-    }
-
-    /**
-     * Collects the upstream items into buffers created by {@code bufferSupplier} of at most
-     * {@code count} items each, starting a new buffer every {@code skip} items and relaying those
-     * buffers one by one; buffers still open when the upstream completes are relayed as well, and
-     * an empty upstream results in an empty sequence.
-     * @param <U> the buffer collection type
-     * @param count the maximum number of upstream items per buffer
-     * @param skip the number of upstream items between the start of consecutive buffers
-     * @param bufferSupplier the supplier that creates a fresh collection for each buffer
-     * @return the new {@code Streamable} instance
-     * @throws IllegalArgumentException if {@code count} or {@code skip} is zero or negative
-     * @throws NullPointerException if {@code bufferSupplier} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default <@NonNull U extends Collection<? super T>> Streamable<U> buffer(int count, int skip, @NonNull Supplier<U> bufferSupplier) {
-        if (count <= 0) {
-            throw new IllegalArgumentException("count > 0 required but it was " + count);
-        }
-        if (skip <= 0) {
-            throw new IllegalArgumentException("skip > 0 required but it was " + skip);
-        }
-        Objects.requireNonNull(bufferSupplier, "bufferSupplier is null");
-        return RxJavaPlugins.onAssembly(new StreamableBuffer<>(this, count, skip, bufferSupplier));
-    }
-
-    /**
-     * Collects the upstream items into non-overlapping lists, each relayed when the
-     * {@code boundaryIndicator} {@code Streamable} indicates it; completion of either the
-     * upstream or the boundary indicator relays the latest list before completing, and if
-     * either of them fails, the failure is propagated immediately.
-     * @param <B> the boundary value type (ignored)
-     * @param boundaryIndicator the boundary {@code Streamable}
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code boundaryIndicator} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default <@NonNull B> Streamable<List<T>> buffer(@NonNull Streamable<B> boundaryIndicator) {
-        return buffer(boundaryIndicator, ArrayListSupplier.asSupplier());
-    }
-
-    /**
-     * Collects the upstream items into non-overlapping lists of the given initial capacity,
-     * each relayed when the {@code boundaryIndicator} {@code Streamable} indicates it;
-     * completion of either the upstream or the boundary indicator relays the latest list
-     * before completing, and if either of them fails, the failure is propagated immediately.
-     * @param <B> the boundary value type (ignored)
-     * @param boundaryIndicator the boundary {@code Streamable}
-     * @param initialCapacity the initial capacity of each list
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code boundaryIndicator} is {@code null}
-     * @throws IllegalArgumentException if {@code initialCapacity} is zero or negative
-     */
-    @CheckReturnValue
-    @NonNull
-    default <@NonNull B> Streamable<List<T>> buffer(@NonNull Streamable<B> boundaryIndicator, int initialCapacity) {
-        if (initialCapacity <= 0) {
-            throw new IllegalArgumentException("initialCapacity > 0 required but it was " + initialCapacity);
-        }
-        return buffer(boundaryIndicator, () -> new ArrayList<>(initialCapacity));
-    }
-
-    /**
-     * Collects the upstream items into non-overlapping custom collections, each relayed when
-     * the {@code boundaryIndicator} {@code Streamable} indicates it; completion of either the
-     * upstream or the boundary indicator relays the latest collection before completing, and if
-     * either of them fails, the failure is propagated immediately.
-     * @param <B> the boundary value type (ignored)
-     * @param <U> the collection subclass type to buffer into
-     * @param boundaryIndicator the boundary {@code Streamable}
-     * @param bufferSupplier the callback providing an individual collection for each buffer
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code boundaryIndicator} or {@code bufferSupplier} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default <@NonNull B, @NonNull U extends Collection<? super T>> Streamable<U> buffer(
-            @NonNull Streamable<B> boundaryIndicator, @NonNull Supplier<U> bufferSupplier) {
-        Objects.requireNonNull(boundaryIndicator, "boundaryIndicator is null");
-        Objects.requireNonNull(bufferSupplier, "bufferSupplier is null");
-        return RxJavaPlugins.onAssembly(new StreamableBufferBoundary<>(this, boundaryIndicator, bufferSupplier));
-    }
-
-    /**
-     * Collects the upstream items into non-overlapping lists, each relayed after the
-     * {@code timespan} elapses; the upstream completion relays the latest list before
-     * completing, and if the upstream fails, the failure is propagated immediately.
-     * <p>
-     * This version of {@code buffer} operates by default on the {@code computation} {@link Scheduler}.
-     * @param timespan the period of time each list collects upstream items before it is relayed
-     *                 and replaced with a new list
-     * @param unit the unit of time that applies to the {@code timespan} argument
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code unit} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    @SchedulerSupport(SchedulerSupport.COMPUTATION)
-    default Streamable<List<T>> buffer(long timespan, @NonNull TimeUnit unit) {
-        return buffer(timespan, unit, Schedulers.computation());
-    }
-
-    /**
-     * Collects the upstream items into non-overlapping lists, each relayed after the
-     * {@code timespan} elapses; the upstream completion relays the latest list before
-     * completing, and if the upstream fails, the failure is propagated immediately.
-     * @param timespan the period of time each list collects upstream items before it is relayed
-     *                 and replaced with a new list
-     * @param unit the unit of time that applies to the {@code timespan} argument
-     * @param scheduler the {@code Scheduler} to use when relaying and replacing the lists
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    @SchedulerSupport(SchedulerSupport.CUSTOM)
-    default Streamable<List<T>> buffer(long timespan, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
-        Objects.requireNonNull(unit, "unit is null");
-        Objects.requireNonNull(scheduler, "scheduler is null");
-        return RxJavaPlugins.onAssembly(new StreamableBufferTimed<>(this, timespan, timespan, unit, scheduler, ArrayListSupplier.asSupplier(), Integer.MAX_VALUE, false));
-    }
-
-    /**
-     * Collects the upstream items into overlapping lists: a new list is started every
-     * {@code timeskip} and each list is relayed once it has been collecting for {@code timespan};
-     * the upstream completion relays all still-open lists before completing, and if the upstream
-     * fails, the failure is propagated immediately.
-     * <p>
-     * This version of {@code buffer} operates by default on the {@code computation} {@link Scheduler}.
-     * @param timespan the period of time each list collects upstream items before it is relayed
-     * @param timeskip the interval at which a new list is started
-     * @param unit the unit of time that applies to the {@code timespan} and {@code timeskip} arguments
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code unit} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    @SchedulerSupport(SchedulerSupport.COMPUTATION)
-    default Streamable<List<T>> buffer(long timespan, long timeskip, @NonNull TimeUnit unit) {
-        return buffer(timespan, timeskip, unit, Schedulers.computation());
-    }
-
-    /**
-     * Collects the upstream items into overlapping lists: a new list is started every
-     * {@code timeskip} and each list is relayed once it has been collecting for {@code timespan};
-     * the upstream completion relays all still-open lists before completing, and if the upstream
-     * fails, the failure is propagated immediately.
-     * @param timespan the period of time each list collects upstream items before it is relayed
-     * @param timeskip the interval at which a new list is started
-     * @param unit the unit of time that applies to the {@code timespan} and {@code timeskip} arguments
-     * @param scheduler the {@code Scheduler} to use when starting and relaying the lists
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    @SchedulerSupport(SchedulerSupport.CUSTOM)
-    default Streamable<List<T>> buffer(long timespan, long timeskip, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
-        return buffer(timespan, timeskip, unit, scheduler, ArrayListSupplier.asSupplier());
-    }
-
-    /**
-     * Collects the upstream items into overlapping collections: a new collection is started every
-     * {@code timeskip} and each collection is relayed once it has been collecting for {@code timespan};
-     * the upstream completion relays all still-open collections before completing, and if the upstream
-     * fails, the failure is propagated immediately.
-     * @param <U> the collection subclass type to buffer into
-     * @param timespan the period of time each collection collects upstream items before it is relayed
-     * @param timeskip the interval at which a new collection is started
-     * @param unit the unit of time that applies to the {@code timespan} and {@code timeskip} arguments
-     * @param scheduler the {@code Scheduler} to use when starting and relaying the collections
-     * @param bufferSupplier the callback providing an individual collection for each buffer
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code unit}, {@code scheduler} or {@code bufferSupplier} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    @SchedulerSupport(SchedulerSupport.CUSTOM)
-    default <@NonNull U extends Collection<? super T>> Streamable<U> buffer(long timespan, long timeskip, @NonNull TimeUnit unit,
-            @NonNull Scheduler scheduler, @NonNull Supplier<U> bufferSupplier) {
-        Objects.requireNonNull(unit, "unit is null");
-        Objects.requireNonNull(scheduler, "scheduler is null");
-        Objects.requireNonNull(bufferSupplier, "bufferSupplier is null");
-        return RxJavaPlugins.onAssembly(new StreamableBufferTimed<>(this, timespan, timeskip, unit, scheduler, bufferSupplier, Integer.MAX_VALUE, false));
-    }
-
-    /**
-     * Collects the upstream items into non-overlapping lists, each relayed after the
-     * {@code timespan} elapses or when the list reaches {@code count} items, whichever
-     * happens first; the upstream completion relays the latest list before completing,
-     * and if the upstream fails, the failure is propagated immediately.
-     * <p>
-     * This version of {@code buffer} operates by default on the {@code computation} {@link Scheduler}.
-     * @param timespan the period of time each list collects upstream items before it is relayed
-     *                 and replaced with a new list
-     * @param unit the unit of time that applies to the {@code timespan} argument
-     * @param count the maximum size of each list before it is relayed and a new one is started
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code unit} is {@code null}
-     * @throws IllegalArgumentException if {@code count} is zero or negative
-     */
-    @CheckReturnValue
-    @NonNull
-    @SchedulerSupport(SchedulerSupport.COMPUTATION)
-    default Streamable<List<T>> buffer(long timespan, @NonNull TimeUnit unit, int count) {
-        return buffer(timespan, unit, Schedulers.computation(), count);
-    }
-
-    /**
-     * Collects the upstream items into non-overlapping lists, each relayed after the
-     * {@code timespan} elapses or when the list reaches {@code count} items, whichever
-     * happens first; the upstream completion relays the latest list before completing,
-     * and if the upstream fails, the failure is propagated immediately.
-     * @param timespan the period of time each list collects upstream items before it is relayed
-     *                 and replaced with a new list
-     * @param unit the unit of time that applies to the {@code timespan} argument
-     * @param scheduler the {@code Scheduler} to use when relaying and replacing the lists
-     * @param count the maximum size of each list before it is relayed and a new one is started
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
-     * @throws IllegalArgumentException if {@code count} is zero or negative
-     */
-    @CheckReturnValue
-    @NonNull
-    @SchedulerSupport(SchedulerSupport.CUSTOM)
-    default Streamable<List<T>> buffer(long timespan, @NonNull TimeUnit unit, @NonNull Scheduler scheduler, int count) {
-        Objects.requireNonNull(unit, "unit is null");
-        Objects.requireNonNull(scheduler, "scheduler is null");
-        if (count <= 0) {
-            throw new IllegalArgumentException("count > 0 required but it was " + count);
-        }
-        return RxJavaPlugins.onAssembly(new StreamableBufferTimed<>(this, timespan, timespan, unit, scheduler, ArrayListSupplier.asSupplier(), count, false));
-    }
-
-    /**
-     * Collects the upstream items into collections provided by the {@code bufferSupplier}, each relayed
-     * after the {@code timespan} elapses or when it reaches {@code count} items, whichever happens first;
-     * if {@code restartTimerOnMaxSize} is {@code true}, reaching {@code count} items also restarts the
-     * time window, otherwise the timer keeps its original schedule; the upstream completion relays the
-     * latest collection before completing, and if the upstream fails, the failure is propagated immediately.
-     * @param <U> the collection subclass type to buffer into
-     * @param timespan the period of time each collection collects upstream items before it is relayed
-     *                 and replaced with a new collection
-     * @param unit the unit of time that applies to the {@code timespan} argument
-     * @param scheduler the {@code Scheduler} to use when relaying and replacing the collections
-     * @param count the maximum size of each collection before it is relayed and a new one is started
-     * @param bufferSupplier the callback providing an individual collection for each buffer
-     * @param restartTimerOnMaxSize if {@code true}, the time window is restarted when the maximum size
-     *                              of the current collection is reached
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code unit}, {@code scheduler} or {@code bufferSupplier} is {@code null}
-     * @throws IllegalArgumentException if {@code count} is zero or negative
-     */
-    @CheckReturnValue
-    @NonNull
-    @SchedulerSupport(SchedulerSupport.CUSTOM)
-    default <@NonNull U extends Collection<? super T>> Streamable<U> buffer(
-            long timespan, @NonNull TimeUnit unit,
-            @NonNull Scheduler scheduler, int count,
-            @NonNull Supplier<U> bufferSupplier,
-            boolean restartTimerOnMaxSize) {
-        Objects.requireNonNull(unit, "unit is null");
-        Objects.requireNonNull(scheduler, "scheduler is null");
-        Objects.requireNonNull(bufferSupplier, "bufferSupplier is null");
-        if (count <= 0) {
-            throw new IllegalArgumentException("count > 0 required but it was " + count);
-        }
-        return RxJavaPlugins.onAssembly(new StreamableBufferTimed<>(this, timespan, timespan, unit, scheduler, bufferSupplier, count, restartTimerOnMaxSize));
-    }
-
-    /**
-     * Returns a {@code Streamable} that emits the upstream items while
-     * they can be cast via {@link Class#cast(Object)} until the upstream terminates,
-     * or until the upstream signals an item which can't be cast,
-     * resulting in a {@link ClassCastException} to be signaled to the downstream.
-     * @param <U> the output value type cast to
-     * @param clazz the target class to use to try and cast the upstream items into
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code clazz} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default <@NonNull U> Streamable<U> cast(@NonNull Class<U> clazz) {
-        Objects.requireNonNull(clazz, "clazz is null");
-        return map(Functions.castFunction(clazz));
-    }
-
-    /**
      * Collects all upstream items into the given mutable data structure and emits it as a {@code Single}.
      * @param <U> the accumulator and output type
      * @param initialItem the mutable data structure that will collect the items
@@ -1632,79 +1002,6 @@ public interface Streamable<@NonNull T> {
     default <@NonNull U> Single<U> collectInto(@NonNull U initialItem, @NonNull BiConsumer<? super U, ? super T> collector) {
         Objects.requireNonNull(initialItem, "initialItem is null");
         return collect(() -> initialItem, collector).lastOrError();
-    }
-
-    /**
-     * Concatenates the current sequence with the given {@code Streamable}: all items of the current
-     * {@code Streamable} are emitted, then the items of the other {@code Streamable}.
-     * @param other the {@code Streamable} to append after the current sequence completes
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code other} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> concatWith(@NonNull Streamable<? extends T> other) {
-        Objects.requireNonNull(other, "other is null");
-        return concat(Streamable.just(this, other));
-    }
-
-    /**
-     * Concatenates the current sequence with the given {@link SingleSource}: all items of the current
-     * {@code Streamable} are emitted, then the single value.
-     * @param other the {@code SingleSource} to append after the current sequence completes
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code other} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> concatWith(@NonNull SingleSource<? extends T> other) {
-        Objects.requireNonNull(other, "other is null");
-        return concat(Streamable.just(this, fromSingle(other)));
-    }
-
-    /**
-     * Concatenates the current sequence with the given {@link MaybeSource}: all items of the current
-     * {@code Streamable} are emitted, then the optional value if present.
-     * @param other the {@code MaybeSource} to append after the current sequence completes
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code other} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> concatWith(@NonNull MaybeSource<? extends T> other) {
-        Objects.requireNonNull(other, "other is null");
-        return concat(Streamable.just(this, fromMaybe(other)));
-    }
-
-    /**
-     * Concatenates the current sequence with the given {@link CompletableSource}: all items of the current
-     * {@code Streamable} are emitted, then the completion of the other source.
-     * @param other the {@code CompletableSource} to append after the current sequence completes
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code other} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> concatWith(@NonNull CompletableSource other) {
-        Objects.requireNonNull(other, "other is null");
-        return concat(Streamable.just(this, fromCompletable(other)));
-    }
-
-    /**
-     * Signals {@code true} if the upstream emitted the given item (via
-     * {@code equals}-based comparison) before completing, {@code false} otherwise.
-     * <p>
-     * The upstream is cancelled as soon as the item is found.
-     * @param item the item to look for (not {@code null})
-     * @return the new {@code Single} instance
-     * @throws NullPointerException if {@code item} is {@code null}
-     * @see #any(Predicate)
-     */
-    @CheckReturnValue
-    @NonNull
-    default Single<Boolean> contains(@NonNull Object item) {
-        Objects.requireNonNull(item, "item is null");
-        return any(Functions.equalsWith(item));
     }
 
     /**
@@ -1754,42 +1051,6 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
-     * Delays the delivery of each upstream item via a per-item indicator
-     * {@code Streamable}: the item is relayed only after its indicator emitted
-     * its first item, or immediately if the indicator turns out to be empty.
-     * <p>
-     * An {@code onError} from the current {@code Streamable} or from an indicator
-     * is relayed immediately.
-     * @param <U> the element type of the indicator sequences (ignored)
-     * @param itemDelayIndicator the function that returns a {@code Streamable} for each
-     *                           upstream item to indicate when that item should be relayed
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code itemDelayIndicator} is {@code null}
-     *                              or returns a {@code null} {@code Streamable}
-     */
-    @SchedulerSupport(SchedulerSupport.NONE)
-    @CheckReturnValue
-    @NonNull
-    default <@NonNull U> Streamable<T> delay(@NonNull Function<? super T, ? extends Streamable<U>> itemDelayIndicator) {
-        Objects.requireNonNull(itemDelayIndicator, "itemDelayIndicator is null");
-        return flatMap(v -> fromSingle(itemDelayIndicator.apply(v).elementAt(0).map(_ -> v).defaultIfEmpty(v)),
-                StandardConcurrentConfig.DEFAULT);
-    }
-
-    /**
-     * Signals the given default item if the current sequence turns out to be empty.
-     * @param defaultItem the item to signal when the current sequence is empty
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code defaultItem} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> defaultIfEmpty(@NonNull T defaultItem) {
-        Objects.requireNonNull(defaultItem, "defaultItem is null");
-        return switchIfEmpty(just(defaultItem));
-    }
-
-    /**
      * Delays the delivery of each upstream item by the given time amount.
      * @param time the delay time
      * @param unit the time unit
@@ -1801,283 +1062,9 @@ public interface Streamable<@NonNull T> {
     @CheckReturnValue
     @NonNull
     default Streamable<T> delay(long time, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
-        return delay(time, unit, scheduler, false);
-    }
-
-    /**
-     * Delays the delivery of each upstream item by the given time amount
-     * and optionally the error signal as well.
-     * @param time the delay time
-     * @param unit the time unit
-     * @param scheduler the scheduler where the timed wait is happening
-     * @param delayError if {@code true}, the error signal is delayed by the same time
-     *                   amount, otherwise it is relayed immediately
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
-     */
-    @SchedulerSupport(SchedulerSupport.CUSTOM)
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> delay(long time, @NonNull TimeUnit unit, @NonNull Scheduler scheduler, boolean delayError) {
         Objects.requireNonNull(unit, "unit is null");
         Objects.requireNonNull(scheduler, "scheduler is null");
-        return RxJavaPlugins.onAssembly(new StreamableDelay<>(this, time, unit, scheduler, delayError));
-    }
-
-    /**
-     * Delays the delivery of each upstream item by the given time amount.
-     * <p>
-     * The timed wait happens on the {@link Schedulers#computation() computation} scheduler.
-     * @param time the delay time
-     * @param unit the time unit
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code unit} is {@code null}
-     */
-    @SchedulerSupport(SchedulerSupport.COMPUTATION)
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> delay(long time, @NonNull TimeUnit unit) {
-        return delay(time, unit, Schedulers.computation());
-    }
-
-    /**
-     * Delays the subscription to the current {@code Streamable} until the
-     * {@code subscriptionIndicator} {@code Streamable} emits its first item or
-     * completes normally, then delays the delivery of each upstream item via a
-     * per-item indicator {@code Streamable}: the item is relayed only after its
-     * indicator emitted its first item, or immediately if the indicator turns out
-     * to be empty.
-     * <p>
-     * An {@code onError} from the current {@code Streamable} or from either indicator
-     * is relayed immediately.
-     * @param <U> the element type of the subscription indicator (ignored)
-     * @param <V> the element type of the item indicator sequences (ignored)
-     * @param subscriptionIndicator the {@code Streamable} that triggers the subscription
-     *                              to the current {@code Streamable} once it emits its
-     *                              first item or completes normally
-     * @param itemDelayIndicator the function that returns a {@code Streamable} for each
-     *                           upstream item to indicate when that item should be relayed
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code subscriptionIndicator} or {@code itemDelayIndicator}
-     *                              is {@code null} or the item indicator returns a
-     *                              {@code null} {@code Streamable}
-     */
-    @SchedulerSupport(SchedulerSupport.NONE)
-    @CheckReturnValue
-    @NonNull
-    default <@NonNull U, @NonNull V> Streamable<T> delay(@NonNull Streamable<U> subscriptionIndicator,
-            @NonNull Function<? super T, ? extends Streamable<V>> itemDelayIndicator) {
-        Objects.requireNonNull(subscriptionIndicator, "subscriptionIndicator is null");
-        Objects.requireNonNull(itemDelayIndicator, "itemDelayIndicator is null");
-        return subscriptionIndicator.take(1)
-                .flatMap(_ -> Streamable.<T>empty(), StandardConcurrentConfig.DEFAULT)
-                .concatWith(this.delay(itemDelayIndicator));
-    }
-
-    /**
-     * Delays the subscription to the current {@code Streamable} until the other
-     * {@code Streamable} emits its first item or completes normally; the items of
-     * the indicator are not relayed to the returned {@code Streamable}.
-     * <p>
-     * If the indicator fails, that error is relayed and the current {@code Streamable}
-     * is not subscribed at all.
-     * @param <U> the element type of the indicator sequence (ignored)
-     * @param subscriptionIndicator the {@code Streamable} that triggers the subscription
-     *                              to the current {@code Streamable} once it emits its
-     *                              first item or completes normally
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code subscriptionIndicator} is {@code null}
-     */
-    @SchedulerSupport(SchedulerSupport.NONE)
-    @CheckReturnValue
-    @NonNull
-    default <@NonNull U> Streamable<T> delaySubscription(@NonNull Streamable<U> subscriptionIndicator) {
-        Objects.requireNonNull(subscriptionIndicator, "subscriptionIndicator is null");
-        return subscriptionIndicator.take(1)
-                .flatMap(_ -> Streamable.<T>empty(), StandardConcurrentConfig.DEFAULT)
-                .concatWith(this);
-    }
-
-    /**
-     * Delays the subscription to the current {@code Streamable} by the given time amount
-     * while the wait happens on the {@link Schedulers#computation() computation} scheduler.
-     * <p>
-     * If the current {@code Streamable} fails, the error is relayed only after the delay
-     * elapsed as well.
-     * @param time the time amount to wait before subscribing to the current {@code Streamable}
-     * @param unit the time unit of {@code time}
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code unit} is {@code null}
-     * @see #delaySubscription(Streamable)
-     */
-    @SchedulerSupport(SchedulerSupport.COMPUTATION)
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> delaySubscription(long time, @NonNull TimeUnit unit) {
-        return delaySubscription(time, unit, Schedulers.computation());
-    }
-
-    /**
-     * Delays the subscription to the current {@code Streamable} by the given time amount
-     * while the wait happens on the given {@link Scheduler}.
-     * <p>
-     * If the current {@code Streamable} fails, the error is relayed only after the delay
-     * elapsed as well.
-     * @param time the time amount to wait before subscribing to the current {@code Streamable}
-     * @param unit the time unit of {@code time}
-     * @param scheduler the scheduler where the timed wait is happening
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
-     * @see #delaySubscription(Streamable)
-     */
-    @SchedulerSupport(SchedulerSupport.CUSTOM)
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> delaySubscription(long time, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
-        Objects.requireNonNull(unit, "unit is null");
-        Objects.requireNonNull(scheduler, "scheduler is null");
-        return delaySubscription(timer(time, unit, scheduler));
-    }
-
-    /**
-     * Relays only those items of the current sequence realization that haven't been seen before,
-     * comparing the items directly.
-     * @return the new {@code Streamable} instance
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> distinct() {
-        return distinct(v -> v, () -> new HashSet<>());
-    }
-
-    /**
-     * Relays only those items of the current sequence realization whose key, extracted by the
-     * given selector, hasn't been seen before.
-     * @param <K> the key type
-     * @param keySelector the function to extract a key from each item
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code keySelector} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default <@NonNull K> Streamable<T> distinct(@NonNull Function<? super T, ? extends K> keySelector) {
-        return distinct(keySelector, () -> new HashSet<>());
-    }
-
-    /**
-     * Relays only those items of the current sequence realization whose key, extracted by the
-     * given selector, hasn't been seen before in the given collection.
-     * @param <K> the key type
-     * @param keySelector the function to extract a key from each item
-     * @param collectionSupplier the supplier of the collection tracking the already seen keys;
-     *                           adding a key returning {@code false} marks the item a duplicate
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code keySelector} or {@code collectionSupplier} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default <@NonNull K> Streamable<T> distinct(@NonNull Function<? super T, ? extends K> keySelector,
-            @NonNull Supplier<? extends Collection<? super K>> collectionSupplier) {
-        Objects.requireNonNull(keySelector, "keySelector is null");
-        Objects.requireNonNull(collectionSupplier, "collectionSupplier is null");
-        return RxJavaPlugins.onAssembly(new StreamableDistinct<>(this, keySelector, collectionSupplier));
-    }
-
-    /**
-     * Relays only those items of the current sequence realization that are distinct from their
-     * immediate predecessors, comparing the items directly.
-     * <p>
-     * Note that the operator always retains the latest item from upstream regardless of the
-     * comparison result and uses it in the next comparison with the next upstream item.
-     * @return the new {@code Streamable} instance
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> distinctUntilChanged() {
-        return distinctUntilChanged(v -> v);
-    }
-
-    /**
-     * Relays only those items of the current sequence realization that are distinct from their
-     * immediate predecessors, according to the key extracted by the given selector and compared
-     * via {@link Object#equals(Object)}.
-     * <p>
-     * Note that the operator always retains the latest item from upstream regardless of the
-     * comparison result and uses it in the next comparison with the next upstream item.
-     * @param <K> the key type
-     * @param keySelector the function to extract a key from each item
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code keySelector} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default <@NonNull K> Streamable<T> distinctUntilChanged(@NonNull Function<? super T, ? extends K> keySelector) {
-        Objects.requireNonNull(keySelector, "keySelector is null");
-        return RxJavaPlugins.onAssembly(new StreamableDistinctUntilChanged<T, K>(this, keySelector, ObjectHelper.equalsPredicate()));
-    }
-
-    /**
-     * Relays only those items of the current sequence realization that are distinct from their
-     * immediate predecessors, according to the given {@link BiPredicate} comparer.
-     * <p>
-     * Note that the operator always retains the latest item from upstream regardless of the
-     * comparison result and uses it in the next comparison with the next upstream item.
-     * @param comparer the function that receives the previous item and the current item and is
-     *                 expected to return {@code true} if the two are equal, thus skipping the current item
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code comparer} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> distinctUntilChanged(@NonNull BiPredicate<? super T, ? super T> comparer) {
-        Objects.requireNonNull(comparer, "comparer is null");
-        return RxJavaPlugins.onAssembly(new StreamableDistinctUntilChanged<T, T>(this, v -> v, comparer));
-    }
-
-    /**
-     * Calls the specified {@link Action} once the sequence ends: after the upstream completes,
-     * fails or the consumer stops early, when the stream is finished.
-     * <p>
-     * If the action throws, the exception is relayed through the {@code finish()} stage of the
-     * stream, combined with the upstream failure, if any.
-     * @param onFinally the action to invoke when the sequence ends for any reason
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code onFinally} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> doFinally(@NonNull Action onFinally) {
-        Objects.requireNonNull(onFinally, "onFinally is null");
-        return intercept(StreamableHelper.createOnFinally(onFinally));
-    }
-
-    /**
-     * Calls the specified {@link Action} when the upstream completes normally without an error.
-     * @param onComplete the action to invoke upon normal completion
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code onComplete} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> doOnComplete(@NonNull Action onComplete) {
-        Objects.requireNonNull(onComplete, "onComplete is null");
-        return intercept(StreamableHelper.createOnComplete(onComplete));
-    }
-
-    /**
-     * Calls the given consumer with a {@link Notification} for each upstream signal:
-     * an item wrapped into {@code Notification.createOnNext}, the normal completion
-     * wrapped into {@code Notification.createOnComplete} and a failure wrapped into
-     * {@code Notification.createOnError}, before the signal is relayed downstream.
-     * @param onNotification the callback to invoke with the {@code Notification} of each signal
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code onNotification} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> doOnEach(@NonNull Consumer<@NonNull ? super Notification<T>> onNotification) {
-        Objects.requireNonNull(onNotification, "onNotification is null");
-        return intercept(StreamableHelper.createOnEach(onNotification));
+        return RxJavaPlugins.onAssembly(new StreamableDelay<>(this, time, unit, scheduler));
     }
 
     /**
@@ -2107,83 +1094,6 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
-     * Calls the specified {@link Action} when the upstream completes normally or fails,
-     * before the terminal signal is relayed downstream.
-     * <p>
-     * Unlike {@link #doFinally(Action)}, the action is not called if the consumer stops early.
-     * If the action throws, its exception replaces the normal completion, or is added as
-     * suppressed to the upstream failure.
-     * @param onTerminate the action to invoke upon normal completion or failure
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code onTerminate} is {@code null}
-     * @see #doFinally(Action)
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> doOnTerminate(@NonNull Action onTerminate) {
-        Objects.requireNonNull(onTerminate, "onTerminate is null");
-        return intercept(StreamableHelper.createOnTerminate(onTerminate));
-    }
-
-    /**
-     * Returns a {@link Maybe} that emits the item found at a specified index in a sequence of emissions from
-     * this {@code Streamable} or completes if this {@code Streamable} has fewer elements than index.
-     * @param index the zero-based index of the item to retrieve
-     * @return the new {@code Maybe} instance
-     * @throws IllegalArgumentException if {@code index} is negative
-     * @see #elementAt(long, Object)
-     * @see #elementAtOrError(long)
-     */
-    @CheckReturnValue
-    @NonNull
-    default Maybe<T> elementAt(long index) {
-        if (index < 0) {
-            throw new IllegalArgumentException("index >= 0 required but it was " + index);
-        }
-        return RxJavaPlugins.onAssembly(new StreamableElementAtMaybe<>(this, index));
-    }
-
-    /**
-     * Returns a {@link Single} that emits the item found at a specified index in a sequence of emissions from
-     * this {@code Streamable}, or a default item if that index is out of range.
-     * @param index the zero-based index of the item to retrieve
-     * @param defaultItem the item to signal if the index is out of range
-     * @return the new {@code Single} instance
-     * @throws IllegalArgumentException if {@code index} is negative
-     * @throws NullPointerException if {@code defaultItem} is {@code null}
-     * @see #elementAt(long)
-     * @see #elementAtOrError(long)
-     */
-    @CheckReturnValue
-    @NonNull
-    default Single<T> elementAt(long index, @NonNull T defaultItem) {
-        if (index < 0) {
-            throw new IllegalArgumentException("index >= 0 required but it was " + index);
-        }
-        Objects.requireNonNull(defaultItem, "defaultItem is null");
-        return RxJavaPlugins.onAssembly(new StreamableElementAtSingle<>(this, index, defaultItem));
-    }
-
-    /**
-     * Returns a {@link Single} that emits the item found at a specified index in a sequence of emissions from
-     * this {@code Streamable} or signals a {@link NoSuchElementException} if this {@code Streamable}
-     * has fewer elements than index.
-     * @param index the zero-based index of the item to retrieve
-     * @return the new {@code Single} instance
-     * @throws IllegalArgumentException if {@code index} is negative
-     * @see #elementAt(long)
-     * @see #elementAt(long, Object)
-     */
-    @CheckReturnValue
-    @NonNull
-    default Single<T> elementAtOrError(long index) {
-        if (index < 0) {
-            throw new IllegalArgumentException("index >= 0 required but it was " + index);
-        }
-        return RxJavaPlugins.onAssembly(new StreamableElementAtSingle<>(this, index, null));
-    }
-
-    /**
      * Maps each upstream item onto a {@code Streamable} and runs them concurrently while
      * relaying inner items as first-come-first-served manner.
      * @param <R> the element type of the output sequence
@@ -2199,90 +1109,6 @@ public interface Streamable<@NonNull T> {
         Objects.requireNonNull(mapper, "mapper is null");
         Objects.requireNonNull(config, "config is null");
         return RxJavaPlugins.onAssembly(new StreamableFlatMap<>(this, mapper, config.maxConcurrency()));
-    }
-
-    /**
-     * Signals the very first item from the upstream {@code Streamable} via
-     * {@link #elementAt(long) elementAt(0)} as the success value of a {@link Maybe};
-     * an empty upstream results in an empty {@code Maybe}.
-     * @return the new {@code Maybe} instance
-     * @see #first(Object)
-     * @see #firstOrError()
-     */
-    @CheckReturnValue
-    @NonNull
-    default Maybe<T> firstElement() {
-        return elementAt(0);
-    }
-
-    /**
-     * Signals the very first item from the upstream {@code Streamable} or
-     * the provided {@code defaultItem} if the upstream is empty, via
-     * {@link #elementAt(long, Object) elementAt(0, defaultItem)}, as the
-     * success value of a {@link Single}.
-     * @param defaultItem the item to signal if the upstream turns out to be empty
-     * @return the new {@code Single} instance
-     * @throws NullPointerException if {@code defaultItem} is {@code null}
-     * @see #firstElement()
-     * @see #firstOrError()
-     */
-    @CheckReturnValue
-    @NonNull
-    default Single<T> first(@NonNull T defaultItem) {
-        return elementAt(0, defaultItem);
-    }
-
-    /**
-     * Signals the very first item from the upstream {@code Streamable} or a
-     * {@link NoSuchElementException} if the upstream is empty, via
-     * {@link #elementAtOrError(long) elementAtOrError(0)}, as the
-     * success value of a {@link Single}.
-     * @return the new {@code Single} instance
-     * @see #firstElement()
-     * @see #first(Object)
-     */
-    @CheckReturnValue
-    @NonNull
-    default Single<T> firstOrError() {
-        return elementAtOrError(0);
-    }
-
-    /**
-     * Signals the very first item from the upstream {@code Streamable} or a
-     * {@link NoSuchElementException} if the upstream is empty, via
-     * {@link #firstOrError() firstOrError()}, as the completed value of a
-     * {@link CompletionStage}.
-     * <p>
-     * The upstream can be cancelled by converting the resulting {@code CompletionStage} into
-     * {@link CompletableFuture} via {@link CompletionStage#toCompletableFuture()} and
-     * calling {@link CompletableFuture#cancel(boolean)} on it.
-     * @return the new {@code CompletionStage} instance
-     * @see #firstStage(Object)
-     */
-    @CheckReturnValue
-    @NonNull
-    default CompletionStage<T> firstOrErrorStage() {
-        return firstOrError().toCompletionStage();
-    }
-
-    /**
-     * Signals the very first item from the upstream {@code Streamable} or
-     * the provided {@code defaultItem} if the upstream is empty, via
-     * {@link #first(Object) first(defaultItem)}, as the completed value of a
-     * {@link CompletionStage}.
-     * <p>
-     * The upstream can be cancelled by converting the resulting {@code CompletionStage} into
-     * {@link CompletableFuture} via {@link CompletionStage#toCompletableFuture()} and
-     * calling {@link CompletableFuture#cancel(boolean)} on it.
-     * @param defaultItem the item to signal if the upstream turns out to be empty
-     * @return the new {@code CompletionStage} instance
-     * @throws NullPointerException if {@code defaultItem} is {@code null}
-     * @see #firstOrErrorStage()
-     */
-    @CheckReturnValue
-    @NonNull
-    default CompletionStage<T> firstStage(@NonNull T defaultItem) {
-        return first(defaultItem).toCompletionStage();
     }
 
     /**
@@ -2339,20 +1165,6 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
-     * Returns a {@link Single} that emits {@code true} if the current {@code Streamable} is empty,
-     * otherwise {@code false}.
-     * <p>
-     * The current {@code Streamable} is consumed only until its first item; if there is at least
-     * one item, the rest of it is not consumed further.
-     * @return the new {@code Single} instance
-     */
-    @CheckReturnValue
-    @NonNull
-    default Single<Boolean> isEmpty() {
-        return elementAt(0).isEmpty();
-    }
-
-    /**
      * Signals the last item from the upstream {@code Streamable} or
      * the provided {@code defaultItem} if the upstream is empty, as a
      * {@link Single} instance.
@@ -2368,19 +1180,6 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
-     * Signals the last item from the upstream {@code Streamable} or
-     * completes if the upstream is empty, as a {@link Maybe} instance.
-     * @return the new {@code Maybe} instance
-     * @see #last(Object)
-     * @see #lastOrError()
-     */
-    @CheckReturnValue
-    @NonNull
-    default Maybe<T> lastElement() {
-        return RxJavaPlugins.onAssembly(new StreamableLastMaybe<>(this));
-    }
-
-    /**
      * Signals the last item from the upstream {@code Streamable} or a
      * {@link NoSuchElementException} if the upstream is empty, as a
      * {@link Single} instance.
@@ -2390,44 +1189,6 @@ public interface Streamable<@NonNull T> {
     @NonNull
     default Single<T> lastOrError() {
         return RxJavaPlugins.onAssembly(new StreamableLastAsSingle<>(this, null));
-    }
-
-    /**
-     * Signals the last item from the upstream {@code Streamable} or a
-     * {@link NoSuchElementException} if the upstream is empty, via
-     * {@link #lastOrError() lastOrError()}, as the completed value of a
-     * {@link CompletionStage}.
-     * <p>
-     * The upstream can be cancelled by converting the resulting {@code CompletionStage} into
-     * {@link CompletableFuture} via {@link CompletionStage#toCompletableFuture()} and
-     * calling {@link CompletableFuture#cancel(boolean)} on it.
-     * @return the new {@code CompletionStage} instance
-     * @see #lastStage(Object)
-     */
-    @CheckReturnValue
-    @NonNull
-    default CompletionStage<T> lastOrErrorStage() {
-        return lastOrError().toCompletionStage();
-    }
-
-    /**
-     * Signals the last item from the upstream {@code Streamable} or
-     * the provided {@code defaultItem} if the upstream is empty, via
-     * {@link #last(Object) last(defaultItem)}, as the completed value of a
-     * {@link CompletionStage}.
-     * <p>
-     * The upstream can be cancelled by converting the resulting {@code CompletionStage} into
-     * {@link CompletableFuture} via {@link CompletionStage#toCompletableFuture()} and
-     * calling {@link CompletableFuture#cancel(boolean)} on it.
-     * @param defaultItem the item to signal if the upstream turns out to be empty
-     * @return the new {@code CompletionStage} instance
-     * @throws NullPointerException if {@code defaultItem} is {@code null}
-     * @see #lastOrErrorStage()
-     */
-    @CheckReturnValue
-    @NonNull
-    default CompletionStage<T> lastStage(@NonNull T defaultItem) {
-        return last(defaultItem).toCompletionStage();
     }
 
     /**
@@ -2485,46 +1246,6 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
-     * Filters the items emitted by the current {@code Streamable}, only emitting those of the specified type.
-     * @param <U> the output type
-     * @param clazz the class type to filter the items emitted by the current {@code Streamable}
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code clazz} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default <@NonNull U> Streamable<U> ofType(@NonNull Class<U> clazz) {
-        Objects.requireNonNull(clazz, "clazz is null");
-        return filter(Functions.isInstanceOf(clazz)).cast(clazz);
-    }
-
-    /**
-     * Completes the sequence normally when the upstream fails instead of signaling the error
-     * via the failed stage.
-     * @return the new {@code Streamable} instance
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> onErrorComplete() {
-        return onErrorResumeNext(_ -> empty());
-    }
-
-    /**
-     * Completes the sequence normally when the upstream fails with an exception the given predicate
-     * accepts instead of signaling the error via the failed stage.
-     * @param predicate the predicate that receives the upstream {@link Throwable} and should return
-     *                  {@code true} if the sequence should complete normally instead
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code predicate} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> onErrorComplete(@NonNull Predicate<? super Throwable> predicate) {
-        Objects.requireNonNull(predicate, "predicate is null");
-        return onErrorResumeNext(e -> predicate.test(e) ? empty() : error(e));
-    }
-
-    /**
      * When the upstream fails, the sequence is resumed by the {@code Streamable} that is returned for the
      * failure {@link Throwable}.
      * @param fallbackMapper the function that receives the upstream error and should return a
@@ -2537,121 +1258,6 @@ public interface Streamable<@NonNull T> {
     default Streamable<T> onErrorResumeNext(@NonNull Function<? super Throwable, ? extends Streamable<? extends T>> fallbackMapper) {
         Objects.requireNonNull(fallbackMapper, "fallbackMapper is null");
         return RxJavaPlugins.onAssembly(new StreamableOnErrorResumeNext<>(this, fallbackMapper));
-    }
-
-    /**
-
-     * When the upstream fails, the sequence is resumed by the given {@code Streamable}.
-     * @param fallback the {@code Streamable} to resume the sequence with in case the current
-     *                 {@code Streamable} signals an exception
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code fallback} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> onErrorResumeWith(@NonNull Streamable<? extends T> fallback) {
-        Objects.requireNonNull(fallback, "fallback is null");
-        return onErrorResumeNext(_ -> fallback);
-    }
-
-    /**
-     * When the upstream fails, ends the flow with the single item returned by the given function
-     * instead of signaling the error via the failed stage.
-     * @param itemSupplier the function that receives the upstream {@link Throwable} and should return
-     *                     the value that is emitted along with a regular completion
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code itemSupplier} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> onErrorReturn(@NonNull Function<? super Throwable, ? extends T> itemSupplier) {
-        Objects.requireNonNull(itemSupplier, "itemSupplier is null");
-        return onErrorResumeNext(e -> just(itemSupplier.apply(e)));
-
-    }
-
-    /**
-     * Ends the flow with the given last item when the current sequence fails
-     * instead of signaling the error via the failed stage.
-     * @param item the value that is emitted along with a regular completion in case the current
-     *             {@code Streamable} signals an exception
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code item} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> onErrorReturnItem(@NonNull T item) {
-        Objects.requireNonNull(item, "item is null");
-        return onErrorResumeNext(_ -> just(item));
-    }
-
-    /**
-     * Reduces the upstream items into a single value by starting with the first upstream item
-     * and applying the reducer callback to the previously accumulated value and each subsequent
-     * upstream item, then signals the final accumulated value as a {@link Maybe}; an empty
-     * upstream results in an empty {@code Maybe}.
-     * @param reducer the callback that combines the previously accumulated value with the current upstream item
-     * @return the new {@code Maybe} instance
-     * @throws NullPointerException if {@code reducer} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default Maybe<T> reduce(@NonNull BiFunction<T, T, T> reducer) {
-        Objects.requireNonNull(reducer, "reducer is null");
-        return RxJavaPlugins.onAssembly(new StreamableReduceMaybe<>(this, reducer));
-    }
-
-    /**
-     * Reduces the upstream items into a single value by starting with the provided seed value
-     * and applying the reducer callback to the previously accumulated value and each upstream
-     * item, then signals the final accumulated value as a {@code Single}; an empty upstream
-     * signals the seed value itself.
-     * @param <R> the accumulator and output type
-     * @param seed the initial accumulator value
-     * @param reducer the callback that combines the previously accumulated value with the current upstream item
-     * @return the new {@code Single} instance
-     * @throws NullPointerException if {@code seed} or {@code reducer} is {@code null}
-     * @see #reduceWith(Supplier, BiFunction)
-     */
-    @CheckReturnValue
-    @NonNull
-    default <@NonNull R> Single<R> reduce(@NonNull R seed, @NonNull BiFunction<R, ? super T, R> reducer) {
-        Objects.requireNonNull(seed, "seed is null");
-        return reduceWith(() -> seed, reducer);
-    }
-
-    /**
-     * Reduces the upstream items into a single value by starting with a seed value provided per
-     * streamer via a supplier and applying the reducer callback to the previously accumulated
-     * value and each upstream item, then signals the final accumulated value as a {@code Single};
-     * an empty upstream signals the seed value itself.
-     * @param <R> the accumulator and output type
-     * @param seedSupplier provides the initial accumulator value for each individual streamer
-     * @param reducer the callback that combines the previously accumulated value with the current upstream item
-     * @return the new {@code Single} instance
-     * @throws NullPointerException if {@code seedSupplier} or {@code reducer} is {@code null}
-     * @see #reduce(Object, BiFunction)
-     */
-    @CheckReturnValue
-    @NonNull
-    default <@NonNull R> Single<R> reduceWith(@NonNull Supplier<R> seedSupplier, @NonNull BiFunction<R, ? super T, R> reducer) {
-        Objects.requireNonNull(seedSupplier, "seedSupplier is null");
-        Objects.requireNonNull(reducer, "reducer is null");
-        return RxJavaPlugins.onAssembly(new StreamableReduce<>(this, seedSupplier, reducer)).lastOrError();
-    }
-
-    /**
-     * Returns a {@code Streamable} that repeats the sequence of items emitted by the current
-     * {@code Streamable} indefinitely as long as it completes successfully.
-     * <p>
-     * Each successful completion of the upstream triggers another run; an upstream
-     * error terminates the resulting sequence with that error.
-     * @return the new {@code Streamable} instance
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> repeat() {
-        return RxJavaPlugins.onAssembly(new StreamableRepeat<>(this, _ -> Streamer.NEXT_TRUE));
     }
 
     /**
@@ -2676,27 +1282,6 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
-     * Returns a {@code Streamable} that repeats the sequence of items emitted by the current
-     * {@code Streamable} until the provided stop function returns {@code true} when the
-     * upstream completes.
-     * <p>
-     * Each successful completion of the upstream invokes {@code stop}; returning {@code true}
-     * completes the resulting sequence, returning {@code false} triggers another run of the
-     * upstream. An upstream error terminates the resulting sequence with that error.
-     * @param stop the function called when the upstream completes
-     *             and should return {@code true} to stop repeating
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code stop} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> repeatUntil(BooleanSupplier stop) {
-        Objects.requireNonNull(stop, "stop is null");
-        return RxJavaPlugins.onAssembly(new StreamableRepeat<>(this,
-                _ -> stop.getAsBoolean() ? Streamer.NEXT_FALSE : Streamer.NEXT_TRUE));
-    }
-
-    /**
      * Repeats the upstream when the given function signals {@code true} via the
      * {@link CompletionStage} for the count how many times the upstream was streamed.
      * <p>
@@ -2716,19 +1301,6 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
-     * Retries the upstream indefinitely while it keeps failing with any error.
-     * <p>
-     * Each failure of the upstream triggers another run; a successful run
-     * completes the resulting sequence with that success.
-     * @return the new {@code Streamable} instance
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> retry() {
-        return RxJavaPlugins.onAssembly(new StreamableRetry<>(this, (_, _) -> Streamer.NEXT_TRUE));
-    }
-
-    /**
      * Retries at most the given {@code count} times the upstream if it fails with any error.
      * <p>
      * So a {@code retry(1)} will try to consume the upstream twice.
@@ -2744,31 +1316,6 @@ public interface Streamable<@NonNull T> {
         }
         return RxJavaPlugins.onAssembly(new StreamableRetry<>(this,
                 (v, e) -> v < count ? Streamer.NEXT_TRUE : CompletableFuture.failedStage(e)));
-    }
-
-    /**
-     * Retries at most the given {@code count} times the upstream if it fails
-     * with any error and the given predicate returns {@code true} for the
-     * failure {@link Throwable} of the last streaming of the upstream.
-     * <p>
-     * So a {@code retry(1, predicate)} will try to consume the upstream twice
-     * at most, with each retry subject to the predicate.
-     * @param count the number of retries if the upstream fails
-     * @param predicate the predicate called with the failure {@link Throwable}
-     *                  and should return {@code true} to trigger a retry
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code predicate} is {@code null}
-     * @throws IllegalArgumentException if {@code count} is negative
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> retry(long count, Predicate<? super Throwable> predicate) {
-        if (count < 0) {
-            throw new IllegalArgumentException("count >= 0 required but it was " + count);
-        }
-        Objects.requireNonNull(predicate, "predicate is null");
-        return RxJavaPlugins.onAssembly(new StreamableRetry<>(this,
-                (v, e) -> v < count && predicate.test(e) ? Streamer.NEXT_TRUE : CompletableFuture.failedStage(e)));
     }
 
     /**
@@ -2804,26 +1351,6 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
-     * Retries the upstream until the provided stop function returns {@code true} when
-     * the upstream fails.
-     * <p>
-     * Each failure of the upstream invokes {@code stop}; returning {@code true} terminates
-     * the resulting sequence with that failure, returning {@code false} triggers another run
-     * of the upstream. A successful run completes the resulting sequence with that success.
-     * @param stop the function called when the upstream fails
-     *             and should return {@code true} to stop retrying
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code stop} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> retryUntil(BooleanSupplier stop) {
-        Objects.requireNonNull(stop, "stop is null");
-        return RxJavaPlugins.onAssembly(new StreamableRetry<>(this,
-                (_, e) -> stop.getAsBoolean() ? CompletableFuture.failedStage(e) : Streamer.NEXT_TRUE));
-    }
-
-    /**
      * Retries the upstream when the given predicate signals {@code true} via the
      * {@link CompletionStage} for the failure count and {@link Throwable} of the last
      * streaming of the upstream.
@@ -2844,229 +1371,6 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
-     * Emits the most recently produced item (if any) from this {@code Streamable} within periodic
-     * time intervals on the default computation {@link Scheduler}.
-     * @param period the sampling interval
-     * @param unit the time unit of {@code period}
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code unit} is {@code null}
-     */
-    @CheckReturnValue
-    @SchedulerSupport(SchedulerSupport.COMPUTATION)
-    @NonNull
-    default Streamable<T> sample(long period, @NonNull TimeUnit unit) {
-        return sample(period, unit, Schedulers.computation());
-    }
-
-    /**
-     * Emits the most recently produced item (if any) from this {@code Streamable} within periodic
-     * time intervals on the specified {@link Scheduler}.
-     * @param period the sampling interval
-     * @param unit the time unit of {@code period}
-     * @param scheduler the {@code Scheduler} on which the periodic sampling occurs
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
-     */
-    @CheckReturnValue
-    @SchedulerSupport(SchedulerSupport.CUSTOM)
-    @NonNull
-    default Streamable<T> sample(long period, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
-        Objects.requireNonNull(unit, "unit is null");
-        Objects.requireNonNull(scheduler, "scheduler is null");
-        return RxJavaPlugins.onAssembly(new StreamableSampleTimed<>(this, period, unit, scheduler, false, null));
-    }
-
-    /**
-     * Emits the most recently produced item (if any) from this {@code Streamable} within periodic
-     * time intervals on the specified {@link Scheduler}, configured via {@link SampleConfig}.
-     * @param period the sampling interval
-     * @param unit the time unit of {@code period}
-     * @param scheduler the {@code Scheduler} on which the periodic sampling occurs
-     * @param config the configuration specifying {@code emitLast} and {@code onDropped} behavior
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code unit}, {@code scheduler}, or {@code config} is {@code null}
-     */
-    @CheckReturnValue
-    @SchedulerSupport(SchedulerSupport.CUSTOM)
-    @NonNull
-    default Streamable<T> sample(long period, @NonNull TimeUnit unit, @NonNull Scheduler scheduler,
-            @NonNull SampleConfig<? super T> config) {
-        Objects.requireNonNull(unit, "unit is null");
-        Objects.requireNonNull(scheduler, "scheduler is null");
-        Objects.requireNonNull(config, "config is null");
-        return RxJavaPlugins.onAssembly(new StreamableSampleTimed<>(this, period, unit, scheduler, config.emitLast(), config.onDropped()));
-    }
-
-    /**
-     * Emits the most recently produced item (if any) from this {@code Streamable} whenever the
-     * specified {@code sampler} {@code Streamable} produces an item.
-     * @param <U> the element type of the sampler {@code Streamable}
-     * @param sampler the {@code Streamable} whose items trigger sampling of this {@code Streamable}
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code sampler} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default <@NonNull U> Streamable<T> sample(@NonNull Streamable<U> sampler) {
-        return sample(sampler, false);
-    }
-
-    /**
-     * Emits the most recently produced item (if any) from this {@code Streamable} whenever the
-     * specified {@code sampler} {@code Streamable} produces an item, optionally emitting any
-     * unsampled last item when either sequence completes.
-     * @param <U> the element type of the sampler {@code Streamable}
-     * @param sampler the {@code Streamable} whose items trigger sampling of this {@code Streamable}
-     * @param emitLast if {@code true}, any unsampled latest item is emitted upon completion
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code sampler} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default <@NonNull U> Streamable<T> sample(@NonNull Streamable<U> sampler, boolean emitLast) {
-        Objects.requireNonNull(sampler, "sampler is null");
-        return RxJavaPlugins.onAssembly(new StreamableSampleStreamable<>(this, sampler, emitLast));
-    }
-
-    /**
-     * Relays the first upstream item as is, then applies the accumulator callback to the
-     * previously accumulated value and each subsequent upstream item and relays every
-     * intermediate accumulated value; an empty upstream is relayed as an empty sequence.
-     * @param accumulator the callback that combines the previously accumulated value with the current upstream item
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code accumulator} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> scan(@NonNull BiFunction<T, T, T> accumulator) {
-        Objects.requireNonNull(accumulator, "accumulator is null");
-        return RxJavaPlugins.onAssembly(new StreamableScan<>(this, null, accumulator));
-    }
-
-    /**
-     * Applies the accumulator callback to the initial value and the first upstream item,
-     * then to the previously accumulated value and each subsequent upstream item, and relays
-     * every intermediate accumulated value; an empty upstream is relayed as an empty sequence.
-     * @param <R> the accumulator and output type
-     * @param initialValue the initial accumulator value, not relayed on its own
-     * @param accumulator the callback that combines the previously accumulated value with the current upstream item
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code initialValue} or {@code accumulator} is {@code null}
-     * @see #scanWith(Supplier, BiFunction)
-     */
-    @CheckReturnValue
-    @NonNull
-    default <@NonNull R> Streamable<R> scan(@NonNull R initialValue, @NonNull BiFunction<R, ? super T, R> accumulator) {
-        Objects.requireNonNull(initialValue, "initialValue is null");
-        return scanWith(() -> initialValue, accumulator);
-    }
-
-    /**
-     * Applies the accumulator callback to a seed value provided per streamer and the first
-     * upstream item, then to the previously accumulated value and each subsequent upstream
-     * item, and relays every intermediate accumulated value; an empty upstream is relayed
-     * as an empty sequence.
-     * @param <R> the accumulator and output type
-     * @param seedSupplier provides the initial accumulator value for each individual streamer
-     * @param accumulator the callback that combines the previously accumulated value with the current upstream item
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code seedSupplier} or {@code accumulator} is {@code null}
-     * @see #scan(Object, BiFunction)
-     */
-    @CheckReturnValue
-    @NonNull
-    default <@NonNull R> Streamable<R> scanWith(@NonNull Supplier<R> seedSupplier, @NonNull BiFunction<R, ? super T, R> accumulator) {
-        Objects.requireNonNull(seedSupplier, "seedSupplier is null");
-        Objects.requireNonNull(accumulator, "accumulator is null");
-        return RxJavaPlugins.onAssembly(new StreamableScan<>(this, seedSupplier, accumulator));
-    }
-
-    /**
-     * Returns a {@link Single} that emits the single item emitted by this {@code Streamable} if it
-     * emits only a single item, or a default item if this {@code Streamable} emits no items. If
-     * this {@code Streamable} emits more than one item, an {@link IllegalArgumentException} is
-     * signaled instead.
-     * @param defaultItem the item to signal if the upstream turns out to be empty
-     * @return the new {@code Single} instance
-     * @throws NullPointerException if {@code defaultItem} is {@code null}
-     * @see #singleElement()
-     * @see #singleOrError()
-     */
-    @CheckReturnValue
-    @NonNull
-    default Single<T> single(@NonNull T defaultItem) {
-        Objects.requireNonNull(defaultItem, "defaultItem is null");
-        return RxJavaPlugins.onAssembly(new StreamableSingleSingle<>(this, defaultItem));
-    }
-
-    /**
-     * Returns a {@link Maybe} that completes if this {@code Streamable} is empty, signals one item
-     * if this {@code Streamable} signals exactly one item or signals an {@link IllegalArgumentException}
-     * if this {@code Streamable} signals more than one item.
-     * @return the new {@code Maybe} instance
-     * @see #single(Object)
-     * @see #singleOrError()
-     */
-    @CheckReturnValue
-    @NonNull
-    default Maybe<T> singleElement() {
-        return RxJavaPlugins.onAssembly(new StreamableSingleMaybe<>(this));
-    }
-
-    /**
-     * Returns a {@link Single} that emits the single item emitted by this {@code Streamable}, if
-     * this {@code Streamable} emits only a single item, signals a {@link NoSuchElementException}
-     * if this {@code Streamable} completes without emitting any items and signals an
-     * {@link IllegalArgumentException} if this {@code Streamable} emits more than one item.
-     * @return the new {@code Single} instance
-     * @see #single(Object)
-     * @see #singleElement()
-     */
-    @CheckReturnValue
-    @NonNull
-    default Single<T> singleOrError() {
-        return RxJavaPlugins.onAssembly(new StreamableSingleSingle<>(this, null));
-    }
-
-    /**
-     * Signals the only expected upstream item, a {@link NoSuchElementException} if the
-     * upstream is empty or an {@link IllegalArgumentException} if the upstream has more
-     * than one item, via {@link #singleOrError() singleOrError()}, as the completed
-     * value of a {@link CompletionStage}.
-     * <p>
-     * The upstream can be cancelled by converting the resulting {@code CompletionStage} into
-     * {@link CompletableFuture} via {@link CompletionStage#toCompletableFuture()} and
-     * calling {@link CompletableFuture#cancel(boolean)} on it.
-     * @return the new {@code CompletionStage} instance
-     * @see #singleStage(Object)
-     */
-    @CheckReturnValue
-    @NonNull
-    default CompletionStage<T> singleOrErrorStage() {
-        return singleOrError().toCompletionStage();
-    }
-
-    /**
-     * Signals the only expected upstream item or the provided {@code defaultItem} if the
-     * upstream is empty, via {@link #single(Object) single(defaultItem)}, as the completed
-     * value of a {@link CompletionStage}; an {@link IllegalArgumentException} is signaled
-     * if the upstream has more than one item.
-     * <p>
-     * The upstream can be cancelled by converting the resulting {@code CompletionStage} into
-     * {@link CompletableFuture} via {@link CompletionStage#toCompletableFuture()} and
-     * calling {@link CompletableFuture#cancel(boolean)} on it.
-     * @param defaultItem the item to signal if the upstream turns out to be empty
-     * @return the new {@code CompletionStage} instance
-     * @throws NullPointerException if {@code defaultItem} is {@code null}
-     * @see #singleOrErrorStage()
-     */
-    @CheckReturnValue
-    @NonNull
-    default CompletionStage<T> singleStage(@NonNull T defaultItem) {
-        return single(defaultItem).toCompletionStage();
-    }
-
-    /**
      * Skips the first {@code count} items and relays the rest to the downstream.
      * @param count the number of items to skip
      * @return the new {@code Streamable} instance
@@ -3079,227 +1383,6 @@ public interface Streamable<@NonNull T> {
             throw new IllegalArgumentException("count >= 0 expected but it was " + count);
         }
         return RxJavaPlugins.onAssembly(new StreamableSkip<>(this, count));
-    }
-
-    /**
-     * Skips items emitted by this {@code Streamable} during the specified initial time window
-     * on the default computation {@link Scheduler} and relays the rest to the downstream.
-     * @param time the length of the time window to skip
-     * @param unit the time unit of {@code time}
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code unit} is {@code null}
-     */
-    @CheckReturnValue
-    @SchedulerSupport(SchedulerSupport.COMPUTATION)
-    @NonNull
-    default Streamable<T> skip(long time, @NonNull TimeUnit unit) {
-        return skip(time, unit, Schedulers.computation());
-    }
-
-    /**
-     * Skips items emitted by this {@code Streamable} during the specified initial time window
-     * on the specified {@link Scheduler} and relays the rest to the downstream.
-     * @param time the length of the time window to skip
-     * @param unit the time unit of {@code time}
-     * @param scheduler the {@code Scheduler} on which the timed wait happens
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
-     */
-    @CheckReturnValue
-    @SchedulerSupport(SchedulerSupport.CUSTOM)
-    @NonNull
-    default Streamable<T> skip(long time, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
-        Objects.requireNonNull(unit, "unit is null");
-        Objects.requireNonNull(scheduler, "scheduler is null");
-        return RxJavaPlugins.onAssembly(new StreamableSkipTimed<>(this, time, unit, scheduler));
-    }
-
-    /**
-     * Drops the upstream items until the given indicator {@code Streamable} emits
-     * its first item, then relays the rest of the upstream items as they are.
-     * <p>
-     * If the indicator turns out to be empty, all upstream items are dropped.
-     * @param <U> the element type of the indicator sequence (ignored)
-     * @param other the indicator {@code Streamable} whose first item
-     *              starts the relay of the upstream items
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code other} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default <@NonNull U> Streamable<T> skipUntil(@NonNull Streamable<U> other) {
-        Objects.requireNonNull(other, "other is null");
-        return RxJavaPlugins.onAssembly(new StreamableSkipUntil<>(this, other));
-    }
-
-    /**
-     * Drops the last {@code count} items of this {@code Streamable} and relays the rest;
-     * if an error occurs, the held-back items are dropped as well.
-     * @param count the number of last items to skip
-     * @return the new {@code Streamable} instance
-     * @throws IllegalArgumentException if {@code count} is negative
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> skipLast(int count) {
-        if (count < 0) {
-            throw new IllegalArgumentException("count >= 0 required but it was " + count);
-        }
-        if (count == 0) {
-            return RxJavaPlugins.onAssembly(this);
-        }
-        return RxJavaPlugins.onAssembly(new StreamableSkipLast<>(this, count));
-    }
-
-    /**
-     * Drops the leading items while the predicate returns {@code true} for them
-     * and relays the rest, including the first item the predicate returned
-     * {@code false} for.
-     * @param predicate the predicate to test if the sequence should keep skipping
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code predicate} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> skipWhile(@NonNull Predicate<? super T> predicate) {
-        Objects.requireNonNull(predicate, "predicate is null");
-        return RxJavaPlugins.onAssembly(new StreamableSkipWhile<>(this, predicate));
-    }
-
-    /**
-     * Collects all upstream items, sorts them with their natural ordering
-     * and relays them in that order.
-     * @return the new {@code Streamable} instance
-     * @see #sorted(Comparator)
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> sorted() {
-        return sorted(Functions.naturalComparator());
-    }
-
-    /**
-     * Collects all upstream items, sorts them with the given comparator
-     * and relays them in that order.
-     * @param comparator the comparator that compares two upstream items during the sort
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code comparator} is {@code null}
-     * @see #sorted()
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> sorted(@NonNull Comparator<? super T> comparator) {
-        Objects.requireNonNull(comparator, "comparator is null");
-        return RxJavaPlugins.onAssembly(toSortedList(comparator).flattenAsStreamable(v -> v));
-    }
-
-    /**
-     * Prepends the completion of the given {@link CompletableSource} to the current sequence:
-     * the other source runs first, then the items of the current {@code Streamable}.
-     * @param other the {@code CompletableSource} to prepend before the current sequence
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code other} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> startWith(@NonNull CompletableSource other) {
-        Objects.requireNonNull(other, "other is null");
-        return concat(Streamable.just(fromCompletable(other), this));
-    }
-
-    /**
-     * Prepends the value of the given {@link MaybeSource} to the current sequence: the optional
-     * value, if present, is emitted first, then the items of the current {@code Streamable}.
-     * @param other the {@code MaybeSource} to prepend before the current sequence
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code other} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> startWith(@NonNull MaybeSource<T> other) {
-        Objects.requireNonNull(other, "other is null");
-        return concat(Streamable.just(fromMaybe(other), this));
-    }
-
-    /**
-     * Prepends the value of the given {@link SingleSource} to the current sequence: the single
-     * value is emitted first, then the items of the current {@code Streamable}.
-     * @param other the {@code SingleSource} to prepend before the current sequence
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code other} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> startWith(@NonNull SingleSource<T> other) {
-        Objects.requireNonNull(other, "other is null");
-        return concat(Streamable.just(fromSingle(other), this));
-    }
-
-    /**
-     * Prepends the items of the given {@code Streamable} to the current sequence.
-     * @param other the {@code Streamable} to prepend before the current sequence
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code other} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> startWith(@NonNull Streamable<? extends T> other) {
-        Objects.requireNonNull(other, "other is null");
-        return concat(Streamable.just(other, this));
-    }
-
-    /**
-     * Prepends the given array of items to the current sequence.
-     * @param items the items to prepend before the current sequence
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code items} is {@code null}
-     */
-    @SuppressWarnings("unchecked")
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> startWithArray(@NonNull T... items) {
-        Objects.requireNonNull(items, "items is null");
-        return startWith(fromArray(items));
-    }
-
-    /**
-     * Prepends the given item to the current sequence.
-     * @param item the item to prepend before the current sequence
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code item} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> startWithItem(@NonNull T item) {
-        Objects.requireNonNull(item, "item is null");
-        return startWith(Streamable.just(item));
-    }
-
-    /**
-     * Prepends the given iterable of items to the current sequence.
-     * @param items the items to prepend before the current sequence
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code items} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> startWithIterable(@NonNull Iterable<? extends T> items) {
-        Objects.requireNonNull(items, "items is null");
-        return startWith(fromIterable(items));
-    }
-
-    /**
-     * Continues with the items of the given alternate {@code Streamable} if the
-     * current sequence turns out to be empty.
-     * @param other the alternate {@code Streamable} to consume when the current one is empty
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code other} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> switchIfEmpty(@NonNull Streamable<? extends T> other) {
-        Objects.requireNonNull(other, "other is null");
-        return RxJavaPlugins.onAssembly(new StreamableSwitchIfEmpty<>(this, other));
     }
 
     /**
@@ -3324,37 +1407,6 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
-     * Takes items emitted by this {@code Streamable} before the specified time window
-     * on the default computation {@link Scheduler} elapses, then completes and cancels the rest.
-     * @param time the length of the time window
-     * @param unit the time unit of {@code time}
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code unit} is {@code null}
-     */
-    @CheckReturnValue
-    @SchedulerSupport(SchedulerSupport.COMPUTATION)
-    @NonNull
-    default Streamable<T> take(long time, @NonNull TimeUnit unit) {
-        return takeUntil(timer(time, unit));
-    }
-
-    /**
-     * Takes items emitted by this {@code Streamable} before the specified time window
-     * on the specified {@link Scheduler} elapses, then completes and cancels the rest.
-     * @param time the length of the time window
-     * @param unit the time unit of {@code time}
-     * @param scheduler the {@code Scheduler} used for the time source
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
-     */
-    @CheckReturnValue
-    @SchedulerSupport(SchedulerSupport.CUSTOM)
-    @NonNull
-    default Streamable<T> take(long time, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
-        return takeUntil(timer(time, unit, scheduler));
-    }
-
-    /**
      * Relays items from this {@code Streamable} until the other {@code Streamable} signals
      * an item or completes.
      * @param <U> the element type of the other {@code Streamable}
@@ -3367,21 +1419,6 @@ public interface Streamable<@NonNull T> {
     default <U> Streamable<T> takeUntil(@NonNull Streamable<U> other) {
         Objects.requireNonNull(other, "other is null");
         return RxJavaPlugins.onAssembly(new StreamableTakeUntil<>(this, other));
-    }
-
-    /**
-     * Relays items from this {@code Streamable} until the stop predicate returns {@code true}
-     * for the current item, relaying that item as the last one and completing the sequence
-     * right after it.
-     * @param stopPredicate the predicate to test if the sequence should stop
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code stopPredicate} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> takeUntil(@NonNull Predicate<? super T> stopPredicate) {
-        Objects.requireNonNull(stopPredicate, "stopPredicate is null");
-        return RxJavaPlugins.onAssembly(new StreamableTakeUntilPredicate<>(this, stopPredicate));
     }
 
     /**
@@ -3398,76 +1435,87 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
-     * Relays the last {@code count} items of this {@code Streamable} in order once it
-     * completes normally; if an error occurs, the buffered items are dropped and the
-     * error is relayed.
-     * @param count the number of last items to relay
+     * Wraps each upstream item into a {@link Timed} record carrying the absolute timestamp
+     * of the item's arrival measured in milliseconds on the default computation {@link Scheduler}.
      * @return the new {@code Streamable} instance
-     * @throws IllegalArgumentException if {@code count} is negative
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> takeLast(int count) {
-        if (count < 0) {
-            throw new IllegalArgumentException("count >= 0 required but it was " + count);
-        }
-        return RxJavaPlugins.onAssembly(new StreamableTakeLast<>(this, count));
-    }
-
-    /**
-     * Emits only the last item emitted by this {@code Streamable} during sequential time windows
-     * of a specified duration on the default computation {@link Scheduler}.
-     * @param intervalDuration the length of the window in {@code unit}s
-     * @param unit the unit of time that applies to the {@code intervalDuration} argument
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code unit} is {@code null}
-     * @see #sample(long, TimeUnit)
      */
     @CheckReturnValue
     @SchedulerSupport(SchedulerSupport.COMPUTATION)
     @NonNull
-    default Streamable<T> throttleLast(long intervalDuration, @NonNull TimeUnit unit) {
-        return sample(intervalDuration, unit);
+    default Streamable<Timed<T>> timestamp() {
+        return timestamp(TimeUnit.MILLISECONDS, Schedulers.computation());
     }
 
     /**
-     * Emits only the last item emitted by this {@code Streamable} during sequential time windows
-     * of a specified duration on the specified {@link Scheduler}.
-     * @param intervalDuration the length of the window in {@code unit}s
-     * @param unit the unit of time that applies to the {@code intervalDuration} argument
-     * @param scheduler the {@code Scheduler} on which the periodic sampling occurs
+     * Wraps each upstream item into a {@link Timed} record carrying the absolute timestamp
+     * of the item's arrival measured in milliseconds on the specified {@link Scheduler}.
+     * @param scheduler the {@code Scheduler} used to timestamp the items
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code scheduler} is {@code null}
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @NonNull
+    default Streamable<Timed<T>> timestamp(@NonNull Scheduler scheduler) {
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        return timestamp(TimeUnit.MILLISECONDS, scheduler);
+    }
+
+    /**
+     * Wraps each upstream item into a {@link Timed} record carrying the absolute timestamp
+     * of the item's arrival measured in the given time unit on the default computation
+     * {@link Scheduler}.
+     * @param unit the time unit of the timestamp
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} is {@code null}
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @NonNull
+    default Streamable<Timed<T>> timestamp(@NonNull TimeUnit unit) {
+        Objects.requireNonNull(unit, "unit is null");
+        return timestamp(unit, Schedulers.computation());
+    }
+
+    /**
+     * Wraps each upstream item into a {@link Timed} record carrying the absolute timestamp
+     * of the item's arrival measured in the given time unit on the specified {@link Scheduler}.
+     * @param unit the time unit of the timestamp
+     * @param scheduler the {@code Scheduler} used to timestamp the items
      * @return the new {@code Streamable} instance
      * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
-     * @see #sample(long, TimeUnit, Scheduler)
      */
     @CheckReturnValue
     @SchedulerSupport(SchedulerSupport.CUSTOM)
     @NonNull
-    default Streamable<T> throttleLast(long intervalDuration, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
-        return sample(intervalDuration, unit, scheduler);
+    default Streamable<Timed<T>> timestamp(@NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
+        Objects.requireNonNull(unit, "unit is null");
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        return map(v -> new Timed<>(v, scheduler.now(unit), unit));
     }
 
     /**
-     * Emits only the last item emitted by this {@code Streamable} during sequential time windows
-     * of a specified duration on the specified {@link Scheduler}, notifying a callback whenever an
-     * upstream item is dropped due to being replaced by a newer item.
-     * @param intervalDuration the length of the window in {@code unit}s
-     * @param unit the unit of time that applies to the {@code intervalDuration} argument
-     * @param scheduler the {@code Scheduler} on which the periodic sampling occurs
-     * @param onDropped the callback called with an item that was dropped due to a newer item arriving
+     * Applies a timeout to each upstream item and switches to the fallback {@code Streamable}
+     * if the upstream doesn't produce an item within the given timeout period.
+     * @param timeout the time to wait for each upstream item
+     * @param unit the time unit
+     * @param scheduler the scheduler where to wait for the next upstream item
+     * @param fallback the {@code Streamable} to switch to if the upstream doesn't produce an item
+     *                 within the time limit
      * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code unit}, {@code scheduler}, or {@code onDropped} is {@code null}
-     * @see #sample(long, TimeUnit, Scheduler, SampleConfig)
+     * @throws NullPointerException if {@code unit} or {@code scheduler} or {@code fallback} is {@code null}
      */
-    @CheckReturnValue
     @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @CheckReturnValue
     @NonNull
-    default Streamable<T> throttleLast(long intervalDuration, @NonNull TimeUnit unit, @NonNull Scheduler scheduler,
-            @NonNull Consumer<? super T> onDropped) {
-        return sample(intervalDuration, unit, scheduler, new SampleConfig<>(false, onDropped));
+    default Streamable<T> timeout(long timeout, @NonNull TimeUnit unit, @NonNull Scheduler scheduler, @NonNull Streamable<T> fallback) {
+        Objects.requireNonNull(unit, "unit is null");
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        Objects.requireNonNull(fallback, "fallback is null");
+        return RxJavaPlugins.onAssembly(new StreamableTimeout<>(this, timeout, unit, scheduler, fallback));
     }
 
-    /**
+        /**
      * Wraps each upstream item into a {@link Timed} record carrying the elapsed time between
      * the current and the previous item (or between subscription and the first item) measured
      * in milliseconds on the default computation {@link Scheduler}.
@@ -3538,143 +1586,6 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
-     * Applies a timeout to each upstream item on the default computation {@link Scheduler}
-     * and signals a {@link TimeoutException} if the upstream doesn't produce an item within
-     * the given timeout period.
-     * @param timeout the time to wait for each upstream item
-     * @param unit the time unit
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code unit} is {@code null}
-     */
-    @SchedulerSupport(SchedulerSupport.COMPUTATION)
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> timeout(long timeout, @NonNull TimeUnit unit) {
-        return timeout(timeout, unit, Schedulers.computation());
-    }
-
-    /**
-     * Applies a timeout to each upstream item on the default computation {@link Scheduler}
-     * and switches to the fallback {@code Streamable} if the upstream doesn't produce an item
-     * within the given timeout period.
-     * @param timeout the time to wait for each upstream item
-     * @param unit the time unit
-     * @param fallback the {@code Streamable} to switch to if the upstream doesn't produce an item
-     *                 within the time limit
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code unit} or {@code fallback} is {@code null}
-     */
-    @SchedulerSupport(SchedulerSupport.COMPUTATION)
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> timeout(long timeout, @NonNull TimeUnit unit, @NonNull Streamable<? extends T> fallback) {
-        Objects.requireNonNull(unit, "unit is null");
-        Objects.requireNonNull(fallback, "fallback is null");
-        return RxJavaPlugins.onAssembly(new StreamableTimeout<>(this, timeout, unit, Schedulers.computation(), fallback));
-    }
-
-    /**
-     * Applies a timeout to each upstream item on the specified {@link Scheduler}
-     * and signals a {@link TimeoutException} if the upstream doesn't produce an item within
-     * the given timeout period.
-     * @param timeout the time to wait for each upstream item
-     * @param unit the time unit
-     * @param scheduler the scheduler where to wait for the next upstream item
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
-     */
-    @SchedulerSupport(SchedulerSupport.CUSTOM)
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> timeout(long timeout, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
-        Objects.requireNonNull(unit, "unit is null");
-        Objects.requireNonNull(scheduler, "scheduler is null");
-        return RxJavaPlugins.onAssembly(new StreamableTimeout<>(this, timeout, unit, scheduler,
-                Streamable.error(() -> new TimeoutException(ExceptionHelper.timeoutMessage(timeout, unit)))));
-    }
-
-    /**
-     * Applies a timeout to each upstream item and switches to the fallback {@code Streamable}
-     * if the upstream doesn't produce an item within the given timeout period.
-     * @param timeout the time to wait for each upstream item
-     * @param unit the time unit
-     * @param scheduler the scheduler where to wait for the next upstream item
-     * @param fallback the {@code Streamable} to switch to if the upstream doesn't produce an item
-     *                 within the time limit
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code unit} or {@code scheduler} or {@code fallback} is {@code null}
-     */
-    @SchedulerSupport(SchedulerSupport.CUSTOM)
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> timeout(long timeout, @NonNull TimeUnit unit, @NonNull Scheduler scheduler, @NonNull Streamable<T> fallback) {
-        Objects.requireNonNull(unit, "unit is null");
-        Objects.requireNonNull(scheduler, "scheduler is null");
-        Objects.requireNonNull(fallback, "fallback is null");
-        return RxJavaPlugins.onAssembly(new StreamableTimeout<>(this, timeout, unit, scheduler, fallback));
-    }
-
-    /**
-     * Wraps each upstream item into a {@link Timed} record carrying the absolute timestamp
-     * of the item's arrival measured in milliseconds on the default computation {@link Scheduler}.
-     * @return the new {@code Streamable} instance
-     */
-    @CheckReturnValue
-    @SchedulerSupport(SchedulerSupport.COMPUTATION)
-    @NonNull
-    default Streamable<Timed<T>> timestamp() {
-        return timestamp(TimeUnit.MILLISECONDS, Schedulers.computation());
-    }
-
-    /**
-     * Wraps each upstream item into a {@link Timed} record carrying the absolute timestamp
-     * of the item's arrival measured in milliseconds on the specified {@link Scheduler}.
-     * @param scheduler the {@code Scheduler} used to timestamp the items
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code scheduler} is {@code null}
-     */
-    @CheckReturnValue
-    @SchedulerSupport(SchedulerSupport.CUSTOM)
-    @NonNull
-    default Streamable<Timed<T>> timestamp(@NonNull Scheduler scheduler) {
-        Objects.requireNonNull(scheduler, "scheduler is null");
-        return timestamp(TimeUnit.MILLISECONDS, scheduler);
-    }
-
-    /**
-     * Wraps each upstream item into a {@link Timed} record carrying the absolute timestamp
-     * of the item's arrival measured in the given time unit on the default computation
-     * {@link Scheduler}.
-     * @param unit the time unit of the timestamp
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code unit} is {@code null}
-     */
-    @CheckReturnValue
-    @SchedulerSupport(SchedulerSupport.CUSTOM)
-    @NonNull
-    default Streamable<Timed<T>> timestamp(@NonNull TimeUnit unit) {
-        Objects.requireNonNull(unit, "unit is null");
-        return timestamp(unit, Schedulers.computation());
-    }
-
-    /**
-     * Wraps each upstream item into a {@link Timed} record carrying the absolute timestamp
-     * of the item's arrival measured in the given time unit on the specified {@link Scheduler}.
-     * @param unit the time unit of the timestamp
-     * @param scheduler the {@code Scheduler} used to timestamp the items
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
-     */
-    @CheckReturnValue
-    @SchedulerSupport(SchedulerSupport.CUSTOM)
-    @NonNull
-    default Streamable<Timed<T>> timestamp(@NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
-        Objects.requireNonNull(unit, "unit is null");
-        Objects.requireNonNull(scheduler, "scheduler is null");
-        return map(v -> new Timed<>(v, scheduler.now(unit), unit));
-    }
-
-    /**
      * Calls the specified converter function during assembly time and returns its resulting value.
      * <p>
      * This allows fluent conversion to any other type.
@@ -3728,299 +1639,6 @@ public interface Streamable<@NonNull T> {
     @NonNull
     default Observable<T> toObservable() {
         return RxJavaPlugins.onAssembly(new StreamableToObservable<>(this));
-    }
-
-    /**
-
-     * Collects all upstream items into a {@link List} and emits that list as the success value
-     * of the returned {@code Single}.
-     * @return the new {@code Single} instance
-     * @see #toList(int)
-     * @see #toList(Supplier)
-     */
-    @CheckReturnValue
-    @NonNull
-    default Single<List<T>> toList() {
-        return this.<List<T>>collect(ArrayList::new, List::add).lastOrError();
-    }
-
-    /**
-     * Collects all upstream items into a {@link List} created with the given initial capacity hint
-     * and emits that list as the success value of the returned {@code Single}.
-     * @param capacityHint the initial capacity hint for the {@code List}
-     * @return the new {@code Single} instance
-     * @throws IllegalArgumentException if {@code capacityHint} is non-positive
-     * @see #toList()
-     * @see #toList(Supplier)
-     */
-    @CheckReturnValue
-    @NonNull
-    default Single<List<T>> toList(int capacityHint) {
-        ObjectHelper.verifyPositive(capacityHint, "capacityHint");
-        return this.<List<T>>collect(Functions.createArrayList(capacityHint), List::add).lastOrError();
-    }
-
-    /**
-     * Collects all upstream items into a mutable collection the given supplier provides
-     * and emits it as the success value of the returned {@code Single}.
-     * @param <U> the collection type of the collected items
-     * @param collectionSupplier the supplier that returns the mutable collection to collect the upstream items into
-     * @return the new {@code Single} instance
-     * @throws NullPointerException if {@code collectionSupplier} is {@code null}
-     * @see #toList()
-     * @see #toList(int)
-     */
-    @CheckReturnValue
-    @NonNull
-    default <U extends Collection<? super T>> Single<U> toList(Supplier<U> collectionSupplier) {
-        Objects.requireNonNull(collectionSupplier, "collectionSupplier is null");
-        return collect(collectionSupplier, Collection::add).lastOrError();
-    }
-
-    /**
-     * Collects all upstream items into a {@link Map} where the given key selector
-     * function assigns each upstream item its key and the item itself is used as the
-     * value, then emits this map as the success value of the returned {@code Single}.
-     * <p>
-     * If some upstream items map to the same key, the last of them wins.
-     * @param <K> the key type of the resulting {@code Map}
-     * @param keySelector the function that returns the {@code Map} key for each upstream item
-     * @return the new {@code Single} instance
-     * @throws NullPointerException if {@code keySelector} is {@code null}
-     * @see #toMap(Function, Function)
-     * @see #toMap(Function, Function, Supplier)
-     */
-    @CheckReturnValue
-    @NonNull
-    default <@NonNull K> Single<Map<K, T>> toMap(@NonNull Function<? super T, ? extends K> keySelector) {
-        Objects.requireNonNull(keySelector, "keySelector is null");
-        return this.<Map<K, T>>collect(HashMapSupplier.asSupplier(), Functions.toMapKeySelector(keySelector)).lastOrError();
-    }
-
-    /**
-     * Collects all upstream items into a {@link Map} where the given key and value
-     * selector functions assign each upstream item its key and value, then emits this
-     * map as the success value of the returned {@code Single}.
-     * <p>
-     * If some upstream items map to the same key, the last of them wins.
-     * @param <K> the key type of the resulting {@code Map}
-     * @param <V> the value type of the resulting {@code Map}
-     * @param keySelector the function that returns the {@code Map} key for each upstream item
-     * @param valueSelector the function that returns the {@code Map} value for each upstream item
-     * @return the new {@code Single} instance
-     * @throws NullPointerException if {@code keySelector} or {@code valueSelector} is {@code null}
-     * @see #toMap(Function)
-     * @see #toMap(Function, Function, Supplier)
-     */
-    @CheckReturnValue
-    @NonNull
-    default <@NonNull K, @NonNull V> Single<Map<K, V>> toMap(@NonNull Function<? super T, ? extends K> keySelector,
-            @NonNull Function<? super T, ? extends V> valueSelector) {
-        Objects.requireNonNull(keySelector, "keySelector is null");
-        Objects.requireNonNull(valueSelector, "valueSelector is null");
-        return this.<Map<K, V>>collect(HashMapSupplier.asSupplier(), Functions.toMapKeyValueSelector(keySelector, valueSelector)).lastOrError();
-    }
-
-    /**
-     * Collects all upstream items into a {@link Map} the given supplier provides, where
-     * the given key and value selector functions assign each upstream item its key and
-     * value, then emits this map as the success value of the returned {@code Single}.
-     * <p>
-     * If some upstream items map to the same key, the last of them wins.
-     * @param <K> the key type of the resulting {@code Map}
-     * @param <V> the value type of the resulting {@code Map}
-     * @param keySelector the function that returns the {@code Map} key for each upstream item
-     * @param valueSelector the function that returns the {@code Map} value for each upstream item
-     * @param mapSupplier the supplier that returns the mutable {@code Map} to collect upstream items into
-     * @return the new {@code Single} instance
-     * @throws NullPointerException if {@code keySelector}, {@code valueSelector}
-     *                              or {@code mapSupplier} is {@code null}
-     * @see #toMap(Function)
-     * @see #toMap(Function, Function)
-     */
-    @CheckReturnValue
-    @NonNull
-    default <@NonNull K, @NonNull V> Single<Map<K, V>> toMap(@NonNull Function<? super T, ? extends K> keySelector,
-            @NonNull Function<? super T, ? extends V> valueSelector,
-            @NonNull Supplier<? extends Map<K, V>> mapSupplier) {
-        Objects.requireNonNull(keySelector, "keySelector is null");
-        Objects.requireNonNull(valueSelector, "valueSelector is null");
-        Objects.requireNonNull(mapSupplier, "mapSupplier is null");
-        return this.<Map<K, V>>collect(mapSupplier, Functions.toMapKeyValueSelector(keySelector, valueSelector)).lastOrError();
-    }
-
-    /**
-     * Collects all upstream items into a {@link Map} of {@link Collection}s where the
-     * given key selector function assigns each upstream item its key, the item itself is
-     * used as the value and items with equal keys are accumulated into a {@link List} per
-     * key, then emits this map as the success value of the returned {@code Single}.
-     * @param <K> the key type of the resulting {@code Map}
-     * @param keySelector the function that returns the {@code Map} key for each upstream item
-     * @return the new {@code Single} instance
-     * @throws NullPointerException if {@code keySelector} is {@code null}
-     * @see #toMultimap(Function, Function)
-     * @see #toMultimap(Function, Function, Supplier)
-     * @see #toMultimap(Function, Function, Supplier, Function)
-     */
-    @CheckReturnValue
-    @NonNull
-    default <@NonNull K> Single<Map<K, Collection<T>>> toMultimap(@NonNull Function<? super T, ? extends K> keySelector) {
-        Objects.requireNonNull(keySelector, "keySelector is null");
-        return toMultimap(keySelector, Functions.identity(), HashMapSupplier.asSupplier(), ArrayListSupplier.asFunction());
-    }
-
-    /**
-     * Collects all upstream items into a {@link Map} of {@link Collection}s where the
-     * given key and value selector functions assign each upstream item its key and value,
-     * and items with equal keys are accumulated into a {@link List} per key, then emits
-     * this map as the success value of the returned {@code Single}.
-     * @param <K> the key type of the resulting {@code Map}
-     * @param <V> the value type of the resulting {@code Map}
-     * @param keySelector the function that returns the {@code Map} key for each upstream item
-     * @param valueSelector the function that returns the {@code Map} value for each upstream item
-     * @return the new {@code Single} instance
-     * @throws NullPointerException if {@code keySelector} or {@code valueSelector} is {@code null}
-     * @see #toMultimap(Function)
-     * @see #toMultimap(Function, Function, Supplier)
-     * @see #toMultimap(Function, Function, Supplier, Function)
-     */
-    @CheckReturnValue
-    @NonNull
-    default <@NonNull K, @NonNull V> Single<Map<K, Collection<V>>> toMultimap(@NonNull Function<? super T, ? extends K> keySelector,
-            @NonNull Function<? super T, ? extends V> valueSelector) {
-        Objects.requireNonNull(keySelector, "keySelector is null");
-        Objects.requireNonNull(valueSelector, "valueSelector is null");
-        return toMultimap(keySelector, valueSelector, HashMapSupplier.asSupplier(), ArrayListSupplier.asFunction());
-    }
-
-    /**
-     * Collects all upstream items into a {@link Map} of {@link Collection}s the given
-     * supplier provides, where the given key and value selector functions assign each
-     * upstream item its key and value, and items with equal keys are accumulated into
-     * a {@link List} per key, then emits this map as the success value of the returned
-     * {@code Single}.
-     * @param <K> the key type of the resulting {@code Map}
-     * @param <V> the value type of the resulting {@code Map}
-     * @param keySelector the function that returns the {@code Map} key for each upstream item
-     * @param valueSelector the function that returns the {@code Map} value for each upstream item
-     * @param mapSupplier the supplier that returns the mutable {@code Map} to collect upstream items into
-     * @return the new {@code Single} instance
-     * @throws NullPointerException if {@code keySelector}, {@code valueSelector}
-     *                              or {@code mapSupplier} is {@code null}
-     * @see #toMultimap(Function)
-     * @see #toMultimap(Function, Function)
-     * @see #toMultimap(Function, Function, Supplier, Function)
-     */
-    @CheckReturnValue
-    @NonNull
-    default <@NonNull K, @NonNull V> Single<Map<K, Collection<V>>> toMultimap(@NonNull Function<? super T, ? extends K> keySelector,
-            @NonNull Function<? super T, ? extends V> valueSelector,
-            @NonNull Supplier<Map<K, Collection<V>>> mapSupplier) {
-        Objects.requireNonNull(keySelector, "keySelector is null");
-        Objects.requireNonNull(valueSelector, "valueSelector is null");
-        Objects.requireNonNull(mapSupplier, "mapSupplier is null");
-        return toMultimap(keySelector, valueSelector, mapSupplier, ArrayListSupplier.asFunction());
-    }
-
-    /**
-     * Collects all upstream items into a {@link Map} of {@link Collection}s the given
-     * supplier provides, where the given key and value selector functions assign each
-     * upstream item its key and value, and items with equal keys are accumulated into
-     * a collection the given collection factory creates per key, then emits this map as
-     * the success value of the returned {@code Single}.
-     * @param <K> the key type of the resulting {@code Map}
-     * @param <V> the value type of the resulting {@code Map}
-     * @param keySelector the function that returns the {@code Map} key for each upstream item
-     * @param valueSelector the function that returns the {@code Map} value for each upstream item
-     * @param mapSupplier the supplier that returns the mutable {@code Map} to collect upstream items into
-     * @param collectionFactory the function that returns the mutable {@code Collection} to collect
-     *                          values for each distinct key into
-     * @return the new {@code Single} instance
-     * @throws NullPointerException if {@code keySelector}, {@code valueSelector},
-     *                              {@code mapSupplier} or {@code collectionFactory} is {@code null}
-     * @see #toMultimap(Function)
-     * @see #toMultimap(Function, Function)
-     * @see #toMultimap(Function, Function, Supplier)
-     */
-    @CheckReturnValue
-    @NonNull
-    default <@NonNull K, @NonNull V> Single<Map<K, Collection<V>>> toMultimap(@NonNull Function<? super T, ? extends K> keySelector,
-            @NonNull Function<? super T, ? extends V> valueSelector,
-            @NonNull Supplier<? extends Map<K, Collection<V>>> mapSupplier,
-            @NonNull Function<? super K, ? extends Collection<? super V>> collectionFactory) {
-        Objects.requireNonNull(keySelector, "keySelector is null");
-        Objects.requireNonNull(valueSelector, "valueSelector is null");
-        Objects.requireNonNull(mapSupplier, "mapSupplier is null");
-        Objects.requireNonNull(collectionFactory, "collectionFactory is null");
-        return this.<Map<K, Collection<V>>>collect(mapSupplier, Functions.toMultimapKeyValueSelector(keySelector, valueSelector, collectionFactory)).lastOrError();
-    }
-
-    /**
-
-     * Collects all upstream items into a {@link List}, sorts it with the natural ordering
-     * and emits that list as the success value of the returned {@code Single}.
-     * @return the new {@code Single} instance
-     * @see #toSortedList(Comparator)
-     * @see #toSortedList(int)
-     * @see #toSortedList(Comparator, int)
-     */
-    @CheckReturnValue
-    @NonNull
-    default Single<List<T>> toSortedList() {
-        return toSortedList(Functions.naturalComparator());
-    }
-
-    /**
-     * Collects all upstream items into a {@link List}, sorts it with the given comparator
-     * and emits that list as the success value of the returned {@code Single}.
-     * @param comparator the comparator that compares two upstream items during the sort
-     * @return the new {@code Single} instance
-     * @throws NullPointerException if {@code comparator} is {@code null}
-     * @see #toSortedList()
-     * @see #toSortedList(int)
-     * @see #toSortedList(Comparator, int)
-     */
-    @CheckReturnValue
-    @NonNull
-    default Single<List<T>> toSortedList(@NonNull Comparator<? super T> comparator) {
-        Objects.requireNonNull(comparator, "comparator is null");
-        return this.<List<T>>collect(ArrayList::new, List::add).lastOrError().map(Functions.listSorter(comparator));
-    }
-
-    /**
-     * Collects all upstream items into a {@link List}, sorts it with the given comparator
-     * and emits that list as the success value of the returned {@code Single}.
-     * @param comparator the comparator that compares two upstream items during the sort
-     * @param capacityHint the initial capacity hint for the {@code List}
-     * @return the new {@code Single} instance
-     * @throws NullPointerException if {@code comparator} is {@code null}
-     * @throws IllegalArgumentException if {@code capacityHint} is non-positive
-     * @see #toSortedList()
-     * @see #toSortedList(Comparator)
-     * @see #toSortedList(int)
-     */
-    @CheckReturnValue
-    @NonNull
-    default Single<List<T>> toSortedList(@NonNull Comparator<? super T> comparator, int capacityHint) {
-        Objects.requireNonNull(comparator, "comparator is null");
-        ObjectHelper.verifyPositive(capacityHint, "capacityHint");
-        return this.<List<T>>collect(Functions.createArrayList(capacityHint), List::add).lastOrError().map(Functions.listSorter(comparator));
-    }
-
-    /**
-     * Collects all upstream items into a {@link List}, sorts it with the natural ordering
-     * and emits that list as the success value of the returned {@code Single}.
-     * @param capacityHint the initial capacity hint for the {@code List}
-     * @return the new {@code Single} instance
-     * @throws IllegalArgumentException if {@code capacityHint} is non-positive
-     * @see #toSortedList()
-     * @see #toSortedList(Comparator)
-     * @see #toSortedList(Comparator, int)
-     */
-    @CheckReturnValue
-    @NonNull
-    default Single<List<T>> toSortedList(int capacityHint) {
-        return toSortedList(Functions.naturalComparator(), capacityHint);
     }
 
     /**
@@ -4228,40 +1846,6 @@ public interface Streamable<@NonNull T> {
     @NonNull
     default TestSubscriber<T> test() {
         var ts = new TestSubscriber<T>();
-        subscribe(ts);
-        return ts;
-    }
-
-    /**
-     * Creates a new {@link TestSubscriber} with the given initial request amount
-     * and subscribes it to this {@code Streamable}.
-     * @param initialRequest the initial request amount
-     * @return the created test subscriber
-     */
-    @CheckReturnValue
-    @NonNull
-    default TestSubscriber<T> test(long initialRequest) {
-        var ts = new TestSubscriber<T>(initialRequest);
-        subscribe(ts);
-        return ts;
-    }
-
-    /**
-     * Creates a new {@link TestSubscriber} with the given initial request amount,
-     * cancels it before the subscription if so indicated and subscribes it to
-     * this {@code Streamable}.
-     * @param initialRequest the initial request amount
-     * @param cancel if {@code true}, the test subscriber is cancelled before
-     *               the subscription happens
-     * @return the created test subscriber
-     */
-    @CheckReturnValue
-    @NonNull
-    default TestSubscriber<T> test(long initialRequest, boolean cancel) {
-        var ts = new TestSubscriber<T>(initialRequest);
-        if (cancel) {
-            ts.cancel();
-        }
         subscribe(ts);
         return ts;
     }
