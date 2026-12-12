@@ -389,6 +389,74 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Converts a {@link Future} into a {@code Streamable} that emits the future's
+     * completion value or signals its failure wrapped in an {@link ExecutionException},
+     * just like {@link Single#fromFuture(Future)}. If the future completes with
+     * {@code null}, a {@link NullPointerException} is signaled.
+     * <p>
+     * This operator calls {@link Future#get()}, which is a blocking method, on the thread
+     * that starts the consumption of this sequence. Unlike 1.x, disposing the sequence
+     * won't cancel the future; one can use composition to achieve the cancellation effect:
+     * {@code streamable.doOnCancel(() -> future.cancel(true));}
+     * @param <T> the element type of the sequence
+     * @param future the source {@code Future} to convert
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code future} is {@code null}
+     * @see #fromCompletionStage(CompletionStage)
+     */
+    @CheckReturnValue
+    @NonNull
+    static <T> Streamable<T> fromFuture(@NonNull Future<? extends T> future) {
+        Objects.requireNonNull(future, "future is null");
+        return fromSingle(Single.fromFuture(future));
+    }
+
+    /**
+     * Converts a {@link Future} into a {@code Streamable} that emits the future's
+     * completion value or signals its failure wrapped in an {@link ExecutionException},
+     * just like {@link Single#fromFuture(Future, long, TimeUnit)}, waiting at most the
+     * given {@code timeout} for the value. If the future completes with {@code null},
+     * a {@link NullPointerException} is signaled.
+     * <p>
+     * This operator calls {@link Future#get(long, TimeUnit)}, which is a blocking method,
+     * on the thread that starts the consumption of this sequence. Unlike 1.x, disposing the
+     * sequence won't cancel the future; one can use composition to achieve the cancellation
+     * effect: {@code streamable.doOnCancel(() -> future.cancel(true));}
+     * @param <T> the element type of the sequence
+     * @param future the source {@code Future} to convert
+     * @param timeout the maximum time to wait for the future's completion value
+     * @param unit the {@link TimeUnit} of the {@code timeout} argument
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code future} or {@code unit} is {@code null}
+     * @see #fromCompletionStage(CompletionStage)
+     */
+    @CheckReturnValue
+    @NonNull
+    static <T> Streamable<T> fromFuture(@NonNull Future<? extends T> future, long timeout, @NonNull TimeUnit unit) {
+        Objects.requireNonNull(future, "future is null");
+        Objects.requireNonNull(unit, "unit is null");
+        return fromSingle(Single.fromFuture(future, timeout, unit));
+    }
+
+    /**
+     * Convert an {@link ObservableSource} into a {@code Streamable} sequence, reconciling
+     * the source's unbounded push with the pull-based consumption via the given
+     * {@link BackpressureStrategy}.
+     * @param <T> the element type of the sequence
+     * @param source the {@code ObservableSource} to convert
+     * @param strategy the strategy applied when the source emits more values than have been pulled
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code source} or {@code strategy} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    static <T> Streamable<T> fromObservable(@NonNull ObservableSource<T> source, @NonNull BackpressureStrategy strategy) {
+        Objects.requireNonNull(source, "source is null");
+        Objects.requireNonNull(strategy, "strategy is null");
+        return fromPublisher(Flowable.fromObservable(source, strategy));
+    }
+
+    /**
      * Streams all elements of the given {@link Iterable} sequence.
      * @param <T> the element type of the items
      * @param items the iterable of items to stream
