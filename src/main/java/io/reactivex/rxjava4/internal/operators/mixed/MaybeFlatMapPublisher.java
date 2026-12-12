@@ -94,8 +94,9 @@ public final class MaybeFlatMapPublisher<T, R> extends Flowable<R> {
 
         @Override
         public void cancel() {
-            upstream.dispose();
+            // mark cancelled first so an onSuccess triggered by the dispose skips the inner Publisher
             SubscriptionHelper.cancel(this);
+            upstream.dispose();
         }
 
         @Override
