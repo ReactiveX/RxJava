@@ -3037,6 +3037,143 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Returns a {@link ConnectableStreamable} that shares a single streaming of the underlying
+     * {@code Streamable} with the consumers that realize themselves before
+     * {@link ConnectableStreamable#connect() connect()} is called. A connectable
+     * {@code Streamable} resembles an ordinary {@code Streamable}, except that it does not
+     * begin streaming items when it is realized by a consumer, but only when its
+     * {@code connect} method is called.
+     * <p>
+     * Unlike {@link #replay()}, the multicast does not record the past events: consumers
+     * realizing themselves after the connection was established receive only the items
+     * emitted past their realization.
+     * <p>
+     * The connection is demand-driven: consumer pulls are served through one shared
+     * streaming of the upstream and the upstream is never pulled without downstream demand.
+     * The default in-flight window of {@link Flowable#bufferSize() bufferSize()} items
+     * bounds how far a consumer may run ahead of the slowest active consumer before the
+     * multicast fails with a
+     * {@link io.reactivex.rxjava4.exceptions.MissingBackpressureException}.
+     * <dl>
+     *  <dt><b>Scheduler:</b></dt>
+     *  <dd>This version of {@code publish} does not operate by default on a particular {@link Scheduler}.</dd>
+     * </dl>
+     *
+     * @return the new {@code ConnectableStreamable} instance
+     * @see <a href="http://reactivex.io/documentation/operators/publish.html">ReactiveX operators documentation: Publish</a>
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @NonNull
+    default ConnectableStreamable<T> publish() {
+        return publish(Flowable.bufferSize());
+    }
+
+    /**
+     * Returns a {@code Streamable} that emits items that are the results of invoking a
+     * specified selector on the items emitted by a {@link ConnectableStreamable} that shares
+     * a single streaming of the current {@code Streamable}.
+     * <p>
+     * Each consumer of the returned {@code Streamable} gets its own fresh connectable
+     * session, applies the selector to it and keeps it connected for the lifetime of
+     * the consumer's streaming.
+     * <dl>
+     *  <dt><b>Scheduler:</b></dt>
+     *  <dd>This version of {@code publish} does not operate by default on a particular {@link Scheduler}.</dd>
+     * </dl>
+     *
+     * @param <R> the result type
+     * @param selector the function that receives a {@code Streamable} and should return
+     *                 another {@code Streamable} that will be streamed to the consumer
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code selector} is {@code null}
+     * @see <a href="http://reactivex.io/documentation/operators/publish.html">ReactiveX operators documentation: Publish</a>
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @NonNull
+    default <@NonNull R> Streamable<R> publish(@NonNull Function<? super Streamable<T>, ? extends Streamable<R>> selector) {
+        Objects.requireNonNull(selector, "selector is null");
+        return StreamableReplay.multicastSelector(this::publish, selector);
+    }
+
+    /**
+     * Returns a {@link ConnectableStreamable} that shares a single streaming of the underlying
+     * {@code Streamable} with the consumers that realize themselves before
+     * {@link ConnectableStreamable#connect() connect()} is called. A connectable
+     * {@code Streamable} resembles an ordinary {@code Streamable}, except that it does not
+     * begin streaming items when it is realized by a consumer, but only when its
+     * {@code connect} method is called.
+     * <p>
+     * Unlike {@link #replay(int)}, the multicast does not record the past events: consumers
+     * realizing themselves after the connection was established receive only the items
+     * emitted past their realization.
+     * <p>
+     * The connection is demand-driven: consumer pulls are served through one shared
+     * streaming of the upstream and the upstream is never pulled without downstream demand.
+     * The {@code bufferSize} bounds the in-flight window: a consumer may run at most
+     * {@code bufferSize} items ahead of the slowest active consumer; a pulled item that
+     * would exceed this window fails the whole multicast with a
+     * {@link io.reactivex.rxjava4.exceptions.MissingBackpressureException}, mirroring the
+     * bounded queue of {@code Flowable.publish(int)}.
+     * <dl>
+     *  <dt><b>Scheduler:</b></dt>
+     *  <dd>This version of {@code publish} does not operate by default on a particular {@link Scheduler}.</dd>
+     * </dl>
+     *
+     * @param bufferSize the maximum number of items that may be pending for the slowest
+     *                   active consumer
+     * @return the new {@code ConnectableStreamable} instance
+     * @throws IllegalArgumentException if {@code bufferSize} is non-positive
+     * @see <a href="http://reactivex.io/documentation/operators/publish.html">ReactiveX operators documentation: Publish</a>
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @NonNull
+    default ConnectableStreamable<T> publish(int bufferSize) {
+        ObjectHelper.verifyPositive(bufferSize, "bufferSize");
+        return StreamablePublish.create(this, bufferSize);
+    }
+
+    /**
+     * Returns a {@code Streamable} that emits items that are the results of invoking a
+     * specified selector on the items emitted by a {@link ConnectableStreamable} that shares
+     * a single streaming of the current {@code Streamable}, with an in-flight window of
+     * {@code prefetch} items before the multicast fails with a
+     * {@link io.reactivex.rxjava4.exceptions.MissingBackpressureException}.
+     * <p>
+     * Each consumer of the returned {@code Streamable} gets its own fresh connectable
+     * session, applies the selector to it and keeps it connected for the lifetime of
+     * the consumer's streaming.
+     * <dl>
+     *  <dt><b>Scheduler:</b></dt>
+     *  <dd>This version of {@code publish} does not operate by default on a particular {@link Scheduler}.</dd>
+     * </dl>
+     *
+     * @param <R> the result type
+     * @param selector the function that receives a {@code Streamable} and should return
+     *                 another {@code Streamable} that will be streamed to the consumer
+     * @param prefetch the maximum number of items that may be pending for the slowest
+     *                 active consumer of the per-consumer session
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code selector} is {@code null}
+     * @throws IllegalArgumentException if {@code prefetch} is non-positive
+     * @see <a href="http://reactivex.io/documentation/operators/publish.html">ReactiveX operators documentation: Publish</a>
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @NonNull
+    @SuppressWarnings("unchecked")
+    default <@NonNull R> Streamable<R> publish(@NonNull Function<? super Streamable<T>, ? extends Streamable<? extends R>> selector,
+            int prefetch) {
+        Objects.requireNonNull(selector, "selector is null");
+        ObjectHelper.verifyPositive(prefetch, "prefetch");
+        // the selector promises Streamable items so reading their values as R is sound
+        var f = (Function<? super Streamable<T>, ? extends Streamable<R>>)selector;
+        return StreamableReplay.multicastSelector(() -> publish(prefetch), f);
+    }
+
+    /**
      * Reduces the upstream items into a single value by starting with the first upstream item
      * and applying the reducer callback to the previously accumulated value and each subsequent
      * upstream item, then signals the final accumulated value as a {@link Maybe}; an empty
@@ -3955,6 +4092,29 @@ public interface Streamable<@NonNull T> {
         Objects.requireNonNull(seedSupplier, "seedSupplier is null");
         Objects.requireNonNull(accumulator, "accumulator is null");
         return RxJavaPlugins.onAssembly(new StreamableScan<>(this, seedSupplier, accumulator));
+    }
+
+    /**
+     * Returns a new {@code Streamable} that multicasts (and shares a single streaming of) the
+     * current {@code Streamable}. As long as there is at least one active consumer, the
+     * current {@code Streamable} will be streamed and emitting data. When all consumers have
+     * finished their consumption, the connection is cancelled and renewed for the next wave
+     * of consumers.
+     * <p>
+     * This is an alias for {@link #publish()}.{@link ConnectableStreamable#refCount() refCount()}.
+     * <dl>
+     *  <dt><b>Scheduler:</b></dt>
+     *  <dd>{@code share} does not operate by default on a particular {@link Scheduler}.</dd>
+     * </dl>
+     *
+     * @return the new {@code Streamable} instance
+     * @see <a href="http://reactivex.io/documentation/operators/refcount.html">ReactiveX operators documentation: RefCount</a>
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @NonNull
+    default Streamable<T> share() {
+        return publish().refCount();
     }
 
     /**
