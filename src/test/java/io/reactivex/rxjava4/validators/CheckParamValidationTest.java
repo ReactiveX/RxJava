@@ -604,6 +604,10 @@ public class CheckParamValidationTest extends RxJavaTest {
         addOverride(new ParamOverride(Streamable.class, 0, ParamMode.ANY, "delay", Long.TYPE, TimeUnit.class));
         addOverride(new ParamOverride(Streamable.class, 0, ParamMode.ANY, "delay", Long.TYPE, TimeUnit.class, Scheduler.class));
         addOverride(new ParamOverride(Streamable.class, 0, ParamMode.ANY, "delay", Long.TYPE, TimeUnit.class, Scheduler.class, Boolean.TYPE));
+        // negative debounce time is considered as zero debounce time
+        addOverride(new ParamOverride(Streamable.class, 0, ParamMode.ANY, "debounce", Long.TYPE, TimeUnit.class));
+        addOverride(new ParamOverride(Streamable.class, 0, ParamMode.ANY, "debounce", Long.TYPE, TimeUnit.class, Scheduler.class));
+        addOverride(new ParamOverride(Streamable.class, 0, ParamMode.ANY, "debounce", Long.TYPE, TimeUnit.class, Scheduler.class, Consumer.class));
         // negative buffer time is considered as zero buffer time
         addOverride(new ParamOverride(Streamable.class, 0, ParamMode.ANY, "buffer", Long.TYPE, TimeUnit.class));
         addOverride(new ParamOverride(Streamable.class, 0, ParamMode.ANY, "buffer", Long.TYPE, TimeUnit.class, Scheduler.class));

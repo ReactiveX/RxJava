@@ -1776,6 +1776,86 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Debounces the current {@code Streamable} via a per-item indicator {@code Streamable}:
+     * each item is held back and emitted only when the indicator returned for it emitted
+     * its first item; an item superseded by a subsequent item is dropped.
+     * <p>
+     * An indicator turning out to be empty means its item is emitted only when the current
+     * {@code Streamable} completes.
+     * @param <U> the element type of the indicator sequences (ignored)
+     * @param debounceIndicator the function that returns a {@code Streamable} for each upstream
+     *                          item to indicate when that item should be emitted
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code debounceIndicator} is {@code null}
+     *                              or returns a {@code null} {@code Streamable}
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull U> Streamable<T> debounce(@NonNull Function<? super T, ? extends Streamable<U>> debounceIndicator) {
+        Objects.requireNonNull(debounceIndicator, "debounceIndicator is null");
+        return RxJavaPlugins.onAssembly(new StreamableDebounce<>(this, debounceIndicator));
+    }
+
+    /**
+     * Debounces the current {@code Streamable} by holding back each item for the given
+     * time window on the computation {@link Scheduler}: the latest held item is emitted
+     * when a window turns out to be quiet, items superseded within their window are dropped.
+     * @param timeout the time a produced item has to be quiet for before it is emitted
+     * @param unit the time unit of the timeout
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.COMPUTATION)
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> debounce(long timeout, @NonNull TimeUnit unit) {
+        return debounce(timeout, unit, Schedulers.computation());
+    }
+
+    /**
+     * Debounces the current {@code Streamable} by holding back each item for the given
+     * time window on the specified {@link Scheduler}: the latest held item is emitted
+     * when a window turns out to be quiet, items superseded within their window are dropped.
+     * @param timeout the time a produced item has to be quiet for before it is emitted
+     * @param unit the time unit of the timeout
+     * @param scheduler the {@code Scheduler} where the windows are awaited
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> debounce(long timeout, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
+        Objects.requireNonNull(unit, "unit is null");
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        return RxJavaPlugins.onAssembly(new StreamableDebounceTimed<>(this, timeout, unit, scheduler, null));
+    }
+
+    /**
+     * Debounces the current {@code Streamable} by holding back each item for the given
+     * time window on the specified {@link Scheduler}: the latest held item is emitted
+     * when a window turns out to be quiet and items superseded within their window are
+     * reported via {@code onDropped} and dropped.
+     * @param timeout the time a produced item has to be quiet for before it is emitted
+     * @param unit the time unit of the timeout
+     * @param scheduler the {@code Scheduler} where the windows are awaited
+     * @param onDropped the callback invoked with each item dropped by a subsequent item
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit}, {@code scheduler} or {@code onDropped} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> debounce(long timeout, @NonNull TimeUnit unit, @NonNull Scheduler scheduler,
+            @NonNull Consumer<? super T> onDropped) {
+        Objects.requireNonNull(unit, "unit is null");
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        Objects.requireNonNull(onDropped, "onDropped is null");
+        return RxJavaPlugins.onAssembly(new StreamableDebounceTimed<>(this, timeout, unit, scheduler, onDropped));
+    }
+
+    /**
      * Signals the given default item if the current sequence turns out to be empty.
      * @param defaultItem the item to signal when the current sequence is empty
      * @return the new {@code Streamable} instance
