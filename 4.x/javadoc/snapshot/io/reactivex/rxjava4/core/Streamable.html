@@ -250,6 +250,8 @@ initTheme();
 <li><a href="#throttleLast(long,java.util.concurrent.TimeUnit)" tabindex="0">throttleLast(long, TimeUnit)</a></li>
 <li><a href="#throttleLast(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" tabindex="0">throttleLast(long, TimeUnit, Scheduler)</a></li>
 <li><a href="#throttleLast(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,io.reactivex.rxjava4.functions.Consumer)" tabindex="0">throttleLast(long, TimeUnit, Scheduler, Consumer)</a></li>
+<li><a href="#throttleFirst(long,java.util.concurrent.TimeUnit)" tabindex="0">throttleFirst(long, TimeUnit)</a></li>
+<li><a href="#throttleFirst(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" tabindex="0">throttleFirst(long, TimeUnit, Scheduler)</a></li>
 <li><a href="#timeout(long,java.util.concurrent.TimeUnit)" tabindex="0">timeout(long, TimeUnit)</a></li>
 <li><a href="#timeout(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Streamable)" tabindex="0">timeout(long, TimeUnit, Streamable)</a></li>
 <li><a href="#timeout(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" tabindex="0">timeout(long, TimeUnit, Scheduler)</a></li>
@@ -1689,6 +1691,21 @@ this <code>Streamable</code>.</div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#test(java.util.concurrent.ExecutorService)" class="member-name-link">test</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/ExecutorService.html" title="interface in java.util.concurrent" class="external-link">ExecutorService</a>&nbsp;executor)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Creates a new <a href="../subscribers/TestSubscriber.html" title="class in io.reactivex.rxjava4.subscribers"><code>TestSubscriber</code></a> and subscribes it to this <code>Streamable</code>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#throttleFirst(long,java.util.concurrent.TimeUnit)" class="member-name-link">throttleFirst</a><wbr>(long&nbsp;windowDuration,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Emits only the first item emitted by this <code>Streamable</code> during sequential time windows
+of a specified duration on the default computation <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>, dropping the rest.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#throttleFirst(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">throttleFirst</a><wbr>(long&nbsp;skipDuration,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Emits only the first item emitted by this <code>Streamable</code> during sequential time windows
+of a specified duration on the specified <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>, dropping the rest.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#throttleLast(long,java.util.concurrent.TimeUnit)" class="member-name-link">throttleLast</a><wbr>(long&nbsp;intervalDuration,
@@ -6783,6 +6800,75 @@ upstream item is dropped due to being replaced by a newer item.</div>
 <dd>
 <ul class="tag-list-long">
 <li><a href="#sample(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,io.reactivex.rxjava4.core.config.SampleConfig)"><code>sample(long, TimeUnit, Scheduler, SampleConfig)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="throttleFirst(long,java.util.concurrent.TimeUnit)">
+<h3>throttleFirst</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("io.reactivex:computation")
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">throttleFirst</span><wbr><span class="parameters">(long&nbsp;windowDuration,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit)</span></div>
+<div class="block">Emits only the first item emitted by this <code>Streamable</code> during sequential time windows
+of a specified duration on the default computation <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>, dropping the rest.
+<p>
+This differs from <a href="#throttleLast(long,java.util.concurrent.TimeUnit)"><code>throttleLast(long, TimeUnit)</code></a> in that this only tracks the passage
+of time whereas <code>throttleLast</code> ticks at scheduled intervals.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>windowDuration</code> - the length of the window in <code>unit</code>s</dd>
+<dd><code>unit</code> - the unit of time that applies to the <code>windowDuration</code> argument</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>unit</code> is <code>null</code></dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="#throttleLast(long,java.util.concurrent.TimeUnit)"><code>throttleLast(long, TimeUnit)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="throttleFirst(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)">
+<h3>throttleFirst</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("custom")
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">throttleFirst</span><wbr><span class="parameters">(long&nbsp;skipDuration,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler)</span></div>
+<div class="block">Emits only the first item emitted by this <code>Streamable</code> during sequential time windows
+of a specified duration on the specified <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>, dropping the rest.
+<p>
+This differs from <a href="#throttleLast(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)"><code>throttleLast(long, TimeUnit, Scheduler)</code></a> in that this only tracks
+the passage of time whereas <code>throttleLast</code> ticks at scheduled intervals.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>skipDuration</code> - the length of the window in <code>unit</code>s</dd>
+<dd><code>unit</code> - the unit of time that applies to the <code>skipDuration</code> argument</dd>
+<dd><code>scheduler</code> - the <code>Scheduler</code> on which the periodic window boundaries occur</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>unit</code> or <code>scheduler</code> is <code>null</code></dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="#throttleLast(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)"><code>throttleLast(long, TimeUnit, Scheduler)</code></a></li>
 </ul>
 </dd>
 </dl>
