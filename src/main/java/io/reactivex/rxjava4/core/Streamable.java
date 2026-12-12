@@ -3890,6 +3890,114 @@ public interface Streamable<@NonNull T> {
         return RxJavaPlugins.onAssembly(new StreamableTimeout<>(this, timeout, unit, scheduler, fallback));
     }
 
+    /**
+     * Returns a {@code Streamable} that mirrors the current {@code Streamable}, but signals a
+     * {@link TimeoutException} if an item doesn't arrive within a window of time after the
+     * emission of the previous item, where that window is determined by a {@code Streamable}
+     * that is a function of the previous item.
+     * <p>
+     * The first item of the current {@code Streamable} is never timed out and an indicator
+     * turning out to be empty means the next item has no time window.
+     * @param <V> the element type of the indicator sequences (ignored)
+     * @param itemTimeoutIndicator the function that returns a {@code Streamable} for each upstream
+     *                             item to indicate the time window the next item has to arrive within
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code itemTimeoutIndicator} is {@code null}
+     *                              or returns a {@code null} {@code Streamable}
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull V> Streamable<T> timeout(@NonNull Function<? super T, ? extends Streamable<V>> itemTimeoutIndicator) {
+        Objects.requireNonNull(itemTimeoutIndicator, "itemTimeoutIndicator is null");
+        return timeout(itemTimeoutIndicator, Streamable.error(() -> new TimeoutException()));
+    }
+
+    /**
+     * Returns a {@code Streamable} that mirrors the current {@code Streamable}, but switches to the
+     * fallback {@code Streamable} if an item doesn't arrive within a window of time after the emission
+     * of the previous item, where that window is determined by a {@code Streamable} that is a function
+     * of the previous item.
+     * <p>
+     * The first item of the current {@code Streamable} is never timed out and an indicator
+     * turning out to be empty means the next item has no time window.
+     * @param <V> the element type of the indicator sequences (ignored)
+     * @param itemTimeoutIndicator the function that returns a {@code Streamable} for each upstream
+     *                             item to indicate the time window the next item has to arrive within
+     * @param fallback the {@code Streamable} to switch to if a subsequent item doesn't arrive
+     *                 within its time window
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code itemTimeoutIndicator} or {@code fallback} is {@code null}
+     *                              or {@code itemTimeoutIndicator} returns a {@code null} {@code Streamable}
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull V> Streamable<T> timeout(@NonNull Function<? super T, ? extends Streamable<V>> itemTimeoutIndicator,
+            @NonNull Streamable<? extends T> fallback) {
+        Objects.requireNonNull(itemTimeoutIndicator, "itemTimeoutIndicator is null");
+        Objects.requireNonNull(fallback, "fallback is null");
+        return RxJavaPlugins.onAssembly(new StreamableTimeoutIndicator<>(this, null, itemTimeoutIndicator, fallback));
+    }
+
+    /**
+     * Returns a {@code Streamable} that mirrors the current {@code Streamable}, but signals a
+     * {@link TimeoutException} if either the first item or any subsequent item doesn't arrive
+     * within time windows defined by indicator {@code Streamable}s.
+     * <p>
+     * An indicator turning out to be empty means the item it guards has no time window.
+     * @param <U> the element type of the first-item indicator sequence (ignored)
+     * @param <V> the element type of the per-item indicator sequences (ignored)
+     * @param firstTimeoutIndicator the {@code Streamable} indicating the time window the first
+     *                              upstream item has to arrive within
+     * @param itemTimeoutIndicator the function that returns a {@code Streamable} for each upstream
+     *                             item to indicate the time window the next item has to arrive within
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code firstTimeoutIndicator} or {@code itemTimeoutIndicator}
+     *                              is {@code null} or {@code itemTimeoutIndicator} returns a
+     *                              {@code null} {@code Streamable}
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull U, @NonNull V> Streamable<T> timeout(@NonNull Streamable<U> firstTimeoutIndicator,
+            @NonNull Function<? super T, ? extends Streamable<V>> itemTimeoutIndicator) {
+        Objects.requireNonNull(firstTimeoutIndicator, "firstTimeoutIndicator is null");
+        Objects.requireNonNull(itemTimeoutIndicator, "itemTimeoutIndicator is null");
+        return timeout(firstTimeoutIndicator, itemTimeoutIndicator, Streamable.error(() -> new TimeoutException()));
+    }
+
+    /**
+     * Returns a {@code Streamable} that mirrors the current {@code Streamable}, but switches to the
+     * fallback {@code Streamable} if either the first item or any subsequent item doesn't arrive
+     * within time windows defined by indicator {@code Streamable}s.
+     * <p>
+     * An indicator turning out to be empty means the item it guards has no time window.
+     * @param <U> the element type of the first-item indicator sequence (ignored)
+     * @param <V> the element type of the per-item indicator sequences (ignored)
+     * @param firstTimeoutIndicator the {@code Streamable} indicating the time window the first
+     *                              upstream item has to arrive within
+     * @param itemTimeoutIndicator the function that returns a {@code Streamable} for each upstream
+     *                             item to indicate the time window the next item has to arrive within
+     * @param fallback the {@code Streamable} to switch to if an item doesn't arrive within its
+     *                 time window
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code firstTimeoutIndicator}, {@code itemTimeoutIndicator}
+     *                              or {@code fallback} is {@code null} or {@code itemTimeoutIndicator}
+     *                              returns a {@code null} {@code Streamable}
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull U, @NonNull V> Streamable<T> timeout(@NonNull Streamable<U> firstTimeoutIndicator,
+            @NonNull Function<? super T, ? extends Streamable<V>> itemTimeoutIndicator,
+            @NonNull Streamable<? extends T> fallback) {
+        Objects.requireNonNull(firstTimeoutIndicator, "firstTimeoutIndicator is null");
+        Objects.requireNonNull(itemTimeoutIndicator, "itemTimeoutIndicator is null");
+        Objects.requireNonNull(fallback, "fallback is null");
+        return RxJavaPlugins.onAssembly(new StreamableTimeoutIndicator<>(this, firstTimeoutIndicator, itemTimeoutIndicator, fallback));
+    }
+
         /**
      * Wraps each upstream item into a {@link Timed} record carrying the elapsed time between
      * the current and the previous item (or between subscription and the first item) measured
