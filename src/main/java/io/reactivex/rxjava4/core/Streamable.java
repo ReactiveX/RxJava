@@ -1907,6 +1907,59 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Maps each upstream item onto a {@code Streamable} and runs up to
+     * {@code maxConcurrency} of them concurrently while relaying their items in source order:
+     * the items of an inner sequence are buffered and only emitted after all the earlier
+     * inner sequences completed.
+     * <p>
+     * The memory contract: up to {@code maxConcurrency} inner sequences may buffer up to
+     * {@code bufferSize} items each ahead of the item currently being emitted, i.e., items
+     * of the later inner sequences accumulate in memory while the earlier ones are drained.
+     * @param <R> the element type of the output sequence
+     * @param mapper the function that turns an upstream item into a {@code Streamable} inner sequence
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code mapper} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <R> Streamable<R> concatMapEager(@NonNull Function<? super T, ? extends Streamable<? extends R>> mapper) {
+        return concatMapEager(mapper, StandardConcurrentBufferedConfig.DEFAULT);
+    }
+
+    /**
+     * Maps each upstream item onto a {@code Streamable} and runs up to
+     * {@link StandardConcurrentBufferedConfig#maxConcurrency() maxConcurrency} of them
+     * concurrently while relaying their items in source order: the items of an inner
+     * sequence are buffered (up to {@link StandardConcurrentBufferedConfig#bufferSize()
+     * bufferSize} items per inner) and only emitted after all the earlier inner sequences
+     * completed.
+     * <p>
+     * The memory contract: up to {@code maxConcurrency} inner sequences may buffer up to
+     * {@code bufferSize} items each ahead of the item currently being emitted, i.e., items
+     * of the later inner sequences accumulate in memory while the earlier ones are drained.
+     * The {@link StandardConcurrentBufferedConfig#errorMode() errorMode} governs error
+     * handling: {@link ErrorMode#IMMEDIATE} stops at the failure, {@link ErrorMode#BOUNDARY}
+     * drains the currently emitted inner sequence before signaling the error and
+     * {@link ErrorMode#END} drains all the buffered inner sequences before relaying the
+     * error(s) at the very end.
+     * @param <R> the element type of the output sequence
+     * @param mapper the function that turns an upstream item into a {@code Streamable} inner sequence
+     * @param config the configuration record for this operator
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code mapper} or {@code config} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <R> Streamable<R> concatMapEager(@NonNull Function<? super T, ? extends Streamable<? extends R>> mapper,
+            @NonNull StandardConcurrentBufferedConfig config) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        Objects.requireNonNull(config, "config is null");
+        return RxJavaPlugins.onAssembly(new StreamableConcatMapEager<>(this, mapper, config.maxConcurrency(), config.bufferSize(), config.errorMode()));
+    }
+
+    /**
      * Maps each upstream item onto an {@link Iterable} and relays their elements one after
      * the other: the elements of an iterable are emitted before the next one starts.
      * @param <U> the element type of the output sequence
