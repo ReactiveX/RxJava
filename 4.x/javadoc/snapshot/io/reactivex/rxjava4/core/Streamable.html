@@ -75,6 +75,8 @@ initTheme();
 <li><a href="#combineLatest(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function7)" tabindex="0">combineLatest(Streamable, Streamable, Streamable, Streamable, Streamable, Streamable, Streamable, Function7)</a></li>
 <li><a href="#combineLatest(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function8)" tabindex="0">combineLatest(Streamable, Streamable, Streamable, Streamable, Streamable, Streamable, Streamable, Streamable, Function8)</a></li>
 <li><a href="#combineLatest(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function9)" tabindex="0">combineLatest(Streamable, Streamable, Streamable, Streamable, Streamable, Streamable, Streamable, Streamable, Streamable, Function9)</a></li>
+<li><a href="#combineLatestArray(io.reactivex.rxjava4.core.Streamable%5B%5D,io.reactivex.rxjava4.functions.Function)" tabindex="0">combineLatestArray(Streamable[], Function)</a></li>
+<li><a href="#combineLatestArray(io.reactivex.rxjava4.core.Streamable%5B%5D,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" tabindex="0">combineLatestArray(Streamable[], Function, StandardBufferedConfig)</a></li>
 <li><a href="#concat(io.reactivex.rxjava4.core.Streamable,java.util.concurrent.ExecutorService)" tabindex="0">concat(Streamable, ExecutorService)</a></li>
 <li><a href="#concat(io.reactivex.rxjava4.core.Streamable)" tabindex="0">concat(Streamable)</a></li>
 <li><a href="#concat(java.lang.Iterable)" tabindex="0">concat(Iterable)</a></li>
@@ -859,6 +861,25 @@ item downstream.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T,<wbr>R&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1"><code><a href="#combineLatest(java.lang.Iterable,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" class="member-name-link">combineLatest</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Iterable.html" title="interface in java.lang" class="external-link">Iterable</a>&lt;? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T&gt;&gt;&nbsp;sources,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Object.html" title="class in java.lang" class="external-link">Object</a>[], ? extends R&gt;&nbsp;combiner,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="config/StandardBufferedConfig.html" title="class in io.reactivex.rxjava4.core.config">StandardBufferedConfig</a>&nbsp;config)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1">
+<div class="block">Combines the most recent items of the given <code>Streamable</code> sequences together: after
+each source has emitted at least once, every emission of any source applies the
+<code>combiner</code> to the array of the latest item of each source and signals the resulting
+item downstream.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T,<wbr>R&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1"><code><a href="#combineLatestArray(io.reactivex.rxjava4.core.Streamable%5B%5D,io.reactivex.rxjava4.functions.Function)" class="member-name-link">combineLatestArray</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T&gt;[]&nbsp;sources,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Object.html" title="class in java.lang" class="external-link">Object</a>[], ? extends R&gt;&nbsp;combiner)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1">
+<div class="block">Combines the most recent items of the given <code>Streamable</code> sequences together: after
+each source has emitted at least once, every emission of any source applies the
+<code>combiner</code> to the array of the latest item of each source and signals the resulting
+item downstream.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T,<wbr>R&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1"><code><a href="#combineLatestArray(io.reactivex.rxjava4.core.Streamable%5B%5D,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" class="member-name-link">combineLatestArray</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T&gt;[]&nbsp;sources,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Object.html" title="class in java.lang" class="external-link">Object</a>[], ? extends R&gt;&nbsp;combiner,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="config/StandardBufferedConfig.html" title="class in io.reactivex.rxjava4.core.config">StandardBufferedConfig</a>&nbsp;config)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1">
@@ -3663,6 +3684,82 @@ emitting an item completes the whole sequence.</div>
                              <code>source4</code>, <code>source5</code>, <code>source6</code>,
                              <code>source7</code>, <code>source8</code>, <code>source9</code> or
                              <code>combiner</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="combineLatestArray(io.reactivex.rxjava4.core.Streamable[],io.reactivex.rxjava4.functions.Function)">
+<h3>combineLatestArray</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">static</span>&nbsp;<span class="type-parameters">&lt;T,<wbr>R&gt;</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;R&gt;</span>&nbsp;<span class="element-name">combineLatestArray</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T&gt;[]&nbsp;sources,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Object.html" title="class in java.lang" class="external-link">Object</a>[], ? extends R&gt;&nbsp;combiner)</span></div>
+<div class="block">Combines the most recent items of the given <code>Streamable</code> sequences together: after
+each source has emitted at least once, every emission of any source applies the
+<code>combiner</code> to the array of the latest item of each source and signals the resulting
+item downstream.
+<p>
+Each source is consumed ahead of the downstream pulls, up to the default buffer size of
+un-combined rows per source. If a source completed, its latest item keeps participating in
+the combination until the remaining sources complete; a source completing without ever
+emitting an item completes the whole sequence.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="combineLatestArray(io.reactivex.rxjava4.core.Streamable[],io.reactivex.rxjava4.functions.Function)-type-param-T"><code>T</code> - the common element type of the sequences</span></dd>
+<dd><span id="combineLatestArray(io.reactivex.rxjava4.core.Streamable[],io.reactivex.rxjava4.functions.Function)-type-param-R"><code>R</code> - the result value type</span></dd>
+<dt>Parameters:</dt>
+<dd><code>sources</code> - the array of the source <code>Streamable</code>s</dd>
+<dd><code>combiner</code> - the function receiving the array of the latest item per source and
+               returning the item to signal downstream</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>sources</code> or <code>combiner</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="combineLatestArray(io.reactivex.rxjava4.core.Streamable[],io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)">
+<h3>combineLatestArray</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">static</span>&nbsp;<span class="type-parameters">&lt;T,<wbr>R&gt;</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;R&gt;</span>&nbsp;<span class="element-name">combineLatestArray</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T&gt;[]&nbsp;sources,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Object.html" title="class in java.lang" class="external-link">Object</a>[], ? extends R&gt;&nbsp;combiner,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="config/StandardBufferedConfig.html" title="class in io.reactivex.rxjava4.core.config">StandardBufferedConfig</a>&nbsp;config)</span></div>
+<div class="block">Combines the most recent items of the given <code>Streamable</code> sequences together: after
+each source has emitted at least once, every emission of any source applies the
+<code>combiner</code> to the array of the latest item of each source and signals the resulting
+item downstream.
+<p>
+Each source is consumed ahead of the downstream pulls, up to
+<a href="config/StandardBufferedConfig.html#bufferSize()"><code>config.bufferSize()</code></a> un-combined rows per
+source. If a source completed, its latest item keeps participating in the combination
+until the remaining sources complete; a source completing without ever emitting an item
+completes the whole sequence. The <a href="config/StandardBufferedConfig.html#errorMode()"><code>config.errorMode()</code></a> governs error handling: <code>IMMEDIATE</code> terminates at the failure,
+<code>END</code> and <code>BOUNDARY</code> keep combining with the latest item of the failing source
+and relay the error when the sequence would otherwise complete.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="combineLatestArray(io.reactivex.rxjava4.core.Streamable[],io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)-type-param-T"><code>T</code> - the common element type of the sequences</span></dd>
+<dd><span id="combineLatestArray(io.reactivex.rxjava4.core.Streamable[],io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)-type-param-R"><code>R</code> - the result value type</span></dd>
+<dt>Parameters:</dt>
+<dd><code>sources</code> - the array of the source <code>Streamable</code>s</dd>
+<dd><code>combiner</code> - the function receiving the array of the latest item per source and
+               returning the item to signal downstream</dd>
+<dd><code>config</code> - the configuration record for this operator</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>sources</code>, <code>combiner</code> or <code>config</code> is <code>null</code></dd>
 </dl>
 </div>
 </section>
