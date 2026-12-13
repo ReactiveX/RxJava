@@ -9164,6 +9164,125 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Collects the upstream items into consecutive windows of the given size and relays those
+     * windows one by one; a final, possibly smaller window is relayed when the upstream completes
+     * with items left over, and an empty upstream results in an empty sequence.
+     * <p>
+     * Unlike {@code Flowable.window()}, which hands out live windows receiving the upstream items
+     * as they arrive, this operator hands out resolved windows: one pull of the resulting sequence
+     * collects one window completely and only then receives it, as a {@code Streamable} over the
+     * already collected items that can be consumed independently of the source and more than once.
+     * <p>
+     * A {@code count} above {@link Integer#MAX_VALUE} is limited to {@code Integer#MAX_VALUE}.
+     * @param count the maximum number of upstream items per window
+     * @return the new {@code Streamable} instance
+     * @throws IllegalArgumentException if {@code count} is zero or negative
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<Streamable<T>> window(long count) {
+        return buffer((int) Math.min(count, Integer.MAX_VALUE)).map(Streamable::fromIterable);
+    }
+
+    /**
+     * Collects the upstream items into windows of at most {@code count} items each, starting a new
+     * window every {@code skip} items and relaying those windows one by one; windows still open when
+     * the upstream completes are relayed as well, and an empty upstream results in an empty sequence.
+     * <p>
+     * Unlike {@code Flowable.window()}, which hands out live windows receiving the upstream items
+     * as they arrive, this operator hands out resolved windows: one pull of the resulting sequence
+     * collects one window completely and only then receives it, as a {@code Streamable} over the
+     * already collected items that can be consumed independently of the source and more than once.
+     * <p>
+     * A {@code count} or {@code skip} above {@link Integer#MAX_VALUE} is limited to
+     * {@code Integer#MAX_VALUE}.
+     * @param count the maximum number of upstream items per window
+     * @param skip the number of upstream items between the start of consecutive windows
+     * @return the new {@code Streamable} instance
+     * @throws IllegalArgumentException if {@code count} or {@code skip} is zero or negative
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<Streamable<T>> window(long count, long skip) {
+        return buffer((int) Math.min(count, Integer.MAX_VALUE), (int) Math.min(skip, Integer.MAX_VALUE))
+                .map(Streamable::fromIterable);
+    }
+
+    /**
+     * Collects the upstream items into non-overlapping windows, each relayed when the
+     * {@code boundaryIndicator} {@code Streamable} indicates it; completion of either the
+     * upstream or the boundary indicator relays the latest window before completing, and if
+     * either of them fails, the failure is propagated immediately.
+     * <p>
+     * Unlike {@code Flowable.window()}, which hands out live windows receiving the upstream items
+     * as they arrive, this operator hands out resolved windows: one pull of the resulting sequence
+     * collects one window completely and only then receives it, as a {@code Streamable} over the
+     * already collected items that can be consumed independently of the source and more than once.
+     * @param <B> the boundary value type (ignored)
+     * @param boundaryIndicator the boundary {@code Streamable}
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code boundaryIndicator} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull B> Streamable<Streamable<T>> window(@NonNull Streamable<B> boundaryIndicator) {
+        return buffer(boundaryIndicator).map(Streamable::fromIterable);
+    }
+
+    /**
+     * Collects the upstream items into non-overlapping windows, each relayed when the
+     * {@code boundaryIndicator} {@code Streamable} indicates it; completion of either the
+     * upstream or the boundary indicator relays the latest window before completing, and if
+     * either of them fails, the failure is propagated immediately.
+     * <p>
+     * The {@code bufferSize} is the initial capacity of the list a window is collected into, a
+     * sizing hint only that does not limit the number of items a window can hold.
+     * <p>
+     * Unlike {@code Flowable.window()}, which hands out live windows receiving the upstream items
+     * as they arrive, this operator hands out resolved windows: one pull of the resulting sequence
+     * collects one window completely and only then receives it, as a {@code Streamable} over the
+     * already collected items that can be consumed independently of the source and more than once.
+     * @param <B> the boundary value type (ignored)
+     * @param boundaryIndicator the boundary {@code Streamable}
+     * @param bufferSize the initial capacity of the list each window is collected into
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code boundaryIndicator} is {@code null}
+     * @throws IllegalArgumentException if {@code bufferSize} is zero or negative
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull B> Streamable<Streamable<T>> window(@NonNull Streamable<B> boundaryIndicator, int bufferSize) {
+        return buffer(boundaryIndicator, bufferSize).map(Streamable::fromIterable);
+    }
+
+    /**
+     * Collects the upstream items into windows whose lifetimes are driven by an opening
+     * indicator and per-opening closing indicators: each emission of the {@code openingIndicator}
+     * starts a new window that is relayed when the {@code Streamable} returned by the
+     * {@code closingIndicator} for that opening token emits its first item or completes;
+     * the upstream completion flushes all open windows before completing, and if any of the
+     * involved sequences fail, the failure is propagated immediately.
+     * <p>
+     * Unlike {@code Flowable.window()}, which hands out live windows receiving the upstream items
+     * as they arrive, this operator hands out resolved windows: one pull of the resulting sequence
+     * collects one window completely and only then receives it, as a {@code Streamable} over the
+     * already collected items that can be consumed independently of the source and more than once.
+     * @param <U> the opening indicator value type
+     * @param <V> the closing indicator value type (ignored)
+     * @param openingIndicator the {@code Streamable} whose emissions open new windows
+     * @param closingIndicator the function mapping an opening token to the closing indicator {@code Streamable}
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code openingIndicator} or {@code closingIndicator} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull U, @NonNull V> Streamable<Streamable<T>> window(
+            @NonNull Streamable<? extends U> openingIndicator,
+            @NonNull Function<? super U, ? extends Streamable<? extends V>> closingIndicator) {
+        return buffer(openingIndicator, closingIndicator).map(Streamable::fromIterable);
+    }
+
+    /**
      * Zips the items of the current {@code Streamable} sequence with the items of the given
      * {@code Iterable} sequence together: the {@code n}-th result item is produced by applying
      * the {@code zipper} to the {@code n}-th item of each sequence, and the shorter sequence
