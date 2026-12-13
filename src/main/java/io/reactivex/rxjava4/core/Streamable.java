@@ -2794,6 +2794,49 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Consumes this {@code Streamable} entirely on the current thread and invokes the given
+     * {@link Consumer} with each item until the sequence terminates; an upstream error is rethrown
+     * to the caller, the same way {@code Flowable.blockingForEach} does.
+     * <p>
+     * A crash of the {@code onNext} callback cancels the pull, finishes the sequence and is rethrown
+     * to the caller as well, with a failure of that finish attached as suppressed when present.
+     * @param onNext the callback that gets the items of this {@code Streamable} until it terminates
+     * @throws NullPointerException if {@code onNext} is {@code null}
+     * @throws RuntimeException if this {@code Streamable} failed with an unchecked exception
+     * @throws CompletionException if this {@code Streamable} failed with a checked exception
+     * @see #blockingIterable()
+     */
+    default void blockingForEach(@NonNull Consumer<? super T> onNext) {
+        Objects.requireNonNull(onNext, "onNext is null");
+        StreamableBlockingIterable.blockingForEach(this, onNext);
+    }
+
+    /**
+     * Converts this {@code Streamable} into an {@link Iterable} whose {@link Iterator} pulls the
+     * source on the calling thread: each {@code hasNext()} call waits for one item of the sequence
+     * and returns {@code true} when it is available, the same way {@code Flowable.blockingIterable}
+     * does.
+     * <p>
+     * An upstream error is rethrown to the caller of the iterator method that ran into it. The
+     * iterator does not support {@code remove()}, its {@code next()} throws a
+     * {@link NoSuchElementException} when the sequence ended and the source is streamed anew for
+     * each {@code iterator()} call.
+     * <p>
+     * Note the pull model hands over one item per {@code Streamer#next()} call, so there is no
+     * prefetching or buffering here. The iterator is also a
+     * {@link io.reactivex.rxjava4.disposables.Disposable}: disposing it cancels the pull, finishes
+     * the sequence and makes {@code hasNext()} report {@code false}. The iterator methods
+     * themselves must be invoked sequentially, like the {@code Streamer} they drive.
+     * @return the new {@code Iterable} instance
+     * @see #blockingStream()
+     */
+    @CheckReturnValue
+    @NonNull
+    default Iterable<T> blockingIterable() {
+        return new StreamableBlockingIterable<>(this);
+    }
+
+    /**
      * Blocks the current thread until this {@code Streamable} produces all of its items
      * and the very last is then returned.
      * @return the very last item of this {@code Streamable}
@@ -2895,6 +2938,27 @@ public interface Streamable<@NonNull T> {
     default T blockingSingle(@NonNull T defaultItem) {
         Objects.requireNonNull(defaultItem, "defaultItem is null");
         return single(defaultItem).blockingGet();
+    }
+
+    /**
+     * Creates a sequential {@link Stream} to consume or process this {@code Streamable} in a
+     * blocking manner via the Java {@code Stream} API, over {@link #blockingIterable()}.
+     * <p>
+     * Cancellation of the upstream is done via {@link Stream#close()}, therefore, it is strongly
+     * recommended the consumption is performed within a try-with-resources construct:
+     * <pre><code>
+     * try (Stream&lt;Integer&gt; stream = Streamable.range(1, 10).blockingStream()) {
+     *     stream.limit(3).forEach(System.out::println);
+     * }
+     * </code></pre>
+     * An upstream error is rethrown to the caller of the terminal operation that ran into it;
+     * a failure of the cleanup performed by {@link Stream#close()} propagates to its caller.
+     * @return the new {@code Stream} instance
+     */
+    @CheckReturnValue
+    @NonNull
+    default Stream<T> blockingStream() {
+        return StreamableBlockingStream.blockingStream(this);
     }
 
     /**
@@ -6920,6 +6984,225 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Maps each upstream item onto an inner {@code Streamable} and relays the items of the
+     * most recent one, switching to each new inner as its emission is consumed and disposing
+     * the previous one.
+     * <p>
+     * The outer source is consumed ahead of the drain point so the next emission can
+     * arrive while an inner source is running: the switch applies in emission order, an
+     * inner item whose pull already completed is relayed before the switch takes effect
+     * and a pull still pending is cancelled by it, with the switched-away inner source
+     * disposed and finished silently. With the default settings the outer source is
+     * consumed one emission ahead of the active inner source; a
+     * {@link StandardBufferedConfig} with a buffer size of {@code 1} disables this
+     * concurrent outer consumption and the inner sources run one after the other. If a
+     * source fails, the sequence fails with that error right away, cancelling the running
+     * inner source.
+     * @param <R> the element type of the inner and output sequences
+     * @param mapper the function that turns an upstream item into a {@code Streamable} inner sequence
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code mapper} is {@code null}
+     * @see #switchMap(Function, StandardBufferedConfig)
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <R> Streamable<R> switchMap(@NonNull Function<? super T, ? extends Streamable<? extends R>> mapper) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        return RxJavaPlugins.onAssembly(new StreamableSwitchMap<>(this, mapper, ErrorMode.IMMEDIATE, Flowable.bufferSize()));
+    }
+
+    /**
+     * Maps each upstream item onto an inner {@code Streamable} and relays the items of the
+     * most recent one, switching to each new inner as its emission is consumed and disposing
+     * the previous one, consuming the outer source up to the configured buffer size ahead of
+     * the consumption of the current inner source.
+     * <p>
+     * The switch applies in emission order, an inner item whose pull already completed is
+     * relayed before the switch takes effect and a pull still pending is cancelled by it,
+     * with the switched-away inner source disposed and finished silently. A buffer size of
+     * {@code 1} disables the concurrent outer consumption and the inner sources run one
+     * after the other. The {@link StandardBufferedConfig#errorMode() errorMode} of the
+     * configuration governs error handling: {@link ErrorMode#IMMEDIATE} stops at the failure
+     * and cancels the running inner source, {@link ErrorMode#BOUNDARY} drops the staged
+     * items and finishes the current inner source before signaling the error and
+     * {@link ErrorMode#END} still processes the staged items and relays the error(s) at the
+     * very end.
+     * @param <R> the element type of the inner and output sequences
+     * @param mapper the function that turns an upstream item into a {@code Streamable} inner sequence
+     * @param config the configuration bounding the outer look-ahead and the error relay
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code mapper} or {@code config} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <R> Streamable<R> switchMap(@NonNull Function<? super T, ? extends Streamable<? extends R>> mapper,
+            @NonNull StandardBufferedConfig config) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        Objects.requireNonNull(config, "config is null");
+        return RxJavaPlugins.onAssembly(new StreamableSwitchMap<>(this, mapper, config.errorMode(), config.bufferSize()));
+    }
+
+    /**
+     * Maps each upstream item onto a {@link CompletableSource}, switches to each newer one
+     * by disposing the previous one (whose signals are then ignored) and signals the terminal
+     * event of the current sequence: the completion of the outer source and the last inner
+     * source, or their failure.
+     * <p>
+     * The switch applies in emission order the same way
+     * {@link #switchMap(Function, StandardBufferedConfig)} does: a terminal event whose pull
+     * already completed is honored before the switch takes effect and a pull still pending is
+     * cancelled by it, with the switched-away source disposed and finished silently. Since a
+     * {@code CompletableSource} doesn't produce any items, the resulting type is a
+     * {@link Completable} that can only indicate successful completion or a failure in the
+     * inner sources or the outer source. If either fails, the resulting {@code Completable}
+     * is terminated immediately with that {@code Throwable}; use
+     * {@link #switchMapCompletableDelayError(Function)} to delay such failures until every
+     * running source terminates.
+     * @param mapper the function that turns an upstream item into a {@code CompletableSource}
+     * @return the new {@code Completable} instance
+     * @throws NullPointerException if {@code mapper} is {@code null}
+     * @see #switchMapCompletableDelayError(Function)
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default Completable switchMapCompletable(@NonNull Function<? super T, ? extends CompletableSource> mapper) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        return RxJavaPlugins.onAssembly(new StreamableSwitchMapCompletable<>(this, mapper, ErrorMode.IMMEDIATE));
+    }
+
+    /**
+     * Maps each upstream item onto a {@link CompletableSource}, switches to each newer one
+     * by disposing the previous one (whose signals are then ignored) and signals the terminal
+     * event once the outer source and the inner sources have terminated in some fashion.
+     * <p>
+     * The switch applies in emission order the same way
+     * {@link #switchMap(Function, StandardBufferedConfig)} does. Unlike the immediate
+     * variant, a failure doesn't terminate the sequence right away: the remaining sources
+     * still run and the held error(s) are relayed when the sequence would otherwise
+     * complete, possibly as a
+     * {@link io.reactivex.rxjava4.exceptions.CompositeException CompositeException}.
+     * @param mapper the function that turns an upstream item into a {@code CompletableSource}
+     * @return the new {@code Completable} instance
+     * @throws NullPointerException if {@code mapper} is {@code null}
+     * @see #switchMapCompletable(Function)
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default Completable switchMapCompletableDelayError(@NonNull Function<? super T, ? extends CompletableSource> mapper) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        return RxJavaPlugins.onAssembly(new StreamableSwitchMapCompletable<>(this, mapper, ErrorMode.END));
+    }
+
+    /**
+     * Maps each upstream item onto a {@link MaybeSource}, switches to each newer one by
+     * disposing the previous one (whose signals are then ignored) and relays the success
+     * value of the current one; an empty inner source contributes no value.
+     * <p>
+     * The switch applies in emission order the same way
+     * {@link #switchMap(Function, StandardBufferedConfig)} does: a success whose pull
+     * already completed is relayed before the switch takes effect and a pull still pending
+     * is cancelled by it, with the switched-away source disposed and finished silently. If
+     * either the outer source or an inner source fails, the sequence fails with that error
+     * right away; use {@link #switchMapMaybeDelayError(Function)} to delay such inner
+     * failures until the sequence would otherwise complete.
+     * @param <R> the element type of the output sequence
+     * @param mapper the function that turns an upstream item into a {@code MaybeSource}
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code mapper} is {@code null}
+     * @see #switchMapMaybeDelayError(Function)
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <R> Streamable<R> switchMapMaybe(@NonNull Function<? super T, ? extends MaybeSource<? extends R>> mapper) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        return RxJavaPlugins.onAssembly(new StreamableSwitchMap<>(this, v -> fromMaybe(mapper.apply(v)),
+                ErrorMode.IMMEDIATE, Flowable.bufferSize()));
+    }
+
+    /**
+     * Maps each upstream item onto a {@link MaybeSource}, switches to each newer one by
+     * disposing the previous one (whose signals are then ignored) and relays the success
+     * value of the current one; an empty inner source contributes no value.
+     * <p>
+     * The switch applies in emission order the same way
+     * {@link #switchMap(Function, StandardBufferedConfig)} does. Unlike the immediate
+     * variant, an inner failure doesn't terminate the sequence right away: the remaining
+     * sources still run and the held error(s) are relayed when the sequence would otherwise
+     * complete, possibly as a
+     * {@link io.reactivex.rxjava4.exceptions.CompositeException CompositeException}.
+     * @param <R> the element type of the output sequence
+     * @param mapper the function that turns an upstream item into a {@code MaybeSource}
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code mapper} is {@code null}
+     * @see #switchMapMaybe(Function)
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <R> Streamable<R> switchMapMaybeDelayError(@NonNull Function<? super T, ? extends MaybeSource<? extends R>> mapper) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        return RxJavaPlugins.onAssembly(new StreamableSwitchMap<>(this, v -> fromMaybe(mapper.apply(v)),
+                ErrorMode.END, Flowable.bufferSize()));
+    }
+
+    /**
+     * Maps each upstream item onto a {@link SingleSource}, switches to each newer one by
+     * disposing the previous one (whose signals are then ignored) and relays the success
+     * value of the current one.
+     * <p>
+     * The switch applies in emission order the same way
+     * {@link #switchMap(Function, StandardBufferedConfig)} does: a success whose pull
+     * already completed is relayed before the switch takes effect and a pull still pending
+     * is cancelled by it, with the switched-away source disposed and finished silently. If
+     * either the outer source or an inner source fails, the sequence fails with that error
+     * right away; use {@link #switchMapSingleDelayError(Function)} to delay such inner
+     * failures until the sequence would otherwise complete.
+     * @param <R> the element type of the output sequence
+     * @param mapper the function that turns an upstream item into a {@code SingleSource}
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code mapper} is {@code null}
+     * @see #switchMapSingleDelayError(Function)
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <R> Streamable<R> switchMapSingle(@NonNull Function<? super T, ? extends SingleSource<? extends R>> mapper) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        return RxJavaPlugins.onAssembly(new StreamableSwitchMap<>(this, v -> fromSingle(mapper.apply(v)),
+                ErrorMode.IMMEDIATE, Flowable.bufferSize()));
+    }
+
+    /**
+     * Maps each upstream item onto a {@link SingleSource}, switches to each newer one by
+     * disposing the previous one (whose signals are then ignored) and relays the success
+     * value of the current one.
+     * <p>
+     * The switch applies in emission order the same way
+     * {@link #switchMap(Function, StandardBufferedConfig)} does. Unlike the immediate
+     * variant, an inner failure doesn't terminate the sequence right away: the remaining
+     * sources still run and the held error(s) are relayed when the sequence would otherwise
+     * complete, possibly as a
+     * {@link io.reactivex.rxjava4.exceptions.CompositeException CompositeException}.
+     * @param <R> the element type of the output sequence
+     * @param mapper the function that turns an upstream item into a {@code SingleSource}
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code mapper} is {@code null}
+     * @see #switchMapSingle(Function)
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <R> Streamable<R> switchMapSingleDelayError(@NonNull Function<? super T, ? extends SingleSource<? extends R>> mapper) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        return RxJavaPlugins.onAssembly(new StreamableSwitchMap<>(this, v -> fromSingle(mapper.apply(v)),
+                ErrorMode.END, Flowable.bufferSize()));
+    }
+    /**
      * Emits the items of the most recent inner {@code Streamable} produced by the given
      * sequence of inner {@code Streamable}s, switching to each new inner as its emission
      * is consumed and disposing the previous one.
@@ -7270,6 +7553,191 @@ public interface Streamable<@NonNull T> {
     default Streamable<T> throttleLast(long intervalDuration, @NonNull TimeUnit unit, @NonNull Scheduler scheduler,
             @NonNull Consumer<? super T> onDropped) {
         return sample(intervalDuration, unit, scheduler, new SampleConfig<>(false, onDropped));
+    }
+
+    /**
+     * Throttles the current {@code Streamable} by emitting the first upstream item of a time
+     * window at once and only the latest of the further items of that window when it closes
+     * on the default computation {@link Scheduler}; items replaced within their window are dropped.
+     * <p>
+     * If no upstream item arrives before the window closes, the next upstream item is emitted
+     * at once and the window starts from it.
+     * <p>
+     * This differs from {@link #throttleLast(long, TimeUnit)} in that the window starts with
+     * the item emitted at once instead of ticking at scheduled intervals, which holds back
+     * every item until the end of its interval.
+     * <p>
+     * An item still held back when the upstream completes is not emitted.
+     * <p>
+     * The upstream is pulled continuously as soon as the sequence is realized, also while the
+     * consumer is not pulling: the emitted items are queued for the consumer instead of
+     * failing with a {@link io.reactivex.rxjava4.exceptions.MissingBackpressureException}
+     * as {@code Flowable.throttleLatest} does when the downstream is not ready.
+     * @param timeout the time to wait after an item emission towards the downstream
+     *                before trying to emit the latest item from upstream again
+     * @param unit the time unit of {@code timeout}
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} is {@code null}
+     * @see #throttleLatest(long, TimeUnit, Scheduler)
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.COMPUTATION)
+    @NonNull
+    default Streamable<T> throttleLatest(long timeout, @NonNull TimeUnit unit) {
+        return throttleLatest(timeout, unit, Schedulers.computation(), SampleConfig.DEFAULT);
+    }
+
+    /**
+     * Throttles the current {@code Streamable} by emitting the first upstream item of a time
+     * window at once and only the latest of the further items of that window when it closes
+     * on the specified {@link Scheduler}; items replaced within their window are dropped.
+     * <p>
+     * If no upstream item arrives before the window closes, the next upstream item is emitted
+     * at once and the window starts from it.
+     * <p>
+     * This differs from {@link #throttleLast(long, TimeUnit, Scheduler)} in that the window
+     * starts with the item emitted at once instead of ticking at scheduled intervals, which
+     * holds back every item until the end of its interval.
+     * <p>
+     * An item still held back when the upstream completes is not emitted.
+     * <p>
+     * The upstream is pulled continuously as soon as the sequence is realized, also while the
+     * consumer is not pulling: the emitted items are queued for the consumer instead of
+     * failing with a {@link io.reactivex.rxjava4.exceptions.MissingBackpressureException}
+     * as {@code Flowable.throttleLatest} does when the downstream is not ready.
+     * @param timeout the time to wait after an item emission towards the downstream
+     *                before trying to emit the latest item from upstream again
+     * @param unit the time unit of {@code timeout}
+     * @param scheduler the {@code Scheduler} where the timed wait and the latest item
+     *                  emission are performed
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
+     * @see #throttleLatest(long, TimeUnit, Scheduler, SampleConfig)
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @NonNull
+    default Streamable<T> throttleLatest(long timeout, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
+        Objects.requireNonNull(unit, "unit is null");
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        return RxJavaPlugins.onAssembly(new StreamableThrottleLatest<>(this, timeout, unit, scheduler, false, null));
+    }
+
+    /**
+     * Throttles the current {@code Streamable} by emitting the first upstream item of a time
+     * window at once and only the latest of the further items of that window when it closes
+     * on the specified {@link Scheduler}, configured via {@link SampleConfig}; items replaced
+     * within their window are dropped.
+     * <p>
+     * If no upstream item arrives before the window closes, the next upstream item is emitted
+     * at once and the window starts from it.
+     * <p>
+     * This differs from {@link #throttleLast(long, TimeUnit, Scheduler)} in that the window
+     * starts with the item emitted at once instead of ticking at scheduled intervals, which
+     * holds back every item until the end of its interval.
+     * <p>
+     * The {@code emitLast} option decides whether an item still held back when the upstream
+     * completes is emitted, {@code onDropped} receives the items replaced within their window
+     * and the held item dropped on completion. An item still held when the consumer finishes
+     * its consumption is dropped without invoking {@code onDropped}.
+     * <p>
+     * The upstream is pulled continuously as soon as the sequence is realized, also while the
+     * consumer is not pulling: the emitted items are queued for the consumer instead of
+     * failing with a {@link io.reactivex.rxjava4.exceptions.MissingBackpressureException}
+     * as {@code Flowable.throttleLatest} does when the downstream is not ready.
+     * @param timeout the time to wait after an item emission towards the downstream
+     *                before trying to emit the latest item from upstream again
+     * @param unit the time unit of {@code timeout}
+     * @param scheduler the {@code Scheduler} where the timed wait and the latest item
+     *                  emission are performed
+     * @param config the configuration specifying {@code emitLast} and {@code onDropped} behavior
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit}, {@code scheduler}, or {@code config} is {@code null}
+     * @see #throttleLatest(long, TimeUnit, Scheduler)
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @NonNull
+    default Streamable<T> throttleLatest(long timeout, @NonNull TimeUnit unit, @NonNull Scheduler scheduler,
+            @NonNull SampleConfig<? super T> config) {
+        Objects.requireNonNull(unit, "unit is null");
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        Objects.requireNonNull(config, "config is null");
+        return RxJavaPlugins.onAssembly(new StreamableThrottleLatest<>(this, timeout, unit, scheduler,
+                config.emitLast(), config.onDropped()));
+    }
+
+    /**
+     * Returns a {@code Streamable} that mirrors the current {@code Streamable}, except that it drops
+     * items followed by newer items before a timeout value expires on the default computation
+     * {@link Scheduler}; the timer resets on each item (alias to {@link #debounce(long, TimeUnit)}).
+     * <p>
+     * If items keep being produced by the current {@code Streamable} faster than the timeout then
+     * no items will be emitted by the resulting {@code Streamable}.
+     * @param timeout the length of the window of time that must pass after an item was produced by
+     *            the current {@code Streamable} in which it produces no items in order for the item
+     *            to be emitted by the resulting {@code Streamable}
+     * @param unit the unit of time for the specified {@code timeout}
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} is {@code null}
+     * @see #debounce(long, TimeUnit)
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.COMPUTATION)
+    @NonNull
+    default Streamable<T> throttleWithTimeout(long timeout, @NonNull TimeUnit unit) {
+        return debounce(timeout, unit);
+    }
+
+    /**
+     * Returns a {@code Streamable} that mirrors the current {@code Streamable}, except that it drops
+     * items followed by newer items before a timeout value expires on the specified
+     * {@link Scheduler}; the timer resets on each item (alias to {@link #debounce(long, TimeUnit, Scheduler)}).
+     * <p>
+     * If items keep being produced by the current {@code Streamable} faster than the timeout then
+     * no items will be emitted by the resulting {@code Streamable}.
+     * @param timeout the length of the window of time that must pass after an item was produced by
+     *            the current {@code Streamable} in which it produces no items in order for the item
+     *            to be emitted by the resulting {@code Streamable}
+     * @param unit the unit of time for the specified {@code timeout}
+     * @param scheduler the {@code Scheduler} to use internally to manage the timers that handle
+     *            the timeout for each item
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
+     * @see #debounce(long, TimeUnit, Scheduler)
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @NonNull
+    default Streamable<T> throttleWithTimeout(long timeout, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
+        return debounce(timeout, unit, scheduler);
+    }
+
+    /**
+     * Returns a {@code Streamable} that mirrors the current {@code Streamable}, except that it drops
+     * items followed by newer items before a timeout value expires on the specified
+     * {@link Scheduler}; the timer resets on each item
+     * (alias to {@link #debounce(long, TimeUnit, Scheduler, Consumer)}).
+     * <p>
+     * If items keep being produced by the current {@code Streamable} faster than the timeout then
+     * no items will be emitted by the resulting {@code Streamable}.
+     * @param timeout the length of the window of time that must pass after an item was produced by
+     *            the current {@code Streamable} in which it produces no items in order for the item
+     *            to be emitted by the resulting {@code Streamable}
+     * @param unit the unit of time for the specified {@code timeout}
+     * @param scheduler the {@code Scheduler} to use internally to manage the timers that handle
+     *            the timeout for each item
+     * @param onDropped the callback called with an item that has been replaced by a new one
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit}, {@code scheduler} or {@code onDropped} is {@code null}
+     * @see #debounce(long, TimeUnit, Scheduler, Consumer)
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @NonNull
+    default Streamable<T> throttleWithTimeout(long timeout, @NonNull TimeUnit unit, @NonNull Scheduler scheduler,
+            @NonNull Consumer<? super T> onDropped) {
+        return debounce(timeout, unit, scheduler, onDropped);
     }
 
     /**
