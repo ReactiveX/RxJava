@@ -163,6 +163,11 @@ a termination notification.</div>
 <div class="block">Runs multiple <a href="io/reactivex/rxjava4/core/SingleSource.html" title="interface in io.reactivex.rxjava4.core"><code>SingleSource</code></a>s and signals the events of the first one that signals (disposing
 the rest).</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#amb(java.lang.Iterable)" class="member-name-link">amb(Iterable)</a> - Static method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Mirrors the one <code>Streamable</code> in an iterable of several <code>Streamable</code>s that
+first either emits an item or terminates, cancelling the rest.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#amb(java.lang.Iterable)" class="member-name-link">amb(Iterable)</a> - Static method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Mirrors the one <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/Flow.Publisher.html" title="interface in java.util.concurrent" class="external-link"><code>Flow.Publisher</code></a> in an <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Iterable.html" title="interface in java.lang" class="external-link"><code>Iterable</code></a> of several <code>Publisher</code>s that first either emits an item or sends
@@ -188,6 +193,11 @@ a termination notification.</div>
 <div class="block">Runs multiple <a href="io/reactivex/rxjava4/core/SingleSource.html" title="interface in io.reactivex.rxjava4.core"><code>SingleSource</code></a>s and signals the events of the first one that signals (disposing
 the rest).</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#ambArray(io.reactivex.rxjava4.core.Streamable...)" class="member-name-link">ambArray(Streamable...)</a> - Static method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Mirrors the one <code>Streamable</code> in an array of several <code>Streamable</code>s that
+first either emits an item or terminates, cancelling the rest.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#ambArray(java.util.concurrent.Flow.Publisher...)" class="member-name-link">ambArray(Flow.Publisher...)</a> - Static method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Mirrors the one <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/Flow.Publisher.html" title="interface in java.util.concurrent" class="external-link"><code>Flow.Publisher</code></a> in an array of several <code>Publisher</code>s that first either emits an item or sends
@@ -210,6 +220,11 @@ notification.</div>
 <dt><a href="io/reactivex/rxjava4/core/Single.html#ambWith(io.reactivex.rxjava4.core.SingleSource)" class="member-name-link">ambWith(SingleSource)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Single.html" title="class in io.reactivex.rxjava4.core">Single</a></dt>
 <dd>
 <div class="block">Signals the event of this or the other <a href="io/reactivex/rxjava4/core/SingleSource.html" title="interface in io.reactivex.rxjava4.core"><code>SingleSource</code></a> whichever signals first.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#ambWith(io.reactivex.rxjava4.core.Streamable)" class="member-name-link">ambWith(Streamable)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Mirrors the one <code>Streamable</code> of the current sequence and the <code>other</code>
+sequence that first either emits an item or terminates, cancelling the loser.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#ambWith(java.util.concurrent.Flow.Publisher)" class="member-name-link">ambWith(Flow.Publisher)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
@@ -11432,6 +11447,19 @@ most recently emitted of those <code>ObservableSource</code>s.</div>
 <dd>
 <div class="block">Converts an <a href="io/reactivex/rxjava4/core/ObservableSource.html" title="interface in io.reactivex.rxjava4.core"><code>ObservableSource</code></a> that emits <code>ObservableSource</code>s into an <code>Observable</code> that emits the items emitted by the
 most recently emitted of those <code>ObservableSource</code>s.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#switchOnNext(io.reactivex.rxjava4.core.Streamable)" class="member-name-link">switchOnNext(Streamable)</a> - Static method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Emits the items of the most recent inner <code>Streamable</code> produced by the given
+sequence of inner <code>Streamable</code>s, switching to each new inner as its emission
+is consumed and disposing the previous one.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#switchOnNext(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" class="member-name-link">switchOnNext(Streamable, StandardBufferedConfig)</a> - Static method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Emits the items of the most recent inner <code>Streamable</code> produced by the given
+sequence of inner <code>Streamable</code>s, switching to each new inner as its emission
+is consumed and disposing the previous one, consuming the outer source up to the
+configured buffer size ahead of the consumption of the current inner source.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#switchOnNext(java.util.concurrent.Flow.Publisher,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" class="member-name-link">switchOnNext(Flow.Publisher, StandardBufferedConfig)</a> - Static method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
