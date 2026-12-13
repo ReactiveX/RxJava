@@ -7238,6 +7238,191 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Throttles the current {@code Streamable} by emitting the first upstream item of a time
+     * window at once and only the latest of the further items of that window when it closes
+     * on the default computation {@link Scheduler}; items replaced within their window are dropped.
+     * <p>
+     * If no upstream item arrives before the window closes, the next upstream item is emitted
+     * at once and the window starts from it.
+     * <p>
+     * This differs from {@link #throttleLast(long, TimeUnit)} in that the window starts with
+     * the item emitted at once instead of ticking at scheduled intervals, which holds back
+     * every item until the end of its interval.
+     * <p>
+     * An item still held back when the upstream completes is not emitted.
+     * <p>
+     * The upstream is pulled continuously as soon as the sequence is realized, also while the
+     * consumer is not pulling: the emitted items are queued for the consumer instead of
+     * failing with a {@link io.reactivex.rxjava4.exceptions.MissingBackpressureException}
+     * as {@code Flowable.throttleLatest} does when the downstream is not ready.
+     * @param timeout the time to wait after an item emission towards the downstream
+     *                before trying to emit the latest item from upstream again
+     * @param unit the time unit of {@code timeout}
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} is {@code null}
+     * @see #throttleLatest(long, TimeUnit, Scheduler)
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.COMPUTATION)
+    @NonNull
+    default Streamable<T> throttleLatest(long timeout, @NonNull TimeUnit unit) {
+        return throttleLatest(timeout, unit, Schedulers.computation(), SampleConfig.DEFAULT);
+    }
+
+    /**
+     * Throttles the current {@code Streamable} by emitting the first upstream item of a time
+     * window at once and only the latest of the further items of that window when it closes
+     * on the specified {@link Scheduler}; items replaced within their window are dropped.
+     * <p>
+     * If no upstream item arrives before the window closes, the next upstream item is emitted
+     * at once and the window starts from it.
+     * <p>
+     * This differs from {@link #throttleLast(long, TimeUnit, Scheduler)} in that the window
+     * starts with the item emitted at once instead of ticking at scheduled intervals, which
+     * holds back every item until the end of its interval.
+     * <p>
+     * An item still held back when the upstream completes is not emitted.
+     * <p>
+     * The upstream is pulled continuously as soon as the sequence is realized, also while the
+     * consumer is not pulling: the emitted items are queued for the consumer instead of
+     * failing with a {@link io.reactivex.rxjava4.exceptions.MissingBackpressureException}
+     * as {@code Flowable.throttleLatest} does when the downstream is not ready.
+     * @param timeout the time to wait after an item emission towards the downstream
+     *                before trying to emit the latest item from upstream again
+     * @param unit the time unit of {@code timeout}
+     * @param scheduler the {@code Scheduler} where the timed wait and the latest item
+     *                  emission are performed
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
+     * @see #throttleLatest(long, TimeUnit, Scheduler, SampleConfig)
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @NonNull
+    default Streamable<T> throttleLatest(long timeout, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
+        Objects.requireNonNull(unit, "unit is null");
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        return RxJavaPlugins.onAssembly(new StreamableThrottleLatest<>(this, timeout, unit, scheduler, false, null));
+    }
+
+    /**
+     * Throttles the current {@code Streamable} by emitting the first upstream item of a time
+     * window at once and only the latest of the further items of that window when it closes
+     * on the specified {@link Scheduler}, configured via {@link SampleConfig}; items replaced
+     * within their window are dropped.
+     * <p>
+     * If no upstream item arrives before the window closes, the next upstream item is emitted
+     * at once and the window starts from it.
+     * <p>
+     * This differs from {@link #throttleLast(long, TimeUnit, Scheduler)} in that the window
+     * starts with the item emitted at once instead of ticking at scheduled intervals, which
+     * holds back every item until the end of its interval.
+     * <p>
+     * The {@code emitLast} option decides whether an item still held back when the upstream
+     * completes is emitted, {@code onDropped} receives the items replaced within their window
+     * and the held item dropped on completion. An item still held when the consumer finishes
+     * its consumption is dropped without invoking {@code onDropped}.
+     * <p>
+     * The upstream is pulled continuously as soon as the sequence is realized, also while the
+     * consumer is not pulling: the emitted items are queued for the consumer instead of
+     * failing with a {@link io.reactivex.rxjava4.exceptions.MissingBackpressureException}
+     * as {@code Flowable.throttleLatest} does when the downstream is not ready.
+     * @param timeout the time to wait after an item emission towards the downstream
+     *                before trying to emit the latest item from upstream again
+     * @param unit the time unit of {@code timeout}
+     * @param scheduler the {@code Scheduler} where the timed wait and the latest item
+     *                  emission are performed
+     * @param config the configuration specifying {@code emitLast} and {@code onDropped} behavior
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit}, {@code scheduler}, or {@code config} is {@code null}
+     * @see #throttleLatest(long, TimeUnit, Scheduler)
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @NonNull
+    default Streamable<T> throttleLatest(long timeout, @NonNull TimeUnit unit, @NonNull Scheduler scheduler,
+            @NonNull SampleConfig<? super T> config) {
+        Objects.requireNonNull(unit, "unit is null");
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        Objects.requireNonNull(config, "config is null");
+        return RxJavaPlugins.onAssembly(new StreamableThrottleLatest<>(this, timeout, unit, scheduler,
+                config.emitLast(), config.onDropped()));
+    }
+
+    /**
+     * Returns a {@code Streamable} that mirrors the current {@code Streamable}, except that it drops
+     * items followed by newer items before a timeout value expires on the default computation
+     * {@link Scheduler}; the timer resets on each item (alias to {@link #debounce(long, TimeUnit)}).
+     * <p>
+     * If items keep being produced by the current {@code Streamable} faster than the timeout then
+     * no items will be emitted by the resulting {@code Streamable}.
+     * @param timeout the length of the window of time that must pass after an item was produced by
+     *            the current {@code Streamable} in which it produces no items in order for the item
+     *            to be emitted by the resulting {@code Streamable}
+     * @param unit the unit of time for the specified {@code timeout}
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} is {@code null}
+     * @see #debounce(long, TimeUnit)
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.COMPUTATION)
+    @NonNull
+    default Streamable<T> throttleWithTimeout(long timeout, @NonNull TimeUnit unit) {
+        return debounce(timeout, unit);
+    }
+
+    /**
+     * Returns a {@code Streamable} that mirrors the current {@code Streamable}, except that it drops
+     * items followed by newer items before a timeout value expires on the specified
+     * {@link Scheduler}; the timer resets on each item (alias to {@link #debounce(long, TimeUnit, Scheduler)}).
+     * <p>
+     * If items keep being produced by the current {@code Streamable} faster than the timeout then
+     * no items will be emitted by the resulting {@code Streamable}.
+     * @param timeout the length of the window of time that must pass after an item was produced by
+     *            the current {@code Streamable} in which it produces no items in order for the item
+     *            to be emitted by the resulting {@code Streamable}
+     * @param unit the unit of time for the specified {@code timeout}
+     * @param scheduler the {@code Scheduler} to use internally to manage the timers that handle
+     *            the timeout for each item
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
+     * @see #debounce(long, TimeUnit, Scheduler)
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @NonNull
+    default Streamable<T> throttleWithTimeout(long timeout, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
+        return debounce(timeout, unit, scheduler);
+    }
+
+    /**
+     * Returns a {@code Streamable} that mirrors the current {@code Streamable}, except that it drops
+     * items followed by newer items before a timeout value expires on the specified
+     * {@link Scheduler}; the timer resets on each item
+     * (alias to {@link #debounce(long, TimeUnit, Scheduler, Consumer)}).
+     * <p>
+     * If items keep being produced by the current {@code Streamable} faster than the timeout then
+     * no items will be emitted by the resulting {@code Streamable}.
+     * @param timeout the length of the window of time that must pass after an item was produced by
+     *            the current {@code Streamable} in which it produces no items in order for the item
+     *            to be emitted by the resulting {@code Streamable}
+     * @param unit the unit of time for the specified {@code timeout}
+     * @param scheduler the {@code Scheduler} to use internally to manage the timers that handle
+     *            the timeout for each item
+     * @param onDropped the callback called with an item that has been replaced by a new one
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit}, {@code scheduler} or {@code onDropped} is {@code null}
+     * @see #debounce(long, TimeUnit, Scheduler, Consumer)
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    @NonNull
+    default Streamable<T> throttleWithTimeout(long timeout, @NonNull TimeUnit unit, @NonNull Scheduler scheduler,
+            @NonNull Consumer<? super T> onDropped) {
+        return debounce(timeout, unit, scheduler, onDropped);
+    }
+
+    /**
      * Emits only the first item emitted by this {@code Streamable} during sequential time windows
      * of a specified duration on the default computation {@link Scheduler}, dropping the rest.
      * <p>
