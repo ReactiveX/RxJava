@@ -9426,6 +9426,11 @@ function signals a value.</div>
 <div class="block">Returns an <code>Observable</code> that emits the same values as the current <code>Observable</code> with the exception of an
 <code>onError</code>.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#retryWhen(io.reactivex.rxjava4.functions.Function)" class="member-name-link">retryWhen(Function)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Retries the upstream as long as the <code>Streamable</code> the handler returns for
+the per-subscription notification sequence signals a trigger.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Streamable.html#retryWhen(io.reactivex.rxjava4.functions.BiFunction)" class="member-name-link">retryWhen(BiFunction)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
 <dd>
 <div class="block">Retries the upstream when the given predicate signals <code>true</code> via the
