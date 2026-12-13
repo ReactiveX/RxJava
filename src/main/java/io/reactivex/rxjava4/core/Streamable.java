@@ -2631,6 +2631,68 @@ public interface Streamable<@NonNull T> {
     // oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
 
     /**
+     * Mirrors the one {@code Streamable} in an iterable of several {@code Streamable}s that
+     * first either emits an item or terminates, cancelling the rest.
+     * <p>
+     * The sources are subscribed in order and each subscription immediately starts the first
+     * pull so the sources race for the first staged outcome: the pull-model counterpart of
+     * the push-based amb. A source whose pull completes synchronously wins before the next
+     * source is even subscribed. Once a source wins, the losing sources are disposed; their
+     * already in-flight pull, if any, settles asynchronously and is dropped, after which the
+     * loser is finished silently. Failures surfacing from losing sources are routed to the
+     * global error handler.
+     * <p>
+     * If the iterable is empty, the resulting sequence completes immediately. A single
+     * source is consumed directly.
+     * @param <T> the value type of the sources and the result
+     * @param sources the iterable sequence of racing {@code Streamable}s.
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code sources} is {@code null} or an element of it is
+     *                              {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    static <@NonNull T> Streamable<T> amb(@NonNull Iterable<@NonNull ? extends Streamable<? extends T>> sources) {
+        Objects.requireNonNull(sources, "sources is null");
+        return RxJavaPlugins.onAssembly(new StreamableAmb<>(sources));
+    }
+
+    /**
+     * Mirrors the one {@code Streamable} in an array of several {@code Streamable}s that
+     * first either emits an item or terminates, cancelling the rest.
+     * <p>
+     * See {@link #amb(Iterable)} for the pull-model race semantics.
+     * @param <T> the value type of the sources and the result
+     * @param sources the array of racing {@code Streamable}s.
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code sources} is {@code null} or an element of it is
+     *                              {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    @SuppressWarnings("unchecked")
+    static <@NonNull T> Streamable<T> ambArray(@NonNull Streamable<? extends T>... sources) {
+        Objects.requireNonNull(sources, "sources is null");
+        return RxJavaPlugins.onAssembly(new StreamableAmb<>(Arrays.asList(sources)));
+    }
+
+    /**
+     * Mirrors the one {@code Streamable} of the current sequence and the {@code other}
+     * sequence that first either emits an item or terminates, cancelling the loser.
+     * <p>
+     * See {@link #amb(Iterable)} for the pull-model race semantics.
+     * @param other the other {@code Streamable} to race the current one against
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code other} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> ambWith(@NonNull Streamable<? extends T> other) {
+        Objects.requireNonNull(other, "other is null");
+        return ambArray(this, other);
+    }
+
+    /**
      * Returns a {@link Single} that emits {@code true} if all items emitted by the current
      * {@code Streamable} satisfy the given {@link Predicate}, otherwise {@code false}.
      * <p>
