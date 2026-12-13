@@ -1424,6 +1424,12 @@ and replays them, in the same order as received, to all the downstream observers
 <dd>
 <div class="block">Stores the success value or exception from the current <code>Single</code> and replays it to late <a href="io/reactivex/rxjava4/core/SingleObserver.html" title="interface in io.reactivex.rxjava4.core"><code>SingleObserver</code></a>s.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#cache()" class="member-name-link">cache()</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a <code>Streamable</code> that streams the current <code>Streamable</code> lazily once,
+records all of its events and replays them, in the same order as received, to every
+consumer, including those realizing themselves after the recording finished.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/schedulers/Schedulers.html#cached()" class="member-name-link">cached()</a> - Static method in class io.reactivex.rxjava4.schedulers.<a href="io/reactivex/rxjava4/schedulers/Schedulers.html" title="class in io.reactivex.rxjava4.schedulers">Schedulers</a></dt>
 <dd>
 <div class="block">Returns a default, shared <a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a> instance intended for IO-bound work.</div>
@@ -1442,6 +1448,12 @@ and replays them, in the same order as received, to all the downstream subscribe
 <dd>
 <div class="block">Returns an <code>Observable</code> that subscribes to the current <code>Observable</code> lazily, caches all of its events
 and replays them, in the same order as received, to all the downstream observers.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#cacheWithInitialCapacity(int)" class="member-name-link">cacheWithInitialCapacity(int)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a <code>Streamable</code> that streams the current <code>Streamable</code> lazily once,
+records all of its events and replays them, in the same order as received, to every
+consumer, including those realizing themselves after the recording finished.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/functions/Cancellable.html#cancel()" class="member-name-link">cancel()</a> - Method in interface io.reactivex.rxjava4.functions.<a href="io/reactivex/rxjava4/functions/Cancellable.html" title="interface in io.reactivex.rxjava4.functions">Cancellable</a></dt>
 <dd>

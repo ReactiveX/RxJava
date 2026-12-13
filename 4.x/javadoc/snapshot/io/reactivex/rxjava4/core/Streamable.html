@@ -205,6 +205,8 @@ initTheme();
 <li><a href="#buffer(long,java.util.concurrent.TimeUnit,int)" tabindex="0">buffer(long, TimeUnit, int)</a></li>
 <li><a href="#buffer(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,int)" tabindex="0">buffer(long, TimeUnit, Scheduler, int)</a></li>
 <li><a href="#buffer(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,int,io.reactivex.rxjava4.functions.Supplier,boolean)" tabindex="0">buffer(long, TimeUnit, Scheduler, int, Supplier, boolean)</a></li>
+<li><a href="#cache()" tabindex="0">cache()</a></li>
+<li><a href="#cacheWithInitialCapacity(int)" tabindex="0">cacheWithInitialCapacity(int)</a></li>
 <li><a href="#cast(java.lang.Class)" tabindex="0">cast(Class)</a></li>
 <li><a href="#collectInto(U,io.reactivex.rxjava4.functions.BiConsumer)" tabindex="0">collectInto(U, BiConsumer)</a></li>
 <li><a href="#concatMap(io.reactivex.rxjava4.functions.Function)" tabindex="0">concatMap(Function)</a></li>
@@ -873,6 +875,20 @@ before completing, and if either of them fails, the failure is propagated immedi
 the <code>boundaryIndicator</code> <code>Streamable</code> indicates it; completion of either the
 upstream or the boundary indicator relays the latest collection before completing, and if
 either of them fails, the failure is propagated immediately.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#cache()" class="member-name-link">cache</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Returns a <code>Streamable</code> that streams the current <code>Streamable</code> lazily once,
+records all of its events and replays them, in the same order as received, to every
+consumer, including those realizing themselves after the recording finished.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#cacheWithInitialCapacity(int)" class="member-name-link">cacheWithInitialCapacity</a><wbr>(int&nbsp;initialCapacity)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Returns a <code>Streamable</code> that streams the current <code>Streamable</code> lazily once,
+records all of its events and replays them, in the same order as received, to every
+consumer, including those realizing themselves after the recording finished.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> U&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;U&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#cast(java.lang.Class)" class="member-name-link">cast</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Class.html" title="class in java.lang" class="external-link">Class</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> U&gt;&nbsp;clazz)</code></div>
@@ -8310,6 +8326,101 @@ latest collection before completing, and if the upstream fails, the failure is p
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>unit</code>, <code>scheduler</code> or <code>bufferSupplier</code> is <code>null</code></dd>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link">IllegalArgumentException</a></code> - if <code>count</code> is zero or negative</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="cache()">
+<h3>cache</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("none")
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">cache</span>()</div>
+<div class="block">Returns a <code>Streamable</code> that streams the current <code>Streamable</code> lazily once,
+records all of its events and replays them, in the same order as received, to every
+consumer, including those realizing themselves after the recording finished.
+<p>
+This is useful when you want a <code>Streamable</code> to cache responses and you can't
+control the realize/cancel behavior of all the consumers.
+<p>
+The source is streamed when the first consumer realizes the sequence and at most once,
+no matter how the consumers come and go: a consumer leaving neither cancels the source
+nor drops the recording, unlike with <a href="ConnectableStreamable.html#refCount()"><code>refCount()</code></a>.
+The recording is demand-driven like <a href="#replay()"><code>replay()</code></a>: the source is pulled only while a
+consumer waits for an event and is not consumed ahead of the consumers as
+<code>Flowable.cache()</code> does. Once the terminal event is recorded, the source is finished
+and a later consumer receives the recording without streaming the source again.
+<p>
+<em>Note:</em> You sacrifice the ability to cancel the origin when you use the <code>cache</code>
+operator so be careful not to use this operator on <code>Streamable</code>s that produce an
+infinite or very large number of items that will use up memory.
+<dl>
+ <dt><b>Scheduler:</b></dt>
+ <dd><code>cache</code> does not operate by default on a particular <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</dd>
+</dl></div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="#cacheWithInitialCapacity(int)"><code>cacheWithInitialCapacity(int)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="cacheWithInitialCapacity(int)">
+<h3>cacheWithInitialCapacity</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("none")
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">cacheWithInitialCapacity</span><wbr><span class="parameters">(int&nbsp;initialCapacity)</span></div>
+<div class="block">Returns a <code>Streamable</code> that streams the current <code>Streamable</code> lazily once,
+records all of its events and replays them, in the same order as received, to every
+consumer, including those realizing themselves after the recording finished.
+<p>
+This is useful when you want a <code>Streamable</code> to cache responses and you can't
+control the realize/cancel behavior of all the consumers.
+<p>
+The source is streamed when the first consumer realizes the sequence and at most once,
+no matter how the consumers come and go: a consumer leaving neither cancels the source
+nor drops the recording, unlike with <a href="ConnectableStreamable.html#refCount()"><code>refCount()</code></a>.
+The recording is demand-driven like <a href="#replay()"><code>replay()</code></a>: the source is pulled only while a
+consumer waits for an event and is not consumed ahead of the consumers as
+<code>Flowable.cacheWithInitialCapacity(int)</code> does. Once the terminal event is recorded,
+the source is finished and a later consumer receives the recording without streaming
+the source again.
+<p>
+<em>Note:</em> You sacrifice the ability to cancel the origin when you use the
+<code>cacheWithInitialCapacity</code> operator so be careful not to use this operator on
+<code>Streamable</code>s that produce an infinite or very large number of items that will use up memory.
+<p>
+<em>Note:</em> The capacity hint is not an upper bound on cache size. For that, consider
+<a href="#replay(int)"><code>replay(int)</code></a> in combination with
+<a href="ConnectableStreamable.html#autoConnect()"><code>autoConnect()</code></a> or similar.
+<dl>
+ <dt><b>Scheduler:</b></dt>
+ <dd><code>cacheWithInitialCapacity</code> does not operate by default on a particular <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</dd>
+</dl></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>initialCapacity</code> - hint for number of items to cache (for optimizing underlying data structure)</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link">IllegalArgumentException</a></code> - if <code>initialCapacity</code> is non-positive</dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="#cache()"><code>cache()</code></a></li>
+</ul>
+</dd>
 </dl>
 </div>
 </section>
