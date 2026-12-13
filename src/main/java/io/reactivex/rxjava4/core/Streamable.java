@@ -2224,6 +2224,39 @@ public interface Streamable<@NonNull T> {
                 StreamableZipWith.zipper9(zipper), StandardBufferedConfig.DEFAULT));
     }
 
+    /**
+     * Zips the items of the given {@code Streamable} sequences together: the {@code n}-th result
+     * item is produced by applying the {@code zipper} to the array of the {@code n}-th item of
+     * each source, and the shortest source determines the length of the result sequence.
+     * <p>
+     * Each source is consumed ahead of the row pulls, up to
+     * {@link StandardBufferedConfig#bufferSize() config.bufferSize()} items per source. If a
+     * source completed and its buffered items ran out, the sequence terminates, discarding the
+     * still buffered items of the other sources. The
+     * {@link StandardBufferedConfig#errorMode() config.errorMode()} governs error handling:
+     * {@code IMMEDIATE} terminates at the failure, {@code END} and {@code BOUNDARY} keep zipping
+     * the items buffered by the failing source and relay the error when the sequence would
+     * otherwise complete.
+     * @param <T> the common element type of the sequences
+     * @param <R> the result value type
+     * @param sources the array of the source {@code Streamable}s
+     * @param zipper the function receiving the array of one item per source and returning the
+     *               item to signal downstream
+     * @param config the configuration record for this operator
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code sources}, {@code zipper} or {@code config} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    static <T, R> Streamable<R> zipArray(@NonNull Streamable<? extends T>[] sources,
+            @NonNull Function<? super Object[], ? extends R> zipper,
+            @NonNull StandardBufferedConfig config) {
+        Objects.requireNonNull(sources, "sources is null");
+        Objects.requireNonNull(zipper, "zipper is null");
+        Objects.requireNonNull(config, "config is null");
+        return RxJavaPlugins.onAssembly(new StreamableZipWith<>(Arrays.asList(sources), zipper, config));
+    }
+
     // oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
     // Operators
     // oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
@@ -6822,6 +6855,92 @@ public interface Streamable<@NonNull T> {
     default Streamable<T> withCancellation(Function<? super StreamerCancellation, ? extends StreamerCancellation> onStream) {
         Objects.requireNonNull(onStream, "onStream is null");
         return RxJavaPlugins.onAssembly(new StreamableWithCancellation<>(this, onStream));
+    }
+
+    /**
+     * Zips the items of the current {@code Streamable} sequence with the items of the given
+     * {@code Iterable} sequence together: the {@code n}-th result item is produced by applying
+     * the {@code zipper} to the {@code n}-th item of each sequence, and the shorter sequence
+     * determines the length of the result sequence.
+     * <p>
+     * Each source is consumed ahead of the row pulls, up to the default buffer size of items per
+     * source. If a source completed and its buffered items ran out, the sequence terminates,
+     * discarding the still buffered items of the other source.
+     * @param <U> the element type of the other sequence
+     * @param <R> the result value type
+     * @param other the {@code Iterable} sequence to zip with
+     * @param zipper the function receiving one item from each sequence and returning the item to
+     *               signal downstream
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code other} or {@code zipper} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default <U, R> Streamable<R> zipWith(@NonNull Iterable<U> other,
+            @NonNull BiFunction<? super T, ? super U, ? extends R> zipper) {
+        Objects.requireNonNull(other, "other is null");
+        Objects.requireNonNull(zipper, "zipper is null");
+        return zip(this, Streamable.fromIterable(other), zipper);
+    }
+
+    /**
+     * Zips the items of the current {@code Streamable} sequence with the items of the given
+     * {@code Streamable} sequence together: the {@code n}-th result item is produced by applying
+     * the {@code zipper} to the {@code n}-th item of each source, and the shorter source
+     * determines the length of the result sequence.
+     * <p>
+     * Each source is consumed ahead of the row pulls, up to the default buffer size of items per
+     * source. If a source completed and its buffered items ran out, the sequence terminates,
+     * discarding the still buffered items of the other source.
+     * @param <U> the element type of the other sequence
+     * @param <R> the result value type
+     * @param other the other {@code Streamable} to zip with
+     * @param zipper the function receiving one item from each source and returning the item to
+     *               signal downstream
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code other} or {@code zipper} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default <U, R> Streamable<R> zipWith(@NonNull Streamable<? extends U> other,
+            @NonNull BiFunction<? super T, ? super U, ? extends R> zipper) {
+        Objects.requireNonNull(other, "other is null");
+        Objects.requireNonNull(zipper, "zipper is null");
+        return zip(this, other, zipper);
+    }
+
+    /**
+     * Zips the items of the current {@code Streamable} sequence with the items of the given
+     * {@code Streamable} sequence together: the {@code n}-th result item is produced by applying
+     * the {@code zipper} to the {@code n}-th item of each source, and the shorter source
+     * determines the length of the result sequence.
+     * <p>
+     * Each source is consumed ahead of the row pulls, up to
+     * {@link StandardBufferedConfig#bufferSize() config.bufferSize()} items per source. If a
+     * source completed and its buffered items ran out, the sequence terminates, discarding the
+     * still buffered items of the other source. The
+     * {@link StandardBufferedConfig#errorMode() config.errorMode()} governs error handling:
+     * {@code IMMEDIATE} terminates at the failure, {@code END} and {@code BOUNDARY} keep zipping
+     * the items buffered by the failing source and relay the error when the sequence would
+     * otherwise complete.
+     * @param <U> the element type of the other sequence
+     * @param <R> the result value type
+     * @param other the other {@code Streamable} to zip with
+     * @param zipper the function receiving one item from each source and returning the item to
+     *               signal downstream
+     * @param config the configuration record for this operator
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code other}, {@code zipper} or {@code config} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default <U, R> Streamable<R> zipWith(@NonNull Streamable<? extends U> other,
+            @NonNull BiFunction<? super T, ? super U, ? extends R> zipper,
+            @NonNull StandardBufferedConfig config) {
+        Objects.requireNonNull(other, "other is null");
+        Objects.requireNonNull(zipper, "zipper is null");
+        Objects.requireNonNull(config, "config is null");
+        return zip(this, other, zipper, config);
     }
 
     // oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
