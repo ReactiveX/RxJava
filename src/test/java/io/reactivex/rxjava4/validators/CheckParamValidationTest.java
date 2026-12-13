@@ -776,6 +776,7 @@ public class CheckParamValidationTest extends RxJavaTest {
         defaultValues.put(SingleSource[].class, new SingleSource[] { new NeverSingle(), new NeverSingle() });
         defaultValues.put(MaybeSource[].class, new MaybeSource[] { new NeverMaybe(), new NeverMaybe() });
         defaultValues.put(CompletableSource[].class, new CompletableSource[] { new NeverCompletable(), new NeverCompletable() });
+        defaultValues.put(Streamable[].class, new Streamable[] { StreamableNever.INSTANCE, StreamableNever.INSTANCE });
 
         defaultValues.put(Object[].class, new Object[] { new Object(), new Object() });
         defaultValues.put(Future.class, new FutureTask<Object>(Functions.EMPTY_RUNNABLE, 1));
