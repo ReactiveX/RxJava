@@ -3038,6 +3038,49 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Joins the items of this {@code Streamable} (the left sequence) with the items of the
+     * {@code other} {@code Streamable} (the right sequence) by pairing the items whose
+     * durations overlap: a left item stays matchable until the indicator returned by
+     * {@code leftEnd} emits or completes, a right item stays matchable until the indicator
+     * returned by {@code rightEnd} emits or completes, and every (left, right) pair whose
+     * items were matchable at the same time is turned into one result item via the
+     * {@code resultSelector} exactly once, at the arrival of the later of the two items.
+     * <p>
+     * Any failure of the two sequences, the indicators or the {@code resultSelector} fails
+     * the result sequence immediately. If one of the sequences completes, the still matchable
+     * items of the other sequence keep pairing with the later arrivals; the sequences
+     * completing does not pair the items that were left with no match.
+     * @param <TRight> the right sequence's value type
+     * @param <TLeftEnd> the left duration indicator value type
+     * @param <TRightEnd> the right item duration indicator value type
+     * @param <R> the result value type
+     * @param other the right sequence whose items are paired with the matchable left items
+     * @param leftEnd the function receiving a left item and returning the {@code Streamable}
+     *                whose emission or completion ends that item's matchability
+     * @param rightEnd the function receiving a right item and returning the {@code Streamable}
+     *                 whose emission or completion ends that item's matchability
+     * @param resultSelector the function receiving a matched left and right item and returning
+     *                       the item to signal downstream
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code other}, {@code leftEnd}, {@code rightEnd} or
+     *                              {@code resultSelector} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull TRight, @NonNull TLeftEnd, @NonNull TRightEnd, @NonNull R> Streamable<R> join(
+            @NonNull Streamable<? extends TRight> other,
+            @NonNull Function<? super T, ? extends Streamable<TLeftEnd>> leftEnd,
+            @NonNull Function<? super TRight, ? extends Streamable<TRightEnd>> rightEnd,
+            @NonNull BiFunction<? super T, ? super TRight, ? extends R> resultSelector
+    ) {
+        Objects.requireNonNull(other, "other is null");
+        Objects.requireNonNull(leftEnd, "leftEnd is null");
+        Objects.requireNonNull(rightEnd, "rightEnd is null");
+        Objects.requireNonNull(resultSelector, "resultSelector is null");
+        return RxJavaPlugins.onAssembly(new StreamableJoin<>(this, other, leftEnd, rightEnd, resultSelector));
+    }
+
+    /**
      * Signals the last item from the upstream {@code Streamable} or
      * the provided {@code defaultItem} if the upstream is empty, as a
      * {@link Single} instance.
