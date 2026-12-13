@@ -21,6 +21,9 @@ import java.util.concurrent.*;
 import org.junit.jupiter.api.Test;
 
 import io.reactivex.rxjava4.core.Streamable;
+import io.reactivex.rxjava4.core.Streamer;
+import io.reactivex.rxjava4.disposables.CompositeDisposable;
+import io.reactivex.rxjava4.disposables.StreamerCancellation;
 import io.reactivex.rxjava4.exceptions.TestException;
 import io.reactivex.rxjava4.schedulers.*;
 
@@ -121,6 +124,33 @@ public class StreamableDebounceTimedTest extends StreamableBaseTest {
     }
 
     @Test
+    public void debounceOnDroppedCrashParkedConsumer() throws Throwable {
+        var scheduler = new TestScheduler();
+        var source = new AsyncPullSource();
+
+        var streamer = source
+                .debounce(1, TimeUnit.MINUTES, scheduler, _ -> {
+                    throw new TestException();
+                })
+                .stream(new CompositeDisposable());
+
+        var stage = streamer.next();
+
+        // the consumer is parked; two items arrive from another thread and the second drops the first
+        var thread = Thread.ofVirtual().start(() -> {
+            source.pulls.remove().complete(true);
+            source.pulls.remove().complete(true);
+        });
+        thread.join(5000);
+        assertFalse(thread.isAlive(), "The source thread did not finish");
+
+        var ex = assertThrows(ExecutionException.class, () -> stage.toCompletableFuture().get(5, TimeUnit.SECONDS));
+        assertTrue(ex.getCause() instanceof TestException);
+
+        streamer.awaitFinish();
+    }
+
+    @Test
     public void debounceNoDropWithoutSupersede() {
         var scheduler = new TestScheduler();
         var dropped = new ArrayList<Long>();
@@ -142,5 +172,37 @@ public class StreamableDebounceTimedTest extends StreamableBaseTest {
         assertThrows(NullPointerException.class, () -> Streamable.just(1).debounce(1, null, Schedulers.trampoline()));
         assertThrows(NullPointerException.class, () -> Streamable.just(1).debounce(1, TimeUnit.SECONDS, (io.reactivex.rxjava4.core.Scheduler)null));
         assertThrows(NullPointerException.class, () -> Streamable.just(1).debounce(1, TimeUnit.SECONDS, Schedulers.trampoline(), null));
+    }
+
+    /**
+     * A source whose every pull is parked on its own future until the test completes it.
+     */
+    static final class AsyncPullSource implements Streamable<Integer>, Streamer<Integer> {
+
+        final Queue<CompletableFuture<Boolean>> pulls = new ConcurrentLinkedQueue<>();
+
+        int index;
+
+        @Override
+        public Streamer<Integer> stream(StreamerCancellation cancellation) {
+            return this;
+        }
+
+        @Override
+        public CompletionStage<Boolean> next() {
+            var pull = new CompletableFuture<Boolean>();
+            pulls.add(pull);
+            return pull;
+        }
+
+        @Override
+        public Integer current() {
+            return ++index;
+        }
+
+        @Override
+        public CompletionStage<Void> finish() {
+            return Streamer.FINISHED;
+        }
     }
 }

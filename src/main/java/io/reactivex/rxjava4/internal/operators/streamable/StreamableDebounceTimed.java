@@ -197,10 +197,7 @@ implements Streamable<T>, HasUpstreamStreamableSource<T> {
                             onDropped.accept(old);
                         } catch (Throwable exc) {
                             Exceptions.throwIfFatal(exc);
-                            latest.lazySet(null);
-                            errors.tryAddThrowableOrReport(ExceptionHelper.unwrap(exc));
-                            done = true;
-                            mainStopped = true;
+                            terminateError(exc);
                         }
                         if (done) {
                             return;
