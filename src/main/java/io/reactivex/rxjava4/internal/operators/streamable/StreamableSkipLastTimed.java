@@ -132,7 +132,7 @@ public record StreamableSkipLastTimed<T>(
                         // the too young held-back tail is dropped
                     }
                 } else {
-                    var e = nextStage.exceptionNow();
+                    var e = state == State.CANCELLED ? new CancellationException() : nextStage.exceptionNow();
                     if (delayError) {
                         upstreamDone = true;
                         error = e;

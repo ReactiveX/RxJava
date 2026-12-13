@@ -105,7 +105,7 @@ public record StreamableSkipTimed<T>(
                         return;
                     }
                 } else {
-                    waiter.completeExceptionally(nextStage.exceptionNow());
+                    waiter.completeExceptionally(state == State.CANCELLED ? new CancellationException() : nextStage.exceptionNow());
                     return;
                 }
             }

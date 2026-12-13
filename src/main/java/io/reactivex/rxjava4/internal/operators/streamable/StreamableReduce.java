@@ -125,7 +125,7 @@ public record StreamableReduce<T, R>(
                             return;
                         }
                     } else {
-                        nextReady.completeExceptionally(upstreamNext.exceptionNow());
+                        nextReady.completeExceptionally(state == State.CANCELLED ? new CancellationException() : upstreamNext.exceptionNow());
                         return;
                     }
                 }

@@ -92,7 +92,7 @@ public record StreamableSkipLast<T>(Streamable<T> source, int itemCount) impleme
                         return;
                     }
                 } else {
-                    waiter.completeExceptionally(nextStage.exceptionNow());
+                    waiter.completeExceptionally(state == State.CANCELLED ? new CancellationException() : nextStage.exceptionNow());
                     return;
                 }
             }
