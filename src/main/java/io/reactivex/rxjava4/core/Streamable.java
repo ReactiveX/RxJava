@@ -2987,6 +2987,53 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Joins the items of this {@code Streamable} (the left sequence) with the items of the
+     * {@code other} {@code Streamable} (the right sequence) by pairing each left item with the
+     * right items that arrive while its window is open: a left item opens a window that closes
+     * when the indicator returned by {@code leftEnd} emits or completes, a right item is added to
+     * the windows of all left items whose window is still open (and is remembered so windows
+     * opened later still see it) until the indicator returned by {@code rightEnd} emits or
+     * completes for it.
+     * <p>
+     * Each left item is turned into one result item via the {@code resultSelector}, receiving the
+     * left item and a single-consumer {@code Streamable} that relays the matched right items in
+     * arrival order. Pulling this inner streamable is independent of pulling the outer sequence:
+     * right items keep matching into open windows even while nobody pulls, and a window completes
+     * when its indicator fires or, with the window still open, when both sequences complete.
+     * <p>
+     * Any failure of the two sequences, the indicators or the {@code resultSelector} fails the
+     * result sequence and all currently open windows immediately.
+     * @param <TRight> the right sequence's value type
+     * @param <TLeftEnd> the left window duration indicator value type
+     * @param <TRightEnd> the right item duration indicator value type
+     * @param <R> the result value type
+     * @param other the right sequence whose items are matched into the left windows
+     * @param leftEnd the function receiving a left item and returning the {@code Streamable}
+     *                whose emission or completion closes that item's window
+     * @param rightEnd the function receiving a right item and returning the {@code Streamable}
+     *                 whose emission or completion removes it from the matchable right items
+     * @param resultSelector the function receiving a left item and the window of its matched
+     *                       right items and returning the item to signal downstream
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code other}, {@code leftEnd}, {@code rightEnd} or
+     *                              {@code resultSelector} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull TRight, @NonNull TLeftEnd, @NonNull TRightEnd, @NonNull R> Streamable<R> groupJoin(
+            @NonNull Streamable<? extends TRight> other,
+            @NonNull Function<? super T, ? extends Streamable<TLeftEnd>> leftEnd,
+            @NonNull Function<? super TRight, ? extends Streamable<TRightEnd>> rightEnd,
+            @NonNull BiFunction<? super T, ? super Streamable<TRight>, ? extends R> resultSelector
+    ) {
+        Objects.requireNonNull(other, "other is null");
+        Objects.requireNonNull(leftEnd, "leftEnd is null");
+        Objects.requireNonNull(rightEnd, "rightEnd is null");
+        Objects.requireNonNull(resultSelector, "resultSelector is null");
+        return RxJavaPlugins.onAssembly(new StreamableGroupJoin<>(this, other, leftEnd, rightEnd, resultSelector));
+    }
+
+    /**
      * Hides the identity of this {@code Streamable} and its {@link Streamer}.
      * <p>
      * Use it to break optimizations or hide concrete implementations.
