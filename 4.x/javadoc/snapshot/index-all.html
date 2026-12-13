@@ -5087,6 +5087,11 @@ on its emission thread.</div>
 <div class="block">Subscribes to the <a href="io/reactivex/rxjava4/core/ObservableSource.html" title="interface in io.reactivex.rxjava4.core"><code>ObservableSource</code></a> and calls a <a href="io/reactivex/rxjava4/functions/Predicate.html" title="interface in io.reactivex.rxjava4.functions"><code>Predicate</code></a> for each item of the current <code>Observable</code>,
 on its emission thread, until the predicate returns <code>false</code>.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#forEachWhile(io.reactivex.rxjava4.functions.Predicate)" class="member-name-link">forEachWhile(Predicate)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Consumes elements from this <code>Streamable</code> until the given <a href="io/reactivex/rxjava4/functions/Predicate.html" title="interface in io.reactivex.rxjava4.functions"><code>Predicate</code></a> returns
+<code>false</code> for an item or the sequence terminates.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#forEachWhile(io.reactivex.rxjava4.functions.Predicate,io.reactivex.rxjava4.functions.Consumer)" class="member-name-link">forEachWhile(Predicate, Consumer)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Subscribes to the current <code>Flowable</code> and receives notifications for each element and error events until the
@@ -5096,6 +5101,12 @@ on its emission thread, until the predicate returns <code>false</code>.</div>
 <dd>
 <div class="block">Subscribes to the <a href="io/reactivex/rxjava4/core/ObservableSource.html" title="interface in io.reactivex.rxjava4.core"><code>ObservableSource</code></a> and calls a <a href="io/reactivex/rxjava4/functions/Predicate.html" title="interface in io.reactivex.rxjava4.functions"><code>Predicate</code></a> for each item or a <a href="io/reactivex/rxjava4/functions/Consumer.html" title="interface in io.reactivex.rxjava4.functions"><code>Consumer</code></a> with the error
 of the current <code>Observable</code>, on their original emission threads, until the predicate returns <code>false</code>.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#forEachWhile(io.reactivex.rxjava4.functions.Predicate,io.reactivex.rxjava4.functions.Consumer)" class="member-name-link">forEachWhile(Predicate, Consumer)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Consumes elements from this <code>Streamable</code> until the given <a href="io/reactivex/rxjava4/functions/Predicate.html" title="interface in io.reactivex.rxjava4.functions"><code>Predicate</code></a> returns
+<code>false</code> for an item or the sequence terminates, and provides a callback to handle
+any error notification it issues.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#forEachWhile(io.reactivex.rxjava4.functions.Predicate,io.reactivex.rxjava4.functions.Consumer,io.reactivex.rxjava4.functions.Action)" class="member-name-link">forEachWhile(Predicate, Consumer, Action)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
@@ -5107,6 +5118,12 @@ of the current <code>Observable</code>, on their original emission threads, unti
 <div class="block">Subscribes to the <a href="io/reactivex/rxjava4/core/ObservableSource.html" title="interface in io.reactivex.rxjava4.core"><code>ObservableSource</code></a> and calls a <a href="io/reactivex/rxjava4/functions/Predicate.html" title="interface in io.reactivex.rxjava4.functions"><code>Predicate</code></a> for each item, a <a href="io/reactivex/rxjava4/functions/Consumer.html" title="interface in io.reactivex.rxjava4.functions"><code>Consumer</code></a> with the error
 or an <a href="io/reactivex/rxjava4/functions/Action.html" title="interface in io.reactivex.rxjava4.functions"><code>Action</code></a> upon completion of the current <code>Observable</code>, on their original emission threads,
 until the predicate returns <code>false</code>.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#forEachWhile(io.reactivex.rxjava4.functions.Predicate,io.reactivex.rxjava4.functions.Consumer,io.reactivex.rxjava4.functions.Action)" class="member-name-link">forEachWhile(Predicate, Consumer, Action)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Consumes elements from this <code>Streamable</code> until the given <a href="io/reactivex/rxjava4/functions/Predicate.html" title="interface in io.reactivex.rxjava4.functions"><code>Predicate</code></a> returns
+<code>false</code> for an item or the sequence terminates, and provides callbacks to handle
+any error or completion notification it issues.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/schedulers/Schedulers.html#from(java.util.concurrent.Executor)" class="member-name-link">from(Executor)</a> - Static method in class io.reactivex.rxjava4.schedulers.<a href="io/reactivex/rxjava4/schedulers/Schedulers.html" title="class in io.reactivex.rxjava4.schedulers">Schedulers</a></dt>
 <dd>
@@ -12910,6 +12927,12 @@ or <code>null</code> if the current <code>Maybe</code> is empty.</div>
 <dt><a href="io/reactivex/rxjava4/core/Single.html#toFuture()" class="member-name-link">toFuture()</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Single.html" title="class in io.reactivex.rxjava4.core">Single</a></dt>
 <dd>
 <div class="block">Returns a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/Future.html" title="interface in java.util.concurrent" class="external-link"><code>Future</code></a> representing the single value emitted by this <code>Single</code>.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#toFuture()" class="member-name-link">toFuture()</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/Future.html" title="interface in java.util.concurrent" class="external-link"><code>Future</code></a> that is completed with the first item of this <code>Streamable</code>
+or, via <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/ExecutionException.html" title="class in java.util.concurrent" class="external-link"><code>ExecutionException</code></a>, with its failure; if this <code>Streamable</code> is empty,
+the <code>Future</code> receives a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/NoSuchElementException.html" title="class in java.util" class="external-link"><code>NoSuchElementException</code></a>.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#toList()" class="member-name-link">toList()</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
