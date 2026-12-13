@@ -292,6 +292,10 @@ initTheme();
 <li><a href="#flatMapStream(io.reactivex.rxjava4.functions.Function)" tabindex="0">flatMapStream(Function)</a></li>
 <li><a href="#flatMapStream(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" tabindex="0">flatMapStream(Function, StandardBufferedConfig)</a></li>
 <li><a href="#groupBy(io.reactivex.rxjava4.functions.Function)" tabindex="0">groupBy(Function)</a></li>
+<li><a href="#groupBy(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" tabindex="0">groupBy(Function, StandardBufferedConfig)</a></li>
+<li><a href="#groupBy(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function)" tabindex="0">groupBy(Function, Function)</a></li>
+<li><a href="#groupBy(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" tabindex="0">groupBy(Function, Function, StandardBufferedConfig)</a></li>
+<li><a href="#groupBy(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" tabindex="0">groupBy(Function, Function, Function, StandardBufferedConfig)</a></li>
 <li><a href="#groupJoin(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.BiFunction)" tabindex="0">groupJoin(Streamable, Function, Function, BiFunction)</a></li>
 <li><a href="#hide()" tabindex="0">hide()</a></li>
 <li><a href="#ignoreElements()" tabindex="0">ignoreElements()</a></li>
@@ -467,6 +471,11 @@ initTheme();
 <li><a href="#withLatestFrom(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function5)" tabindex="0">withLatestFrom(Streamable, Streamable, Streamable, Streamable, Function5)</a></li>
 <li><a href="#withLatestFrom(io.reactivex.rxjava4.core.Streamable%5B%5D,io.reactivex.rxjava4.functions.Function)" tabindex="0">withLatestFrom(Streamable[], Function)</a></li>
 <li><a href="#withLatestFrom(java.lang.Iterable,io.reactivex.rxjava4.functions.Function)" tabindex="0">withLatestFrom(Iterable, Function)</a></li>
+<li><a href="#window(long)" tabindex="0">window(long)</a></li>
+<li><a href="#window(long,long)" tabindex="0">window(long, long)</a></li>
+<li><a href="#window(io.reactivex.rxjava4.core.Streamable)" tabindex="0">window(Streamable)</a></li>
+<li><a href="#window(io.reactivex.rxjava4.core.Streamable,int)" tabindex="0">window(Streamable, int)</a></li>
+<li><a href="#window(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function)" tabindex="0">window(Streamable, Function)</a></li>
 <li><a href="#zipWith(java.lang.Iterable,io.reactivex.rxjava4.functions.BiFunction)" tabindex="0">zipWith(Iterable, BiFunction)</a></li>
 <li><a href="#zipWith(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.BiFunction)" tabindex="0">zipWith(Streamable, BiFunction)</a></li>
 <li><a href="#zipWith(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.BiFunction,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" tabindex="0">zipWith(Streamable, BiFunction, StandardBufferedConfig)</a></li>
@@ -1991,6 +2000,40 @@ the last state is disposed via <code>disposeState</code> upon termination, error
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Maps each upstream item into a <code>GroupedStreamable</code> group, emits those groups and keeps
 relaying the upstream items into those groups.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;<a href="../annotations/Nullable.html" title="annotation interface in io.reactivex.rxjava4.annotations">@Nullable</a> K&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="GroupedStreamable.html" title="class in io.reactivex.rxjava4.core">GroupedStreamable</a>&lt;K,<wbr><a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#groupBy(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" class="member-name-link">groupBy</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="../annotations/Nullable.html" title="annotation interface in io.reactivex.rxjava4.annotations">@Nullable</a> K&gt;&nbsp;keySelector,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="config/StandardBufferedConfig.html" title="class in io.reactivex.rxjava4.core.config">StandardBufferedConfig</a>&nbsp;config)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Maps each upstream item into a <code>GroupedStreamable</code> group and keeps relaying the
+upstream items into those groups, each group holding up to
+<a href="config/StandardBufferedConfig.html#bufferSize()"><code>config.bufferSize()</code></a> items ahead of its consumer.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;<a href="../annotations/Nullable.html" title="annotation interface in io.reactivex.rxjava4.annotations">@Nullable</a> K, V&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="GroupedStreamable.html" title="class in io.reactivex.rxjava4.core">GroupedStreamable</a>&lt;K,<wbr>V&gt;&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#groupBy(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function)" class="member-name-link">groupBy</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="../annotations/Nullable.html" title="annotation interface in io.reactivex.rxjava4.annotations">@Nullable</a> K&gt;&nbsp;keySelector,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends V&gt;&nbsp;valueSelector)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Maps each upstream item into a <code>GroupedStreamable</code> group and keeps relaying the
+<code>valueSelector</code>'s result into those groups.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;<a href="../annotations/Nullable.html" title="annotation interface in io.reactivex.rxjava4.annotations">@Nullable</a> K, V&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="GroupedStreamable.html" title="class in io.reactivex.rxjava4.core">GroupedStreamable</a>&lt;K,<wbr>V&gt;&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#groupBy(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" class="member-name-link">groupBy</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="../annotations/Nullable.html" title="annotation interface in io.reactivex.rxjava4.annotations">@Nullable</a> K&gt;&nbsp;keySelector,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends V&gt;&nbsp;valueSelector,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="config/StandardBufferedConfig.html" title="class in io.reactivex.rxjava4.core.config">StandardBufferedConfig</a>&nbsp;config)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Maps each upstream item into a <code>GroupedStreamable</code> group and keeps relaying the
+<code>valueSelector</code>'s result into those groups, each group holding up to
+<a href="config/StandardBufferedConfig.html#bufferSize()"><code>config.bufferSize()</code></a> items ahead of its consumer.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;<a href="../annotations/Nullable.html" title="annotation interface in io.reactivex.rxjava4.annotations">@Nullable</a> K, V&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="GroupedStreamable.html" title="class in io.reactivex.rxjava4.core">GroupedStreamable</a>&lt;K,<wbr>V&gt;&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#groupBy(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" class="member-name-link">groupBy</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="../annotations/Nullable.html" title="annotation interface in io.reactivex.rxjava4.annotations">@Nullable</a> K&gt;&nbsp;keySelector,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends V&gt;&nbsp;valueSelector,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../functions/Consumer.html" title="interface in io.reactivex.rxjava4.functions">Consumer</a>&lt;<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Object.html" title="class in java.lang" class="external-link">Object</a>&gt;, ? extends <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/Map.html" title="interface in java.util" class="external-link">Map</a>&lt;<a href="../annotations/Nullable.html" title="annotation interface in io.reactivex.rxjava4.annotations">@Nullable</a> K, <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Object.html" title="class in java.lang" class="external-link">Object</a>&gt;&gt;&nbsp;evictingMapFactory,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="config/StandardBufferedConfig.html" title="class in io.reactivex.rxjava4.core.config">StandardBufferedConfig</a>&nbsp;config)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Maps each upstream item into a <code>GroupedStreamable</code> group and keeps relaying the
+<code>valueSelector</code>'s result into those groups, each group holding up to
+<a href="config/StandardBufferedConfig.html#bufferSize()"><code>config.bufferSize()</code></a> items ahead of its consumer.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> TRight, <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> TLeftEnd, <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> TRightEnd, <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> R&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#groupJoin(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.BiFunction)" class="member-name-link">groupJoin</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> TRight&gt;&nbsp;other,
@@ -3659,83 +3702,126 @@ uses that resource to create the actual <code>Streamable</code> instance to
 stream value of and then uses a cleaner callback to dissolve the resource
 once the <code>Streamable</code> terminated.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#withCancellation(io.reactivex.rxjava4.disposables.StreamerCancellation)" class="member-name-link">withCancellation</a><wbr>(<a href="../disposables/StreamerCancellation.html" title="interface in io.reactivex.rxjava4.disposables">StreamerCancellation</a>&nbsp;cancellation)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#window(long)" class="member-name-link">window</a><wbr>(long&nbsp;count)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Collects the upstream items into consecutive windows of the given size and relays those
+windows one by one; a final, possibly smaller window is relayed when the upstream completes
+with items left over, and an empty upstream results in an empty sequence.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#window(long,long)" class="member-name-link">window</a><wbr>(long&nbsp;count,
+ long&nbsp;skip)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Collects the upstream items into windows of at most <code>count</code> items each, starting a new
+window every <code>skip</code> items and relaying those windows one by one; windows still open when
+the upstream completes are relayed as well, and an empty upstream results in an empty sequence.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> U, <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> V&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#window(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function)" class="member-name-link">window</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> U&gt;&nbsp;openingIndicator,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> U, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> V&gt;&gt;&nbsp;closingIndicator)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Collects the upstream items into windows whose lifetimes are driven by an opening
+indicator and per-opening closing indicators: each emission of the <code>openingIndicator</code>
+starts a new window that is relayed when the <code>Streamable</code> returned by the
+<code>closingIndicator</code> for that opening token emits its first item or completes;
+the upstream completion flushes all open windows before completing, and if any of the
+involved sequences fail, the failure is propagated immediately.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> B&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#window(io.reactivex.rxjava4.core.Streamable)" class="member-name-link">window</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> B&gt;&nbsp;boundaryIndicator)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Collects the upstream items into non-overlapping windows, each relayed when the
+<code>boundaryIndicator</code> <code>Streamable</code> indicates it; completion of either the
+upstream or the boundary indicator relays the latest window before completing, and if
+either of them fails, the failure is propagated immediately.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> B&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#window(io.reactivex.rxjava4.core.Streamable,int)" class="member-name-link">window</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> B&gt;&nbsp;boundaryIndicator,
+ int&nbsp;bufferSize)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Collects the upstream items into non-overlapping windows, each relayed when the
+<code>boundaryIndicator</code> <code>Streamable</code> indicates it; completion of either the
+upstream or the boundary indicator relays the latest window before completing, and if
+either of them fails, the failure is propagated immediately.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#withCancellation(io.reactivex.rxjava4.disposables.StreamerCancellation)" class="member-name-link">withCancellation</a><wbr>(<a href="../disposables/StreamerCancellation.html" title="interface in io.reactivex.rxjava4.disposables">StreamerCancellation</a>&nbsp;cancellation)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Replaces the <a href="../disposables/StreamerCancellation.html" title="interface in io.reactivex.rxjava4.disposables"><code>StreamerCancellation</code></a> instance of the downstream travelling through
 this operator with the provided instance to allow external cancellation.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#withCancellation(io.reactivex.rxjava4.functions.Function)" class="member-name-link">withCancellation</a><wbr>(<a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../disposables/StreamerCancellation.html" title="interface in io.reactivex.rxjava4.disposables">StreamerCancellation</a>, ? extends <a href="../disposables/StreamerCancellation.html" title="interface in io.reactivex.rxjava4.disposables">StreamerCancellation</a>&gt;&nbsp;onStream)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#withCancellation(io.reactivex.rxjava4.functions.Function)" class="member-name-link">withCancellation</a><wbr>(<a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../disposables/StreamerCancellation.html" title="interface in io.reactivex.rxjava4.disposables">StreamerCancellation</a>, ? extends <a href="../disposables/StreamerCancellation.html" title="interface in io.reactivex.rxjava4.disposables">StreamerCancellation</a>&gt;&nbsp;onStream)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Replaces the <a href="../disposables/StreamerCancellation.html" title="interface in io.reactivex.rxjava4.disposables"><code>StreamerCancellation</code></a> instance of the downstream travelling through
 this operator with the instance returned by the <code>onStream</code> callback to allow external,
 possibly dependent cancellation.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;R&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#withLatestFrom(io.reactivex.rxjava4.core.Streamable%5B%5D,io.reactivex.rxjava4.functions.Function)" class="member-name-link">withLatestFrom</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;?&gt;[]&nbsp;others,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;R&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#withLatestFrom(io.reactivex.rxjava4.core.Streamable%5B%5D,io.reactivex.rxjava4.functions.Function)" class="member-name-link">withLatestFrom</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;?&gt;[]&nbsp;others,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Object.html" title="class in java.lang" class="external-link">Object</a>[], R&gt;&nbsp;combiner)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Combines each item of the current <code>Streamable</code> sequence with the latest item of
 each of the given <code>Streamable</code> sequences via the <code>combiner</code>: a result item
 is signaled only when the current sequence produces an item (and not when any of the
 other sequences does, unlike <a href="#combineLatest(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.BiFunction)"><code>combineLatest(Streamable, Streamable, BiFunction)</code></a>).</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;U,<wbr>R&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#withLatestFrom(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.BiFunction)" class="member-name-link">withLatestFrom</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends U&gt;&nbsp;other,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;U,<wbr>R&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#withLatestFrom(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.BiFunction)" class="member-name-link">withLatestFrom</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends U&gt;&nbsp;other,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/BiFunction.html" title="interface in io.reactivex.rxjava4.functions">BiFunction</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? super U, ? extends R&gt;&nbsp;combiner)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Combines each item of the current <code>Streamable</code> sequence with the latest item of
 the <code>other</code> sequence via the <code>combiner</code>: a result item is signaled only
 when the current sequence produces an item (and not when the <code>other</code> produces
 one, unlike <a href="#combineLatest(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.BiFunction)"><code>combineLatest(Streamable, Streamable, BiFunction)</code></a>).</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;T1,<wbr>T2,<wbr>T3,<wbr>T4,<wbr>R&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#withLatestFrom(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function5)" class="member-name-link">withLatestFrom</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;T1&gt;&nbsp;source1,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;T1,<wbr>T2,<wbr>T3,<wbr>T4,<wbr>R&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#withLatestFrom(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function5)" class="member-name-link">withLatestFrom</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;T1&gt;&nbsp;source1,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;T2&gt;&nbsp;source2,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;T3&gt;&nbsp;source3,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;T4&gt;&nbsp;source4,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function5.html" title="interface in io.reactivex.rxjava4.functions">Function5</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? super T1, ? super T2, ? super T3, ? super T4, ? extends R&gt;&nbsp;combiner)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Combines each item of the current <code>Streamable</code> sequence with the latest item of
 each of the <code>source1</code>, <code>source2</code>, <code>source3</code> and <code>source4</code>
 sequences via the <code>combiner</code>: a result item is signaled only when the current
 sequence produces an item (and not when any of the other sequences does, unlike
 <a href="#combineLatest(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.BiFunction)"><code>combineLatest(Streamable, Streamable, BiFunction)</code></a>).</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;T1,<wbr>T2,<wbr>T3,<wbr>R&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#withLatestFrom(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function4)" class="member-name-link">withLatestFrom</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;T1&gt;&nbsp;source1,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;T1,<wbr>T2,<wbr>T3,<wbr>R&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#withLatestFrom(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function4)" class="member-name-link">withLatestFrom</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;T1&gt;&nbsp;source1,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;T2&gt;&nbsp;source2,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;T3&gt;&nbsp;source3,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function4.html" title="interface in io.reactivex.rxjava4.functions">Function4</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? super T1, ? super T2, ? super T3, ? extends R&gt;&nbsp;combiner)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Combines each item of the current <code>Streamable</code> sequence with the latest item of
 each of the <code>source1</code>, <code>source2</code> and <code>source3</code> sequences via the
 <code>combiner</code>: a result item is signaled only when the current sequence produces an
 item (and not when any of the other sequences does, unlike
 <a href="#combineLatest(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.BiFunction)"><code>combineLatest(Streamable, Streamable, BiFunction)</code></a>).</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;T1,<wbr>T2,<wbr>R&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#withLatestFrom(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function3)" class="member-name-link">withLatestFrom</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;T1&gt;&nbsp;source1,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;T1,<wbr>T2,<wbr>R&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#withLatestFrom(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function3)" class="member-name-link">withLatestFrom</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;T1&gt;&nbsp;source1,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;T2&gt;&nbsp;source2,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function3.html" title="interface in io.reactivex.rxjava4.functions">Function3</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? super T1, ? super T2, ? extends R&gt;&nbsp;combiner)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Combines each item of the current <code>Streamable</code> sequence with the latest item of
 each of the <code>source1</code> and <code>source2</code> sequences via the <code>combiner</code>: a
 result item is signaled only when the current sequence produces an item (and not when
 any of the other sequences does, unlike <a href="#combineLatest(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.BiFunction)"><code>combineLatest(Streamable, Streamable, BiFunction)</code></a>).</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;R&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#withLatestFrom(java.lang.Iterable,io.reactivex.rxjava4.functions.Function)" class="member-name-link">withLatestFrom</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Iterable.html" title="interface in java.lang" class="external-link">Iterable</a>&lt;? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;?&gt;&gt;&nbsp;others,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;R&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#withLatestFrom(java.lang.Iterable,io.reactivex.rxjava4.functions.Function)" class="member-name-link">withLatestFrom</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Iterable.html" title="interface in java.lang" class="external-link">Iterable</a>&lt;? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;?&gt;&gt;&nbsp;others,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Object.html" title="class in java.lang" class="external-link">Object</a>[], R&gt;&nbsp;combiner)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Combines each item of the current <code>Streamable</code> sequence with the latest item of
 each of the given <code>Streamable</code> sequences via the <code>combiner</code>: a result item
 is signaled only when the current sequence produces an item (and not when any of the
 other sequences does, unlike <a href="#combineLatest(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.BiFunction)"><code>combineLatest(Streamable, Streamable, BiFunction)</code></a>).</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T1,<wbr>T2,<wbr>T3,<wbr>T4,<wbr>T5,<wbr>T6,<wbr>T7,<wbr>T8,<wbr>T9,<wbr>R&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1"><code><a href="#zip(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function9)" class="member-name-link">zip</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T1&gt;&nbsp;source1,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T1,<wbr>T2,<wbr>T3,<wbr>T4,<wbr>T5,<wbr>T6,<wbr>T7,<wbr>T8,<wbr>T9,<wbr>R&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1"><code><a href="#zip(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function9)" class="member-name-link">zip</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T1&gt;&nbsp;source1,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T2&gt;&nbsp;source2,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T3&gt;&nbsp;source3,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T4&gt;&nbsp;source4,
@@ -3745,13 +3831,13 @@ other sequences does, unlike <a href="#combineLatest(io.reactivex.rxjava4.core.S
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T8&gt;&nbsp;source8,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T9&gt;&nbsp;source9,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function9.html" title="interface in io.reactivex.rxjava4.functions">Function9</a>&lt;? super T1, ? super T2, ? super T3, ? super T4, ? super T5, ? super T6, ? super T7, ? super T8, ? super T9, ? extends R&gt;&nbsp;zipper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1">
 <div class="block">Zips the items of the nine <code>Streamable</code> sequences together: the <code>n</code>-th result
 item is produced by applying the <code>zipper</code> to the <code>n</code>-th item of each source,
 and the shortest source determines the length of the result sequence.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T1,<wbr>T2,<wbr>T3,<wbr>T4,<wbr>T5,<wbr>T6,<wbr>T7,<wbr>T8,<wbr>R&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1"><code><a href="#zip(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function8)" class="member-name-link">zip</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T1&gt;&nbsp;source1,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T1,<wbr>T2,<wbr>T3,<wbr>T4,<wbr>T5,<wbr>T6,<wbr>T7,<wbr>T8,<wbr>R&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1"><code><a href="#zip(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function8)" class="member-name-link">zip</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T1&gt;&nbsp;source1,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T2&gt;&nbsp;source2,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T3&gt;&nbsp;source3,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T4&gt;&nbsp;source4,
@@ -3760,13 +3846,13 @@ and the shortest source determines the length of the result sequence.</div>
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T7&gt;&nbsp;source7,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T8&gt;&nbsp;source8,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function8.html" title="interface in io.reactivex.rxjava4.functions">Function8</a>&lt;? super T1, ? super T2, ? super T3, ? super T4, ? super T5, ? super T6, ? super T7, ? super T8, ? extends R&gt;&nbsp;zipper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1">
 <div class="block">Zips the items of the eight <code>Streamable</code> sequences together: the <code>n</code>-th result
 item is produced by applying the <code>zipper</code> to the <code>n</code>-th item of each source,
 and the shortest source determines the length of the result sequence.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T1,<wbr>T2,<wbr>T3,<wbr>T4,<wbr>T5,<wbr>T6,<wbr>T7,<wbr>R&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1"><code><a href="#zip(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function7)" class="member-name-link">zip</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T1&gt;&nbsp;source1,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T1,<wbr>T2,<wbr>T3,<wbr>T4,<wbr>T5,<wbr>T6,<wbr>T7,<wbr>R&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1"><code><a href="#zip(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function7)" class="member-name-link">zip</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T1&gt;&nbsp;source1,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T2&gt;&nbsp;source2,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T3&gt;&nbsp;source3,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T4&gt;&nbsp;source4,
@@ -3774,92 +3860,101 @@ and the shortest source determines the length of the result sequence.</div>
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T6&gt;&nbsp;source6,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T7&gt;&nbsp;source7,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function7.html" title="interface in io.reactivex.rxjava4.functions">Function7</a>&lt;? super T1, ? super T2, ? super T3, ? super T4, ? super T5, ? super T6, ? super T7, ? extends R&gt;&nbsp;zipper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1">
 <div class="block">Zips the items of the seven <code>Streamable</code> sequences together: the <code>n</code>-th result
 item is produced by applying the <code>zipper</code> to the <code>n</code>-th item of each source,
 and the shortest source determines the length of the result sequence.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T1,<wbr>T2,<wbr>T3,<wbr>T4,<wbr>T5,<wbr>T6,<wbr>R&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1"><code><a href="#zip(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function6)" class="member-name-link">zip</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T1&gt;&nbsp;source1,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T1,<wbr>T2,<wbr>T3,<wbr>T4,<wbr>T5,<wbr>T6,<wbr>R&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1"><code><a href="#zip(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function6)" class="member-name-link">zip</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T1&gt;&nbsp;source1,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T2&gt;&nbsp;source2,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T3&gt;&nbsp;source3,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T4&gt;&nbsp;source4,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T5&gt;&nbsp;source5,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T6&gt;&nbsp;source6,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function6.html" title="interface in io.reactivex.rxjava4.functions">Function6</a>&lt;? super T1, ? super T2, ? super T3, ? super T4, ? super T5, ? super T6, ? extends R&gt;&nbsp;zipper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1">
 <div class="block">Zips the items of the six <code>Streamable</code> sequences together: the <code>n</code>-th result
 item is produced by applying the <code>zipper</code> to the <code>n</code>-th item of each source,
 and the shortest source determines the length of the result sequence.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T1,<wbr>T2,<wbr>T3,<wbr>T4,<wbr>T5,<wbr>R&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1"><code><a href="#zip(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function5)" class="member-name-link">zip</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T1&gt;&nbsp;source1,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T1,<wbr>T2,<wbr>T3,<wbr>T4,<wbr>T5,<wbr>R&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1"><code><a href="#zip(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function5)" class="member-name-link">zip</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T1&gt;&nbsp;source1,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T2&gt;&nbsp;source2,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T3&gt;&nbsp;source3,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T4&gt;&nbsp;source4,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T5&gt;&nbsp;source5,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function5.html" title="interface in io.reactivex.rxjava4.functions">Function5</a>&lt;? super T1, ? super T2, ? super T3, ? super T4, ? super T5, ? extends R&gt;&nbsp;zipper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1">
 <div class="block">Zips the items of the five <code>Streamable</code> sequences together: the <code>n</code>-th result
 item is produced by applying the <code>zipper</code> to the <code>n</code>-th item of each source,
 and the shortest source determines the length of the result sequence.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T1,<wbr>T2,<wbr>T3,<wbr>T4,<wbr>R&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1"><code><a href="#zip(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function4)" class="member-name-link">zip</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T1&gt;&nbsp;source1,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T1,<wbr>T2,<wbr>T3,<wbr>T4,<wbr>R&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1"><code><a href="#zip(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function4)" class="member-name-link">zip</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T1&gt;&nbsp;source1,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T2&gt;&nbsp;source2,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T3&gt;&nbsp;source3,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T4&gt;&nbsp;source4,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function4.html" title="interface in io.reactivex.rxjava4.functions">Function4</a>&lt;? super T1, ? super T2, ? super T3, ? super T4, ? extends R&gt;&nbsp;zipper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1">
 <div class="block">Zips the items of the four <code>Streamable</code> sequences together: the <code>n</code>-th result
 item is produced by applying the <code>zipper</code> to the <code>n</code>-th item of each source,
 and the shortest source determines the length of the result sequence.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T1,<wbr>T2,<wbr>T3,<wbr>R&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1"><code><a href="#zip(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function3)" class="member-name-link">zip</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T1&gt;&nbsp;source1,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T1,<wbr>T2,<wbr>T3,<wbr>R&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1"><code><a href="#zip(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function3)" class="member-name-link">zip</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T1&gt;&nbsp;source1,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T2&gt;&nbsp;source2,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T3&gt;&nbsp;source3,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function3.html" title="interface in io.reactivex.rxjava4.functions">Function3</a>&lt;? super T1, ? super T2, ? super T3, ? extends R&gt;&nbsp;zipper)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1">
 <div class="block">Zips the items of the three <code>Streamable</code> sequences together: the <code>n</code>-th result
 item is produced by applying the <code>zipper</code> to the <code>n</code>-th item of each source,
 and the shortest source determines the length of the result sequence.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T1,<wbr>T2,<wbr>R&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1"><code><a href="#zip(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.BiFunction)" class="member-name-link">zip</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T1&gt;&nbsp;source1,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T1,<wbr>T2,<wbr>R&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1"><code><a href="#zip(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.BiFunction)" class="member-name-link">zip</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T1&gt;&nbsp;source1,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T2&gt;&nbsp;source2,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/BiFunction.html" title="interface in io.reactivex.rxjava4.functions">BiFunction</a>&lt;? super T1, ? super T2, ? extends R&gt;&nbsp;zipper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1">
-<div class="block">Zips the items of the two <code>Streamable</code> sequences together: the <code>n</code>-th result
-item is produced by applying the <code>zipper</code> to the <code>n</code>-th item of each source,
-and the shortest source determines the length of the result sequence.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T1,<wbr>T2,<wbr>R&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1"><code><a href="#zip(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.BiFunction,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" class="member-name-link">zip</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T1&gt;&nbsp;source1,
- <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T2&gt;&nbsp;source2,
- <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/BiFunction.html" title="interface in io.reactivex.rxjava4.functions">BiFunction</a>&lt;? super T1, ? super T2, ? extends R&gt;&nbsp;zipper,
- <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="config/StandardBufferedConfig.html" title="class in io.reactivex.rxjava4.core.config">StandardBufferedConfig</a>&nbsp;config)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1">
 <div class="block">Zips the items of the two <code>Streamable</code> sequences together: the <code>n</code>-th result
 item is produced by applying the <code>zipper</code> to the <code>n</code>-th item of each source,
 and the shortest source determines the length of the result sequence.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/List.html" title="interface in java.util" class="external-link">List</a>&lt;T&gt;&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1"><code><a href="#zip(java.lang.Iterable)" class="member-name-link">zip</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Iterable.html" title="interface in java.lang" class="external-link">Iterable</a>&lt;? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T&gt;&gt;&nbsp;sources)</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T1,<wbr>T2,<wbr>R&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1"><code><a href="#zip(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.BiFunction,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" class="member-name-link">zip</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T1&gt;&nbsp;source1,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T2&gt;&nbsp;source2,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/BiFunction.html" title="interface in io.reactivex.rxjava4.functions">BiFunction</a>&lt;? super T1, ? super T2, ? extends R&gt;&nbsp;zipper,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="config/StandardBufferedConfig.html" title="class in io.reactivex.rxjava4.core.config">StandardBufferedConfig</a>&nbsp;config)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1">
+<div class="block">Zips the items of the two <code>Streamable</code> sequences together: the <code>n</code>-th result
+item is produced by applying the <code>zipper</code> to the <code>n</code>-th item of each source,
+and the shortest source determines the length of the result sequence.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/List.html" title="interface in java.util" class="external-link">List</a>&lt;T&gt;&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1"><code><a href="#zip(java.lang.Iterable)" class="member-name-link">zip</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Iterable.html" title="interface in java.lang" class="external-link">Iterable</a>&lt;? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T&gt;&gt;&nbsp;sources)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1">
 <div class="block">Takes the next element from each source <code>Streamable</code> and emits them a a single
 row of <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/List.html" title="interface in java.util" class="external-link"><code>List</code></a>.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T,<wbr>R&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1"><code><a href="#zip(java.lang.Iterable,io.reactivex.rxjava4.functions.Function)" class="member-name-link">zip</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Iterable.html" title="interface in java.lang" class="external-link">Iterable</a>&lt;? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T&gt;&gt;&nbsp;sources,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T,<wbr>R&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1"><code><a href="#zip(java.lang.Iterable,io.reactivex.rxjava4.functions.Function)" class="member-name-link">zip</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Iterable.html" title="interface in java.lang" class="external-link">Iterable</a>&lt;? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T&gt;&gt;&nbsp;sources,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Object.html" title="class in java.lang" class="external-link">Object</a>[], ? extends R&gt;&nbsp;zipper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1">
+<div class="block">Zips the items of the given <code>Streamable</code> sequences together: the <code>n</code>-th result
+item is produced by applying the <code>zipper</code> to the array of the <code>n</code>-th item of
+each source, and the shortest source determines the length of the result sequence.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T,<wbr>R&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1"><code><a href="#zip(java.lang.Iterable,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" class="member-name-link">zip</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Iterable.html" title="interface in java.lang" class="external-link">Iterable</a>&lt;? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T&gt;&gt;&nbsp;sources,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Object.html" title="class in java.lang" class="external-link">Object</a>[], ? extends R&gt;&nbsp;zipper,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="config/StandardBufferedConfig.html" title="class in io.reactivex.rxjava4.core.config">StandardBufferedConfig</a>&nbsp;config)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1">
 <div class="block">Zips the items of the given <code>Streamable</code> sequences together: the <code>n</code>-th result
 item is produced by applying the <code>zipper</code> to the array of the <code>n</code>-th item of
 each source, and the shortest source determines the length of the result sequence.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T,<wbr>R&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1"><code><a href="#zip(java.lang.Iterable,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" class="member-name-link">zip</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Iterable.html" title="interface in java.lang" class="external-link">Iterable</a>&lt;? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T&gt;&gt;&nbsp;sources,
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1"><code><a href="#zipArray(io.reactivex.rxjava4.core.Streamable%5B%5D,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" class="member-name-link">zipArray</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T&gt;[]&nbsp;sources,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Object.html" title="class in java.lang" class="external-link">Object</a>[], ? extends R&gt;&nbsp;zipper,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="config/StandardBufferedConfig.html" title="class in io.reactivex.rxjava4.core.config">StandardBufferedConfig</a>&nbsp;config)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1">
@@ -3867,28 +3962,9 @@ each source, and the shortest source determines the length of the result sequenc
 item is produced by applying the <code>zipper</code> to the array of the <code>n</code>-th item of
 each source, and the shortest source determines the length of the result sequence.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T,<wbr>R&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1"><code><a href="#zipArray(io.reactivex.rxjava4.core.Streamable%5B%5D,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" class="member-name-link">zipArray</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T&gt;[]&nbsp;sources,
- <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Object.html" title="class in java.lang" class="external-link">Object</a>[], ? extends R&gt;&nbsp;zipper,
- <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="config/StandardBufferedConfig.html" title="class in io.reactivex.rxjava4.core.config">StandardBufferedConfig</a>&nbsp;config)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1">
-<div class="block">Zips the items of the given <code>Streamable</code> sequences together: the <code>n</code>-th result
-item is produced by applying the <code>zipper</code> to the array of the <code>n</code>-th item of
-each source, and the shortest source determines the length of the result sequence.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;U,<wbr>R&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#zipWith(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.BiFunction)" class="member-name-link">zipWith</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends U&gt;&nbsp;other,
- <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/BiFunction.html" title="interface in io.reactivex.rxjava4.functions">BiFunction</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? super U, ? extends R&gt;&nbsp;zipper)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
-<div class="block">Zips the items of the current <code>Streamable</code> sequence with the items of the given
-<code>Streamable</code> sequence together: the <code>n</code>-th result item is produced by applying
-the <code>zipper</code> to the <code>n</code>-th item of each source, and the shorter source
-determines the length of the result sequence.</div>
-</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;U,<wbr>R&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#zipWith(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.BiFunction,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" class="member-name-link">zipWith</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends U&gt;&nbsp;other,
- <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/BiFunction.html" title="interface in io.reactivex.rxjava4.functions">BiFunction</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? super U, ? extends R&gt;&nbsp;zipper,
- <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="config/StandardBufferedConfig.html" title="class in io.reactivex.rxjava4.core.config">StandardBufferedConfig</a>&nbsp;config)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#zipWith(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.BiFunction)" class="member-name-link">zipWith</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends U&gt;&nbsp;other,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/BiFunction.html" title="interface in io.reactivex.rxjava4.functions">BiFunction</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? super U, ? extends R&gt;&nbsp;zipper)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Zips the items of the current <code>Streamable</code> sequence with the items of the given
 <code>Streamable</code> sequence together: the <code>n</code>-th result item is produced by applying
@@ -3896,9 +3972,19 @@ the <code>zipper</code> to the <code>n</code>-th item of each source, and the sh
 determines the length of the result sequence.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;U,<wbr>R&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#zipWith(java.lang.Iterable,io.reactivex.rxjava4.functions.BiFunction)" class="member-name-link">zipWith</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Iterable.html" title="interface in java.lang" class="external-link">Iterable</a>&lt;U&gt;&nbsp;other,
- <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/BiFunction.html" title="interface in io.reactivex.rxjava4.functions">BiFunction</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? super U, ? extends R&gt;&nbsp;zipper)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#zipWith(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.BiFunction,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" class="member-name-link">zipWith</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends U&gt;&nbsp;other,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/BiFunction.html" title="interface in io.reactivex.rxjava4.functions">BiFunction</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? super U, ? extends R&gt;&nbsp;zipper,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="config/StandardBufferedConfig.html" title="class in io.reactivex.rxjava4.core.config">StandardBufferedConfig</a>&nbsp;config)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Zips the items of the current <code>Streamable</code> sequence with the items of the given
+<code>Streamable</code> sequence together: the <code>n</code>-th result item is produced by applying
+the <code>zipper</code> to the <code>n</code>-th item of each source, and the shorter source
+determines the length of the result sequence.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;U,<wbr>R&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#zipWith(java.lang.Iterable,io.reactivex.rxjava4.functions.BiFunction)" class="member-name-link">zipWith</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Iterable.html" title="interface in java.lang" class="external-link">Iterable</a>&lt;U&gt;&nbsp;other,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/BiFunction.html" title="interface in io.reactivex.rxjava4.functions">BiFunction</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? super U, ? extends R&gt;&nbsp;zipper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Zips the items of the current <code>Streamable</code> sequence with the items of the given
 <code>Iterable</code> sequence together: the <code>n</code>-th result item is produced by applying
 the <code>zipper</code> to the <code>n</code>-th item of each sequence, and the shorter sequence
@@ -11102,6 +11188,204 @@ relaying the upstream items into those groups.</div>
 </section>
 </li>
 <li>
+<section class="detail" id="groupBy(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)">
+<h3>groupBy</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;<a href="../annotations/Nullable.html" title="annotation interface in io.reactivex.rxjava4.annotations">@Nullable</a> K&gt;</span>
+<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="GroupedStreamable.html" title="class in io.reactivex.rxjava4.core">GroupedStreamable</a>&lt;K,<wbr><a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</span>&nbsp;<span class="element-name">groupBy</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="../annotations/Nullable.html" title="annotation interface in io.reactivex.rxjava4.annotations">@Nullable</a> K&gt;&nbsp;keySelector,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="config/StandardBufferedConfig.html" title="class in io.reactivex.rxjava4.core.config">StandardBufferedConfig</a>&nbsp;config)</span></div>
+<div class="block">Maps each upstream item into a <code>GroupedStreamable</code> group and keeps relaying the
+upstream items into those groups, each group holding up to
+<a href="config/StandardBufferedConfig.html#bufferSize()"><code>config.bufferSize()</code></a> items ahead of its consumer.
+<p>
+Unlike <a href="#groupBy(io.reactivex.rxjava4.functions.Function)"><code>groupBy(Function)</code></a>, the upstream does not wait for a group's consumer to take
+each item: an item is handed over to its group right away while that group has room, and the
+upstream is pulled no further while that group is full, until its consumer takes an item. The
+groups still have to be streamed for the upstream to make progress. A group can be streamed
+once; disposing it discards the further items of its key and no new group is created for the
+key.
+<p>
+A group completes after the upstream completed and its queued items were taken, and fails
+when the upstream or the <code>keySelector</code> fails. The
+<a href="config/StandardBufferedConfig.html#errorMode()"><code>errorMode</code></a> of the configuration decides whether a
+failing group hands its queued items over before the failure (<a href="ErrorMode.html#END"><code>ErrorMode.END</code></a> and
+<a href="ErrorMode.html#BOUNDARY"><code>ErrorMode.BOUNDARY</code></a>) or drops them and fails right away (<a href="ErrorMode.html#IMMEDIATE"><code>ErrorMode.IMMEDIATE</code></a>).
+Once this sequence is finished, the upstream is still pulled for the existing groups until
+the last one of them is disposed.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="groupBy(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)-type-param-K"><code>K</code> - the key type, <code>null</code>s allowed</span></dd>
+<dt>Parameters:</dt>
+<dd><code>keySelector</code> - the function that receives the upstream item and returns a key that determines
+                   which group the item will go into</dd>
+<dd><code>config</code> - the configuration record for this operator</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>keySelector</code> or <code>config</code> is <code>null</code></dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="#groupBy(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)"><code>groupBy(Function, Function, StandardBufferedConfig)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="groupBy(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function)">
+<h3>groupBy</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;<a href="../annotations/Nullable.html" title="annotation interface in io.reactivex.rxjava4.annotations">@Nullable</a> K, V&gt;</span>
+<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="GroupedStreamable.html" title="class in io.reactivex.rxjava4.core">GroupedStreamable</a>&lt;K,<wbr>V&gt;&gt;</span>&nbsp;<span class="element-name">groupBy</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="../annotations/Nullable.html" title="annotation interface in io.reactivex.rxjava4.annotations">@Nullable</a> K&gt;&nbsp;keySelector,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends V&gt;&nbsp;valueSelector)</span></div>
+<div class="block">Maps each upstream item into a <code>GroupedStreamable</code> group and keeps relaying the
+<code>valueSelector</code>'s result into those groups.
+<p>
+This is the same grouping <a href="#groupBy(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)"><code>groupBy(Function, Function, StandardBufferedConfig)</code></a> does,
+with <a href="config/StandardBufferedConfig.html#DEFAULT"><code>StandardBufferedConfig.DEFAULT</code></a> as the default configuration.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="groupBy(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function)-type-param-K"><code>K</code> - the key type, <code>null</code>s allowed</span></dd>
+<dd><span id="groupBy(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function)-type-param-V"><code>V</code> - the element type of the groups</span></dd>
+<dt>Parameters:</dt>
+<dd><code>keySelector</code> - the function that receives the upstream item and returns a key that determines
+                   which group the item will go into</dd>
+<dd><code>valueSelector</code> - the function that receives the upstream item and returns the item
+                     relayed to its group</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>keySelector</code> or <code>valueSelector</code> is <code>null</code></dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="#groupBy(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)"><code>groupBy(Function, Function, StandardBufferedConfig)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="groupBy(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)">
+<h3>groupBy</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;<a href="../annotations/Nullable.html" title="annotation interface in io.reactivex.rxjava4.annotations">@Nullable</a> K, V&gt;</span>
+<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="GroupedStreamable.html" title="class in io.reactivex.rxjava4.core">GroupedStreamable</a>&lt;K,<wbr>V&gt;&gt;</span>&nbsp;<span class="element-name">groupBy</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="../annotations/Nullable.html" title="annotation interface in io.reactivex.rxjava4.annotations">@Nullable</a> K&gt;&nbsp;keySelector,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends V&gt;&nbsp;valueSelector,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="config/StandardBufferedConfig.html" title="class in io.reactivex.rxjava4.core.config">StandardBufferedConfig</a>&nbsp;config)</span></div>
+<div class="block">Maps each upstream item into a <code>GroupedStreamable</code> group and keeps relaying the
+<code>valueSelector</code>'s result into those groups, each group holding up to
+<a href="config/StandardBufferedConfig.html#bufferSize()"><code>config.bufferSize()</code></a> items ahead of its consumer.
+<p>
+Both functions receive the original upstream item. Unlike <a href="#groupBy(io.reactivex.rxjava4.functions.Function)"><code>groupBy(Function)</code></a>, the
+upstream does not wait for a group's consumer to take each item: an item is handed over to
+its group right away while that group has room, and the upstream is pulled no further while
+that group is full, until its consumer takes an item. The groups still have to be streamed
+for the upstream to make progress. A group can be streamed once; disposing it discards the
+further items of its key and no new group is created for the key.
+<p>
+A group completes after the upstream completed and its queued items were taken, and fails
+when the upstream, the <code>keySelector</code> or the <code>valueSelector</code> fails. The
+<a href="config/StandardBufferedConfig.html#errorMode()"><code>errorMode</code></a> of the configuration decides whether a
+failing group hands its queued items over before the failure (<a href="ErrorMode.html#END"><code>ErrorMode.END</code></a> and
+<a href="ErrorMode.html#BOUNDARY"><code>ErrorMode.BOUNDARY</code></a>) or drops them and fails right away (<a href="ErrorMode.html#IMMEDIATE"><code>ErrorMode.IMMEDIATE</code></a>).
+Once this sequence is finished, the upstream is still pulled for the existing groups until
+the last one of them is disposed.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="groupBy(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)-type-param-K"><code>K</code> - the key type, <code>null</code>s allowed</span></dd>
+<dd><span id="groupBy(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)-type-param-V"><code>V</code> - the element type of the groups</span></dd>
+<dt>Parameters:</dt>
+<dd><code>keySelector</code> - the function that receives the upstream item and returns a key that determines
+                   which group the item will go into</dd>
+<dd><code>valueSelector</code> - the function that receives the upstream item and returns the item
+                     relayed to its group</dd>
+<dd><code>config</code> - the configuration record for this operator</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>keySelector</code>, <code>valueSelector</code> or <code>config</code> is <code>null</code></dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="#groupBy(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)"><code>groupBy(Function, Function, Function, StandardBufferedConfig)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="groupBy(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)">
+<h3>groupBy</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;<a href="../annotations/Nullable.html" title="annotation interface in io.reactivex.rxjava4.annotations">@Nullable</a> K, V&gt;</span>
+<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="GroupedStreamable.html" title="class in io.reactivex.rxjava4.core">GroupedStreamable</a>&lt;K,<wbr>V&gt;&gt;</span>&nbsp;<span class="element-name">groupBy</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="../annotations/Nullable.html" title="annotation interface in io.reactivex.rxjava4.annotations">@Nullable</a> K&gt;&nbsp;keySelector,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends V&gt;&nbsp;valueSelector,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../functions/Consumer.html" title="interface in io.reactivex.rxjava4.functions">Consumer</a>&lt;<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Object.html" title="class in java.lang" class="external-link">Object</a>&gt;, ? extends <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/Map.html" title="interface in java.util" class="external-link">Map</a>&lt;<a href="../annotations/Nullable.html" title="annotation interface in io.reactivex.rxjava4.annotations">@Nullable</a> K, <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Object.html" title="class in java.lang" class="external-link">Object</a>&gt;&gt;&nbsp;evictingMapFactory,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="config/StandardBufferedConfig.html" title="class in io.reactivex.rxjava4.core.config">StandardBufferedConfig</a>&nbsp;config)</span></div>
+<div class="block">Maps each upstream item into a <code>GroupedStreamable</code> group and keeps relaying the
+<code>valueSelector</code>'s result into those groups, each group holding up to
+<a href="config/StandardBufferedConfig.html#bufferSize()"><code>config.bufferSize()</code></a> items ahead of its consumer.
+The <code>evictingMapFactory</code> creates the map that holds the groups by key.
+<p>
+The map has to be thread-safe and has to notify the <a href="../functions/Consumer.html" title="interface in io.reactivex.rxjava4.functions"><code>Consumer</code></a> it receives with the
+group of an entry when the map evicts that entry. An evicted group completes after its queued
+items were taken, and the next item of its key brings about a new group. Once this sequence
+is finished, the upstream is still pulled for the existing groups until the last one of them
+is evicted or disposed.
+<p>
+Otherwise this behaves like <a href="#groupBy(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)"><code>groupBy(Function, Function, StandardBufferedConfig)</code></a>.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="groupBy(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)-type-param-K"><code>K</code> - the key type, <code>null</code>s allowed</span></dd>
+<dd><span id="groupBy(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)-type-param-V"><code>V</code> - the element type of the groups</span></dd>
+<dt>Parameters:</dt>
+<dd><code>keySelector</code> - the function that receives the upstream item and returns a key that determines
+                   which group the item will go into</dd>
+<dd><code>valueSelector</code> - the function that receives the upstream item and returns the item
+                     relayed to its group</dd>
+<dd><code>evictingMapFactory</code> - the function that receives the eviction callback and returns the map
+                          holding the groups by key</dd>
+<dd><code>config</code> - the configuration record for this operator</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>keySelector</code>, <code>valueSelector</code>,
+        <code>evictingMapFactory</code> or <code>config</code> is <code>null</code></dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="#groupBy(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)"><code>groupBy(Function, Function, StandardBufferedConfig)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
 <section class="detail" id="groupJoin(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.BiFunction)">
 <h3>groupJoin</h3>
 <div class="horizontal-scroll">
@@ -16516,6 +16800,170 @@ holds that item alone. A <code>null</code> element fails the sequence with a
 <dd>the new <code>Streamable</code> instance</dd>
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>others</code> or <code>combiner</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="window(long)">
+<h3>window</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</span>&nbsp;<span class="element-name">window</span><wbr><span class="parameters">(long&nbsp;count)</span></div>
+<div class="block">Collects the upstream items into consecutive windows of the given size and relays those
+windows one by one; a final, possibly smaller window is relayed when the upstream completes
+with items left over, and an empty upstream results in an empty sequence.
+<p>
+Unlike <code>Flowable.window()</code>, which hands out live windows receiving the upstream items
+as they arrive, this operator hands out resolved windows: one pull of the resulting sequence
+collects one window completely and only then receives it, as a <code>Streamable</code> over the
+already collected items that can be consumed independently of the source and more than once.
+<p>
+A <code>count</code> above <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Integer.html#MAX_VALUE" class="external-link"><code>Integer.MAX_VALUE</code></a> is limited to <code>Integer#MAX_VALUE</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>count</code> - the maximum number of upstream items per window</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link">IllegalArgumentException</a></code> - if <code>count</code> is zero or negative</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="window(long,long)">
+<h3>window</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</span>&nbsp;<span class="element-name">window</span><wbr><span class="parameters">(long&nbsp;count,
+ long&nbsp;skip)</span></div>
+<div class="block">Collects the upstream items into windows of at most <code>count</code> items each, starting a new
+window every <code>skip</code> items and relaying those windows one by one; windows still open when
+the upstream completes are relayed as well, and an empty upstream results in an empty sequence.
+<p>
+Unlike <code>Flowable.window()</code>, which hands out live windows receiving the upstream items
+as they arrive, this operator hands out resolved windows: one pull of the resulting sequence
+collects one window completely and only then receives it, as a <code>Streamable</code> over the
+already collected items that can be consumed independently of the source and more than once.
+<p>
+A <code>count</code> or <code>skip</code> above <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Integer.html#MAX_VALUE" class="external-link"><code>Integer.MAX_VALUE</code></a> is limited to
+<code>Integer#MAX_VALUE</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>count</code> - the maximum number of upstream items per window</dd>
+<dd><code>skip</code> - the number of upstream items between the start of consecutive windows</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link">IllegalArgumentException</a></code> - if <code>count</code> or <code>skip</code> is zero or negative</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="window(io.reactivex.rxjava4.core.Streamable)">
+<h3>window</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> B&gt;</span>
+<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</span>&nbsp;<span class="element-name">window</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> B&gt;&nbsp;boundaryIndicator)</span></div>
+<div class="block">Collects the upstream items into non-overlapping windows, each relayed when the
+<code>boundaryIndicator</code> <code>Streamable</code> indicates it; completion of either the
+upstream or the boundary indicator relays the latest window before completing, and if
+either of them fails, the failure is propagated immediately.
+<p>
+Unlike <code>Flowable.window()</code>, which hands out live windows receiving the upstream items
+as they arrive, this operator hands out resolved windows: one pull of the resulting sequence
+collects one window completely and only then receives it, as a <code>Streamable</code> over the
+already collected items that can be consumed independently of the source and more than once.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="window(io.reactivex.rxjava4.core.Streamable)-type-param-B"><code>B</code> - the boundary value type (ignored)</span></dd>
+<dt>Parameters:</dt>
+<dd><code>boundaryIndicator</code> - the boundary <code>Streamable</code></dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>boundaryIndicator</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="window(io.reactivex.rxjava4.core.Streamable,int)">
+<h3>window</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> B&gt;</span>
+<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</span>&nbsp;<span class="element-name">window</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> B&gt;&nbsp;boundaryIndicator,
+ int&nbsp;bufferSize)</span></div>
+<div class="block">Collects the upstream items into non-overlapping windows, each relayed when the
+<code>boundaryIndicator</code> <code>Streamable</code> indicates it; completion of either the
+upstream or the boundary indicator relays the latest window before completing, and if
+either of them fails, the failure is propagated immediately.
+<p>
+The <code>bufferSize</code> is the initial capacity of the list a window is collected into, a
+sizing hint only that does not limit the number of items a window can hold.
+<p>
+Unlike <code>Flowable.window()</code>, which hands out live windows receiving the upstream items
+as they arrive, this operator hands out resolved windows: one pull of the resulting sequence
+collects one window completely and only then receives it, as a <code>Streamable</code> over the
+already collected items that can be consumed independently of the source and more than once.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="window(io.reactivex.rxjava4.core.Streamable,int)-type-param-B"><code>B</code> - the boundary value type (ignored)</span></dd>
+<dt>Parameters:</dt>
+<dd><code>boundaryIndicator</code> - the boundary <code>Streamable</code></dd>
+<dd><code>bufferSize</code> - the initial capacity of the list each window is collected into</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>boundaryIndicator</code> is <code>null</code></dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link">IllegalArgumentException</a></code> - if <code>bufferSize</code> is zero or negative</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="window(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function)">
+<h3>window</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> U, <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> V&gt;</span>
+<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</span>&nbsp;<span class="element-name">window</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> U&gt;&nbsp;openingIndicator,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> U, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> V&gt;&gt;&nbsp;closingIndicator)</span></div>
+<div class="block">Collects the upstream items into windows whose lifetimes are driven by an opening
+indicator and per-opening closing indicators: each emission of the <code>openingIndicator</code>
+starts a new window that is relayed when the <code>Streamable</code> returned by the
+<code>closingIndicator</code> for that opening token emits its first item or completes;
+the upstream completion flushes all open windows before completing, and if any of the
+involved sequences fail, the failure is propagated immediately.
+<p>
+Unlike <code>Flowable.window()</code>, which hands out live windows receiving the upstream items
+as they arrive, this operator hands out resolved windows: one pull of the resulting sequence
+collects one window completely and only then receives it, as a <code>Streamable</code> over the
+already collected items that can be consumed independently of the source and more than once.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="window(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function)-type-param-U"><code>U</code> - the opening indicator value type</span></dd>
+<dd><span id="window(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function)-type-param-V"><code>V</code> - the closing indicator value type (ignored)</span></dd>
+<dt>Parameters:</dt>
+<dd><code>openingIndicator</code> - the <code>Streamable</code> whose emissions open new windows</dd>
+<dd><code>closingIndicator</code> - the function mapping an opening token to the closing indicator <code>Streamable</code></dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>openingIndicator</code> or <code>closingIndicator</code> is <code>null</code></dd>
 </dl>
 </div>
 </section>

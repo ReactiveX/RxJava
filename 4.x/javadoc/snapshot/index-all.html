@@ -5997,10 +5997,21 @@ grouped items as <a href="io/reactivex/rxjava4/core/GroupedFlowable.html" title=
 <div class="block">Groups the items emitted by the current <code>Observable</code> according to a specified criterion, and emits these
 grouped items as <a href="io/reactivex/rxjava4/core/GroupedObservable.html" title="class in io.reactivex.rxjava4.core"><code>GroupedObservable</code></a>s.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#groupBy(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" class="member-name-link">groupBy(Function, StandardBufferedConfig)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Maps each upstream item into a <code>GroupedStreamable</code> group and keeps relaying the
+upstream items into those groups, each group holding up to
+<a href="io/reactivex/rxjava4/core/config/StandardBufferedConfig.html#bufferSize()"><code>config.bufferSize()</code></a> items ahead of its consumer.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#groupBy(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function)" class="member-name-link">groupBy(Function, Function)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Groups the items emitted by the current <code>Flowable</code> according to a specified criterion, and emits these
 grouped items as <a href="io/reactivex/rxjava4/core/GroupedFlowable.html" title="class in io.reactivex.rxjava4.core"><code>GroupedFlowable</code></a>s.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#groupBy(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function)" class="member-name-link">groupBy(Function, Function)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Maps each upstream item into a <code>GroupedStreamable</code> group and keeps relaying the
+<code>valueSelector</code>'s result into those groups.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#groupBy(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" class="member-name-link">groupBy(Function, Function, StandardBufferedConfig)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
@@ -6012,10 +6023,22 @@ grouped items as <a href="io/reactivex/rxjava4/core/GroupedFlowable.html" title=
 <div class="block">Groups the items emitted by the current <code>Observable</code> according to a specified criterion, and emits these
 grouped items as <a href="io/reactivex/rxjava4/core/GroupedObservable.html" title="class in io.reactivex.rxjava4.core"><code>GroupedObservable</code></a>s.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#groupBy(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" class="member-name-link">groupBy(Function, Function, StandardBufferedConfig)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Maps each upstream item into a <code>GroupedStreamable</code> group and keeps relaying the
+<code>valueSelector</code>'s result into those groups, each group holding up to
+<a href="io/reactivex/rxjava4/core/config/StandardBufferedConfig.html#bufferSize()"><code>config.bufferSize()</code></a> items ahead of its consumer.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#groupBy(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" class="member-name-link">groupBy(Function, Function, Function, StandardBufferedConfig)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Groups the items emitted by the current <code>Flowable</code> according to a specified criterion, and emits these
 grouped items as <a href="io/reactivex/rxjava4/core/GroupedFlowable.html" title="class in io.reactivex.rxjava4.core"><code>GroupedFlowable</code></a>s.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#groupBy(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" class="member-name-link">groupBy(Function, Function, Function, StandardBufferedConfig)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Maps each upstream item into a <code>GroupedStreamable</code> group and keeps relaying the
+<code>valueSelector</code>'s result into those groups, each group holding up to
+<a href="io/reactivex/rxjava4/core/config/StandardBufferedConfig.html#bufferSize()"><code>config.bufferSize()</code></a> items ahead of its consumer.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Observable.html#groupBy(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function)" class="member-name-link">groupBy(Function, Function)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Observable.html" title="class in io.reactivex.rxjava4.core">Observable</a></dt>
 <dd>
@@ -13703,6 +13726,12 @@ operator to generate any number of output values based of the current input of t
 <dd>
 <div class="block">Returns an <code>Observable</code> that emits windows of items it collects from the current <code>Observable</code>.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#window(long)" class="member-name-link">window(long)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Collects the upstream items into consecutive windows of the given size and relays those
+windows one by one; a final, possibly smaller window is relayed when the upstream completes
+with items left over, and an empty upstream results in an empty sequence.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#window(long,long)" class="member-name-link">window(long, long)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a <code>Flowable</code> that emits windows of items it collects from the current <code>Flowable</code>.</div>
@@ -13710,6 +13739,12 @@ operator to generate any number of output values based of the current input of t
 <dt><a href="io/reactivex/rxjava4/core/Observable.html#window(long,long)" class="member-name-link">window(long, long)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Observable.html" title="class in io.reactivex.rxjava4.core">Observable</a></dt>
 <dd>
 <div class="block">Returns an <code>Observable</code> that emits windows of items it collects from the current <code>Observable</code>.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#window(long,long)" class="member-name-link">window(long, long)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Collects the upstream items into windows of at most <code>count</code> items each, starting a new
+window every <code>skip</code> items and relaying those windows one by one; windows still open when
+the upstream completes are relayed as well, and an empty upstream results in an empty sequence.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#window(long,long,int)" class="member-name-link">window(long, long, int)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
@@ -13818,6 +13853,29 @@ where the boundary of each window is determined by the items emitted from a spec
 <dt><a href="io/reactivex/rxjava4/core/Observable.html#window(io.reactivex.rxjava4.core.ObservableSource,io.reactivex.rxjava4.functions.Function,int)" class="member-name-link">window(ObservableSource, Function, int)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Observable.html" title="class in io.reactivex.rxjava4.core">Observable</a></dt>
 <dd>
 <div class="block">Returns an <code>Observable</code> that emits windows of items it collects from the current <code>Observable</code>.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#window(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function)" class="member-name-link">window(Streamable, Function)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Collects the upstream items into windows whose lifetimes are driven by an opening
+indicator and per-opening closing indicators: each emission of the <code>openingIndicator</code>
+starts a new window that is relayed when the <code>Streamable</code> returned by the
+<code>closingIndicator</code> for that opening token emits its first item or completes;
+the upstream completion flushes all open windows before completing, and if any of the
+involved sequences fail, the failure is propagated immediately.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#window(io.reactivex.rxjava4.core.Streamable)" class="member-name-link">window(Streamable)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Collects the upstream items into non-overlapping windows, each relayed when the
+<code>boundaryIndicator</code> <code>Streamable</code> indicates it; completion of either the
+upstream or the boundary indicator relays the latest window before completing, and if
+either of them fails, the failure is propagated immediately.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#window(io.reactivex.rxjava4.core.Streamable,int)" class="member-name-link">window(Streamable, int)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Collects the upstream items into non-overlapping windows, each relayed when the
+<code>boundaryIndicator</code> <code>Streamable</code> indicates it; completion of either the
+upstream or the boundary indicator relays the latest window before completing, and if
+either of them fails, the failure is propagated immediately.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#window(java.util.concurrent.Flow.Publisher)" class="member-name-link">window(Flow.Publisher)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
