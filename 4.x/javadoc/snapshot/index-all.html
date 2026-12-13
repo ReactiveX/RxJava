@@ -757,6 +757,12 @@ upstream terminates.</div>
 <a href="io/reactivex/rxjava4/functions/Consumer.html" title="interface in io.reactivex.rxjava4.functions"><code>Consumer</code></a> with each upstream item on the <em>current thread</em> until the
 upstream terminates.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#blockingForEach(io.reactivex.rxjava4.functions.Consumer)" class="member-name-link">blockingForEach(Consumer)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Consumes this <code>Streamable</code> entirely on the current thread and invokes the given
+<a href="io/reactivex/rxjava4/functions/Consumer.html" title="interface in io.reactivex.rxjava4.functions"><code>Consumer</code></a> with each item until the sequence terminates; an upstream error is rethrown
+to the caller, the same way <code>Flowable.blockingForEach</code> does.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#blockingForEach(io.reactivex.rxjava4.functions.Consumer,int)" class="member-name-link">blockingForEach(Consumer, int)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Consumes the current <code>Flowable</code> in a blocking fashion and invokes the given
@@ -793,6 +799,13 @@ defaultValue if completed or an exception (which is propagated).</div>
 <div class="block">Exposes the current <code>Observable</code> as an <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Iterable.html" title="interface in java.lang" class="external-link"><code>Iterable</code></a> which, when iterated,
 subscribes to the current <code>Observable</code> and blocks
 until the current <code>Observable</code> emits items or terminates.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#blockingIterable()" class="member-name-link">blockingIterable()</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Converts this <code>Streamable</code> into an <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Iterable.html" title="interface in java.lang" class="external-link"><code>Iterable</code></a> whose <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/Iterator.html" title="interface in java.util" class="external-link"><code>Iterator</code></a> pulls the
+source on the calling thread: each <code>hasNext()</code> call waits for one item of the sequence
+and returns <code>true</code> when it is available, the same way <code>Flowable.blockingIterable</code>
+does.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#blockingIterable(int)" class="member-name-link">blockingIterable(int)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
@@ -916,6 +929,11 @@ the Java <code>Stream</code> API.</div>
 <dd>
 <div class="block">Creates a sequential <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/stream/Stream.html" title="interface in java.util.stream" class="external-link"><code>Stream</code></a> to consume or process the current <code>Observable</code> in a blocking manner via
 the Java <code>Stream</code> API.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#blockingStream()" class="member-name-link">blockingStream()</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Creates a sequential <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/stream/Stream.html" title="interface in java.util.stream" class="external-link"><code>Stream</code></a> to consume or process this <code>Streamable</code> in a
+blocking manner via the Java <code>Stream</code> API, over <a href="io/reactivex/rxjava4/core/Streamable.html#blockingIterable()"><code>Streamable.blockingIterable()</code></a>.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#blockingStream(int)" class="member-name-link">blockingStream(int)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
