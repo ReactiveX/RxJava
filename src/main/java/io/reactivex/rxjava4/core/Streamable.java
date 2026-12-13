@@ -6885,6 +6885,225 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Maps each upstream item onto an inner {@code Streamable} and relays the items of the
+     * most recent one, switching to each new inner as its emission is consumed and disposing
+     * the previous one.
+     * <p>
+     * The outer source is consumed ahead of the drain point so the next emission can
+     * arrive while an inner source is running: the switch applies in emission order, an
+     * inner item whose pull already completed is relayed before the switch takes effect
+     * and a pull still pending is cancelled by it, with the switched-away inner source
+     * disposed and finished silently. With the default settings the outer source is
+     * consumed one emission ahead of the active inner source; a
+     * {@link StandardBufferedConfig} with a buffer size of {@code 1} disables this
+     * concurrent outer consumption and the inner sources run one after the other. If a
+     * source fails, the sequence fails with that error right away, cancelling the running
+     * inner source.
+     * @param <R> the element type of the inner and output sequences
+     * @param mapper the function that turns an upstream item into a {@code Streamable} inner sequence
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code mapper} is {@code null}
+     * @see #switchMap(Function, StandardBufferedConfig)
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <R> Streamable<R> switchMap(@NonNull Function<? super T, ? extends Streamable<? extends R>> mapper) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        return RxJavaPlugins.onAssembly(new StreamableSwitchMap<>(this, mapper, ErrorMode.IMMEDIATE, Flowable.bufferSize()));
+    }
+
+    /**
+     * Maps each upstream item onto an inner {@code Streamable} and relays the items of the
+     * most recent one, switching to each new inner as its emission is consumed and disposing
+     * the previous one, consuming the outer source up to the configured buffer size ahead of
+     * the consumption of the current inner source.
+     * <p>
+     * The switch applies in emission order, an inner item whose pull already completed is
+     * relayed before the switch takes effect and a pull still pending is cancelled by it,
+     * with the switched-away inner source disposed and finished silently. A buffer size of
+     * {@code 1} disables the concurrent outer consumption and the inner sources run one
+     * after the other. The {@link StandardBufferedConfig#errorMode() errorMode} of the
+     * configuration governs error handling: {@link ErrorMode#IMMEDIATE} stops at the failure
+     * and cancels the running inner source, {@link ErrorMode#BOUNDARY} drops the staged
+     * items and finishes the current inner source before signaling the error and
+     * {@link ErrorMode#END} still processes the staged items and relays the error(s) at the
+     * very end.
+     * @param <R> the element type of the inner and output sequences
+     * @param mapper the function that turns an upstream item into a {@code Streamable} inner sequence
+     * @param config the configuration bounding the outer look-ahead and the error relay
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code mapper} or {@code config} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <R> Streamable<R> switchMap(@NonNull Function<? super T, ? extends Streamable<? extends R>> mapper,
+            @NonNull StandardBufferedConfig config) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        Objects.requireNonNull(config, "config is null");
+        return RxJavaPlugins.onAssembly(new StreamableSwitchMap<>(this, mapper, config.errorMode(), config.bufferSize()));
+    }
+
+    /**
+     * Maps each upstream item onto a {@link CompletableSource}, switches to each newer one
+     * by disposing the previous one (whose signals are then ignored) and signals the terminal
+     * event of the current sequence: the completion of the outer source and the last inner
+     * source, or their failure.
+     * <p>
+     * The switch applies in emission order the same way
+     * {@link #switchMap(Function, StandardBufferedConfig)} does: a terminal event whose pull
+     * already completed is honored before the switch takes effect and a pull still pending is
+     * cancelled by it, with the switched-away source disposed and finished silently. Since a
+     * {@code CompletableSource} doesn't produce any items, the resulting type is a
+     * {@link Completable} that can only indicate successful completion or a failure in the
+     * inner sources or the outer source. If either fails, the resulting {@code Completable}
+     * is terminated immediately with that {@code Throwable}; use
+     * {@link #switchMapCompletableDelayError(Function)} to delay such failures until every
+     * running source terminates.
+     * @param mapper the function that turns an upstream item into a {@code CompletableSource}
+     * @return the new {@code Completable} instance
+     * @throws NullPointerException if {@code mapper} is {@code null}
+     * @see #switchMapCompletableDelayError(Function)
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default Completable switchMapCompletable(@NonNull Function<? super T, ? extends CompletableSource> mapper) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        return RxJavaPlugins.onAssembly(new StreamableSwitchMapCompletable<>(this, mapper, ErrorMode.IMMEDIATE));
+    }
+
+    /**
+     * Maps each upstream item onto a {@link CompletableSource}, switches to each newer one
+     * by disposing the previous one (whose signals are then ignored) and signals the terminal
+     * event once the outer source and the inner sources have terminated in some fashion.
+     * <p>
+     * The switch applies in emission order the same way
+     * {@link #switchMap(Function, StandardBufferedConfig)} does. Unlike the immediate
+     * variant, a failure doesn't terminate the sequence right away: the remaining sources
+     * still run and the held error(s) are relayed when the sequence would otherwise
+     * complete, possibly as a
+     * {@link io.reactivex.rxjava4.exceptions.CompositeException CompositeException}.
+     * @param mapper the function that turns an upstream item into a {@code CompletableSource}
+     * @return the new {@code Completable} instance
+     * @throws NullPointerException if {@code mapper} is {@code null}
+     * @see #switchMapCompletable(Function)
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default Completable switchMapCompletableDelayError(@NonNull Function<? super T, ? extends CompletableSource> mapper) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        return RxJavaPlugins.onAssembly(new StreamableSwitchMapCompletable<>(this, mapper, ErrorMode.END));
+    }
+
+    /**
+     * Maps each upstream item onto a {@link MaybeSource}, switches to each newer one by
+     * disposing the previous one (whose signals are then ignored) and relays the success
+     * value of the current one; an empty inner source contributes no value.
+     * <p>
+     * The switch applies in emission order the same way
+     * {@link #switchMap(Function, StandardBufferedConfig)} does: a success whose pull
+     * already completed is relayed before the switch takes effect and a pull still pending
+     * is cancelled by it, with the switched-away source disposed and finished silently. If
+     * either the outer source or an inner source fails, the sequence fails with that error
+     * right away; use {@link #switchMapMaybeDelayError(Function)} to delay such inner
+     * failures until the sequence would otherwise complete.
+     * @param <R> the element type of the output sequence
+     * @param mapper the function that turns an upstream item into a {@code MaybeSource}
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code mapper} is {@code null}
+     * @see #switchMapMaybeDelayError(Function)
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <R> Streamable<R> switchMapMaybe(@NonNull Function<? super T, ? extends MaybeSource<? extends R>> mapper) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        return RxJavaPlugins.onAssembly(new StreamableSwitchMap<>(this, v -> fromMaybe(mapper.apply(v)),
+                ErrorMode.IMMEDIATE, Flowable.bufferSize()));
+    }
+
+    /**
+     * Maps each upstream item onto a {@link MaybeSource}, switches to each newer one by
+     * disposing the previous one (whose signals are then ignored) and relays the success
+     * value of the current one; an empty inner source contributes no value.
+     * <p>
+     * The switch applies in emission order the same way
+     * {@link #switchMap(Function, StandardBufferedConfig)} does. Unlike the immediate
+     * variant, an inner failure doesn't terminate the sequence right away: the remaining
+     * sources still run and the held error(s) are relayed when the sequence would otherwise
+     * complete, possibly as a
+     * {@link io.reactivex.rxjava4.exceptions.CompositeException CompositeException}.
+     * @param <R> the element type of the output sequence
+     * @param mapper the function that turns an upstream item into a {@code MaybeSource}
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code mapper} is {@code null}
+     * @see #switchMapMaybe(Function)
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <R> Streamable<R> switchMapMaybeDelayError(@NonNull Function<? super T, ? extends MaybeSource<? extends R>> mapper) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        return RxJavaPlugins.onAssembly(new StreamableSwitchMap<>(this, v -> fromMaybe(mapper.apply(v)),
+                ErrorMode.END, Flowable.bufferSize()));
+    }
+
+    /**
+     * Maps each upstream item onto a {@link SingleSource}, switches to each newer one by
+     * disposing the previous one (whose signals are then ignored) and relays the success
+     * value of the current one.
+     * <p>
+     * The switch applies in emission order the same way
+     * {@link #switchMap(Function, StandardBufferedConfig)} does: a success whose pull
+     * already completed is relayed before the switch takes effect and a pull still pending
+     * is cancelled by it, with the switched-away source disposed and finished silently. If
+     * either the outer source or an inner source fails, the sequence fails with that error
+     * right away; use {@link #switchMapSingleDelayError(Function)} to delay such inner
+     * failures until the sequence would otherwise complete.
+     * @param <R> the element type of the output sequence
+     * @param mapper the function that turns an upstream item into a {@code SingleSource}
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code mapper} is {@code null}
+     * @see #switchMapSingleDelayError(Function)
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <R> Streamable<R> switchMapSingle(@NonNull Function<? super T, ? extends SingleSource<? extends R>> mapper) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        return RxJavaPlugins.onAssembly(new StreamableSwitchMap<>(this, v -> fromSingle(mapper.apply(v)),
+                ErrorMode.IMMEDIATE, Flowable.bufferSize()));
+    }
+
+    /**
+     * Maps each upstream item onto a {@link SingleSource}, switches to each newer one by
+     * disposing the previous one (whose signals are then ignored) and relays the success
+     * value of the current one.
+     * <p>
+     * The switch applies in emission order the same way
+     * {@link #switchMap(Function, StandardBufferedConfig)} does. Unlike the immediate
+     * variant, an inner failure doesn't terminate the sequence right away: the remaining
+     * sources still run and the held error(s) are relayed when the sequence would otherwise
+     * complete, possibly as a
+     * {@link io.reactivex.rxjava4.exceptions.CompositeException CompositeException}.
+     * @param <R> the element type of the output sequence
+     * @param mapper the function that turns an upstream item into a {@code SingleSource}
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code mapper} is {@code null}
+     * @see #switchMapSingle(Function)
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <R> Streamable<R> switchMapSingleDelayError(@NonNull Function<? super T, ? extends SingleSource<? extends R>> mapper) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        return RxJavaPlugins.onAssembly(new StreamableSwitchMap<>(this, v -> fromSingle(mapper.apply(v)),
+                ErrorMode.END, Flowable.bufferSize()));
+    }
+    /**
      * Emits the items of the most recent inner {@code Streamable} produced by the given
      * sequence of inner {@code Streamable}s, switching to each new inner as its emission
      * is consumed and disposing the previous one.
