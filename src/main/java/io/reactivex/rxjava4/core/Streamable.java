@@ -2906,6 +2906,41 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Blocks the current thread until this {@code Streamable} terminates and returns its only item,
+     * the same way {@code Flowable.blockingSingle} does over {@code singleOrError()}.
+     * @return the single item of this {@code Streamable}
+     * @throws NoSuchElementException if this {@code Streamable} is empty
+     * @throws IllegalArgumentException if this {@code Streamable} has more than one item
+     * @throws CompletionException if this {@code Streamable} failed with a checked exception
+     * @throws RuntimeException if this {@code Streamable} failed with an unchecked exception
+     * @see #singleOrError()
+     */
+    @CheckReturnValue
+    @NonNull
+    default T blockingSingle() {
+        return singleOrError().blockingGet();
+    }
+
+    /**
+     * Blocks the current thread until this {@code Streamable} terminates and returns its only item,
+     * or the {@code defaultItem} if the upstream is empty, the same way {@code Flowable.blockingSingle}
+     * does over {@code single(defaultItem)}.
+     * @param defaultItem if the upstream is empty
+     * @return the single item of this {@code Streamable}
+     * @throws IllegalArgumentException if this {@code Streamable} has more than one item
+     * @throws CompletionException if this {@code Streamable} failed with a checked exception
+     * @throws RuntimeException if this {@code Streamable} failed with an unchecked exception
+     * @throws NullPointerException if {@code defaultItem} is {@code null}
+     * @see #single(Object)
+     */
+    @CheckReturnValue
+    @NonNull
+    default T blockingSingle(@NonNull T defaultItem) {
+        Objects.requireNonNull(defaultItem, "defaultItem is null");
+        return single(defaultItem).blockingGet();
+    }
+
+    /**
      * Creates a sequential {@link Stream} to consume or process this {@code Streamable} in a
      * blocking manner via the Java {@code Stream} API, over {@link #blockingIterable()}.
      * <p>
