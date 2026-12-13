@@ -8940,6 +8940,11 @@ value signaled through the <a href="io/reactivex/rxjava4/core/Flowable.html" tit
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Streamable.html#repeatWhen(io.reactivex.rxjava4.functions.Function)" class="member-name-link">repeatWhen(Function)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
 <dd>
+<div class="block">Repeats the upstream as long as the <code>Streamable</code> the handler returns for
+the per-subscription notification sequence signals a trigger.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#repeatWhenStage(io.reactivex.rxjava4.functions.Function)" class="member-name-link">repeatWhenStage(Function)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
 <div class="block">Repeats the upstream when the given function signals <code>true</code> via the
 <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link"><code>CompletionStage</code></a> for the count how many times the upstream was streamed.</div>
 </dd>
@@ -10983,6 +10988,11 @@ the subscription.</div>
 <dd>
 <div class="block">Subscribes to a <code>Single</code> but ignore its emission or notification.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#subscribe()" class="member-name-link">subscribe()</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Subscribes to this <code>Streamable</code> and consumes it entirely, without handling
+the items or the terminal signal in any way.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/CompletableOnSubscribe.html#subscribe(io.reactivex.rxjava4.core.CompletableEmitter)" class="member-name-link">subscribe(CompletableEmitter)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/CompletableOnSubscribe.html" title="interface in io.reactivex.rxjava4.core">CompletableOnSubscribe</a></dt>
 <dd>
 <div class="block">Called for each <a href="io/reactivex/rxjava4/core/CompletableObserver.html" title="interface in io.reactivex.rxjava4.core"><code>CompletableObserver</code></a> that subscribes.</div>
@@ -11080,6 +11090,10 @@ or any error notification it issues.</div>
 <dd>
 <div class="block">Subscribes to a <code>Single</code> and provides a callback to handle the item it emits.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#subscribe(io.reactivex.rxjava4.functions.Consumer)" class="member-name-link">subscribe(Consumer)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Subscribes to this <code>Streamable</code> and provides a callback to handle the items it emits.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#subscribe(io.reactivex.rxjava4.functions.Consumer,io.reactivex.rxjava4.functions.Consumer)" class="member-name-link">subscribe(Consumer, Consumer)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Subscribes to the current <code>Flowable</code> and provides callbacks to handle the items it emits and any error
@@ -11099,6 +11113,11 @@ notification it signals.</div>
 <dd>
 <div class="block">Subscribes to a <code>Single</code> and provides callbacks to handle the item it emits or any error notification it
 issues.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#subscribe(io.reactivex.rxjava4.functions.Consumer,io.reactivex.rxjava4.functions.Consumer)" class="member-name-link">subscribe(Consumer, Consumer)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Subscribes to this <code>Streamable</code> and provides callbacks to handle the items it emits
+and any error notification it issues.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Single.html#subscribe(io.reactivex.rxjava4.functions.Consumer,io.reactivex.rxjava4.functions.Consumer,io.reactivex.rxjava4.disposables.DisposableContainer)" class="member-name-link">subscribe(Consumer, Consumer, DisposableContainer)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Single.html" title="class in io.reactivex.rxjava4.core">Single</a></dt>
 <dd>
@@ -11122,6 +11141,11 @@ completion notification it issues.</div>
 <div class="block">Subscribes to the current <code>Observable</code> and provides callbacks to handle the items it emits and any error or
 completion notification it signals.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#subscribe(io.reactivex.rxjava4.functions.Consumer,io.reactivex.rxjava4.functions.Consumer,io.reactivex.rxjava4.functions.Action)" class="member-name-link">subscribe(Consumer, Consumer, Action)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Subscribes to this <code>Streamable</code> and provides callbacks to handle the items it emits
+and any error or completion notification it issues.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#subscribe(io.reactivex.rxjava4.functions.Consumer,io.reactivex.rxjava4.functions.Consumer,io.reactivex.rxjava4.functions.Action,io.reactivex.rxjava4.disposables.DisposableContainer)" class="member-name-link">subscribe(Consumer, Consumer, Action, DisposableContainer)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Wraps the given onXXX callbacks into a <a href="io/reactivex/rxjava4/disposables/Disposable.html" title="interface in io.reactivex.rxjava4.disposables"><code>Disposable</code></a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/Flow.Subscriber.html" title="interface in java.util.concurrent" class="external-link"><code>Flow.Subscriber</code></a>,
@@ -11141,6 +11165,13 @@ from the given composite.</div>
 <div class="block">Wraps the given onXXX callbacks into a <a href="io/reactivex/rxjava4/disposables/Disposable.html" title="interface in io.reactivex.rxjava4.disposables"><code>Disposable</code></a> <a href="io/reactivex/rxjava4/core/Observer.html" title="interface in io.reactivex.rxjava4.core"><code>Observer</code></a>,
 adds it to the given <code>DisposableContainer</code> and ensures, that if the upstream
 terminates or this particular <code>Disposable</code> is disposed, the <code>Observer</code> is removed
+from the given container.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#subscribe(io.reactivex.rxjava4.functions.Consumer,io.reactivex.rxjava4.functions.Consumer,io.reactivex.rxjava4.functions.Action,io.reactivex.rxjava4.disposables.DisposableContainer)" class="member-name-link">subscribe(Consumer, Consumer, Action, DisposableContainer)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Wraps the subscription of the <code>subscribe(Consumer, Consumer, Action)</code> consumption into a
+<a href="io/reactivex/rxjava4/disposables/Disposable.html" title="interface in io.reactivex.rxjava4.disposables"><code>Disposable</code></a>, adds it to the given <a href="io/reactivex/rxjava4/disposables/DisposableContainer.html" title="interface in io.reactivex.rxjava4.disposables"><code>DisposableContainer</code></a> and ensures, that if the
+upstream terminates or this particular <code>Disposable</code> is disposed, it is removed
 from the given container.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#subscribe(java.util.concurrent.Flow.Subscriber)" class="member-name-link">subscribe(Flow.Subscriber)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
