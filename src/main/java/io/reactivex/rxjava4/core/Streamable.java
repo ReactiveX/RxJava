@@ -4213,6 +4213,51 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Calls the given consumer with each item after the downstream moved past it: when it pulls
+     * for the next item, before that pull is relayed to the upstream, or when it finishes the
+     * stream, whichever happens first.
+     * <p>
+     * Unlike {@link Flowable#doAfterNext(Consumer)}, the pull model hands an item over through
+     * {@link Streamer#current()} and has no signal for a failing downstream handler, therefore
+     * the consumer is also invoked when the downstream finishes the stream right after taking
+     * the item. The item is relayed downstream unmodified.
+     * <p>
+     * If the consumer throws at a pull, the exception replaces the outcome of that pull; if it
+     * throws at the end of the stream, the exception is relayed through the {@code finish()}
+     * stage of the stream, combined with the upstream failure, if any.
+     * @param onAfterNext the callback to invoke with the item the downstream moved past
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code onAfterNext} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> doAfterNext(@NonNull Consumer<? super T> onAfterNext) {
+        Objects.requireNonNull(onAfterNext, "onAfterNext is null");
+        return RxJavaPlugins.onAssembly(new StreamableDoAfterNext<>(this, onAfterNext));
+    }
+
+    /**
+     * Calls the specified {@link Action} after the terminal signal, the normal completion or
+     * a failure, was relayed to the downstream: when the stream is finished, after the upstream's
+     * {@link Streamer#finish() finish} completed.
+     * <p>
+     * Unlike {@link #doFinally(Action)}, the action is not called if the consumer stops early or
+     * the stream was cancelled. If the action throws, the exception is relayed through the
+     * {@code finish()} stage of the stream, combined with the upstream failure, if any.
+     * @param onAfterTerminate the action to invoke once the stream ended with a terminal signal
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code onAfterTerminate} is {@code null}
+     * @see #doOnTerminate(Action)
+     * @see #doFinally(Action)
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> doAfterTerminate(@NonNull Action onAfterTerminate) {
+        Objects.requireNonNull(onAfterTerminate, "onAfterTerminate is null");
+        return RxJavaPlugins.onAssembly(new StreamableDoAfterTerminate<>(this, onAfterTerminate));
+    }
+
+    /**
      * Calls the specified {@link Action} once the sequence ends: after the upstream completes,
      * fails or the consumer stops early, when the stream is finished.
      * <p>
@@ -4227,6 +4272,27 @@ public interface Streamable<@NonNull T> {
     default Streamable<T> doFinally(@NonNull Action onFinally) {
         Objects.requireNonNull(onFinally, "onFinally is null");
         return intercept(StreamableHelper.createOnFinally(onFinally));
+    }
+
+    /**
+     * Calls the specified {@link Action} when the downstream cancels the stream, that is, disposes
+     * the {@link StreamerCancellation} it handed to {@link #stream(StreamerCancellation)}.
+     * <p>
+     * The action is invoked on the thread that disposes the cancellation, at most once per stream,
+     * and not after the terminal signal was relayed or the stream was finished. Unlike
+     * {@link Flowable#doOnCancel(Action)}, stopping early, such as via {@link #take(long)}, finishes
+     * the stream instead of cancelling it and does not invoke the action. If the action throws,
+     * the exception is routed to the {@link RxJavaPlugins#onError(Throwable)} global error handler.
+     * @param onCancel the action to invoke when the downstream cancels the stream
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code onCancel} is {@code null}
+     * @see #doFinally(Action)
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> doOnCancel(@NonNull Action onCancel) {
+        Objects.requireNonNull(onCancel, "onCancel is null");
+        return RxJavaPlugins.onAssembly(new StreamableDoOnCancel<>(this, onCancel));
     }
 
     /**
@@ -4312,6 +4378,29 @@ public interface Streamable<@NonNull T> {
     default Streamable<T> doOnNext(@NonNull Consumer<? super T> consumer) {
         Objects.requireNonNull(consumer, "consumer is null");
         return intercept(new StreamableInterceptConfig<>(v -> { consumer.accept(v); return v; } ));
+    }
+
+    /**
+     * Calls the given consumer with the {@link StreamerCancellation} the downstream provided when
+     * it realized this {@code Streamable} via {@link #stream(StreamerCancellation)}, before the
+     * first pull is relayed to the upstream.
+     * <p>
+     * Unlike {@link Flowable#doOnSubscribe(Consumer)}, the pull model has no {@code Subscription}:
+     * the consumer receives the {@code StreamerCancellation} itself, the same instance the
+     * downstream registers its resources with and whose disposal cancels the stream. If the
+     * consumer throws, the exception is signaled as the failure of the first pull.
+     * @param onSubscribe the callback to invoke with the downstream's {@code StreamerCancellation}
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code onSubscribe} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> doOnSubscribe(@NonNull Consumer<? super StreamerCancellation> onSubscribe) {
+        Objects.requireNonNull(onSubscribe, "onSubscribe is null");
+        return intercept(new StreamableInterceptConfig<>((cancellation, v) -> {
+            onSubscribe.accept(cancellation);
+            return v;
+        }, (_, v) -> v, v -> v, (_, v) -> v));
     }
 
     /**
