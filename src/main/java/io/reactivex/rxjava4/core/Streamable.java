@@ -1809,6 +1809,125 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Merges the items of the given {@code Streamable} sequences together: every item of every
+     * source is signaled as it arrives (first-come-first-served across the sources), and the
+     * sequence completes when all sources have completed and their items have been delivered.
+     * <p>
+     * Each source is consumed ahead of the downstream pulls, up to the default buffer size of
+     * items per source, with all sources running concurrently. A source failure terminates the
+     * whole sequence immediately.
+     * @param <T> the common element type of the sequences
+     * @param sources the array of the source {@code Streamable}s
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code sources} is {@code null}
+     */
+    @SafeVarargs
+    @CheckReturnValue
+    @NonNull
+    static <T> Streamable<T> mergeArray(Streamable<? extends T>... sources) {
+        Objects.requireNonNull(sources, "sources is null");
+        return merge(Arrays.asList(sources));
+    }
+
+    /**
+     * Merges the items of the given {@code Streamable} sequences together: every item of every
+     * source is signaled as it arrives (first-come-first-served across the sources), and the
+     * sequence completes when all sources have completed and their items have been delivered.
+     * <p>
+     * Each source is consumed ahead of the downstream pulls, up to
+     * {@link StandardConcurrentBufferedConfig#bufferSize() config.bufferSize()} items per source,
+     * with at most {@link StandardConcurrentBufferedConfig#maxConcurrency() config.maxConcurrency()}
+     * sources running concurrently: the sources are activated in the {@code sources} order and the
+     * next one starts as a running one completes. The
+     * {@link StandardConcurrentBufferedConfig#errorMode() config.errorMode()} governs error
+     * handling: {@code IMMEDIATE} terminates at the failure and disposes the running sources,
+     * {@code END} and {@code BOUNDARY} keep relaying the remaining sources and relay the error
+     * when the sequence would otherwise complete.
+     * @param <T> the common element type of the sequences
+     * @param config the configuration record for this operator
+     * @param sources the array of the source {@code Streamable}s
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code sources} or {@code config} is {@code null}
+     */
+    @SafeVarargs
+    @CheckReturnValue
+    @NonNull
+    static <T> Streamable<T> mergeArray(@NonNull StandardConcurrentBufferedConfig config,
+            Streamable<? extends T>... sources) {
+        Objects.requireNonNull(sources, "sources is null");
+        Objects.requireNonNull(config, "config is null");
+        return merge(Arrays.asList(sources), config);
+    }
+
+    /**
+     * Merges the items of the current sequence with the items of the given {@code Streamable}:
+     * every item of either sequence is signaled as it arrives (first-come-first-served between
+     * the two), and the sequence completes when both sources have completed and their items have
+     * been delivered.
+     * <p>
+     * Each source is consumed ahead of the downstream pulls, up to the default buffer size of
+     * items per source, with both sources running concurrently. A source failure terminates the
+     * whole sequence immediately.
+     * @param other the {@code Streamable} whose items to merge with the current sequence
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code other} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> mergeWith(@NonNull Streamable<? extends T> other) {
+        Objects.requireNonNull(other, "other is null");
+        return merge(Streamable.just(this, other));
+    }
+
+    /**
+     * Merges the items of the current sequence with the success value of the given
+     * {@link SingleSource}: the value can be interleaved at any point of the current sequence,
+     * and the sequence completes when the current sequence has completed and the value has been
+     * delivered.
+     * @param other the {@code SingleSource} whose success value to merge with the current
+     *              sequence
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code other} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> mergeWith(@NonNull SingleSource<? extends T> other) {
+        Objects.requireNonNull(other, "other is null");
+        return merge(Streamable.just(this, fromSingle(other)));
+    }
+
+    /**
+     * Merges the items of the current sequence with the success value of the given
+     * {@link MaybeSource} or completes when both sources have completed normally if the
+     * {@code MaybeSource} is empty: the value can be interleaved at any point of the current
+     * sequence.
+     * @param other the {@code MaybeSource} whose success value to merge with the current
+     *              sequence or whose completion to await
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code other} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> mergeWith(@NonNull MaybeSource<? extends T> other) {
+        Objects.requireNonNull(other, "other is null");
+        return merge(Streamable.just(this, fromMaybe(other)));
+    }
+
+    /**
+     * Relays the items of the current sequence and completes only when the given
+     * {@link CompletableSource} completes as well.
+     * @param other the {@code CompletableSource} to await for completion
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code other} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> mergeWith(@NonNull CompletableSource other) {
+        Objects.requireNonNull(other, "other is null");
+        return merge(Streamable.just(this, fromCompletable(other)));
+    }
+
+    /**
      * Returns an {@code Streamable} that never produces an item and never terminates.
      * @param <T> the element type
      * @return the {@code Streamable} instance
