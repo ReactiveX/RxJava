@@ -5660,6 +5660,16 @@ grouped items as <a href="io/reactivex/rxjava4/core/GroupedObservable.html" titl
 <dd>
 <div class="block">Returns an <code>Observable</code> that correlates two <a href="io/reactivex/rxjava4/core/ObservableSource.html" title="interface in io.reactivex.rxjava4.core"><code>ObservableSource</code></a>s when they overlap in time and groups the results.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#groupJoin(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.BiFunction)" class="member-name-link">groupJoin(Streamable, Function, Function, BiFunction)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Joins the items of this <code>Streamable</code> (the left sequence) with the items of the
+<code>other</code> <code>Streamable</code> (the right sequence) by pairing each left item with the
+right items that arrive while its window is open: a left item opens a window that closes
+when the indicator returned by <code>leftEnd</code> emits or completes, a right item is added to
+the windows of all left items whose window is still open (and is remembered so windows
+opened later still see it) until the indicator returned by <code>rightEnd</code> emits or
+completes for it.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#groupJoin(java.util.concurrent.Flow.Publisher,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.BiFunction)" class="member-name-link">groupJoin(Flow.Publisher, Function, Function, BiFunction)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a <code>Flowable</code> that correlates two <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/Flow.Publisher.html" title="interface in java.util.concurrent" class="external-link"><code>Flow.Publisher</code></a>s when they overlap in time and groups the results.</div>
