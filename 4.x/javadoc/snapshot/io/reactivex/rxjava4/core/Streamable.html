@@ -476,6 +476,14 @@ initTheme();
 <li><a href="#window(io.reactivex.rxjava4.core.Streamable)" tabindex="0">window(Streamable)</a></li>
 <li><a href="#window(io.reactivex.rxjava4.core.Streamable,int)" tabindex="0">window(Streamable, int)</a></li>
 <li><a href="#window(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function)" tabindex="0">window(Streamable, Function)</a></li>
+<li><a href="#window(long,java.util.concurrent.TimeUnit)" tabindex="0">window(long, TimeUnit)</a></li>
+<li><a href="#window(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" tabindex="0">window(long, TimeUnit, Scheduler)</a></li>
+<li><a href="#window(long,long,java.util.concurrent.TimeUnit)" tabindex="0">window(long, long, TimeUnit)</a></li>
+<li><a href="#window(long,long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" tabindex="0">window(long, long, TimeUnit, Scheduler)</a></li>
+<li><a href="#window(long,java.util.concurrent.TimeUnit,long)" tabindex="0">window(long, TimeUnit, long)</a></li>
+<li><a href="#window(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,long)" tabindex="0">window(long, TimeUnit, Scheduler, long)</a></li>
+<li><a href="#window(long,java.util.concurrent.TimeUnit,long,boolean)" tabindex="0">window(long, TimeUnit, long, boolean)</a></li>
+<li><a href="#window(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,long,boolean)" tabindex="0">window(long, TimeUnit, Scheduler, long, boolean)</a></li>
 <li><a href="#zipWith(java.lang.Iterable,io.reactivex.rxjava4.functions.BiFunction)" tabindex="0">zipWith(Iterable, BiFunction)</a></li>
 <li><a href="#zipWith(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.BiFunction)" tabindex="0">zipWith(Streamable, BiFunction)</a></li>
 <li><a href="#zipWith(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.BiFunction,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" tabindex="0">zipWith(Streamable, BiFunction, StandardBufferedConfig)</a></li>
@@ -3716,6 +3724,88 @@ with items left over, and an empty upstream results in an empty sequence.</div>
 <div class="block">Collects the upstream items into windows of at most <code>count</code> items each, starting a new
 window every <code>skip</code> items and relaying those windows one by one; windows still open when
 the upstream completes are relayed as well, and an empty upstream results in an empty sequence.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#window(long,long,java.util.concurrent.TimeUnit)" class="member-name-link">window</a><wbr>(long&nbsp;timespan,
+ long&nbsp;timeskip,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Collects the upstream items into overlapping windows: a new window is started every
+<code>timeskip</code> and each window is relayed once it has been collecting for <code>timespan</code>;
+the upstream completion relays all still-open windows before completing, and if the upstream
+fails, the failure is propagated immediately.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#window(long,long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">window</a><wbr>(long&nbsp;timespan,
+ long&nbsp;timeskip,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Collects the upstream items into overlapping windows: a new window is started every
+<code>timeskip</code> and each window is relayed once it has been collecting for <code>timespan</code>;
+the upstream completion relays all still-open windows before completing, and if the upstream
+fails, the failure is propagated immediately.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#window(long,java.util.concurrent.TimeUnit)" class="member-name-link">window</a><wbr>(long&nbsp;timespan,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Collects the upstream items into non-overlapping windows, each relayed after the
+<code>timespan</code> elapses; the upstream completion relays the latest window before
+completing, and if the upstream fails, the failure is propagated immediately.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#window(long,java.util.concurrent.TimeUnit,long)" class="member-name-link">window</a><wbr>(long&nbsp;timespan,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ long&nbsp;count)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Collects the upstream items into non-overlapping windows, each relayed after the
+<code>timespan</code> elapses or when a window reaches <code>count</code> items, whichever
+happens first; the upstream completion relays the latest window before completing,
+and if the upstream fails, the failure is propagated immediately.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#window(long,java.util.concurrent.TimeUnit,long,boolean)" class="member-name-link">window</a><wbr>(long&nbsp;timespan,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ long&nbsp;count,
+ boolean&nbsp;restart)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Collects the upstream items into non-overlapping windows, each relayed after the
+<code>timespan</code> elapses or when a window reaches <code>count</code> items, whichever
+happens first; the upstream completion relays the latest window before completing,
+and if the upstream fails, the failure is propagated immediately.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#window(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">window</a><wbr>(long&nbsp;timespan,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Collects the upstream items into non-overlapping windows, each relayed after the
+<code>timespan</code> elapses; the upstream completion relays the latest window before
+completing, and if the upstream fails, the failure is propagated immediately.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#window(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,long)" class="member-name-link">window</a><wbr>(long&nbsp;timespan,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler,
+ long&nbsp;count)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Collects the upstream items into non-overlapping windows, each relayed after the
+<code>timespan</code> elapses or when a window reaches <code>count</code> items, whichever
+happens first; the upstream completion relays the latest window before completing,
+and if the upstream fails, the failure is propagated immediately.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#window(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,long,boolean)" class="member-name-link">window</a><wbr>(long&nbsp;timespan,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler,
+ long&nbsp;count,
+ boolean&nbsp;restart)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Collects the upstream items into non-overlapping windows, each relayed after the
+<code>timespan</code> elapses or when a window reaches <code>count</code> items, whichever
+happens first; the upstream completion relays the latest window before completing,
+and if the upstream fails, the failure is propagated immediately.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> U, <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> V&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#window(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function)" class="member-name-link">window</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> U&gt;&nbsp;openingIndicator,
@@ -16964,6 +17054,312 @@ already collected items that can be consumed independently of the source and mor
 <dd>the new <code>Streamable</code> instance</dd>
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>openingIndicator</code> or <code>closingIndicator</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="window(long,java.util.concurrent.TimeUnit)">
+<h3>window</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("io.reactivex:computation")
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</span>&nbsp;<span class="element-name">window</span><wbr><span class="parameters">(long&nbsp;timespan,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit)</span></div>
+<div class="block">Collects the upstream items into non-overlapping windows, each relayed after the
+<code>timespan</code> elapses; the upstream completion relays the latest window before
+completing, and if the upstream fails, the failure is propagated immediately.
+<p>
+This version of <code>window</code> operates by default on the <code>computation</code> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.
+<p>
+Unlike <code>Flowable.window()</code>, which hands out live windows receiving the upstream items
+as they arrive, this operator hands out resolved windows: one pull of the resulting sequence
+collects one window completely and only then receives it, as a <code>Streamable</code> over the
+already collected items that can be consumed independently of the source and more than once.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>timespan</code> - the period of time each window collects upstream items before it is relayed
+                and replaced with a new window</dd>
+<dd><code>unit</code> - the unit of time that applies to the <code>timespan</code> argument</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>unit</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="window(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)">
+<h3>window</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("custom")
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</span>&nbsp;<span class="element-name">window</span><wbr><span class="parameters">(long&nbsp;timespan,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler)</span></div>
+<div class="block">Collects the upstream items into non-overlapping windows, each relayed after the
+<code>timespan</code> elapses; the upstream completion relays the latest window before
+completing, and if the upstream fails, the failure is propagated immediately.
+<p>
+Unlike <code>Flowable.window()</code>, which hands out live windows receiving the upstream items
+as they arrive, this operator hands out resolved windows: one pull of the resulting sequence
+collects one window completely and only then receives it, as a <code>Streamable</code> over the
+already collected items that can be consumed independently of the source and more than once.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>timespan</code> - the period of time each window collects upstream items before it is relayed
+                and replaced with a new window</dd>
+<dd><code>unit</code> - the unit of time that applies to the <code>timespan</code> argument</dd>
+<dd><code>scheduler</code> - the <code>Scheduler</code> to use when relaying and replacing the windows</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>unit</code> or <code>scheduler</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="window(long,long,java.util.concurrent.TimeUnit)">
+<h3>window</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("io.reactivex:computation")
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</span>&nbsp;<span class="element-name">window</span><wbr><span class="parameters">(long&nbsp;timespan,
+ long&nbsp;timeskip,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit)</span></div>
+<div class="block">Collects the upstream items into overlapping windows: a new window is started every
+<code>timeskip</code> and each window is relayed once it has been collecting for <code>timespan</code>;
+the upstream completion relays all still-open windows before completing, and if the upstream
+fails, the failure is propagated immediately.
+<p>
+This version of <code>window</code> operates by default on the <code>computation</code> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.
+<p>
+Unlike <code>Flowable.window()</code>, which hands out live windows receiving the upstream items
+as they arrive, this operator hands out resolved windows: one pull of the resulting sequence
+collects one window completely and only then receives it, as a <code>Streamable</code> over the
+already collected items that can be consumed independently of the source and more than once.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>timespan</code> - the period of time each window collects upstream items before it is relayed</dd>
+<dd><code>timeskip</code> - the interval at which a new window is started</dd>
+<dd><code>unit</code> - the unit of time that applies to the <code>timespan</code> and <code>timeskip</code> arguments</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>unit</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="window(long,long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)">
+<h3>window</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("custom")
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</span>&nbsp;<span class="element-name">window</span><wbr><span class="parameters">(long&nbsp;timespan,
+ long&nbsp;timeskip,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler)</span></div>
+<div class="block">Collects the upstream items into overlapping windows: a new window is started every
+<code>timeskip</code> and each window is relayed once it has been collecting for <code>timespan</code>;
+the upstream completion relays all still-open windows before completing, and if the upstream
+fails, the failure is propagated immediately.
+<p>
+Unlike <code>Flowable.window()</code>, which hands out live windows receiving the upstream items
+as they arrive, this operator hands out resolved windows: one pull of the resulting sequence
+collects one window completely and only then receives it, as a <code>Streamable</code> over the
+already collected items that can be consumed independently of the source and more than once.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>timespan</code> - the period of time each window collects upstream items before it is relayed</dd>
+<dd><code>timeskip</code> - the interval at which a new window is started</dd>
+<dd><code>unit</code> - the unit of time that applies to the <code>timespan</code> and <code>timeskip</code> arguments</dd>
+<dd><code>scheduler</code> - the <code>Scheduler</code> to use when starting and relaying the windows</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>unit</code> or <code>scheduler</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="window(long,java.util.concurrent.TimeUnit,long)">
+<h3>window</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("io.reactivex:computation")
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</span>&nbsp;<span class="element-name">window</span><wbr><span class="parameters">(long&nbsp;timespan,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ long&nbsp;count)</span></div>
+<div class="block">Collects the upstream items into non-overlapping windows, each relayed after the
+<code>timespan</code> elapses or when a window reaches <code>count</code> items, whichever
+happens first; the upstream completion relays the latest window before completing,
+and if the upstream fails, the failure is propagated immediately.
+<p>
+This version of <code>window</code> operates by default on the <code>computation</code> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.
+<p>
+A <code>count</code> above <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Integer.html#MAX_VALUE" class="external-link"><code>Integer.MAX_VALUE</code></a> is limited to <code>Integer#MAX_VALUE</code>.
+<p>
+Unlike <code>Flowable.window()</code>, which hands out live windows receiving the upstream items
+as they arrive, this operator hands out resolved windows: one pull of the resulting sequence
+collects one window completely and only then receives it, as a <code>Streamable</code> over the
+already collected items that can be consumed independently of the source and more than once.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>timespan</code> - the period of time each window collects upstream items before it is relayed
+                and replaced with a new window</dd>
+<dd><code>unit</code> - the unit of time that applies to the <code>timespan</code> argument</dd>
+<dd><code>count</code> - the maximum size of each window before it is relayed and a new one is started</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>unit</code> is <code>null</code></dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link">IllegalArgumentException</a></code> - if <code>count</code> is zero or negative</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="window(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,long)">
+<h3>window</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("custom")
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</span>&nbsp;<span class="element-name">window</span><wbr><span class="parameters">(long&nbsp;timespan,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler,
+ long&nbsp;count)</span></div>
+<div class="block">Collects the upstream items into non-overlapping windows, each relayed after the
+<code>timespan</code> elapses or when a window reaches <code>count</code> items, whichever
+happens first; the upstream completion relays the latest window before completing,
+and if the upstream fails, the failure is propagated immediately.
+<p>
+A <code>count</code> above <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Integer.html#MAX_VALUE" class="external-link"><code>Integer.MAX_VALUE</code></a> is limited to <code>Integer#MAX_VALUE</code>.
+<p>
+Unlike <code>Flowable.window()</code>, which hands out live windows receiving the upstream items
+as they arrive, this operator hands out resolved windows: one pull of the resulting sequence
+collects one window completely and only then receives it, as a <code>Streamable</code> over the
+already collected items that can be consumed independently of the source and more than once.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>timespan</code> - the period of time each window collects upstream items before it is relayed
+                and replaced with a new window</dd>
+<dd><code>unit</code> - the unit of time that applies to the <code>timespan</code> argument</dd>
+<dd><code>scheduler</code> - the <code>Scheduler</code> to use when relaying and replacing the windows</dd>
+<dd><code>count</code> - the maximum size of each window before it is relayed and a new one is started</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>unit</code> or <code>scheduler</code> is <code>null</code></dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link">IllegalArgumentException</a></code> - if <code>count</code> is zero or negative</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="window(long,java.util.concurrent.TimeUnit,long,boolean)">
+<h3>window</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("io.reactivex:computation")
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</span>&nbsp;<span class="element-name">window</span><wbr><span class="parameters">(long&nbsp;timespan,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ long&nbsp;count,
+ boolean&nbsp;restart)</span></div>
+<div class="block">Collects the upstream items into non-overlapping windows, each relayed after the
+<code>timespan</code> elapses or when a window reaches <code>count</code> items, whichever
+happens first; the upstream completion relays the latest window before completing,
+and if the upstream fails, the failure is propagated immediately. If <code>restart</code>
+is <code>true</code>, reaching <code>count</code> items also restarts the time window, otherwise
+the timer keeps its original schedule.
+<p>
+This version of <code>window</code> operates by default on the <code>computation</code> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.
+<p>
+A <code>count</code> above <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Integer.html#MAX_VALUE" class="external-link"><code>Integer.MAX_VALUE</code></a> is limited to <code>Integer#MAX_VALUE</code>.
+<p>
+Unlike <code>Flowable.window()</code>, which hands out live windows receiving the upstream items
+as they arrive, this operator hands out resolved windows: one pull of the resulting sequence
+collects one window completely and only then receives it, as a <code>Streamable</code> over the
+already collected items that can be consumed independently of the source and more than once.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>timespan</code> - the period of time each window collects upstream items before it is relayed
+                and replaced with a new window</dd>
+<dd><code>unit</code> - the unit of time that applies to the <code>timespan</code> argument</dd>
+<dd><code>count</code> - the maximum size of each window before it is relayed and a new one is started</dd>
+<dd><code>restart</code> - if <code>true</code>, the time window is restarted when the maximum size of the
+               current window is reached</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>unit</code> is <code>null</code></dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link">IllegalArgumentException</a></code> - if <code>count</code> is zero or negative</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="window(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,long,boolean)">
+<h3>window</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("custom")
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</span>&nbsp;<span class="element-name">window</span><wbr><span class="parameters">(long&nbsp;timespan,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler,
+ long&nbsp;count,
+ boolean&nbsp;restart)</span></div>
+<div class="block">Collects the upstream items into non-overlapping windows, each relayed after the
+<code>timespan</code> elapses or when a window reaches <code>count</code> items, whichever
+happens first; the upstream completion relays the latest window before completing,
+and if the upstream fails, the failure is propagated immediately. If <code>restart</code>
+is <code>true</code>, reaching <code>count</code> items also restarts the time window, otherwise
+the timer keeps its original schedule.
+<p>
+A <code>count</code> above <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Integer.html#MAX_VALUE" class="external-link"><code>Integer.MAX_VALUE</code></a> is limited to <code>Integer#MAX_VALUE</code>.
+<p>
+Unlike <code>Flowable.window()</code>, which hands out live windows receiving the upstream items
+as they arrive, this operator hands out resolved windows: one pull of the resulting sequence
+collects one window completely and only then receives it, as a <code>Streamable</code> over the
+already collected items that can be consumed independently of the source and more than once.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>timespan</code> - the period of time each window collects upstream items before it is relayed
+                and replaced with a new window</dd>
+<dd><code>unit</code> - the unit of time that applies to the <code>timespan</code> argument</dd>
+<dd><code>scheduler</code> - the <code>Scheduler</code> to use when relaying and replacing the windows</dd>
+<dd><code>count</code> - the maximum size of each window before it is relayed and a new one is started</dd>
+<dd><code>restart</code> - if <code>true</code>, the time window is restarted when the maximum size of the
+               current window is reached</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>unit</code> or <code>scheduler</code> is <code>null</code></dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link">IllegalArgumentException</a></code> - if <code>count</code> is zero or negative</dd>
 </dl>
 </div>
 </section>
