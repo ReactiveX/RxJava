@@ -1312,6 +1312,472 @@ public interface Streamable<@NonNull T> {
         return RxJavaPlugins.onAssembly(new StreamableZip<>(sources));
     }
 
+    /**
+     * Zips the items of the given {@code Streamable} sequences together: the {@code n}-th result
+     * item is produced by applying the {@code zipper} to the array of the {@code n}-th item of
+     * each source, and the shortest source determines the length of the result sequence.
+     * <p>
+     * Each source is consumed ahead of the row pulls, up to the default buffer size of items per
+     * source. If a source completed and its buffered items ran out, the sequence terminates,
+     * discarding the still buffered items of the other sources.
+     * @param <T> the common element type of the sequences
+     * @param <R> the result value type
+     * @param sources the {@link Iterable} sequence of the source {@code Streamable}s
+     * @param zipper the function receiving the array of one item per source and returning the
+     *               item to signal downstream
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code sources} or {@code zipper} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    static <T, R> Streamable<R> zip(Iterable<? extends Streamable<? extends T>> sources,
+            @NonNull Function<? super Object[], ? extends R> zipper) {
+        Objects.requireNonNull(sources, "sources is null");
+        Objects.requireNonNull(zipper, "zipper is null");
+        return RxJavaPlugins.onAssembly(new StreamableZipWith<>(sources, zipper, StandardBufferedConfig.DEFAULT));
+    }
+
+    /**
+     * Zips the items of the given {@code Streamable} sequences together: the {@code n}-th result
+     * item is produced by applying the {@code zipper} to the array of the {@code n}-th item of
+     * each source, and the shortest source determines the length of the result sequence.
+     * <p>
+     * Each source is consumed ahead of the row pulls, up to
+     * {@link StandardBufferedConfig#bufferSize() config.bufferSize()} items per source. If a
+     * source completed and its buffered items ran out, the sequence terminates, discarding the
+     * still buffered items of the other sources. The
+     * {@link StandardBufferedConfig#errorMode() config.errorMode()} governs error handling:
+     * {@code IMMEDIATE} terminates at the failure, {@code END} and {@code BOUNDARY} keep zipping
+     * the items buffered by the failing source and relay the error when the sequence would
+     * otherwise complete.
+     * @param <T> the common element type of the sequences
+     * @param <R> the result value type
+     * @param sources the {@link Iterable} sequence of the source {@code Streamable}s
+     * @param zipper the function receiving the array of one item per source and returning the
+     *               item to signal downstream
+     * @param config the configuration record for this operator
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code sources}, {@code zipper} or {@code config} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    static <T, R> Streamable<R> zip(Iterable<? extends Streamable<? extends T>> sources,
+            @NonNull Function<? super Object[], ? extends R> zipper,
+            @NonNull StandardBufferedConfig config) {
+        Objects.requireNonNull(sources, "sources is null");
+        Objects.requireNonNull(zipper, "zipper is null");
+        Objects.requireNonNull(config, "config is null");
+        return RxJavaPlugins.onAssembly(new StreamableZipWith<>(sources, zipper, config));
+    }
+
+    /**
+     * Zips the items of the two {@code Streamable} sequences together: the {@code n}-th result
+     * item is produced by applying the {@code zipper} to the {@code n}-th item of each source,
+     * and the shortest source determines the length of the result sequence.
+     * <p>
+     * Each source is consumed ahead of the row pulls, up to the default buffer size of items per
+     * source. If a source completed and its buffered items ran out, the sequence terminates,
+     * discarding the still buffered items of the other source.
+     * @param <T1> the element type of the first source
+     * @param <T2> the element type of the second source
+     * @param <R> the result value type
+     * @param source1 the first source {@code Streamable}
+     * @param source2 the second source {@code Streamable}
+     * @param zipper the function receiving one item from each source and returning the item to
+     *               signal downstream
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code source1}, {@code source2} or {@code zipper} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    static <T1, T2, R> Streamable<R> zip(@NonNull Streamable<? extends T1> source1,
+            @NonNull Streamable<? extends T2> source2,
+            @NonNull BiFunction<? super T1, ? super T2, ? extends R> zipper) {
+        Objects.requireNonNull(source1, "source1 is null");
+        Objects.requireNonNull(source2, "source2 is null");
+        Objects.requireNonNull(zipper, "zipper is null");
+        return RxJavaPlugins.onAssembly(new StreamableZipWith<>(List.of(source1, source2),
+                StreamableZipWith.zipper2(zipper), StandardBufferedConfig.DEFAULT));
+    }
+
+    /**
+     * Zips the items of the two {@code Streamable} sequences together: the {@code n}-th result
+     * item is produced by applying the {@code zipper} to the {@code n}-th item of each source,
+     * and the shortest source determines the length of the result sequence.
+     * <p>
+     * Each source is consumed ahead of the row pulls, up to
+     * {@link StandardBufferedConfig#bufferSize() config.bufferSize()} items per source. If a
+     * source completed and its buffered items ran out, the sequence terminates, discarding the
+     * still buffered items of the other source. The
+     * {@link StandardBufferedConfig#errorMode() config.errorMode()} governs error handling:
+     * {@code IMMEDIATE} terminates at the failure, {@code END} and {@code BOUNDARY} keep zipping
+     * the items buffered by the failing source and relay the error when the sequence would
+     * otherwise complete.
+     * @param <T1> the element type of the first source
+     * @param <T2> the element type of the second source
+     * @param <R> the result value type
+     * @param source1 the first source {@code Streamable}
+     * @param source2 the second source {@code Streamable}
+     * @param zipper the function receiving one item from each source and returning the item to
+     *               signal downstream
+     * @param config the configuration record for this operator
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code source1}, {@code source2}, {@code zipper} or
+     *                              {@code config} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    static <T1, T2, R> Streamable<R> zip(@NonNull Streamable<? extends T1> source1,
+            @NonNull Streamable<? extends T2> source2,
+            @NonNull BiFunction<? super T1, ? super T2, ? extends R> zipper,
+            @NonNull StandardBufferedConfig config) {
+        Objects.requireNonNull(source1, "source1 is null");
+        Objects.requireNonNull(source2, "source2 is null");
+        Objects.requireNonNull(zipper, "zipper is null");
+        Objects.requireNonNull(config, "config is null");
+        return RxJavaPlugins.onAssembly(new StreamableZipWith<>(List.of(source1, source2),
+                StreamableZipWith.zipper2(zipper), config));
+    }
+
+    /**
+     * Zips the items of the three {@code Streamable} sequences together: the {@code n}-th result
+     * item is produced by applying the {@code zipper} to the {@code n}-th item of each source,
+     * and the shortest source determines the length of the result sequence.
+     * <p>
+     * Each source is consumed ahead of the row pulls, up to the default buffer size of items per
+     * source. If a source completed and its buffered items ran out, the sequence terminates,
+     * discarding the still buffered items of the other sources.
+     * @param <T1> the element type of the first source
+     * @param <T2> the element type of the second source
+     * @param <T3> the element type of the third source
+     * @param <R> the result value type
+     * @param source1 the first source {@code Streamable}
+     * @param source2 the second source {@code Streamable}
+     * @param source3 the third source {@code Streamable}
+     * @param zipper the function receiving one item from each source and returning the item to
+     *               signal downstream
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code source1}, {@code source2}, {@code source3} or
+     *                              {@code zipper} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    static <T1, T2, T3, R> Streamable<R> zip(@NonNull Streamable<? extends T1> source1,
+            @NonNull Streamable<? extends T2> source2,
+            @NonNull Streamable<? extends T3> source3,
+            @NonNull Function3<? super T1, ? super T2, ? super T3, ? extends R> zipper) {
+        Objects.requireNonNull(source1, "source1 is null");
+        Objects.requireNonNull(source2, "source2 is null");
+        Objects.requireNonNull(source3, "source3 is null");
+        Objects.requireNonNull(zipper, "zipper is null");
+        return RxJavaPlugins.onAssembly(new StreamableZipWith<>(List.of(source1, source2, source3),
+                StreamableZipWith.zipper3(zipper), StandardBufferedConfig.DEFAULT));
+    }
+
+    /**
+     * Zips the items of the four {@code Streamable} sequences together: the {@code n}-th result
+     * item is produced by applying the {@code zipper} to the {@code n}-th item of each source,
+     * and the shortest source determines the length of the result sequence.
+     * <p>
+     * Each source is consumed ahead of the row pulls, up to the default buffer size of items per
+     * source. If a source completed and its buffered items ran out, the sequence terminates,
+     * discarding the still buffered items of the other sources.
+     * @param <T1> the element type of the first source
+     * @param <T2> the element type of the second source
+     * @param <T3> the element type of the third source
+     * @param <T4> the element type of the fourth source
+     * @param <R> the result value type
+     * @param source1 the first source {@code Streamable}
+     * @param source2 the second source {@code Streamable}
+     * @param source3 the third source {@code Streamable}
+     * @param source4 the fourth source {@code Streamable}
+     * @param zipper the function receiving one item from each source and returning the item to
+     *               signal downstream
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code source1}, {@code source2}, {@code source3},
+     *                              {@code source4} or {@code zipper} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    static <T1, T2, T3, T4, R> Streamable<R> zip(@NonNull Streamable<? extends T1> source1,
+            @NonNull Streamable<? extends T2> source2,
+            @NonNull Streamable<? extends T3> source3,
+            @NonNull Streamable<? extends T4> source4,
+            @NonNull Function4<? super T1, ? super T2, ? super T3, ? super T4, ? extends R> zipper) {
+        Objects.requireNonNull(source1, "source1 is null");
+        Objects.requireNonNull(source2, "source2 is null");
+        Objects.requireNonNull(source3, "source3 is null");
+        Objects.requireNonNull(source4, "source4 is null");
+        Objects.requireNonNull(zipper, "zipper is null");
+        return RxJavaPlugins.onAssembly(new StreamableZipWith<>(List.of(source1, source2, source3, source4),
+                StreamableZipWith.zipper4(zipper), StandardBufferedConfig.DEFAULT));
+    }
+
+    /**
+     * Zips the items of the five {@code Streamable} sequences together: the {@code n}-th result
+     * item is produced by applying the {@code zipper} to the {@code n}-th item of each source,
+     * and the shortest source determines the length of the result sequence.
+     * <p>
+     * Each source is consumed ahead of the row pulls, up to the default buffer size of items per
+     * source. If a source completed and its buffered items ran out, the sequence terminates,
+     * discarding the still buffered items of the other sources.
+     * @param <T1> the element type of the first source
+     * @param <T2> the element type of the second source
+     * @param <T3> the element type of the third source
+     * @param <T4> the element type of the fourth source
+     * @param <T5> the element type of the fifth source
+     * @param <R> the result value type
+     * @param source1 the first source {@code Streamable}
+     * @param source2 the second source {@code Streamable}
+     * @param source3 the third source {@code Streamable}
+     * @param source4 the fourth source {@code Streamable}
+     * @param source5 the fifth source {@code Streamable}
+     * @param zipper the function receiving one item from each source and returning the item to
+     *               signal downstream
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code source1}, {@code source2}, {@code source3},
+     *                              {@code source4}, {@code source5} or {@code zipper} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    static <T1, T2, T3, T4, T5, R> Streamable<R> zip(@NonNull Streamable<? extends T1> source1,
+            @NonNull Streamable<? extends T2> source2,
+            @NonNull Streamable<? extends T3> source3,
+            @NonNull Streamable<? extends T4> source4,
+            @NonNull Streamable<? extends T5> source5,
+            @NonNull Function5<? super T1, ? super T2, ? super T3, ? super T4, ? super T5, ? extends R> zipper) {
+        Objects.requireNonNull(source1, "source1 is null");
+        Objects.requireNonNull(source2, "source2 is null");
+        Objects.requireNonNull(source3, "source3 is null");
+        Objects.requireNonNull(source4, "source4 is null");
+        Objects.requireNonNull(source5, "source5 is null");
+        Objects.requireNonNull(zipper, "zipper is null");
+        return RxJavaPlugins.onAssembly(new StreamableZipWith<>(List.of(source1, source2, source3, source4, source5),
+                StreamableZipWith.zipper5(zipper), StandardBufferedConfig.DEFAULT));
+    }
+
+    /**
+     * Zips the items of the six {@code Streamable} sequences together: the {@code n}-th result
+     * item is produced by applying the {@code zipper} to the {@code n}-th item of each source,
+     * and the shortest source determines the length of the result sequence.
+     * <p>
+     * Each source is consumed ahead of the row pulls, up to the default buffer size of items per
+     * source. If a source completed and its buffered items ran out, the sequence terminates,
+     * discarding the still buffered items of the other sources.
+     * @param <T1> the element type of the first source
+     * @param <T2> the element type of the second source
+     * @param <T3> the element type of the third source
+     * @param <T4> the element type of the fourth source
+     * @param <T5> the element type of the fifth source
+     * @param <T6> the element type of the sixth source
+     * @param <R> the result value type
+     * @param source1 the first source {@code Streamable}
+     * @param source2 the second source {@code Streamable}
+     * @param source3 the third source {@code Streamable}
+     * @param source4 the fourth source {@code Streamable}
+     * @param source5 the fifth source {@code Streamable}
+     * @param source6 the sixth source {@code Streamable}
+     * @param zipper the function receiving one item from each source and returning the item to
+     *               signal downstream
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code source1}, {@code source2}, {@code source3},
+     *                              {@code source4}, {@code source5}, {@code source6} or
+     *                              {@code zipper} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    static <T1, T2, T3, T4, T5, T6, R> Streamable<R> zip(@NonNull Streamable<? extends T1> source1,
+            @NonNull Streamable<? extends T2> source2,
+            @NonNull Streamable<? extends T3> source3,
+            @NonNull Streamable<? extends T4> source4,
+            @NonNull Streamable<? extends T5> source5,
+            @NonNull Streamable<? extends T6> source6,
+            @NonNull Function6<? super T1, ? super T2, ? super T3, ? super T4, ? super T5, ? super T6, ? extends R> zipper) {
+        Objects.requireNonNull(source1, "source1 is null");
+        Objects.requireNonNull(source2, "source2 is null");
+        Objects.requireNonNull(source3, "source3 is null");
+        Objects.requireNonNull(source4, "source4 is null");
+        Objects.requireNonNull(source5, "source5 is null");
+        Objects.requireNonNull(source6, "source6 is null");
+        Objects.requireNonNull(zipper, "zipper is null");
+        return RxJavaPlugins.onAssembly(new StreamableZipWith<>(
+                List.of(source1, source2, source3, source4, source5, source6),
+                StreamableZipWith.zipper6(zipper), StandardBufferedConfig.DEFAULT));
+    }
+
+    /**
+     * Zips the items of the seven {@code Streamable} sequences together: the {@code n}-th result
+     * item is produced by applying the {@code zipper} to the {@code n}-th item of each source,
+     * and the shortest source determines the length of the result sequence.
+     * <p>
+     * Each source is consumed ahead of the row pulls, up to the default buffer size of items per
+     * source. If a source completed and its buffered items ran out, the sequence terminates,
+     * discarding the still buffered items of the other sources.
+     * @param <T1> the element type of the first source
+     * @param <T2> the element type of the second source
+     * @param <T3> the element type of the third source
+     * @param <T4> the element type of the fourth source
+     * @param <T5> the element type of the fifth source
+     * @param <T6> the element type of the sixth source
+     * @param <T7> the element type of the seventh source
+     * @param <R> the result value type
+     * @param source1 the first source {@code Streamable}
+     * @param source2 the second source {@code Streamable}
+     * @param source3 the third source {@code Streamable}
+     * @param source4 the fourth source {@code Streamable}
+     * @param source5 the fifth source {@code Streamable}
+     * @param source6 the sixth source {@code Streamable}
+     * @param source7 the seventh source {@code Streamable}
+     * @param zipper the function receiving one item from each source and returning the item to
+     *               signal downstream
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code source1}, {@code source2}, {@code source3},
+     *                              {@code source4}, {@code source5}, {@code source6},
+     *                              {@code source7} or {@code zipper} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    static <T1, T2, T3, T4, T5, T6, T7, R> Streamable<R> zip(@NonNull Streamable<? extends T1> source1,
+            @NonNull Streamable<? extends T2> source2,
+            @NonNull Streamable<? extends T3> source3,
+            @NonNull Streamable<? extends T4> source4,
+            @NonNull Streamable<? extends T5> source5,
+            @NonNull Streamable<? extends T6> source6,
+            @NonNull Streamable<? extends T7> source7,
+            @NonNull Function7<? super T1, ? super T2, ? super T3, ? super T4, ? super T5, ? super T6, ? super T7, ? extends R> zipper) {
+        Objects.requireNonNull(source1, "source1 is null");
+        Objects.requireNonNull(source2, "source2 is null");
+        Objects.requireNonNull(source3, "source3 is null");
+        Objects.requireNonNull(source4, "source4 is null");
+        Objects.requireNonNull(source5, "source5 is null");
+        Objects.requireNonNull(source6, "source6 is null");
+        Objects.requireNonNull(source7, "source7 is null");
+        Objects.requireNonNull(zipper, "zipper is null");
+        return RxJavaPlugins.onAssembly(new StreamableZipWith<>(
+                List.of(source1, source2, source3, source4, source5, source6, source7),
+                StreamableZipWith.zipper7(zipper), StandardBufferedConfig.DEFAULT));
+    }
+
+    /**
+     * Zips the items of the eight {@code Streamable} sequences together: the {@code n}-th result
+     * item is produced by applying the {@code zipper} to the {@code n}-th item of each source,
+     * and the shortest source determines the length of the result sequence.
+     * <p>
+     * Each source is consumed ahead of the row pulls, up to the default buffer size of items per
+     * source. If a source completed and its buffered items ran out, the sequence terminates,
+     * discarding the still buffered items of the other sources.
+     * @param <T1> the element type of the first source
+     * @param <T2> the element type of the second source
+     * @param <T3> the element type of the third source
+     * @param <T4> the element type of the fourth source
+     * @param <T5> the element type of the fifth source
+     * @param <T6> the element type of the sixth source
+     * @param <T7> the element type of the seventh source
+     * @param <T8> the element type of the eighth source
+     * @param <R> the result value type
+     * @param source1 the first source {@code Streamable}
+     * @param source2 the second source {@code Streamable}
+     * @param source3 the third source {@code Streamable}
+     * @param source4 the fourth source {@code Streamable}
+     * @param source5 the fifth source {@code Streamable}
+     * @param source6 the sixth source {@code Streamable}
+     * @param source7 the seventh source {@code Streamable}
+     * @param source8 the eighth source {@code Streamable}
+     * @param zipper the function receiving one item from each source and returning the item to
+     *               signal downstream
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code source1}, {@code source2}, {@code source3},
+     *                              {@code source4}, {@code source5}, {@code source6},
+     *                              {@code source7}, {@code source8} or {@code zipper} is
+     *                              {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    static <T1, T2, T3, T4, T5, T6, T7, T8, R> Streamable<R> zip(@NonNull Streamable<? extends T1> source1,
+            @NonNull Streamable<? extends T2> source2,
+            @NonNull Streamable<? extends T3> source3,
+            @NonNull Streamable<? extends T4> source4,
+            @NonNull Streamable<? extends T5> source5,
+            @NonNull Streamable<? extends T6> source6,
+            @NonNull Streamable<? extends T7> source7,
+            @NonNull Streamable<? extends T8> source8,
+            @NonNull Function8<? super T1, ? super T2, ? super T3, ? super T4, ? super T5, ? super T6, ? super T7, ? super T8, ? extends R> zipper) {
+        Objects.requireNonNull(source1, "source1 is null");
+        Objects.requireNonNull(source2, "source2 is null");
+        Objects.requireNonNull(source3, "source3 is null");
+        Objects.requireNonNull(source4, "source4 is null");
+        Objects.requireNonNull(source5, "source5 is null");
+        Objects.requireNonNull(source6, "source6 is null");
+        Objects.requireNonNull(source7, "source7 is null");
+        Objects.requireNonNull(source8, "source8 is null");
+        Objects.requireNonNull(zipper, "zipper is null");
+        return RxJavaPlugins.onAssembly(new StreamableZipWith<>(
+                List.of(source1, source2, source3, source4, source5, source6, source7, source8),
+                StreamableZipWith.zipper8(zipper), StandardBufferedConfig.DEFAULT));
+    }
+
+    /**
+     * Zips the items of the nine {@code Streamable} sequences together: the {@code n}-th result
+     * item is produced by applying the {@code zipper} to the {@code n}-th item of each source,
+     * and the shortest source determines the length of the result sequence.
+     * <p>
+     * Each source is consumed ahead of the row pulls, up to the default buffer size of items per
+     * source. If a source completed and its buffered items ran out, the sequence terminates,
+     * discarding the still buffered items of the other sources.
+     * @param <T1> the element type of the first source
+     * @param <T2> the element type of the second source
+     * @param <T3> the element type of the third source
+     * @param <T4> the element type of the fourth source
+     * @param <T5> the element type of the fifth source
+     * @param <T6> the element type of the sixth source
+     * @param <T7> the element type of the seventh source
+     * @param <T8> the element type of the eighth source
+     * @param <T9> the element type of the ninth source
+     * @param <R> the result value type
+     * @param source1 the first source {@code Streamable}
+     * @param source2 the second source {@code Streamable}
+     * @param source3 the third source {@code Streamable}
+     * @param source4 the fourth source {@code Streamable}
+     * @param source5 the fifth source {@code Streamable}
+     * @param source6 the sixth source {@code Streamable}
+     * @param source7 the seventh source {@code Streamable}
+     * @param source8 the eighth source {@code Streamable}
+     * @param source9 the ninth source {@code Streamable}
+     * @param zipper the function receiving one item from each source and returning the item to
+     *               signal downstream
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code source1}, {@code source2}, {@code source3},
+     *                              {@code source4}, {@code source5}, {@code source6},
+     *                              {@code source7}, {@code source8}, {@code source9} or
+     *                              {@code zipper} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    static <T1, T2, T3, T4, T5, T6, T7, T8, T9, R> Streamable<R> zip(@NonNull Streamable<? extends T1> source1,
+            @NonNull Streamable<? extends T2> source2,
+            @NonNull Streamable<? extends T3> source3,
+            @NonNull Streamable<? extends T4> source4,
+            @NonNull Streamable<? extends T5> source5,
+            @NonNull Streamable<? extends T6> source6,
+            @NonNull Streamable<? extends T7> source7,
+            @NonNull Streamable<? extends T8> source8,
+            @NonNull Streamable<? extends T9> source9,
+            @NonNull Function9<? super T1, ? super T2, ? super T3, ? super T4, ? super T5, ? super T6, ? super T7, ? super T8, ? super T9, ? extends R> zipper) {
+        Objects.requireNonNull(source1, "source1 is null");
+        Objects.requireNonNull(source2, "source2 is null");
+        Objects.requireNonNull(source3, "source3 is null");
+        Objects.requireNonNull(source4, "source4 is null");
+        Objects.requireNonNull(source5, "source5 is null");
+        Objects.requireNonNull(source6, "source6 is null");
+        Objects.requireNonNull(source7, "source7 is null");
+        Objects.requireNonNull(source8, "source8 is null");
+        Objects.requireNonNull(source9, "source9 is null");
+        Objects.requireNonNull(zipper, "zipper is null");
+        return RxJavaPlugins.onAssembly(new StreamableZipWith<>(
+                List.of(source1, source2, source3, source4, source5, source6, source7, source8, source9),
+                StreamableZipWith.zipper9(zipper), StandardBufferedConfig.DEFAULT));
+    }
+
     // oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
     // Operators
     // oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
