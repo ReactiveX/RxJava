@@ -171,7 +171,6 @@ implements Streamable<R> {
 
         @Override
         public void accept(Boolean v, Throwable e) {
-            upstreamPending = false;
             upstreamResult = v;
             upstreamFailure = ExceptionHelper.unwrap(e);
             loop();
@@ -226,6 +225,10 @@ implements Streamable<R> {
                     var e = upstreamFailure;
                     upstreamResult = null;
                     upstreamFailure = null;
+                    // Only now may the loop issue the next upstream pull; clearing this in
+                    // the callback would let a concurrently running loop pull again and
+                    // overwrite the not-yet-absorbed outcome above.
+                    upstreamPending = false;
                     if (e != null) {
                         if (!done) {
                             upstreamDone = true;
