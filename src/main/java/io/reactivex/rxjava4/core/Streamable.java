@@ -8527,6 +8527,33 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Returns a {@link Future} that is completed with the first item of this {@code Streamable}
+     * or, via {@link ExecutionException}, with its failure; if this {@code Streamable} is empty,
+     * the {@code Future} receives a {@link NoSuchElementException}.
+     * <p>
+     * The sequence is consumed on a virtual thread via the standard
+     * {@link Executors#newVirtualThreadPerTaskExecutor()}, the same way {@link #blockingFirst()}
+     * consumes it. The stream is finished right after the first item, therefore the upstream
+     * does not have to terminate and no {@code IndexOutOfBoundsException} is signaled for a
+     * multi-valued source, unlike with {@link Flowable#toFuture()}. Cancelling the returned
+     * {@code Future} via {@link Future#cancel(boolean)} stops the consumption.
+     * @return the new {@code Future} instance
+     */
+    @CheckReturnValue
+    @NonNull
+    default Future<T> toFuture() {
+        var canceller = new CompositeDisposable();
+        var future = CompletableFuture.supplyAsync(() -> blockingFirst(canceller),
+                Executors.newVirtualThreadPerTaskExecutor());
+        future.whenComplete((_, _) -> {
+            if (future.isCancelled()) {
+                canceller.dispose();
+            }
+        });
+        return future;
+    }
+
+    /**
 
      * Collects all upstream items into a {@link List} and emits that list as the success value
      * of the returned {@code Single}.
@@ -9047,6 +9074,91 @@ public interface Streamable<@NonNull T> {
         Objects.requireNonNull(canceller, "canceller is null");
         Objects.requireNonNull(executor, "executor is null");
         return StreamableForEach.forEach(this, consumer, canceller, executor);
+    }
+
+    /**
+     * Consumes elements from this {@code Streamable} until the given {@link Predicate} returns
+     * {@code false} for an item or the sequence terminates.
+     * <p>
+     * The consumption happens on a virtual thread via the standard
+     * {@link Executors#newVirtualThreadPerTaskExecutor()}, as {@link #forEach(Consumer)} does.
+     * If the upstream fails, the returned {@code CompletionStageDisposable} completes
+     * exceptionally, the same way {@link #forEach(Consumer)} does for the otherwise identical
+     * consumption.
+     * @param onNext the predicate that receives the items of this {@code Streamable} and indicates
+     *               with {@code false} that the consumption should stop
+     * @return the new {@code CompletionStageDisposable} that completes when the sequence ended or
+     *         {@code onNext} returned {@code false} and lets one cancel the sequence asynchronously
+     * @throws NullPointerException if {@code onNext} is {@code null}
+     * @see #forEachWhile(Predicate, Consumer, Action)
+     */
+    @CheckReturnValue
+    @NonNull
+    default CompletionStageDisposable<Void> forEachWhile(@NonNull Predicate<? super T> onNext) {
+        Objects.requireNonNull(onNext, "onNext is null");
+        var canceller = new CompositeDisposable();
+        return StreamableForEachWhile.forEachWhile(this, onNext, null, Functions.EMPTY_ACTION, canceller,
+                Executors.newVirtualThreadPerTaskExecutor());
+    }
+
+    /**
+     * Consumes elements from this {@code Streamable} until the given {@link Predicate} returns
+     * {@code false} for an item or the sequence terminates, and provides a callback to handle
+     * any error notification it issues.
+     * <p>
+     * The consumption happens on a virtual thread via the standard
+     * {@link Executors#newVirtualThreadPerTaskExecutor()}. The upstream error (as well as a
+     * crash of the {@code onNext} predicate) is routed to the {@code onError} callback and the
+     * returned {@code CompletionStageDisposable} completes normally after it returned; a crash
+     * of the {@code onError} callback itself completes the stage exceptionally.
+     * @param onNext the predicate that receives the items of this {@code Streamable} and indicates
+     *               with {@code false} that the consumption should stop
+     * @param onError the callback that gets the upstream error or a crash from {@code onNext}
+     * @return the new {@code CompletionStageDisposable} that completes when the sequence ends
+     *         and lets one cancel the sequence asynchronously
+     * @throws NullPointerException if {@code onNext} or {@code onError} is {@code null}
+     * @see #forEachWhile(Predicate, Consumer, Action)
+     */
+    @CheckReturnValue
+    @NonNull
+    default CompletionStageDisposable<Void> forEachWhile(@NonNull Predicate<? super T> onNext,
+            @NonNull Consumer<? super Throwable> onError) {
+        return forEachWhile(onNext, onError, Functions.EMPTY_ACTION);
+    }
+
+    /**
+     * Consumes elements from this {@code Streamable} until the given {@link Predicate} returns
+     * {@code false} for an item or the sequence terminates, and provides callbacks to handle
+     * any error or completion notification it issues.
+     * <p>
+     * The consumption happens on a virtual thread via the standard
+     * {@link Executors#newVirtualThreadPerTaskExecutor()}. The upstream error (as well as a
+     * crash of the {@code onNext} predicate) is routed to the {@code onError} callback and the
+     * returned {@code CompletionStageDisposable} completes normally after it returned; the
+     * {@code onComplete} action is invoked when the upstream completed or when {@code onNext}
+     * returned {@code false}, and a crash of the {@code onError} or {@code onComplete} callback
+     * itself completes the stage exceptionally. At most one of the terminal callbacks is invoked.
+     * <p>
+     * The item the {@code onNext} predicate returned {@code false} for was already pulled; the
+     * upstream is not pulled any further and the stream is finished after it.
+     * @param onNext the predicate that receives the items of this {@code Streamable} and indicates
+     *               with {@code false} that the consumption should stop
+     * @param onError the callback that gets the upstream error or a crash from {@code onNext}
+     * @param onComplete the callback invoked when the sequence ends normally
+     * @return the new {@code CompletionStageDisposable} that completes when the terminal callback
+     *         returned and lets one cancel the sequence asynchronously
+     * @throws NullPointerException if {@code onNext}, {@code onError} or {@code onComplete} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default CompletionStageDisposable<Void> forEachWhile(@NonNull Predicate<? super T> onNext,
+            @NonNull Consumer<? super Throwable> onError, @NonNull Action onComplete) {
+        Objects.requireNonNull(onNext, "onNext is null");
+        Objects.requireNonNull(onError, "onError is null");
+        Objects.requireNonNull(onComplete, "onComplete is null");
+        var canceller = new CompositeDisposable();
+        return StreamableForEachWhile.forEachWhile(this, onNext, onError, onComplete, canceller,
+                Executors.newVirtualThreadPerTaskExecutor());
     }
 
     /**
