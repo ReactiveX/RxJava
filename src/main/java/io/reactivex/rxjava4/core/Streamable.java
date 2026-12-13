@@ -4583,6 +4583,69 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Maps each upstream item into a {@link Stream} and relays the stream's items one after the
+     * other: the values of a stream are emitted before the next one starts. Due to the blocking
+     * and sequential nature of Java {@code Stream}s, {@code flatMapStream} and
+     * {@link #concatMapStream(Function) concatMapStream} are identical operators and are provided
+     * as aliases.
+     * <p>
+     * A {@code Stream} can be consumed only once; any subsequent attempt to consume it results in
+     * an {@link IllegalStateException}. The stream is closed when its values have been relayed or
+     * when the inner sequence itself fails; an exception thrown while closing surfaces through
+     * the error signal of the sequence.
+     * <p>
+     * Primitive streams are not supported and items have to be boxed manually (e.g., via
+     * {@link java.util.stream.IntStream#boxed()}).
+     * @param <R> the element type of the {@code Stream}s and the result
+     * @param mapper the function that turns an upstream item into a {@code Stream} of elements
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code mapper} is {@code null}
+     * @see #concatMapStream(Function)
+     * @see #flatMapStream(Function, StandardBufferedConfig)
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <R> Streamable<R> flatMapStream(@NonNull Function<? super T, ? extends Stream<? extends R>> mapper) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        return concatMapStream(mapper);
+    }
+
+    /**
+     * Maps each upstream item into a {@link Stream} and relays the stream's items one after the
+     * other: the values of a stream are emitted before the next one starts. Due to the blocking
+     * and sequential nature of Java {@code Stream}s, {@code flatMapStream} and
+     * {@link #concatMapStream(Function, StandardBufferedConfig) concatMapStream} are identical
+     * operators and are provided as aliases.
+     * <p>
+     * The {@code config} behaves the same way as with
+     * {@link #concatMapStream(Function, StandardBufferedConfig)}.
+     * <p>
+     * A {@code Stream} can be consumed only once; any subsequent attempt to consume it results in
+     * an {@link IllegalStateException}. The stream is closed when its values have been relayed or
+     * when the inner sequence itself fails; an exception thrown while closing surfaces through
+     * the error signal of the sequence.
+     * <p>
+     * Primitive streams are not supported and items have to be boxed manually (e.g., via
+     * {@link java.util.stream.IntStream#boxed()}).
+     * @param <R> the element type of the {@code Stream}s and the result
+     * @param mapper the function that turns an upstream item into a {@code Stream} of elements
+     * @param config the configuration record for this operator
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code mapper} or {@code config} is {@code null}
+     * @see #concatMapStream(Function, StandardBufferedConfig)
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <R> Streamable<R> flatMapStream(@NonNull Function<? super T, ? extends Stream<? extends R>> mapper,
+            @NonNull StandardBufferedConfig config) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        Objects.requireNonNull(config, "config is null");
+        return concatMapStream(mapper, config);
+    }
+
+    /**
      * Maps each upstream item into a {@code GroupedStreamable} group, emits those groups and keeps
      * relaying the upstream items into those groups.
      * @param <K> the key type, {@code null}s allowed
