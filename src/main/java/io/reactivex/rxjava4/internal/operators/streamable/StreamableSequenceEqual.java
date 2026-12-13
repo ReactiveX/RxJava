@@ -243,8 +243,8 @@ extends Single<Boolean> {
             }
         }
 
-        /// The stage is consumed directly: {@link StreamableHelper#whenComplete} throws for a
-        /// cancelled stage, while a cancelled {@code next()} must arrive here as a cancellation.
+        /// The stage is consumed directly; a cancelled {@code next()} must arrive here as a cancellation,
+        /// the same signal {@link StreamableHelper#whenComplete} hands over for a cancelled stage.
         void pull(EqualSource<T> source) {
             source.pending = true;
             source.streamer.next().whenComplete((v, e) -> onPull(source, v, e));

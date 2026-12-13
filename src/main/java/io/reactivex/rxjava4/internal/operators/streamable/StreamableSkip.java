@@ -93,7 +93,7 @@ public record StreamableSkip<T>(Streamable<T> source, long itemCount) implements
                         return;
                     }
                 } else {
-                    waiter.completeExceptionally(nextStage.exceptionNow());
+                    waiter.completeExceptionally(state == State.CANCELLED ? new CancellationException() : nextStage.exceptionNow());
                     return;
                 }
             }

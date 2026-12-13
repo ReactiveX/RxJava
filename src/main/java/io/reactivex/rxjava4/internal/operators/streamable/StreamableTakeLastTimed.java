@@ -133,7 +133,7 @@ public record StreamableTakeLastTimed<T>(
                         return;
                     }
                 } else {
-                    onError(nextStage.exceptionNow());
+                    onError(state == State.CANCELLED ? new CancellationException() : nextStage.exceptionNow());
                     return;
                 }
             }

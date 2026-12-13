@@ -15,6 +15,7 @@ package io.reactivex.rxjava4.internal.operators.streamable;
 
 import java.io.Serial;
 import java.util.Objects;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.Future.State;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiConsumer;
@@ -128,7 +129,7 @@ extends Maybe<T> implements HasUpstreamStreamableSource<T> {
                             return;
                         }
                     } else {
-                        nextFailure = upstreamNext.exceptionNow();
+                        nextFailure = state == State.CANCELLED ? new CancellationException() : upstreamNext.exceptionNow();
                         done = true;
                         StreamableHelper.whenComplete(upstream.finish(), this);
                         return;
