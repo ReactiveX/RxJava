@@ -1808,7 +1808,7 @@ public interface Streamable<@NonNull T> {
         return RxJavaPlugins.onAssembly(new StreamableMerge<>(null, sources, config));
     }
 
-        /**
+    /**
      * Merges the items of the given {@code Streamable} sequences together: every item of every
      * source is signaled as it arrives (first-come-first-served across the sources), and the
      * sequence completes when all sources have completed and their items have been delivered.

@@ -26,6 +26,7 @@ import io.reactivex.rxjava4.core.*;
 import io.reactivex.rxjava4.disposables.DisposableStreamerCancellation;
 import io.reactivex.rxjava4.disposables.StreamerCancellation;
 import io.reactivex.rxjava4.exceptions.Exceptions;
+import io.reactivex.rxjava4.functions.BiFunction;
 import io.reactivex.rxjava4.functions.Function;
 import io.reactivex.rxjava4.internal.fuseable.HasUpstreamStreamableSource;
 import io.reactivex.rxjava4.internal.queue.MpscLinkedQueue;
@@ -63,6 +64,26 @@ implements Streamable<R>, HasUpstreamStreamableSource<T> {
         var streamer = new ConcatMapEagerStreamer<>(source.stream(cancellation), mapper, maxConcurrency, bufferSize, errorMode, cancellation);
         streamer.loopUpstream();
         return streamer;
+    }
+
+    /**
+     * Returns a function that maps an upstream item onto the {@link Iterable} returned by the
+     * mapper and combines each of its elements with that upstream item via the combiner,
+     * resulting in a per-item inner {@code Streamable}.
+     * @param <T> the upstream value type
+     * @param <U> the element type of the {@code Iterable}
+     * @param <R> the combined output value type
+     * @param mapper the function that turns an upstream item into an {@code Iterable} of elements
+     * @param combiner the function that combines an upstream item with an inner item
+     * @return the new combining {@link Function} instance
+     */
+    public static <T, U, R> Function<T, Streamable<R>> withCombiner(
+            Function<? super T, ? extends Iterable<? extends U>> mapper,
+            BiFunction<? super T, ? super U, ? extends R> combiner) {
+        return t -> {
+            var iterable = Objects.requireNonNull(mapper.apply(t), "The mapper returned a null value.");
+            return Streamable.fromIterable(iterable).map(u -> combiner.apply(t, u));
+        };
     }
 
     static final class ConcatMapEagerStreamer<T, R> implements Streamer<R>, BiConsumer<Boolean, Throwable> {
