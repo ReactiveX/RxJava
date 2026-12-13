@@ -546,6 +546,67 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Combines the most recent items of the given {@code Streamable} sequences together: after
+     * each source has emitted at least once, every emission of any source applies the
+     * {@code combiner} to the array of the latest item of each source and signals the resulting
+     * item downstream.
+     * <p>
+     * Each source is consumed ahead of the downstream pulls, up to the default buffer size of
+     * un-combined rows per source. If a source completed, its latest item keeps participating in
+     * the combination until the remaining sources complete; a source completing without ever
+     * emitting an item completes the whole sequence.
+     * @param <T> the common element type of the sequences
+     * @param <R> the result value type
+     * @param sources the array of the source {@code Streamable}s
+     * @param combiner the function receiving the array of the latest item per source and
+     *                returning the item to signal downstream
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code sources} or {@code combiner} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    static <T, R> Streamable<R> combineLatestArray(@NonNull Streamable<? extends T>[] sources,
+            @NonNull Function<? super Object[], ? extends R> combiner) {
+        Objects.requireNonNull(sources, "sources is null");
+        Objects.requireNonNull(combiner, "combiner is null");
+        return RxJavaPlugins.onAssembly(new StreamableCombineLatest<>(Arrays.asList(sources), combiner, StandardBufferedConfig.DEFAULT));
+    }
+
+    /**
+     * Combines the most recent items of the given {@code Streamable} sequences together: after
+     * each source has emitted at least once, every emission of any source applies the
+     * {@code combiner} to the array of the latest item of each source and signals the resulting
+     * item downstream.
+     * <p>
+     * Each source is consumed ahead of the downstream pulls, up to
+     * {@link StandardBufferedConfig#bufferSize() config.bufferSize()} un-combined rows per
+     * source. If a source completed, its latest item keeps participating in the combination
+     * until the remaining sources complete; a source completing without ever emitting an item
+     * completes the whole sequence. The {@link StandardBufferedConfig#errorMode()
+     * config.errorMode()} governs error handling: {@code IMMEDIATE} terminates at the failure,
+     * {@code END} and {@code BOUNDARY} keep combining with the latest item of the failing source
+     * and relay the error when the sequence would otherwise complete.
+     * @param <T> the common element type of the sequences
+     * @param <R> the result value type
+     * @param sources the array of the source {@code Streamable}s
+     * @param combiner the function receiving the array of the latest item per source and
+     *                returning the item to signal downstream
+     * @param config the configuration record for this operator
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code sources}, {@code combiner} or {@code config} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    static <T, R> Streamable<R> combineLatestArray(@NonNull Streamable<? extends T>[] sources,
+            @NonNull Function<? super Object[], ? extends R> combiner,
+            @NonNull StandardBufferedConfig config) {
+        Objects.requireNonNull(sources, "sources is null");
+        Objects.requireNonNull(combiner, "combiner is null");
+        Objects.requireNonNull(config, "config is null");
+        return RxJavaPlugins.onAssembly(new StreamableCombineLatest<>(Arrays.asList(sources), combiner, config));
+    }
+
+    /**
      * Emits the elements of each inner sequence produced by the outer sequence.
      * @param <T> the common element type
      * @param sources a streamable of inner streamables
@@ -608,6 +669,58 @@ public interface Streamable<@NonNull T> {
     static <@NonNull T> Streamable<T> concat(Iterable<? extends Streamable<? extends T>> sources) {
         Objects.requireNonNull(sources, "sources is null");
         return RxJavaPlugins.onAssembly(new StreamableConcatIterable<>(sources, ErrorMode.IMMEDIATE)); // TODO implement
+    }
+
+    /**
+     * Streams the {@code Streamable}s one after the other from the given iterable sequence
+     * of {@code Streamable}s, consuming the source sequence up to the configured buffer size
+     * ahead of the consumption of the current source.
+     * <p>
+     * If a source fails, the sequence fails with that error right away and the remaining
+     * sources are not consumed, unless {@code config} indicates delayed errors; then the
+     * already buffered sources are still consumed and the held error(s) are relayed when
+     * the sequence would otherwise complete.
+     * <p>
+     * A {@code null} element in the iterable fails the sequence with a
+     * {@link NullPointerException} indicating the index of the element.
+     * @param <T> the element type of the inner and resulting {@code Streamable}s
+     * @param sources the iterable sequence of {@code Streamable}s.
+     * @param config the configuration bounding the source look-ahead and the error relay
+     * @return the new {@code Streamable} source
+     * @throws NullPointerException if {@code sources} or {@code config} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    static <@NonNull T> Streamable<T> concat(Iterable<? extends Streamable<? extends T>> sources, @NonNull StandardBufferedConfig config) {
+        Objects.requireNonNull(sources, "sources is null");
+        Objects.requireNonNull(config, "config is null");
+        return RxJavaPlugins.onAssembly(new StreamableConcatConfig<>(fromIterable(sources), config.errorMode(), config.bufferSize()));
+    }
+
+    /**
+     * Streams the {@code Streamable}s one after the other from the given sequence
+     * of {@code Streamable}s, consuming the outer source up to the configured buffer size
+     * ahead of the consumption of the current inner source.
+     * <p>
+     * If a source fails, the sequence fails with that error right away and the remaining
+     * sources are not consumed, unless {@code config} indicates delayed errors; then the
+     * already buffered sources are still consumed and the held error(s) are relayed when
+     * the sequence would otherwise complete.
+     * <p>
+     * A {@code null} inner {@code Streamable} fails the sequence with a
+     * {@link NullPointerException}.
+     * @param <T> the element type of the inner and resulting {@code Streamable}s
+     * @param sources the sequence of {@code Streamable}s.
+     * @param config the configuration bounding the source look-ahead and the error relay
+     * @return the new {@code Streamable} source
+     * @throws NullPointerException if {@code sources} or {@code config} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    static <@NonNull T> Streamable<T> concat(Streamable<? extends Streamable<? extends T>> sources, @NonNull StandardBufferedConfig config) {
+        Objects.requireNonNull(sources, "sources is null");
+        Objects.requireNonNull(config, "config is null");
+        return RxJavaPlugins.onAssembly(new StreamableConcatConfig<>(sources, config.errorMode(), config.bufferSize()));
     }
 
     /**
@@ -1695,6 +1808,107 @@ public interface Streamable<@NonNull T> {
         return RxJavaPlugins.onAssembly(new StreamableMerge<>(null, sources, config));
     }
 
+        /**
+     * Merges the items of the given {@code Streamable} sequences together: every item of every
+     * source is signaled as it arrives (first-come-first-served across the sources), and the
+     * sequence completes when all sources have completed and their items have been delivered.
+     * <p>
+     * Each source is consumed ahead of the downstream pulls, up to the default buffer size of
+     * items per source, with all sources running concurrently. A source failure terminates the
+     * whole sequence immediately.
+     * @param <T> the common element type of the sequences
+     * @param sources the {@link Iterable} sequence of the source {@code Streamable}s
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code sources} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    static <T> Streamable<T> merge(Iterable<? extends Streamable<? extends T>> sources) {
+        Objects.requireNonNull(sources, "sources is null");
+        return RxJavaPlugins.onAssembly(new StreamableMerge<>(sources, null,
+                StandardConcurrentBufferedConfig.MAX_DEFAULT));
+    }
+
+    /**
+     * Merges the items of the given {@code Streamable} sequences together: every item of every
+     * source is signaled as it arrives (first-come-first-served across the sources), and the
+     * sequence completes when all sources have completed and their items have been delivered.
+     * <p>
+     * Each source is consumed ahead of the downstream pulls, up to
+     * {@link StandardConcurrentBufferedConfig#bufferSize() config.bufferSize()} items per source,
+     * with at most {@link StandardConcurrentBufferedConfig#maxConcurrency() config.maxConcurrency()}
+     * sources running concurrently: the sources are activated in the {@code sources} order and the
+     * next one starts as a running one completes. The
+     * {@link StandardConcurrentBufferedConfig#errorMode() config.errorMode()} governs error
+     * handling: {@code IMMEDIATE} terminates at the failure and disposes the running sources,
+     * {@code END} and {@code BOUNDARY} keep relaying the remaining sources and relay the error
+     * when the sequence would otherwise complete.
+     * @param <T> the common element type of the sequences
+     * @param sources the {@link Iterable} sequence of the source {@code Streamable}s
+     * @param config the configuration record for this operator
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code sources} or {@code config} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    static <T> Streamable<T> merge(Iterable<? extends Streamable<? extends T>> sources,
+            @NonNull StandardConcurrentBufferedConfig config) {
+        Objects.requireNonNull(sources, "sources is null");
+        Objects.requireNonNull(config, "config is null");
+        return RxJavaPlugins.onAssembly(new StreamableMerge<>(sources, null, config));
+    }
+
+    /**
+     * Merges the items of the {@code Streamable} sequences the given sequence of sequences
+     * produces: every item of every source is signaled as it arrives (first-come-first-served
+     * across the sources), and the sequence completes when the outer sequence and all its sources
+     * have completed and their items have been delivered.
+     * <p>
+     * Each source is consumed ahead of the downstream pulls, up to the default buffer size of
+     * items per source, with all sources running concurrently: the outer sequence is consumed as
+     * sources keep activating. A source failure terminates the whole sequence immediately.
+     * @param <T> the common element type of the inner and resulting sequences
+     * @param sources the sequence of {@code Streamable} sequences to merge
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code sources} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    static <T> Streamable<T> merge(Streamable<? extends Streamable<? extends T>> sources) {
+        Objects.requireNonNull(sources, "sources is null");
+        return RxJavaPlugins.onAssembly(new StreamableMerge<>(null, sources,
+                StandardConcurrentBufferedConfig.MAX_DEFAULT));
+    }
+
+    /**
+     * Merges the items of the {@code Streamable} sequences the given sequence of sequences
+     * produces: every item of every source is signaled as it arrives (first-come-first-served
+     * across the sources), and the sequence completes when the outer sequence and all its sources
+     * have completed and their items have been delivered.
+     * <p>
+     * Each source is consumed ahead of the downstream pulls, up to
+     * {@link StandardConcurrentBufferedConfig#bufferSize() config.bufferSize()} items per source,
+     * with at most {@link StandardConcurrentBufferedConfig#maxConcurrency() config.maxConcurrency()}
+     * sources running concurrently: the outer sequence is consumed only while sources keep
+     * activating. The {@link StandardConcurrentBufferedConfig#errorMode() config.errorMode()}
+     * governs error handling: {@code IMMEDIATE} terminates at the failure and disposes the
+     * running sources, {@code END} and {@code BOUNDARY} keep relaying the remaining sources and
+     * relay the error when the sequence would otherwise complete.
+     * @param <T> the common element type of the inner and resulting sequences
+     * @param sources the sequence of {@code Streamable} sequences to merge
+     * @param config the configuration record for this operator
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code sources} or {@code config} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    static <T> Streamable<T> merge(Streamable<? extends Streamable<? extends T>> sources,
+            @NonNull StandardConcurrentBufferedConfig config) {
+        Objects.requireNonNull(sources, "sources is null");
+        Objects.requireNonNull(config, "config is null");
+        return RxJavaPlugins.onAssembly(new StreamableMerge<>(null, sources, config));
+    }
+
     /**
      * Merges the items of the given {@code Streamable} sequences together: every item of every
      * source is signaled as it arrives (first-come-first-served across the sources), and the
@@ -1744,6 +1958,74 @@ public interface Streamable<@NonNull T> {
         Objects.requireNonNull(sources, "sources is null");
         Objects.requireNonNull(config, "config is null");
         return merge(Arrays.asList(sources), config);
+    }
+
+    /**
+     * Merges the items of the current sequence with the items of the given {@code Streamable}:
+     * every item of either sequence is signaled as it arrives (first-come-first-served between
+     * the two), and the sequence completes when both sources have completed and their items have
+     * been delivered.
+     * <p>
+     * Each source is consumed ahead of the downstream pulls, up to the default buffer size of
+     * items per source, with both sources running concurrently. A source failure terminates the
+     * whole sequence immediately.
+     * @param other the {@code Streamable} whose items to merge with the current sequence
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code other} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> mergeWith(@NonNull Streamable<? extends T> other) {
+        Objects.requireNonNull(other, "other is null");
+        return merge(Streamable.just(this, other));
+    }
+
+    /**
+     * Merges the items of the current sequence with the success value of the given
+     * {@link SingleSource}: the value can be interleaved at any point of the current sequence,
+     * and the sequence completes when the current sequence has completed and the value has been
+     * delivered.
+     * @param other the {@code SingleSource} whose success value to merge with the current
+     *              sequence
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code other} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> mergeWith(@NonNull SingleSource<? extends T> other) {
+        Objects.requireNonNull(other, "other is null");
+        return merge(Streamable.just(this, fromSingle(other)));
+    }
+
+    /**
+     * Merges the items of the current sequence with the success value of the given
+     * {@link MaybeSource} or completes when both sources have completed normally if the
+     * {@code MaybeSource} is empty: the value can be interleaved at any point of the current
+     * sequence.
+     * @param other the {@code MaybeSource} whose success value to merge with the current
+     *              sequence or whose completion to await
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code other} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> mergeWith(@NonNull MaybeSource<? extends T> other) {
+        Objects.requireNonNull(other, "other is null");
+        return merge(Streamable.just(this, fromMaybe(other)));
+    }
+
+    /**
+     * Relays the items of the current sequence and completes only when the given
+     * {@link CompletableSource} completes as well.
+     * @param other the {@code CompletableSource} to await for completion
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code other} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> mergeWith(@NonNull CompletableSource other) {
+        Objects.requireNonNull(other, "other is null");
+        return merge(Streamable.just(this, fromCompletable(other)));
     }
 
     /**
@@ -1890,6 +2172,42 @@ public interface Streamable<@NonNull T> {
         Objects.requireNonNull(resourceMapper, "resourceMapper is null");
         Objects.requireNonNull(resourceCleaner, "resourceCleaner is null");
         return RxJavaPlugins.onAssembly(new StreamableUsing<>(resourceSupplier, resourceMapper, resourceCleaner));
+    }
+
+    /**
+     * For each incoming streamer, this operator creates a resource, then
+     * uses that resource to create the actual {@code Streamable} instance to
+     * stream value of and then uses a cleaner callback to dissolve the resource
+     * once the {@code Streamable} terminated.
+     * <p>
+     * With {@code eager} set, the resource is cleaned up before the terminal
+     * outcome of the source is relayed to the consumer: a cleanup crash on the
+     * completion path replaces the completion with that crash and on the error
+     * path it is combined with the upstream failure. Otherwise the cleanup runs
+     * when the consumer finishes the stream.
+     * @param <T> the element type of the sequence
+     * @param <R> the resource type
+     * @param resourceSupplier supplies a resource object per {@link #stream(StreamerCancellation)} call
+     * @param sourceSupplier maps the supplied resource into a {@code Streamable} source
+     * @param resourceCleanup cleans up the supplied resource
+     * @param eager if {@code true}, the resource is cleaned up before the terminal
+     *              outcome is relayed, if {@code false} the cleanup runs when the
+     *              consumer finishes the stream
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code resourceSupplier} or {@code sourceSupplier}
+     *                              or {@code resourceCleanup} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    static <T, R> Streamable<T> using(Supplier<? extends R> resourceSupplier,
+            Function<? super R, ? extends Streamable<? extends T>> sourceSupplier,
+            Consumer<? super R> resourceCleanup, boolean eager) {
+        Objects.requireNonNull(resourceSupplier, "resourceSupplier is null");
+        Objects.requireNonNull(sourceSupplier, "sourceSupplier is null");
+        Objects.requireNonNull(resourceCleanup, "resourceCleanup is null");
+        return RxJavaPlugins.onAssembly(eager
+                ? new StreamableUsingEager<>(resourceSupplier, sourceSupplier, resourceCleanup)
+                : new StreamableUsing<>(resourceSupplier, sourceSupplier, resourceCleanup));
     }
 
     /**
@@ -3984,6 +4302,188 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Maps each upstream item onto a {@code Streamable} and runs up to
+     * {@link StandardConcurrentBufferedConfig#maxConcurrency() maxConcurrency} of them
+     * concurrently while relaying their items as they arrive in a first-come-first-served
+     * manner.
+     * <p>
+     * This operator works like
+     * {@link #flatMap(Function, StandardConcurrentBufferedConfig)} with
+     * {@link StandardConcurrentBufferedConfig#DEFAULT} and works like {@link Flowable#flatMap(Function)}
+     * with its default settings.
+     * @param <R> the element type of the output sequence
+     * @param mapper the function that turns an upstream item into a {@code Streamable} inner sequence
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code mapper} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <R> Streamable<R> flatMap(@NonNull Function<? super T, ? extends Streamable<? extends R>> mapper) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        return flatMap(mapper, StandardConcurrentBufferedConfig.DEFAULT);
+    }
+
+    /**
+     * Maps each upstream item onto a {@code Streamable} and runs up to
+     * {@link StandardConcurrentBufferedConfig#maxConcurrency() maxConcurrency} of them
+     * concurrently while relaying their items as they arrive in a first-come-first-served
+     * manner.
+     * <p>
+     * The memory contract: up to {@code maxConcurrency} inner sequences may buffer up to
+     * {@link StandardConcurrentBufferedConfig#bufferSize() bufferSize} items each ahead of
+     * the merge point, i.e., up to {@code maxConcurrency * bufferSize} items may accumulate
+     * in memory while the downstream consumes slowly. The
+     * {@link StandardConcurrentBufferedConfig#errorMode() errorMode} governs error handling:
+     * {@link ErrorMode#IMMEDIATE} stops at the failure and disposes the running sources,
+     * {@link ErrorMode#BOUNDARY} relays the buffered items of the failing inner source before
+     * disposing the others and signaling the error and {@link ErrorMode#END} drains all the
+     * running and buffered inner sources before relaying the error(s) at the very end.
+     * @param <R> the element type of the output sequence
+     * @param mapper the function that turns an upstream item into a {@code Streamable} inner sequence
+     * @param config the configuration record for this operator
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code mapper} or {@code config} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <R> Streamable<R> flatMap(@NonNull Function<? super T, ? extends Streamable<? extends R>> mapper,
+            @NonNull StandardConcurrentBufferedConfig config) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        Objects.requireNonNull(config, "config is null");
+        return RxJavaPlugins.onAssembly(new StreamableFlatMapBuffered<>(this, mapper,
+                config.maxConcurrency(), config.bufferSize(), config.errorMode(), null, null));
+    }
+
+    /**
+     * Maps each upstream item onto a {@code Streamable}, merges these inner sequences
+     * concurrently (first-come-first-served) and combines each inner item with the very
+     * outer item the inner sequence was created from via a function.
+     * <p>
+     * This operator works like
+     * {@link #flatMap(Function, BiFunction, StandardConcurrentBufferedConfig)} with
+     * {@link StandardConcurrentBufferedConfig#DEFAULT} and works like
+     * {@link Flowable#flatMap(Function, BiFunction)} with its default settings.
+     * @param <U> the element type of the inner sequences
+     * @param <R> the element type of the output sequence
+     * @param mapper the function that turns an upstream item into a {@code Streamable} inner sequence
+     * @param combiner the function that combines an outer item with an inner item of the
+     *                 sequence the outer item created
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code mapper} or {@code combiner} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <U, R> Streamable<R> flatMap(@NonNull Function<? super T, ? extends Streamable<? extends U>> mapper,
+            @NonNull BiFunction<? super T, ? super U, ? extends R> combiner) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        Objects.requireNonNull(combiner, "combiner is null");
+        return flatMap(StreamableFlatMapBuffered.withCombiner(mapper, combiner),
+                StandardConcurrentBufferedConfig.DEFAULT);
+    }
+
+    /**
+     * Maps each upstream item or the upstream's terminal event onto a {@code Streamable},
+     * runs up to {@link StandardConcurrentBufferedConfig#maxConcurrency() maxConcurrency} of
+     * them concurrently and relays their items as they arrive in a first-come-first-served
+     * manner: an upstream error is replaced by the inner sequence the {@code onErrorMapper}
+     * maps it onto and the upstream completion is replaced by the inner sequence the
+     * {@code onCompleteSupplier} provides; both continuation sequences are merged like any
+     * other inner sequence.
+     * <p>
+     * This operator works like
+     * {@link #flatMap(Function, Function, Supplier, StandardConcurrentBufferedConfig)} with
+     * {@link StandardConcurrentBufferedConfig#DEFAULT} and works like
+     * {@link Flowable#flatMap(Function, Function, Supplier)} with its default settings.
+     * @param <R> the element type of the output sequence
+     * @param onNextMapper the function that turns an upstream item into a {@code Streamable} inner sequence
+     * @param onErrorMapper the function that turns an upstream error into a {@code Streamable} inner sequence
+     * @param onCompleteSupplier the supplier that returns a {@code Streamable} inner sequence
+     *                           to be merged when the upstream completes normally
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code onNextMapper} or {@code onErrorMapper} or {@code onCompleteSupplier} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <R> Streamable<R> flatMap(@NonNull Function<? super T, ? extends Streamable<? extends R>> onNextMapper,
+            @NonNull Function<? super Throwable, ? extends Streamable<? extends R>> onErrorMapper,
+            @NonNull Supplier<? extends Streamable<? extends R>> onCompleteSupplier) {
+        Objects.requireNonNull(onNextMapper, "onNextMapper is null");
+        Objects.requireNonNull(onErrorMapper, "onErrorMapper is null");
+        Objects.requireNonNull(onCompleteSupplier, "onCompleteSupplier is null");
+        return RxJavaPlugins.onAssembly(new StreamableFlatMapBuffered<>(this, onNextMapper,
+                StandardConcurrentBufferedConfig.DEFAULT.maxConcurrency(),
+                StandardConcurrentBufferedConfig.DEFAULT.bufferSize(),
+                StandardConcurrentBufferedConfig.DEFAULT.errorMode(), onErrorMapper, onCompleteSupplier));
+    }
+
+    /**
+     * Maps each upstream item onto a {@code Streamable}, merges these inner sequences
+     * concurrently (first-come-first-served) and combines each inner item with the very
+     * outer item the inner sequence was created from via a function.
+     * <p>
+     * The {@code config} behaves the same way as with
+     * {@link #flatMap(Function, StandardConcurrentBufferedConfig)}.
+     * @param <U> the element type of the inner sequences
+     * @param <R> the element type of the output sequence
+     * @param mapper the function that turns an upstream item into a {@code Streamable} inner sequence
+     * @param combiner the function that combines an outer item with an inner item of the
+     *                 sequence the outer item created
+     * @param config the configuration record for this operator
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code mapper} or {@code combiner} or {@code config} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <U, R> Streamable<R> flatMap(@NonNull Function<? super T, ? extends Streamable<? extends U>> mapper,
+            @NonNull BiFunction<? super T, ? super U, ? extends R> combiner,
+            @NonNull StandardConcurrentBufferedConfig config) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        Objects.requireNonNull(combiner, "combiner is null");
+        Objects.requireNonNull(config, "config is null");
+        return flatMap(StreamableFlatMapBuffered.withCombiner(mapper, combiner), config);
+    }
+
+    /**
+     * Maps each upstream item or the upstream's terminal event onto a {@code Streamable},
+     * runs up to {@link StandardConcurrentBufferedConfig#maxConcurrency() maxConcurrency} of
+     * them concurrently and relays their items as they arrive in a first-come-first-served
+     * manner: an upstream error is replaced by the inner sequence the {@code onErrorMapper}
+     * maps it onto and the upstream completion is replaced by the inner sequence the
+     * {@code onCompleteSupplier} provides; both continuation sequences are merged like any
+     * other inner sequence.
+     * <p>
+     * The {@code config} behaves the same way as with
+     * {@link #flatMap(Function, StandardConcurrentBufferedConfig)}.
+     * @param <R> the element type of the output sequence
+     * @param onNextMapper the function that turns an upstream item into a {@code Streamable} inner sequence
+     * @param onErrorMapper the function that turns an upstream error into a {@code Streamable} inner sequence
+     * @param onCompleteSupplier the supplier that returns a {@code Streamable} inner sequence
+     *                           to be merged when the upstream completes normally
+     * @param config the configuration record for this operator
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code onNextMapper} or {@code onErrorMapper} or {@code onCompleteSupplier} or {@code config} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <R> Streamable<R> flatMap(@NonNull Function<? super T, ? extends Streamable<? extends R>> onNextMapper,
+            @NonNull Function<Throwable, ? extends Streamable<? extends R>> onErrorMapper,
+            @NonNull Supplier<? extends Streamable<? extends R>> onCompleteSupplier,
+            @NonNull StandardConcurrentBufferedConfig config) {
+        Objects.requireNonNull(onNextMapper, "onNextMapper is null");
+        Objects.requireNonNull(onErrorMapper, "onErrorMapper is null");
+        Objects.requireNonNull(onCompleteSupplier, "onCompleteSupplier is null");
+        Objects.requireNonNull(config, "config is null");
+        return RxJavaPlugins.onAssembly(new StreamableFlatMapBuffered<>(this, onNextMapper,
+                config.maxConcurrency(), config.bufferSize(), config.errorMode(), onErrorMapper, onCompleteSupplier));
+    }
+
+    /**
      * Signals the very first item from the upstream {@code Streamable} via
      * {@link #elementAt(long) elementAt(0)} as the success value of a {@link Maybe};
      * an empty upstream results in an empty {@code Maybe}.
@@ -4065,6 +4565,122 @@ public interface Streamable<@NonNull T> {
     @NonNull
     default CompletionStage<T> firstStage(@NonNull T defaultItem) {
         return first(defaultItem).toCompletionStage();
+    }
+
+    /**
+     * Merges the {@link Iterable}s generated by the {@code mapper} function for each upstream
+     * item into a single sequence: the elements of an iterable are emitted before the elements
+     * of the next one, with the upstream pulled ahead of the iterable currently being relayed
+     * by the default buffer size.
+     * <p>
+     * This is the same flattening machinery {@link #concatMapIterable(Function)} uses, with
+     * {@link StandardBufferedConfig#DEFAULT} as the default configuration.
+     * @param <U> the element type of the output sequence
+     * @param mapper the function that turns an upstream item into an {@code Iterable} of elements
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code mapper} is {@code null}
+     * @see #flatMapIterable(Function, StandardBufferedConfig)
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <U> Streamable<U> flatMapIterable(@NonNull Function<? super T, ? extends Iterable<? extends U>> mapper) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        return flatMapIterable(mapper, StandardBufferedConfig.DEFAULT);
+    }
+
+    /**
+     * Merges the {@link Iterable}s generated by the {@code mapper} function for each upstream
+     * item into a single sequence: the elements of an iterable are emitted before the elements
+     * of the next one.
+     * <p>
+     * In this pull-based variant the {@link StandardBufferedConfig#bufferSize() bufferSize} limits
+     * how many upstream items may be pulled ahead of the iterable currently being relayed
+     * (the item being processed counts towards the budget), and the
+     * {@link StandardBufferedConfig#errorMode() errorMode} governs error handling the same way
+     * as with {@link #concatMap(Function, StandardBufferedConfig)}.
+     * @param <U> the element type of the output sequence
+     * @param mapper the function that turns an upstream item into an {@code Iterable} of elements
+     * @param config the configuration record for this operator
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code mapper} or {@code config} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <U> Streamable<U> flatMapIterable(@NonNull Function<? super T, ? extends Iterable<? extends U>> mapper,
+            @NonNull StandardBufferedConfig config) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        Objects.requireNonNull(config, "config is null");
+        return RxJavaPlugins.onAssembly(new StreamableConcatMap<>(this, v -> fromIterable(mapper.apply(v)), config.bufferSize(), config.errorMode(), null));
+    }
+
+    /**
+     * Merges the {@link Iterable}s generated by the {@code mapper} function for each upstream
+     * item into a single sequence where the resulting items are the combination of the original
+     * item and each element of the respective iterable as returned by the {@code combiner}
+     * function.
+     * <p>
+     * Up to the {@link StandardConcurrentBufferedConfig#DEFAULT default} max concurrency of
+     * iterable-derived inner sequences run eagerly while their elements are relayed in source
+     * order (see
+     * {@link #flatMapIterable(Function, BiFunction, StandardConcurrentBufferedConfig)}).
+     * @param <U> the element type of the {@code Iterable}s
+     * @param <V> the output value type as determined by the combiner
+     * @param mapper the function that turns an upstream item into an {@code Iterable} of elements
+     * @param combiner the function that combines an upstream item with an element of its iterable
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code mapper} or {@code combiner} is {@code null}
+     * @see #flatMapIterable(Function, BiFunction, StandardConcurrentBufferedConfig)
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <U, V> Streamable<V> flatMapIterable(@NonNull Function<? super T, ? extends Iterable<? extends U>> mapper,
+            @NonNull BiFunction<? super T, ? super U, ? extends V> combiner) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        Objects.requireNonNull(combiner, "combiner is null");
+        return flatMapIterable(mapper, combiner, StandardConcurrentBufferedConfig.DEFAULT);
+    }
+
+    /**
+     * Merges the {@link Iterable}s generated by the {@code mapper} function for each upstream
+     * item into a single sequence where the resulting items are the combination of the original
+     * item and each element of the respective iterable as returned by the {@code combiner}
+     * function.
+     * <p>
+     * Up to {@link StandardConcurrentBufferedConfig#maxConcurrency() maxConcurrency} of the
+     * iterable-derived inner sequences run eagerly, each buffering up to
+     * {@link StandardConcurrentBufferedConfig#bufferSize() bufferSize} elements, while their
+     * elements are relayed in source order.
+     * <p>
+     * The memory contract: up to {@code maxConcurrency} inner sequences may buffer up to
+     * {@code bufferSize} elements each ahead of the element currently being emitted.
+     * The {@link StandardConcurrentBufferedConfig#errorMode() errorMode} governs error
+     * handling: {@link ErrorMode#IMMEDIATE} stops at the failure, {@link ErrorMode#BOUNDARY}
+     * drains the currently relayed inner sequence before signaling the error and
+     * {@link ErrorMode#END} drains all the buffered inner sequences before relaying the
+     * error(s) at the very end.
+     * @param <U> the element type of the {@code Iterable}s
+     * @param <V> the output value type as determined by the combiner
+     * @param mapper the function that turns an upstream item into an {@code Iterable} of elements
+     * @param combiner the function that combines an upstream item with an element of its iterable
+     * @param config the configuration record for this operator
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code mapper}, {@code combiner} or {@code config} is {@code null}
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <U, V> Streamable<V> flatMapIterable(@NonNull Function<? super T, ? extends Iterable<? extends U>> mapper,
+            @NonNull BiFunction<? super T, ? super U, ? extends V> combiner,
+            @NonNull StandardConcurrentBufferedConfig config) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        Objects.requireNonNull(combiner, "combiner is null");
+        Objects.requireNonNull(config, "config is null");
+        return RxJavaPlugins.onAssembly(new StreamableConcatMapEager<>(this,
+                StreamableConcatMapEager.withCombiner(mapper, combiner),
+                config.maxConcurrency(), config.bufferSize(), config.errorMode()));
     }
 
     /**
@@ -4354,74 +4970,6 @@ public interface Streamable<@NonNull T> {
     default <@NonNull R> Streamable<R> mapOptional(@NonNull Function<? super T, ? extends Optional<? extends R>> mapper) {
         Objects.requireNonNull(mapper, "mapper is null");
         return RxJavaPlugins.onAssembly(new StreamableMapOptional<>(this, mapper));
-    }
-
-    /**
-     * Merges the items of the current sequence with the items of the given {@code Streamable}:
-     * every item of either sequence is signaled as it arrives (first-come-first-served between
-     * the two), and the sequence completes when both sources have completed and their items have
-     * been delivered.
-     * <p>
-     * Each source is consumed ahead of the downstream pulls, up to the default buffer size of
-     * items per source, with both sources running concurrently. A source failure terminates the
-     * whole sequence immediately.
-     * @param other the {@code Streamable} whose items to merge with the current sequence
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code other} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> mergeWith(@NonNull Streamable<? extends T> other) {
-        Objects.requireNonNull(other, "other is null");
-        return merge(Streamable.just(this, other));
-    }
-
-    /**
-     * Merges the items of the current sequence with the success value of the given
-     * {@link SingleSource}: the value can be interleaved at any point of the current sequence,
-     * and the sequence completes when the current sequence has completed and the value has been
-     * delivered.
-     * @param other the {@code SingleSource} whose success value to merge with the current
-     *              sequence
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code other} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> mergeWith(@NonNull SingleSource<? extends T> other) {
-        Objects.requireNonNull(other, "other is null");
-        return merge(Streamable.just(this, fromSingle(other)));
-    }
-
-    /**
-     * Merges the items of the current sequence with the success value of the given
-     * {@link MaybeSource} or completes when both sources have completed normally if the
-     * {@code MaybeSource} is empty: the value can be interleaved at any point of the current
-     * sequence.
-     * @param other the {@code MaybeSource} whose success value to merge with the current
-     *              sequence or whose completion to await
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code other} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> mergeWith(@NonNull MaybeSource<? extends T> other) {
-        Objects.requireNonNull(other, "other is null");
-        return merge(Streamable.just(this, fromMaybe(other)));
-    }
-
-    /**
-     * Relays the items of the current sequence and completes only when the given
-     * {@link CompletableSource} completes as well.
-     * @param other the {@code CompletableSource} to await for completion
-     * @return the new {@code Streamable} instance
-     * @throws NullPointerException if {@code other} is {@code null}
-     */
-    @CheckReturnValue
-    @NonNull
-    default Streamable<T> mergeWith(@NonNull CompletableSource other) {
-        Objects.requireNonNull(other, "other is null");
-        return merge(Streamable.just(this, fromCompletable(other)));
     }
 
     /**
@@ -5443,6 +5991,32 @@ public interface Streamable<@NonNull T> {
     default Streamable<T> retryWhen(BiFunction<? super Long, ? super Throwable, ? extends CompletionStage<Boolean>> whenFunction) {
         Objects.requireNonNull(whenFunction, "whenFunction is null");
         return RxJavaPlugins.onAssembly(new StreamableRetry<>(this, whenFunction));
+    }
+
+    /**
+     * Retries the upstream as long as the {@code Streamable} the handler returns for
+     * the per-subscription notification sequence signals a trigger.
+     * <p>
+     * Each failure of the upstream is offered to the notification sequence the handler
+     * receives; every value that sequence signals re-subscribes a fresh upstream run.
+     * The handler sequence completing without a trigger completes the whole sequence,
+     * swallowing the pending failure; the handler sequence failing terminates the whole
+     * sequence with that failure. A successful upstream run completes the sequence
+     * without consulting the handler.
+     * <p>
+     * The handler is invoked once per subscription with a unicast notification sequence
+     * that may be streamed only once. The handler's returned sequence is streamed eagerly
+     * (its assembly side effects run) but pulled on demand, when a trigger is needed.
+     * @param handler the function that receives the sequence of upstream failures and
+     *                returns the sequence of retry triggers
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code handler} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> retryWhen(@NonNull Function<? super Streamable<Throwable>, ? extends Streamable<?>> handler) {
+        Objects.requireNonNull(handler, "handler is null");
+        return RxJavaPlugins.onAssembly(new StreamableRetryWhen<>(this, handler));
     }
 
     /**
