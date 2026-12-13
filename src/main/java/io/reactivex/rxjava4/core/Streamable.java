@@ -5426,6 +5426,149 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Maps each upstream item into a {@code GroupedStreamable} group and keeps relaying the
+     * upstream items into those groups, each group holding up to
+     * {@link StandardBufferedConfig#bufferSize() config.bufferSize()} items ahead of its consumer.
+     * <p>
+     * Unlike {@link #groupBy(Function)}, the upstream does not wait for a group's consumer to take
+     * each item: an item is handed over to its group right away while that group has room, and the
+     * upstream is pulled no further while that group is full, until its consumer takes an item. The
+     * groups still have to be streamed for the upstream to make progress. A group can be streamed
+     * once; disposing it discards the further items of its key and no new group is created for the
+     * key.
+     * <p>
+     * A group completes after the upstream completed and its queued items were taken, and fails
+     * when the upstream or the {@code keySelector} fails. The
+     * {@link StandardBufferedConfig#errorMode() errorMode} of the configuration decides whether a
+     * failing group hands its queued items over before the failure ({@link ErrorMode#END} and
+     * {@link ErrorMode#BOUNDARY}) or drops them and fails right away ({@link ErrorMode#IMMEDIATE}).
+     * Once this sequence is finished, the upstream is still pulled for the existing groups until
+     * the last one of them is disposed.
+     * @param <K> the key type, {@code null}s allowed
+     * @param keySelector the function that receives the upstream item and returns a key that determines
+     *                    which group the item will go into
+     * @param config the configuration record for this operator
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code keySelector} or {@code config} is {@code null}
+     * @see #groupBy(Function, Function, StandardBufferedConfig)
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@Nullable K> Streamable<GroupedStreamable<K, T>> groupBy(@NonNull Function<? super T, ? extends K> keySelector,
+            @NonNull StandardBufferedConfig config) {
+        Objects.requireNonNull(keySelector, "keySelector is null");
+        Objects.requireNonNull(config, "config is null");
+        return groupBy(keySelector, Functions.identity(), config);
+    }
+
+    /**
+     * Maps each upstream item into a {@code GroupedStreamable} group and keeps relaying the
+     * {@code valueSelector}'s result into those groups.
+     * <p>
+     * This is the same grouping {@link #groupBy(Function, Function, StandardBufferedConfig)} does,
+     * with {@link StandardBufferedConfig#DEFAULT} as the default configuration.
+     * @param <K> the key type, {@code null}s allowed
+     * @param <V> the element type of the groups
+     * @param keySelector the function that receives the upstream item and returns a key that determines
+     *                    which group the item will go into
+     * @param valueSelector the function that receives the upstream item and returns the item
+     *                      relayed to its group
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code keySelector} or {@code valueSelector} is {@code null}
+     * @see #groupBy(Function, Function, StandardBufferedConfig)
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@Nullable K, V> Streamable<GroupedStreamable<K, V>> groupBy(@NonNull Function<? super T, ? extends K> keySelector,
+            @NonNull Function<? super T, ? extends V> valueSelector) {
+        Objects.requireNonNull(keySelector, "keySelector is null");
+        Objects.requireNonNull(valueSelector, "valueSelector is null");
+        return groupBy(keySelector, valueSelector, StandardBufferedConfig.DEFAULT);
+    }
+
+    /**
+     * Maps each upstream item into a {@code GroupedStreamable} group and keeps relaying the
+     * {@code valueSelector}'s result into those groups, each group holding up to
+     * {@link StandardBufferedConfig#bufferSize() config.bufferSize()} items ahead of its consumer.
+     * <p>
+     * Both functions receive the original upstream item. Unlike {@link #groupBy(Function)}, the
+     * upstream does not wait for a group's consumer to take each item: an item is handed over to
+     * its group right away while that group has room, and the upstream is pulled no further while
+     * that group is full, until its consumer takes an item. The groups still have to be streamed
+     * for the upstream to make progress. A group can be streamed once; disposing it discards the
+     * further items of its key and no new group is created for the key.
+     * <p>
+     * A group completes after the upstream completed and its queued items were taken, and fails
+     * when the upstream, the {@code keySelector} or the {@code valueSelector} fails. The
+     * {@link StandardBufferedConfig#errorMode() errorMode} of the configuration decides whether a
+     * failing group hands its queued items over before the failure ({@link ErrorMode#END} and
+     * {@link ErrorMode#BOUNDARY}) or drops them and fails right away ({@link ErrorMode#IMMEDIATE}).
+     * Once this sequence is finished, the upstream is still pulled for the existing groups until
+     * the last one of them is disposed.
+     * @param <K> the key type, {@code null}s allowed
+     * @param <V> the element type of the groups
+     * @param keySelector the function that receives the upstream item and returns a key that determines
+     *                    which group the item will go into
+     * @param valueSelector the function that receives the upstream item and returns the item
+     *                      relayed to its group
+     * @param config the configuration record for this operator
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code keySelector}, {@code valueSelector} or {@code config} is {@code null}
+     * @see #groupBy(Function, Function, Function, StandardBufferedConfig)
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@Nullable K, V> Streamable<GroupedStreamable<K, V>> groupBy(@NonNull Function<? super T, ? extends K> keySelector,
+            @NonNull Function<? super T, ? extends V> valueSelector, @NonNull StandardBufferedConfig config) {
+        Objects.requireNonNull(keySelector, "keySelector is null");
+        Objects.requireNonNull(valueSelector, "valueSelector is null");
+        Objects.requireNonNull(config, "config is null");
+        return RxJavaPlugins.onAssembly(new StreamableGroupByBuffered<>(this, keySelector, valueSelector,
+                config.bufferSize(), config.delayErrors(), null));
+    }
+
+    /**
+     * Maps each upstream item into a {@code GroupedStreamable} group and keeps relaying the
+     * {@code valueSelector}'s result into those groups, each group holding up to
+     * {@link StandardBufferedConfig#bufferSize() config.bufferSize()} items ahead of its consumer.
+     * The {@code evictingMapFactory} creates the map that holds the groups by key.
+     * <p>
+     * The map has to be thread-safe and has to notify the {@link Consumer} it receives with the
+     * group of an entry when the map evicts that entry. An evicted group completes after its queued
+     * items were taken, and the next item of its key brings about a new group. Once this sequence
+     * is finished, the upstream is still pulled for the existing groups until the last one of them
+     * is evicted or disposed.
+     * <p>
+     * Otherwise this behaves like {@link #groupBy(Function, Function, StandardBufferedConfig)}.
+     * @param <K> the key type, {@code null}s allowed
+     * @param <V> the element type of the groups
+     * @param keySelector the function that receives the upstream item and returns a key that determines
+     *                    which group the item will go into
+     * @param valueSelector the function that receives the upstream item and returns the item
+     *                      relayed to its group
+     * @param evictingMapFactory the function that receives the eviction callback and returns the map
+     *                           holding the groups by key
+     * @param config the configuration record for this operator
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code keySelector}, {@code valueSelector},
+     *         {@code evictingMapFactory} or {@code config} is {@code null}
+     * @see #groupBy(Function, Function, StandardBufferedConfig)
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@Nullable K, V> Streamable<GroupedStreamable<K, V>> groupBy(@NonNull Function<? super T, ? extends K> keySelector,
+            @NonNull Function<? super T, ? extends V> valueSelector,
+            @NonNull Function<? super Consumer<Object>, ? extends Map<K, Object>> evictingMapFactory,
+            @NonNull StandardBufferedConfig config) {
+        Objects.requireNonNull(keySelector, "keySelector is null");
+        Objects.requireNonNull(valueSelector, "valueSelector is null");
+        Objects.requireNonNull(evictingMapFactory, "evictingMapFactory is null");
+        Objects.requireNonNull(config, "config is null");
+        return RxJavaPlugins.onAssembly(new StreamableGroupByBuffered<>(this, keySelector, valueSelector,
+                config.bufferSize(), config.delayErrors(), evictingMapFactory));
+    }
+
+    /**
      * Joins the items of this {@code Streamable} (the left sequence) with the items of the
      * {@code other} {@code Streamable} (the right sequence) by pairing each left item with the
      * right items that arrive while its window is open: a left item opens a window that closes
