@@ -932,6 +932,12 @@ the Java <code>Stream</code> API.</div>
 <dd>
 <div class="block">Subscribes to the current <code>Single</code> and <em>blocks the current thread</em> until it terminates.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#blockingSubscribe()" class="member-name-link">blockingSubscribe()</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Consumes this <code>Streamable</code> entirely on the current thread without handling
+the items or the terminal signal in any way; an upstream error is rethrown to the caller,
+the same way the no-argument <code>Flowable.blockingSubscribe</code> does.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Completable.html#blockingSubscribe(io.reactivex.rxjava4.core.CompletableObserver)" class="member-name-link">blockingSubscribe(CompletableObserver)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Completable.html" title="class in io.reactivex.rxjava4.core">Completable</a></dt>
 <dd>
 <div class="block">Subscribes to the current <code>Completable</code> and calls the appropriate <a href="io/reactivex/rxjava4/core/CompletableObserver.html" title="interface in io.reactivex.rxjava4.core"><code>CompletableObserver</code></a> method on the <em>current thread</em>.</div>
@@ -976,6 +982,11 @@ when it completes normally.</div>
 <div class="block">Subscribes to the current <code>Single</code> and calls given <code>onSuccess</code> callback on the <em>current thread</em>
 when it completes normally.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#blockingSubscribe(io.reactivex.rxjava4.functions.Consumer)" class="member-name-link">blockingSubscribe(Consumer)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Consumes this <code>Streamable</code> entirely on the current thread and provides a callback
+to handle the items it emits.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#blockingSubscribe(io.reactivex.rxjava4.functions.Consumer,int)" class="member-name-link">blockingSubscribe(Consumer, int)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Subscribes to the source and calls the given callbacks <strong>on the current thread</strong>.</div>
@@ -998,6 +1009,11 @@ when it terminates.</div>
 <div class="block">Subscribes to the current <code>Single</code> and calls the appropriate callback on the <em>current thread</em>
 when it terminates.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#blockingSubscribe(io.reactivex.rxjava4.functions.Consumer,io.reactivex.rxjava4.functions.Consumer)" class="member-name-link">blockingSubscribe(Consumer, Consumer)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Consumes this <code>Streamable</code> entirely on the current thread and provides callbacks
+to handle the items it emits and any error notification it issues.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#blockingSubscribe(io.reactivex.rxjava4.functions.Consumer,io.reactivex.rxjava4.functions.Consumer,int)" class="member-name-link">blockingSubscribe(Consumer, Consumer, int)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Subscribes to the source and calls the given callbacks <strong>on the current thread</strong>.</div>
@@ -1015,6 +1031,11 @@ when it terminates.</div>
 <dd>
 <div class="block">Subscribes to the source and calls the given callbacks <strong>on the current thread</strong>.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#blockingSubscribe(io.reactivex.rxjava4.functions.Consumer,io.reactivex.rxjava4.functions.Consumer,io.reactivex.rxjava4.functions.Action)" class="member-name-link">blockingSubscribe(Consumer, Consumer, Action)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Consumes this <code>Streamable</code> entirely on the current thread and provides callbacks
+to handle the items it emits and any error or completion notification it issues.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#blockingSubscribe(io.reactivex.rxjava4.functions.Consumer,io.reactivex.rxjava4.functions.Consumer,io.reactivex.rxjava4.functions.Action,int)" class="member-name-link">blockingSubscribe(Consumer, Consumer, Action, int)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Subscribes to the source and calls the given callbacks <strong>on the current thread</strong>.</div>
@@ -1022,6 +1043,13 @@ when it terminates.</div>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#blockingSubscribe(java.util.concurrent.Flow.Subscriber)" class="member-name-link">blockingSubscribe(Flow.Subscriber)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Subscribes to the source and calls the <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/Flow.Subscriber.html" title="interface in java.util.concurrent" class="external-link"><code>Flow.Subscriber</code></a> methods <strong>on the current thread</strong>.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#blockingSubscribe(java.util.concurrent.Flow.Subscriber)" class="member-name-link">blockingSubscribe(Flow.Subscriber)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Consumes this <code>Streamable</code> entirely on the current thread and relays the sequence
+directly into the given <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/Flow.Subscriber.html" title="interface in java.util.concurrent" class="external-link"><code>Flow.Subscriber</code></a>: its <code>onSubscribe</code> receives a
+<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/Flow.Subscription.html" title="interface in java.util.concurrent" class="external-link"><code>Flow.Subscription</code></a> whose <code>cancel()</code> stops the consumption loop, the items are
+handed over one-by-one and exactly one terminal signal is relayed.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/functions/BooleanSupplier.html" class="type-name-link" title="interface in io.reactivex.rxjava4.functions">BooleanSupplier</a> - Interface in <a href="io/reactivex/rxjava4/functions/package-summary.html">io.reactivex.rxjava4.functions</a></dt>
 <dd>
