@@ -3539,6 +3539,82 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Returns a {@code Streamable} that streams the current {@code Streamable} lazily once,
+     * records all of its events and replays them, in the same order as received, to every
+     * consumer, including those realizing themselves after the recording finished.
+     * <p>
+     * This is useful when you want a {@code Streamable} to cache responses and you can't
+     * control the realize/cancel behavior of all the consumers.
+     * <p>
+     * The source is streamed when the first consumer realizes the sequence and at most once,
+     * no matter how the consumers come and go: a consumer leaving neither cancels the source
+     * nor drops the recording, unlike with {@link ConnectableStreamable#refCount() refCount()}.
+     * The recording is demand-driven like {@link #replay()}: the source is pulled only while a
+     * consumer waits for an event and is not consumed ahead of the consumers as
+     * {@code Flowable.cache()} does. Once the terminal event is recorded, the source is finished
+     * and a later consumer receives the recording without streaming the source again.
+     * <p>
+     * <em>Note:</em> You sacrifice the ability to cancel the origin when you use the {@code cache}
+     * operator so be careful not to use this operator on {@code Streamable}s that produce an
+     * infinite or very large number of items that will use up memory.
+     * <dl>
+     *  <dt><b>Scheduler:</b></dt>
+     *  <dd>{@code cache} does not operate by default on a particular {@link Scheduler}.</dd>
+     * </dl>
+     *
+     * @return the new {@code Streamable} instance
+     * @see #cacheWithInitialCapacity(int)
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @NonNull
+    default Streamable<T> cache() {
+        return cacheWithInitialCapacity(16);
+    }
+
+    /**
+     * Returns a {@code Streamable} that streams the current {@code Streamable} lazily once,
+     * records all of its events and replays them, in the same order as received, to every
+     * consumer, including those realizing themselves after the recording finished.
+     * <p>
+     * This is useful when you want a {@code Streamable} to cache responses and you can't
+     * control the realize/cancel behavior of all the consumers.
+     * <p>
+     * The source is streamed when the first consumer realizes the sequence and at most once,
+     * no matter how the consumers come and go: a consumer leaving neither cancels the source
+     * nor drops the recording, unlike with {@link ConnectableStreamable#refCount() refCount()}.
+     * The recording is demand-driven like {@link #replay()}: the source is pulled only while a
+     * consumer waits for an event and is not consumed ahead of the consumers as
+     * {@code Flowable.cacheWithInitialCapacity(int)} does. Once the terminal event is recorded,
+     * the source is finished and a later consumer receives the recording without streaming
+     * the source again.
+     * <p>
+     * <em>Note:</em> You sacrifice the ability to cancel the origin when you use the
+     * {@code cacheWithInitialCapacity} operator so be careful not to use this operator on
+     * {@code Streamable}s that produce an infinite or very large number of items that will use up memory.
+     * <p>
+     * <em>Note:</em> The capacity hint is not an upper bound on cache size. For that, consider
+     * {@link #replay(int)} in combination with
+     * {@link ConnectableStreamable#autoConnect() autoConnect()} or similar.
+     * <dl>
+     *  <dt><b>Scheduler:</b></dt>
+     *  <dd>{@code cacheWithInitialCapacity} does not operate by default on a particular {@link Scheduler}.</dd>
+     * </dl>
+     *
+     * @param initialCapacity hint for number of items to cache (for optimizing underlying data structure)
+     * @return the new {@code Streamable} instance
+     * @throws IllegalArgumentException if {@code initialCapacity} is non-positive
+     * @see #cache()
+     */
+    @CheckReturnValue
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @NonNull
+    default Streamable<T> cacheWithInitialCapacity(int initialCapacity) {
+        ObjectHelper.verifyPositive(initialCapacity, "initialCapacity");
+        return RxJavaPlugins.onAssembly(new StreamableCache<>(this, initialCapacity));
+    }
+
+    /**
      * Returns a {@code Streamable} that emits the upstream items while
      * they can be cast via {@link Class#cast(Object)} until the upstream terminates,
      * or until the upstream signals an item which can't be cast,
