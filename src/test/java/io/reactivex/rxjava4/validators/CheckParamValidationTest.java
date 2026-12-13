@@ -91,6 +91,7 @@ import io.reactivex.rxjava4.core.StreamSink;
 import io.reactivex.rxjava4.core.Streamable;
 import io.reactivex.rxjava4.core.StreamableConverter;
 import io.reactivex.rxjava4.core.StreamableOperator;
+import io.reactivex.rxjava4.core.StreamableTransformer;
 import io.reactivex.rxjava4.core.Streamer;
 import io.reactivex.rxjava4.core.VirtualGenerator;
 import io.reactivex.rxjava4.core.VirtualTransformer;
@@ -772,6 +773,7 @@ public class CheckParamValidationTest extends RxJavaTest {
         for (Class<?> interfaces : AllFunctionals.class.getInterfaces()) {
             defaultValues.put(interfaces, af);
         }
+        defaultValues.put(StreamableTransformer.class, (StreamableTransformer) upstream -> upstream);
         defaultValues.put(Subscriber.class, af);
         defaultValues.put(TimeUnit.class, TimeUnit.SECONDS);
         defaultValues.put(Scheduler.class, Schedulers.single());

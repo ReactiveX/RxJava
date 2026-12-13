@@ -4026,6 +4026,31 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Transforms the current {@code Streamable} by applying the given {@link StreamableTransformer}
+     * function to it.
+     * <p>
+     * This method operates on the {@code Streamable} itself whereas {@link #lift} operates on the
+     * {@code Streamable}'s {@link Streamer}s. If the operator you are creating is designed to act
+     * on the individual items of the current {@code Streamable}, use {@link #lift}. If your operator
+     * is designed to transform the current {@code Streamable} as a whole, use {@code compose}.
+     * @param <R> the value type of the output {@code Streamable}
+     * @param composer the function that transforms the current {@code Streamable}
+     * @return the new composed {@code Streamable} instance
+     * @throws NullPointerException if {@code composer} is {@code null} or returns a {@code null} {@code Streamable}
+     */
+    @SuppressWarnings("unchecked")
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull R> Streamable<R> compose(@NonNull StreamableTransformer<? super T, ? extends R> composer) {
+        Objects.requireNonNull(composer, "composer is null");
+        var result = ((StreamableTransformer<T, R>) composer).apply(this);
+        if (result == null) {
+            throw new NullPointerException("The composer returned a null Streamable");
+        }
+        return RxJavaPlugins.onAssembly(result);
+    }
+
+    /**
      * Signals {@code true} if the upstream emitted the given item (via
      * {@code equals}-based comparison) before completing, {@code false} otherwise.
      * <p>
@@ -4352,6 +4377,22 @@ public interface Streamable<@NonNull T> {
         Objects.requireNonNull(unit, "unit is null");
         Objects.requireNonNull(scheduler, "scheduler is null");
         return delaySubscription(timer(time, unit, scheduler));
+    }
+
+    /**
+     * Maps each upstream item to a {@link Notification} via the given {@code selector} and relays
+     * it accordingly: an {@code onNext} notification yields its value, an {@code onComplete} or
+     * {@code onError} notification terminates the sequence and the upstream is not pulled any further.
+     * @param <R> the element type of the resulting sequence
+     * @param selector the function that returns the {@code Notification} for an upstream item
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code selector} is {@code null} or returns a {@code null} {@code Notification}
+     */
+    @CheckReturnValue
+    @NonNull
+    default <R> Streamable<R> dematerialize(@NonNull Function<? super T, Notification<R>> selector) {
+        Objects.requireNonNull(selector, "selector is null");
+        return RxJavaPlugins.onAssembly(new StreamableDematerialize<>(this, selector));
     }
 
     /**
@@ -5655,6 +5696,19 @@ public interface Streamable<@NonNull T> {
     default <@NonNull R> Streamable<R> mapOptional(@NonNull Function<? super T, ? extends Optional<? extends R>> mapper) {
         Objects.requireNonNull(mapper, "mapper is null");
         return RxJavaPlugins.onAssembly(new StreamableMapOptional<>(this, mapper));
+    }
+
+    /**
+     * Turns the items and the terminal signal of the upstream into {@link Notification}s: each
+     * item is signaled as {@code Notification.createOnNext} and the terminal signal, the normal
+     * completion as {@code Notification.createOnComplete} or a failure as
+     * {@code Notification.createOnError}, becomes one last item after which the sequence completes.
+     * @return the new {@code Streamable} instance
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<Notification<T>> materialize() {
+        return RxJavaPlugins.onAssembly(new StreamableMaterialize<>(this));
     }
 
     /**
@@ -9591,6 +9645,22 @@ public interface Streamable<@NonNull T> {
         container.add(wrapper);
         future.whenComplete((_, _) -> container.delete(wrapper));
         return new CompletionStageDisposable<>(future, wrapper);
+    }
+
+    /**
+     * Subscribes the given {@link Flow.Subscriber} to this {@code Streamable}, the same way
+     * {@link #subscribe(Flow.Subscriber)} consumes the sequence, and returns that subscriber so
+     * that it can be used right away.
+     * @param <E> the type of the {@code Subscriber} to use and return
+     * @param subscriber the {@code Subscriber} to use and return
+     * @return the input {@code subscriber}
+     * @throws NullPointerException if {@code subscriber} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull E extends Flow.Subscriber<? super T>> E subscribeWith(E subscriber) {
+        subscribe(subscriber);
+        return subscriber;
     }
 
     /**
