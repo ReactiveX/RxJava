@@ -1917,6 +1917,12 @@ an <a href="io/reactivex/rxjava4/core/ObservableSource.html" title="interface in
 <div class="block">Streams the <code>Streamable</code>s one after the other from the given
 sequence of <code>Streamable</code>s.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#concat(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" class="member-name-link">concat(Streamable, StandardBufferedConfig)</a> - Static method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Streams the <code>Streamable</code>s one after the other from the given sequence
+of <code>Streamable</code>s, consuming the outer source up to the configured buffer size
+ahead of the consumption of the current inner source.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Streamable.html#concat(io.reactivex.rxjava4.core.Streamable,java.util.concurrent.ExecutorService)" class="member-name-link">concat(Streamable, ExecutorService)</a> - Static method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
 <dd>
 <div class="block">Emits the elements of each inner sequence produced by the outer sequence.</div>
@@ -1976,6 +1982,12 @@ one after the other, one at a time and delays any errors till the all inner <cod
 <dd>
 <div class="block">Streams the <code>Streamable</code>s one after the other from the given iterable sequence
 of <code>Streamable</code>s.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#concat(java.lang.Iterable,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" class="member-name-link">concat(Iterable, StandardBufferedConfig)</a> - Static method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Streams the <code>Streamable</code>s one after the other from the given iterable sequence
+of <code>Streamable</code>s, consuming the source sequence up to the configured buffer size
+ahead of the consumption of the current source.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Completable.html#concat(java.util.concurrent.Flow.Publisher)" class="member-name-link">concat(Flow.Publisher)</a> - Static method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Completable.html" title="class in io.reactivex.rxjava4.core">Completable</a></dt>
 <dd>

@@ -80,6 +80,8 @@ initTheme();
 <li><a href="#concat(io.reactivex.rxjava4.core.Streamable,java.util.concurrent.ExecutorService)" tabindex="0">concat(Streamable, ExecutorService)</a></li>
 <li><a href="#concat(io.reactivex.rxjava4.core.Streamable)" tabindex="0">concat(Streamable)</a></li>
 <li><a href="#concat(java.lang.Iterable)" tabindex="0">concat(Iterable)</a></li>
+<li><a href="#concat(java.lang.Iterable,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" tabindex="0">concat(Iterable, StandardBufferedConfig)</a></li>
+<li><a href="#concat(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" tabindex="0">concat(Streamable, StandardBufferedConfig)</a></li>
 <li><a href="#create(io.reactivex.rxjava4.core.VirtualGenerator)" tabindex="0">create(VirtualGenerator)</a></li>
 <li><a href="#create(io.reactivex.rxjava4.core.VirtualGenerator,io.reactivex.rxjava4.core.Scheduler)" tabindex="0">create(VirtualGenerator, Scheduler)</a></li>
 <li><a href="#create(io.reactivex.rxjava4.core.VirtualGenerator,java.util.concurrent.ExecutorService)" tabindex="0">create(VirtualGenerator, ExecutorService)</a></li>
@@ -905,16 +907,32 @@ item downstream.</div>
 sequence of <code>Streamable</code>s.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1"><code>static &lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> T&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;T&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1"><code><a href="#concat(io.reactivex.rxjava4.core.Streamable,java.util.concurrent.ExecutorService)" class="member-name-link">concat</a><wbr>(<a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> T&gt;&gt;&nbsp;sources,
- <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/ExecutorService.html" title="interface in java.util.concurrent" class="external-link">ExecutorService</a>&nbsp;executor)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1"><code><a href="#concat(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" class="member-name-link">concat</a><wbr>(<a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> T&gt;&gt;&nbsp;sources,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="config/StandardBufferedConfig.html" title="class in io.reactivex.rxjava4.core.config">StandardBufferedConfig</a>&nbsp;config)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1">
-<div class="block">Emits the elements of each inner sequence produced by the outer sequence.</div>
+<div class="block">Streams the <code>Streamable</code>s one after the other from the given sequence
+of <code>Streamable</code>s, consuming the outer source up to the configured buffer size
+ahead of the consumption of the current inner source.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1"><code>static &lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> T&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;T&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1"><code><a href="#concat(java.lang.Iterable)" class="member-name-link">concat</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Iterable.html" title="interface in java.lang" class="external-link">Iterable</a>&lt;? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> T&gt;&gt;&nbsp;sources)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1"><code><a href="#concat(io.reactivex.rxjava4.core.Streamable,java.util.concurrent.ExecutorService)" class="member-name-link">concat</a><wbr>(<a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> T&gt;&gt;&nbsp;sources,
+ <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/ExecutorService.html" title="interface in java.util.concurrent" class="external-link">ExecutorService</a>&nbsp;executor)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1">
+<div class="block">Emits the elements of each inner sequence produced by the outer sequence.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1"><code>static &lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> T&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;T&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1"><code><a href="#concat(java.lang.Iterable)" class="member-name-link">concat</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Iterable.html" title="interface in java.lang" class="external-link">Iterable</a>&lt;? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> T&gt;&gt;&nbsp;sources)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1">
 <div class="block">Streams the <code>Streamable</code>s one after the other from the given iterable sequence
 of <code>Streamable</code>s.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1"><code>static &lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> T&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;T&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1"><code><a href="#concat(java.lang.Iterable,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" class="member-name-link">concat</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Iterable.html" title="interface in java.lang" class="external-link">Iterable</a>&lt;? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> T&gt;&gt;&nbsp;sources,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="config/StandardBufferedConfig.html" title="class in io.reactivex.rxjava4.core.config">StandardBufferedConfig</a>&nbsp;config)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1">
+<div class="block">Streams the <code>Streamable</code>s one after the other from the given iterable sequence
+of <code>Streamable</code>s, consuming the source sequence up to the configured buffer size
+ahead of the consumption of the current source.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;R&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#concatMap(io.reactivex.rxjava4.functions.Function)" class="member-name-link">concatMap</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends R&gt;&gt;&nbsp;mapper)</code></div>
@@ -3924,6 +3942,74 @@ of <code>Streamable</code>s.</div>
 <dd>the new <code>Streamable</code> source</dd>
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>sources</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="concat(java.lang.Iterable,io.reactivex.rxjava4.core.config.StandardBufferedConfig)">
+<h3>concat</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">static</span>&nbsp;<span class="type-parameters">&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> T&gt;</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;T&gt;</span>&nbsp;<span class="element-name">concat</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Iterable.html" title="interface in java.lang" class="external-link">Iterable</a>&lt;? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> T&gt;&gt;&nbsp;sources,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="config/StandardBufferedConfig.html" title="class in io.reactivex.rxjava4.core.config">StandardBufferedConfig</a>&nbsp;config)</span></div>
+<div class="block">Streams the <code>Streamable</code>s one after the other from the given iterable sequence
+of <code>Streamable</code>s, consuming the source sequence up to the configured buffer size
+ahead of the consumption of the current source.
+<p>
+If a source fails, the sequence fails with that error right away and the remaining
+sources are not consumed, unless <code>config</code> indicates delayed errors; then the
+already buffered sources are still consumed and the held error(s) are relayed when
+the sequence would otherwise complete.
+<p>
+A <code>null</code> element in the iterable fails the sequence with a
+<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link"><code>NullPointerException</code></a> indicating the index of the element.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="concat(java.lang.Iterable,io.reactivex.rxjava4.core.config.StandardBufferedConfig)-type-param-T"><code>T</code> - the element type of the inner and resulting <code>Streamable</code>s</span></dd>
+<dt>Parameters:</dt>
+<dd><code>sources</code> - the iterable sequence of <code>Streamable</code>s.</dd>
+<dd><code>config</code> - the configuration bounding the source look-ahead and the error relay</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> source</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>sources</code> or <code>config</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="concat(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.config.StandardBufferedConfig)">
+<h3>concat</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">static</span>&nbsp;<span class="type-parameters">&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> T&gt;</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;T&gt;</span>&nbsp;<span class="element-name">concat</span><wbr><span class="parameters">(<a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> T&gt;&gt;&nbsp;sources,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="config/StandardBufferedConfig.html" title="class in io.reactivex.rxjava4.core.config">StandardBufferedConfig</a>&nbsp;config)</span></div>
+<div class="block">Streams the <code>Streamable</code>s one after the other from the given sequence
+of <code>Streamable</code>s, consuming the outer source up to the configured buffer size
+ahead of the consumption of the current inner source.
+<p>
+If a source fails, the sequence fails with that error right away and the remaining
+sources are not consumed, unless <code>config</code> indicates delayed errors; then the
+already buffered sources are still consumed and the held error(s) are relayed when
+the sequence would otherwise complete.
+<p>
+A <code>null</code> inner <code>Streamable</code> fails the sequence with a
+<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link"><code>NullPointerException</code></a>.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="concat(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.config.StandardBufferedConfig)-type-param-T"><code>T</code> - the element type of the inner and resulting <code>Streamable</code>s</span></dd>
+<dt>Parameters:</dt>
+<dd><code>sources</code> - the sequence of <code>Streamable</code>s.</dd>
+<dd><code>config</code> - the configuration bounding the source look-ahead and the error relay</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> source</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>sources</code> or <code>config</code> is <code>null</code></dd>
 </dl>
 </div>
 </section>
