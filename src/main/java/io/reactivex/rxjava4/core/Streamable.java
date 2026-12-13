@@ -5489,6 +5489,34 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Repeats the upstream as long as the {@code Streamable} the handler returns for
+     * the per-subscription notification sequence signals a trigger.
+     * <p>
+     * Each successful completion of the upstream is offered to the notification sequence
+     * the handler receives; every value that sequence signals re-subscribes a fresh upstream
+     * run. The handler sequence completing without a trigger completes the whole sequence;
+     * the handler sequence failing terminates the whole sequence with that failure. An
+     * upstream error terminates the whole sequence with that error without consulting
+     * the handler.
+     * <p>
+     * The notification sequence carries the 0-based count of upstream completions so far
+     * ({@code 0L} for the first completion), the same run index {@code repeatWhenStage}
+     * presents. The handler is invoked once per subscription with a unicast notification
+     * sequence that may be streamed only once. The handler's returned sequence is streamed
+     * eagerly (its assembly side effects run) but pulled on demand, when a trigger is needed.
+     * @param handler the function that receives the sequence of upstream completion signals
+     *                and returns the sequence of repeat triggers
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code handler} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> repeatWhen(@NonNull Function<? super Streamable<Object>, ? extends Streamable<?>> handler) {
+        Objects.requireNonNull(handler, "handler is null");
+        return RxJavaPlugins.onAssembly(new StreamableRepeatWhen<>(this, handler));
+    }
+
+    /**
      * Returns a {@link ConnectableStreamable} that shares a single streaming of the underlying
      * {@code Streamable} that will replay all of its items and notifications to any future
      * consumer. A connectable {@code Streamable} resembles an ordinary {@code Streamable},
