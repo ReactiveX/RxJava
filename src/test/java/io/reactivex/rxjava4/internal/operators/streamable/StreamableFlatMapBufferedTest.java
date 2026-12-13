@@ -136,8 +136,8 @@ public class StreamableFlatMapBufferedTest extends StreamableBaseTest {
 
         final AtomicInteger produced = new AtomicInteger();
 
+        @SuppressWarnings("unchecked")
         StagingInner(int count) {
-            @SuppressWarnings("unchecked")
             var arr = new CompletableFuture[count];
             for (var i = 0; i < count; i++) {
                 arr[i] = new CompletableFuture<Void>();
@@ -260,7 +260,7 @@ public class StreamableFlatMapBufferedTest extends StreamableBaseTest {
     @Test
     public void flatMapMapperCrash() {
         Streamable.just(1)
-        .flatMap(v -> {
+        .flatMap(_ -> {
             throw new TestException();
         })
         .test()
@@ -271,7 +271,7 @@ public class StreamableFlatMapBufferedTest extends StreamableBaseTest {
     @Test
     public void flatMapNullInner() {
         Streamable.just(1)
-        .flatMap(v -> null)
+        .flatMap(_ -> null)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(NullPointerException.class);
@@ -316,7 +316,7 @@ public class StreamableFlatMapBufferedTest extends StreamableBaseTest {
 
         Streamable.just(1)
         .concatWith(Streamable.error(new TestException()))
-        .flatMap(v -> new GatedInner(gate, subscribed, 10, 2), StandardConcurrentBufferedConfig.DELAY_ERRORS_BOUNDARY)
+        .flatMap(_ -> new GatedInner(gate, subscribed, 10, 2), StandardConcurrentBufferedConfig.DELAY_ERRORS_BOUNDARY)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(TestException.class);
@@ -325,7 +325,7 @@ public class StreamableFlatMapBufferedTest extends StreamableBaseTest {
     @Test
     public void flatMapBoundaryRelaysFailingSourceBufferedItems() {
         Streamable.just(1)
-        .flatMap(v -> new ItemThenErrorInner(), StandardConcurrentBufferedConfig.DELAY_ERRORS_BOUNDARY)
+        .flatMap(_ -> new ItemThenErrorInner(), StandardConcurrentBufferedConfig.DELAY_ERRORS_BOUNDARY)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(TestException.class, 20);
@@ -335,7 +335,7 @@ public class StreamableFlatMapBufferedTest extends StreamableBaseTest {
     public void flatMapErrorContinuationReplacesUpstreamError() {
         Streamable.just(1)
         .concatWith(Streamable.error(new TestException()))
-        .flatMap(v -> Streamable.range(v * 10, 1), e -> Streamable.just(-1), () -> Streamable.empty())
+        .flatMap(v -> Streamable.range(v * 10, 1), _ -> Streamable.just(-1), () -> Streamable.empty())
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertResult(10, -1);
@@ -344,7 +344,7 @@ public class StreamableFlatMapBufferedTest extends StreamableBaseTest {
     @Test
     public void flatMapCompleteContinuationRuns() {
         Streamable.just(1)
-        .flatMap(v -> Streamable.empty(), e -> Streamable.<Integer>error(new TestException()),
+        .flatMap(_ -> Streamable.empty(), _ -> Streamable.<Integer>error(new TestException()),
                 () -> Streamable.just(99))
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
@@ -354,7 +354,7 @@ public class StreamableFlatMapBufferedTest extends StreamableBaseTest {
     @Test
     public void flatMapInnerErrorDoesNotRouteThroughErrorContinuation() {
         Streamable.just(1)
-        .flatMap(v -> Streamable.<Integer>error(new TestException()), e -> Streamable.just(-1),
+        .flatMap(_ -> Streamable.<Integer>error(new TestException()), _ -> Streamable.just(-1),
                 () -> Streamable.<Integer>empty())
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
@@ -364,7 +364,7 @@ public class StreamableFlatMapBufferedTest extends StreamableBaseTest {
     @Test
     public void flatMapErrorContinuationMapperCrashFails() {
         Streamable.<Integer>error(new TestException())
-        .flatMap(v -> Streamable.just(v), e -> {
+        .flatMap(v -> Streamable.just(v), _ -> {
             throw new IllegalArgumentException("crash");
         }, () -> Streamable.empty())
         .test()
@@ -375,7 +375,7 @@ public class StreamableFlatMapBufferedTest extends StreamableBaseTest {
     @Test
     public void flatMapErrorContinuationNullResultFails() {
         Streamable.<Integer>error(new TestException())
-        .flatMap(v -> Streamable.just(v), e -> null, () -> Streamable.empty())
+        .flatMap(v -> Streamable.just(v), _ -> null, () -> Streamable.empty())
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(NullPointerException.class);
@@ -384,7 +384,7 @@ public class StreamableFlatMapBufferedTest extends StreamableBaseTest {
     @Test
     public void flatMapCompleteContinuationSupplierCrashFails() {
         Streamable.just(1)
-        .flatMap(v -> Streamable.empty(), e -> Streamable.<Integer>error(new TestException()), () -> {
+        .flatMap(_ -> Streamable.empty(), _ -> Streamable.<Integer>error(new TestException()), () -> {
             throw new IllegalArgumentException("crash");
         })
         .test()
@@ -396,7 +396,7 @@ public class StreamableFlatMapBufferedTest extends StreamableBaseTest {
     public void flatMapErrorContinuationWithConfigDrainsThenCompletes() {
         Streamable.just(1)
         .concatWith(Streamable.error(new TestException()))
-        .flatMap(v -> Streamable.range(v * 10, 1), e -> Streamable.just(-1), () -> Streamable.empty(),
+        .flatMap(v -> Streamable.range(v * 10, 1), _ -> Streamable.just(-1), () -> Streamable.empty(),
                 StandardConcurrentBufferedConfig.DELAY_ERRORS)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
@@ -406,7 +406,7 @@ public class StreamableFlatMapBufferedTest extends StreamableBaseTest {
     @Test
     public void flatMapInnerErrorEndWithContinuationDelaysAndStillFails() {
         Streamable.just(1)
-        .flatMap(v -> Streamable.<Integer>error(new TestException()), e -> Streamable.just(-1),
+        .flatMap(_ -> Streamable.<Integer>error(new TestException()), _ -> Streamable.just(-1),
                 () -> Streamable.just(99), StandardConcurrentBufferedConfig.DELAY_ERRORS)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
@@ -435,7 +435,7 @@ public class StreamableFlatMapBufferedTest extends StreamableBaseTest {
     @Test
     public void flatMapCombinerCrashFails() {
         Streamable.just(1)
-        .flatMap(v -> Streamable.range(10, 2), (t, u) -> {
+        .flatMap(_ -> Streamable.range(10, 2), (_, _) -> {
             throw new IllegalArgumentException("combiner");
         })
         .test()
@@ -446,7 +446,7 @@ public class StreamableFlatMapBufferedTest extends StreamableBaseTest {
     @Test
     public void flatMapCombinerNullInner() {
         Streamable.just(1)
-        .flatMap(v -> null, (t, u) -> t)
+        .flatMap(_ -> null, (t, _) -> t)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(NullPointerException.class);
@@ -481,8 +481,8 @@ public class StreamableFlatMapBufferedTest extends StreamableBaseTest {
         var staging = new StagingInner(5);
 
         // A consumer that never pulls: the eager inner pulls may only stage bufferSize items
-        var streamer = Streamable.just(1)
-        .flatMap(v -> staging, new StandardConcurrentBufferedConfig(ErrorMode.IMMEDIATE, 1, 2))
+        Streamable.just(1)
+        .flatMap(_ -> staging, new StandardConcurrentBufferedConfig(ErrorMode.IMMEDIATE, 1, 2))
         .stream(new CompositeDisposable());
 
         awaitProduced(staging.produced, 2);
@@ -495,7 +495,7 @@ public class StreamableFlatMapBufferedTest extends StreamableBaseTest {
         var subscribed = new AtomicInteger();
 
         var streamer = Streamable.just(1)
-        .flatMap(v -> new GatedInner(gate, subscribed, 10, 2))
+        .flatMap(_ -> new GatedInner(gate, subscribed, 10, 2))
         .stream(new CompositeDisposable());
 
         awaitSubscribed(subscribed, 1);
@@ -514,7 +514,7 @@ public class StreamableFlatMapBufferedTest extends StreamableBaseTest {
 
         var cd = new CompositeDisposable();
         var streamer = Streamable.just(1)
-        .flatMap(v -> new GatedInner(gate, subscribed, 10, 2))
+        .flatMap(_ -> new GatedInner(gate, subscribed, 10, 2))
         .stream(cd);
 
         awaitSubscribed(subscribed, 1);
@@ -535,23 +535,23 @@ public class StreamableFlatMapBufferedTest extends StreamableBaseTest {
         assertThrows(NullPointerException.class, () -> Streamable.just(1).flatMap(null, config));
         assertThrows(NullPointerException.class, () -> Streamable.just(1).flatMap(v -> Streamable.just(v), (StandardConcurrentBufferedConfig)null));
 
-        assertThrows(NullPointerException.class, () -> Streamable.just(1).flatMap(null, (Integer t, Integer u) -> t));
+        assertThrows(NullPointerException.class, () -> Streamable.just(1).flatMap(null, (Integer t, Integer _) -> t));
         assertThrows(NullPointerException.class, () -> Streamable.just(1).flatMap(v -> Streamable.just(v),
                 (io.reactivex.rxjava4.functions.BiFunction<Integer, Integer, Integer>)null));
 
-        assertThrows(NullPointerException.class, () -> Streamable.just(1).flatMap(null, e -> Streamable.just(1), () -> Streamable.just(1)));
+        assertThrows(NullPointerException.class, () -> Streamable.just(1).flatMap(null, _ -> Streamable.just(1), () -> Streamable.just(1)));
         assertThrows(NullPointerException.class, () -> Streamable.just(1).flatMap(v -> Streamable.just(v), null, () -> Streamable.just(1)));
-        assertThrows(NullPointerException.class, () -> Streamable.just(1).flatMap(v -> Streamable.just(v), e -> Streamable.just(1), null));
+        assertThrows(NullPointerException.class, () -> Streamable.just(1).flatMap(v -> Streamable.just(v), _ -> Streamable.just(1), null));
 
-        assertThrows(NullPointerException.class, () -> Streamable.just(1).flatMap(null, (Integer t, Integer u) -> t, config));
+        assertThrows(NullPointerException.class, () -> Streamable.just(1).flatMap(null, (Integer t, Integer _) -> t, config));
         assertThrows(NullPointerException.class, () -> Streamable.just(1).flatMap(v -> Streamable.just(v), null, config));
         assertThrows(NullPointerException.class, () -> Streamable.just(1).flatMap(v -> Streamable.just(v),
-                (Integer t, Integer u) -> t, (StandardConcurrentBufferedConfig)null));
+                (Integer t, Integer _) -> t, (StandardConcurrentBufferedConfig)null));
 
-        assertThrows(NullPointerException.class, () -> Streamable.just(1).flatMap(null, e -> Streamable.just(1), () -> Streamable.just(1), config));
+        assertThrows(NullPointerException.class, () -> Streamable.just(1).flatMap(null, _ -> Streamable.just(1), () -> Streamable.just(1), config));
         assertThrows(NullPointerException.class, () -> Streamable.just(1).flatMap(v -> Streamable.just(v), null, () -> Streamable.just(1), config));
-        assertThrows(NullPointerException.class, () -> Streamable.just(1).flatMap(v -> Streamable.just(v), e -> Streamable.just(1), null, config));
-        assertThrows(NullPointerException.class, () -> Streamable.just(1).flatMap(v -> Streamable.just(v), e -> Streamable.just(1),
+        assertThrows(NullPointerException.class, () -> Streamable.just(1).flatMap(v -> Streamable.just(v), _ -> Streamable.just(1), null, config));
+        assertThrows(NullPointerException.class, () -> Streamable.just(1).flatMap(v -> Streamable.just(v), _ -> Streamable.just(1),
                 () -> Streamable.just(1), (StandardConcurrentBufferedConfig)null));
     }
 

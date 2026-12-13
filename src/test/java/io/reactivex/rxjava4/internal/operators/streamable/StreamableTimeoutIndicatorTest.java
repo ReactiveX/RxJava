@@ -31,7 +31,7 @@ public class StreamableTimeoutIndicatorTest extends StreamableBaseTest {
         var scheduler = new TestScheduler();
 
         Streamable.range(1, 5)
-        .timeout(v -> Streamable.timer(1, TimeUnit.MINUTES, scheduler))
+        .timeout(_ -> Streamable.timer(1, TimeUnit.MINUTES, scheduler))
         .toObservable()
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
@@ -43,7 +43,7 @@ public class StreamableTimeoutIndicatorTest extends StreamableBaseTest {
         var scheduler = new TestScheduler();
 
         var to = Streamable.just(1).concatWith(Streamable.never())
-        .timeout(v -> Streamable.timer(100, TimeUnit.MILLISECONDS, scheduler))
+        .timeout(_ -> Streamable.timer(100, TimeUnit.MILLISECONDS, scheduler))
         .toObservable()
         .test();
 
@@ -61,7 +61,7 @@ public class StreamableTimeoutIndicatorTest extends StreamableBaseTest {
         var scheduler = new TestScheduler();
 
         var to = Streamable.just(1).concatWith(Streamable.never())
-        .timeout(v -> Streamable.timer(100, TimeUnit.MILLISECONDS, scheduler), Streamable.just(99))
+        .timeout(_ -> Streamable.timer(100, TimeUnit.MILLISECONDS, scheduler), Streamable.just(99))
         .toObservable()
         .test();
 
@@ -76,7 +76,7 @@ public class StreamableTimeoutIndicatorTest extends StreamableBaseTest {
     @Test
     public void timeoutItemIndicatorEmptyNeverTimesOut() {
         Streamable.range(1, 5)
-        .timeout(v -> Streamable.<Integer>empty())
+        .timeout(_ -> Streamable.<Integer>empty())
         .toObservable()
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
@@ -86,7 +86,7 @@ public class StreamableTimeoutIndicatorTest extends StreamableBaseTest {
     @Test
     public void timeoutItemIndicatorErrors() {
         var to = Streamable.just(1).concatWith(Streamable.never())
-        .timeout((Function<Integer, Streamable<Integer>>)v -> Streamable.error(new TestException()))
+        .timeout((Function<Integer, Streamable<Integer>>)_ -> Streamable.error(new TestException()))
         .toObservable()
         .test()
         .awaitDone(5, TimeUnit.SECONDS);
@@ -98,7 +98,7 @@ public class StreamableTimeoutIndicatorTest extends StreamableBaseTest {
     @Test
     public void timeoutFirstIndicatorErrors() {
         var to = Streamable.<Integer>never()
-        .timeout(Streamable.error(new TestException()), v -> Streamable.<Integer>never())
+        .timeout(Streamable.error(new TestException()), _ -> Streamable.<Integer>never())
         .toObservable()
         .test()
         .awaitDone(5, TimeUnit.SECONDS);
@@ -109,7 +109,7 @@ public class StreamableTimeoutIndicatorTest extends StreamableBaseTest {
     @Test
     public void timeoutItemIndicatorMapperCrash() {
         var to = Streamable.just(1)
-        .timeout((Function<Integer, Streamable<Integer>>)v -> {
+        .timeout((Function<Integer, Streamable<Integer>>)_ -> {
             throw new TestException();
         })
         .toObservable()
@@ -122,7 +122,7 @@ public class StreamableTimeoutIndicatorTest extends StreamableBaseTest {
     @Test
     public void timeoutItemIndicatorMapperReturnsNull() {
         var to = Streamable.just(1)
-        .timeout((Function<Integer, Streamable<Integer>>)v -> null)
+        .timeout((Function<Integer, Streamable<Integer>>)_ -> null)
         .toObservable()
         .test()
         .awaitDone(5, TimeUnit.SECONDS);
@@ -136,7 +136,7 @@ public class StreamableTimeoutIndicatorTest extends StreamableBaseTest {
         var scheduler = new TestScheduler();
 
         Streamable.range(1, 5)
-        .timeout(Streamable.timer(1, TimeUnit.MINUTES, scheduler), v -> Streamable.timer(1, TimeUnit.MINUTES, scheduler))
+        .timeout(Streamable.timer(1, TimeUnit.MINUTES, scheduler), _ -> Streamable.timer(1, TimeUnit.MINUTES, scheduler))
         .toObservable()
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
@@ -149,7 +149,7 @@ public class StreamableTimeoutIndicatorTest extends StreamableBaseTest {
 
         var to = Streamable.<Integer>never()
         .timeout(Streamable.timer(100, TimeUnit.MILLISECONDS, scheduler),
-                v -> Streamable.timer(1, TimeUnit.MINUTES, scheduler))
+                _ -> Streamable.timer(1, TimeUnit.MINUTES, scheduler))
         .toObservable()
         .test();
 
@@ -165,7 +165,7 @@ public class StreamableTimeoutIndicatorTest extends StreamableBaseTest {
 
         var to = Streamable.<Integer>never()
         .timeout(Streamable.timer(100, TimeUnit.MILLISECONDS, scheduler),
-                v -> Streamable.timer(1, TimeUnit.MINUTES, scheduler),
+                _ -> Streamable.timer(1, TimeUnit.MINUTES, scheduler),
                 Streamable.range(6, 5))
         .toObservable()
         .test();
@@ -181,9 +181,9 @@ public class StreamableTimeoutIndicatorTest extends StreamableBaseTest {
         var scheduler = new TestScheduler();
 
         var to = Streamable.just(1).concatWith(Streamable.never())
-        .timeout(v -> Streamable.timer(100, TimeUnit.MILLISECONDS, scheduler),
+        .timeout(_ -> Streamable.timer(100, TimeUnit.MILLISECONDS, scheduler),
                 Streamable.just(99).concatWith(Streamable.never())
-                .timeout(w -> Streamable.timer(200, TimeUnit.MILLISECONDS, scheduler)))
+                .timeout(_ -> Streamable.timer(200, TimeUnit.MILLISECONDS, scheduler)))
         .toObservable()
         .test();
 

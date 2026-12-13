@@ -234,7 +234,7 @@ public final class StreamableReplay<T> implements ConnectableStreamable<T>, HasU
 
         final AtomicBoolean shouldConnect;
 
-        /// The realized upstream, set once by [realize()].
+        /// The realized upstream, set once by [#realize()].
         Streamer<T> upstream;
 
         /// The consumers of this session, guarded by [this].

@@ -155,7 +155,7 @@ public class StreamableZipVariantsTest extends StreamableBaseTest {
         var source2 = new ManualSource<Integer>();
 
         var streamer = Streamable.zipArray(new Streamable<?>[] { source1, source2 },
-                (Object[] a) -> (Integer) a[0] + "-" + (Integer) a[1] + "|" + a.length,
+                (Object[] a) -> a[0] + "-" + a[1] + "|" + a.length,
                 StandardBufferedConfig.DEFAULT)
         .stream(new CompositeDisposable());
 
@@ -180,7 +180,7 @@ public class StreamableZipVariantsTest extends StreamableBaseTest {
         var source2 = new ManualSource<Integer>();
 
         var streamer = Streamable.zipArray(new Streamable<?>[] { source1, source2 },
-                (Object[] a) -> (Integer) a[0] + "-" + (Integer) a[1],
+                (Object[] a) -> a[0] + "-" + a[1],
                 new StandardBufferedConfig(1))
         .stream(new CompositeDisposable());
 
@@ -313,12 +313,12 @@ public class StreamableZipVariantsTest extends StreamableBaseTest {
     public void zipWithNullParamsRejectedAtAssembly() {
         var source1 = new ManualSource<Integer>();
 
-        assertThrows(NullPointerException.class, () -> source1.zipWith((Iterable<Integer>) null, (a, b) -> a));
+        assertThrows(NullPointerException.class, () -> source1.zipWith((Iterable<Integer>) null, (a, _) -> a));
         assertThrows(NullPointerException.class, () -> source1.zipWith(List.of(1), null));
-        assertThrows(NullPointerException.class, () -> source1.zipWith((Streamable<Integer>) null, (a, b) -> a));
-        assertThrows(NullPointerException.class, () -> source1.zipWith(null, (a, b) -> a, StandardBufferedConfig.DEFAULT));
-        assertThrows(NullPointerException.class, () -> source1.zipWith(Streamable.just(1), (a, b) -> a, null));
-        assertThrows(NullPointerException.class, () -> source1.zipWith((Streamable<Integer>) null, (a, b) -> a, StandardBufferedConfig.DEFAULT));
+        assertThrows(NullPointerException.class, () -> source1.zipWith((Streamable<Integer>) null, (a, _) -> a));
+        assertThrows(NullPointerException.class, () -> source1.zipWith(null, (a, _) -> a, StandardBufferedConfig.DEFAULT));
+        assertThrows(NullPointerException.class, () -> source1.zipWith(Streamable.just(1), (a, _) -> a, null));
+        assertThrows(NullPointerException.class, () -> source1.zipWith((Streamable<Integer>) null, (a, _) -> a, StandardBufferedConfig.DEFAULT));
         assertThrows(NullPointerException.class, () -> source1.zipWith(Streamable.<Integer>never(), null, StandardBufferedConfig.DEFAULT));
     }
 

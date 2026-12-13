@@ -81,7 +81,7 @@ public class StreamableGenerateTest extends StreamableBaseTest {
         Streamable.generate(() -> new int[] { 0 }, (state, emitter) -> {
             emitter.onNext(++state[0]);
             emitter.onComplete();
-        }, state -> disposed.set(true))
+        }, _ -> disposed.set(true))
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertResult(1);
@@ -95,7 +95,7 @@ public class StreamableGenerateTest extends StreamableBaseTest {
 
         Streamable.generate(() -> new int[] { 0 }, (state, emitter) -> {
             emitter.onNext(++state[0]);
-        }, state -> disposed.set(true))
+        }, _ -> disposed.set(true))
         .take(1)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
@@ -106,7 +106,7 @@ public class StreamableGenerateTest extends StreamableBaseTest {
 
     @Test
     public void generateCrash() {
-        Streamable.<Integer>generate(emitter -> {
+        Streamable.<Integer>generate(_ -> {
             throw new TestException();
         })
         .test()
@@ -162,12 +162,12 @@ public class StreamableGenerateTest extends StreamableBaseTest {
     public void generateDisposeStateCrashReported() {
         var reported = new AtomicInteger();
         var oldHandler = io.reactivex.rxjava4.plugins.RxJavaPlugins.getErrorHandler();
-        io.reactivex.rxjava4.plugins.RxJavaPlugins.setErrorHandler(e -> reported.incrementAndGet());
+        io.reactivex.rxjava4.plugins.RxJavaPlugins.setErrorHandler(_ -> reported.incrementAndGet());
         try {
-            Streamable.generate(() -> new int[] { 0 }, (state, emitter) -> {
+            Streamable.generate(() -> new int[] { 0 }, (_, emitter) -> {
                 emitter.onNext(1);
                 emitter.onComplete();
-            }, state -> {
+            }, _ -> {
                 throw new TestException();
             })
             .test()
@@ -194,8 +194,8 @@ public class StreamableGenerateTest extends StreamableBaseTest {
         assertThrows(NullPointerException.class, () -> Streamable.generate(() -> new int[] { 0 },
                 (io.reactivex.rxjava4.functions.BiFunction<int[], Emitter<Integer>, int[]>)null, null));
         assertThrows(NullPointerException.class, () -> Streamable.generate(() -> new int[] { 0 },
-                (state, emitter) -> {}, (Consumer<int[]>)null));
+                (_, _) -> {}, (Consumer<int[]>)null));
         assertThrows(NullPointerException.class, () -> Streamable.generate(() -> new int[] { 0 },
-                (state, emitter) -> state, (Consumer<int[]>)null));
+                (state, _) -> state, (Consumer<int[]>)null));
     }
 }

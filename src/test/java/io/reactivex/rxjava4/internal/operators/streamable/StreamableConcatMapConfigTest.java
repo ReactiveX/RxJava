@@ -170,7 +170,7 @@ public class StreamableConcatMapConfigTest extends StreamableBaseTest {
     @Test
     public void concatMapConfigMapperCrash() {
         Streamable.just(1)
-        .concatMap(v -> {
+        .concatMap(_ -> {
             throw new TestException();
         }, new StandardBufferedConfig(ErrorMode.IMMEDIATE, 2))
         .test()
@@ -181,7 +181,7 @@ public class StreamableConcatMapConfigTest extends StreamableBaseTest {
     @Test
     public void concatMapConfigNullInner() {
         Streamable.just(1)
-        .concatMap(v -> null, new StandardBufferedConfig(ErrorMode.IMMEDIATE, 2))
+        .concatMap(_ -> null, new StandardBufferedConfig(ErrorMode.IMMEDIATE, 2))
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(NullPointerException.class);
@@ -377,7 +377,7 @@ public class StreamableConcatMapConfigTest extends StreamableBaseTest {
     @Test
     public void concatMapIterableConfigMapperCrash() {
         Streamable.just(1)
-        .concatMapIterable(v -> {
+        .concatMapIterable(_ -> {
             throw new TestException();
         }, StandardBufferedConfig.DELAY_ERRORS)
         .test()

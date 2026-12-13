@@ -302,7 +302,7 @@ public class StreamableZipWithTest extends StreamableBaseTest {
         var source2 = new ManualSource<Integer>();
 
         var streamer = Streamable.zip(List.<Streamable<Integer>>of(source1, source2),
-                (Object[] a) -> (Integer) a[0] + "-" + (Integer) a[1],
+                (Object[] a) -> a[0] + "-" + a[1],
                 StandardBufferedConfig.DEFAULT)
         .stream(new CompositeDisposable());
 
@@ -454,7 +454,7 @@ public class StreamableZipWithTest extends StreamableBaseTest {
         var source1 = new ManualSource<Integer>();
         var source2 = new ManualSource<Integer>();
 
-        var streamer = Streamable.zip(source1, source2, (a, b) -> {
+        var streamer = Streamable.zip(source1, source2, (_, _) -> {
             throw new IllegalStateException("zipper");
         })
         .stream(new CompositeDisposable());
@@ -474,7 +474,7 @@ public class StreamableZipWithTest extends StreamableBaseTest {
         var source1 = new ManualSource<Integer>();
         var source2 = new ManualSource<Integer>();
 
-        var streamer = Streamable.zip(source1, source2, (a, b) -> null)
+        var streamer = Streamable.zip(source1, source2, (_, _) -> null)
         .stream(new CompositeDisposable());
 
         source1.awaitParked();

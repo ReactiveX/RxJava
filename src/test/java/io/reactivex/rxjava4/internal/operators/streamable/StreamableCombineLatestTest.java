@@ -445,7 +445,7 @@ public class StreamableCombineLatestTest extends StreamableBaseTest {
         var source2 = new ManualSource<Integer>();
 
         var streamer = Streamable.combineLatest(List.<Streamable<Integer>>of(source1, source2),
-                (Object[] a) -> (Integer) a[0] + "-" + (Integer) a[1],
+                (Object[] a) -> a[0] + "-" + a[1],
                 StandardBufferedConfig.DEFAULT)
         .stream(new CompositeDisposable());
 
@@ -468,7 +468,7 @@ public class StreamableCombineLatestTest extends StreamableBaseTest {
         var source2 = new ManualSource<Integer>();
 
         var streamer = Streamable.combineLatest(List.<Streamable<Integer>>of(source1, source2),
-                (Object[] a) -> (Integer) a[0] + "-" + (Integer) a[1],
+                (Object[] a) -> a[0] + "-" + a[1],
                 new StandardBufferedConfig(2))
         .stream(new CompositeDisposable());
 
@@ -553,7 +553,7 @@ public class StreamableCombineLatestTest extends StreamableBaseTest {
         var source2 = new ManualSource<Integer>();
 
         var streamer = Streamable.combineLatest(List.<Streamable<Integer>>of(source1, source2),
-                (Object[] a) -> (Integer) a[0] + "-" + (Integer) a[1],
+                (Object[] a) -> a[0] + "-" + a[1],
                 StandardBufferedConfig.DELAY_ERRORS)
         .stream(new CompositeDisposable());
 
@@ -589,7 +589,7 @@ public class StreamableCombineLatestTest extends StreamableBaseTest {
         var source2 = new ManualSource<Integer>();
 
         var streamer = Streamable.combineLatest(List.<Streamable<Integer>>of(source1, source2),
-                (Object[] a) -> (Integer) a[0] + "-" + (Integer) a[1],
+                (Object[] a) -> a[0] + "-" + a[1],
                 StandardBufferedConfig.DELAY_ERRORS)
         .stream(new CompositeDisposable());
 
@@ -628,7 +628,7 @@ public class StreamableCombineLatestTest extends StreamableBaseTest {
         var source1 = new ManualSource<Integer>();
         var source2 = new ManualSource<Integer>();
 
-        var streamer = Streamable.combineLatest(source1, source2, (a, b) -> {
+        var streamer = Streamable.combineLatest(source1, source2, (_, _) -> {
             throw new IllegalStateException("combiner");
         })
         .stream(new CompositeDisposable());
@@ -648,7 +648,7 @@ public class StreamableCombineLatestTest extends StreamableBaseTest {
         var source1 = new ManualSource<Integer>();
         var source2 = new ManualSource<Integer>();
 
-        var streamer = Streamable.combineLatest(source1, source2, (a, b) -> null)
+        var streamer = Streamable.combineLatest(source1, source2, (_, _) -> null)
         .stream(new CompositeDisposable());
 
         source2.awaitParked();
@@ -683,10 +683,10 @@ public class StreamableCombineLatestTest extends StreamableBaseTest {
         assertThrows(NullPointerException.class, () -> Streamable.combineLatest(null, (Object[] a) -> a));
         assertThrows(NullPointerException.class, () -> Streamable.combineLatest(List.of(source1), null));
         assertThrows(NullPointerException.class, () -> Streamable.combineLatest(List.of(source1), (Object[] a) -> a, null));
-        assertThrows(NullPointerException.class, () -> Streamable.combineLatest(null, source2, (a, b) -> a));
-        assertThrows(NullPointerException.class, () -> Streamable.combineLatest(source1, null, (a, b) -> a));
+        assertThrows(NullPointerException.class, () -> Streamable.combineLatest(null, source2, (a, _) -> a));
+        assertThrows(NullPointerException.class, () -> Streamable.combineLatest(source1, null, (a, _) -> a));
         assertThrows(NullPointerException.class, () -> Streamable.combineLatest(source1, source2, null));
-        assertThrows(NullPointerException.class, () -> Streamable.combineLatest(null, source2, source1, (a, b, c) -> a));
+        assertThrows(NullPointerException.class, () -> Streamable.combineLatest(null, source2, source1, (a, _, _) -> a));
     }
 
     @Test

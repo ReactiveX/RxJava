@@ -130,7 +130,7 @@ implements Streamable<R>, HasUpstreamStreamableSource<T> {
         /// The terminal state has been decided.
         boolean done;
 
-        /// [finish()] has been called by the downstream.
+        /// [#finish()] has been called by the downstream.
         volatile boolean finished;
 
         volatile R current;

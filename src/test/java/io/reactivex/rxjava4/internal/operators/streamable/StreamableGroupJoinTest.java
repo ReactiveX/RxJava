@@ -418,7 +418,7 @@ public class StreamableGroupJoinTest extends StreamableBaseTest {
         var right = new ManualSource<Integer>();
 
         var streamer = left.groupJoin(right, _ -> new NeverSource<Integer>(),
-                _ -> new NeverSource<Integer>(), (l, w) -> l)
+                _ -> new NeverSource<Integer>(), (l, _) -> l)
         .stream(new CompositeDisposable());
 
         right.awaitParked();
@@ -470,7 +470,7 @@ public class StreamableGroupJoinTest extends StreamableBaseTest {
         var selected = new AtomicInteger();
 
         var streamer = left.groupJoin(right, _ -> new FailingSource<Integer>(new TestException()),
-                _ -> new NeverSource<Integer>(), (l, w) -> {
+                _ -> new NeverSource<Integer>(), (l, _) -> {
                     selected.incrementAndGet();
                     return l;
                 }).stream(new CompositeDisposable());
@@ -492,7 +492,7 @@ public class StreamableGroupJoinTest extends StreamableBaseTest {
         var leftEnd = new ManualSource<Integer>();
 
         var streamer = left.groupJoin(right, _ -> leftEnd,
-                _ -> new FailingSource<Integer>(new TestException()), (l, w) -> l)
+                _ -> new FailingSource<Integer>(new TestException()), (l, _) -> l)
         .stream(new CompositeDisposable());
 
         right.awaitParked();
@@ -510,7 +510,7 @@ public class StreamableGroupJoinTest extends StreamableBaseTest {
 
         var streamer = left.groupJoin(right, _ -> {
             throw new RuntimeException("Forced failure");
-        }, _ -> new NeverSource<Integer>(), (l, w) -> l).stream(new CompositeDisposable());
+        }, _ -> new NeverSource<Integer>(), (l, _) -> l).stream(new CompositeDisposable());
 
         left.awaitParked();
         left.emit(1);
@@ -528,7 +528,7 @@ public class StreamableGroupJoinTest extends StreamableBaseTest {
 
         var streamer = left.groupJoin(right, _ -> leftEnd, _ -> {
             throw new RuntimeException("Forced failure");
-        }, (l, w) -> l).stream(new CompositeDisposable());
+        }, (l, _) -> l).stream(new CompositeDisposable());
 
         right.awaitParked();
         right.emit(1);
@@ -544,7 +544,7 @@ public class StreamableGroupJoinTest extends StreamableBaseTest {
         var right = new ManualSource<Integer>();
 
         var streamer = left.groupJoin(right, _ -> new NeverSource<Integer>(),
-                _ -> new NeverSource<Integer>(), (l, w) -> {
+                _ -> new NeverSource<Integer>(), (_, _) -> {
                     throw new RuntimeException("Forced failure");
                 }).stream(new CompositeDisposable());
 
@@ -562,7 +562,7 @@ public class StreamableGroupJoinTest extends StreamableBaseTest {
         var right = new ManualSource<Integer>();
 
         var streamer = left.groupJoin(right, _ -> new NeverSource<Integer>(),
-                _ -> new NeverSource<Integer>(), (l, w) -> null)
+                _ -> new NeverSource<Integer>(), (_, _) -> null)
         .stream(new CompositeDisposable());
 
         left.awaitParked();
@@ -680,7 +680,7 @@ public class StreamableGroupJoinTest extends StreamableBaseTest {
         var right = new ManualSource<Integer>();
 
         var streamer = left.groupJoin(right, _ -> new NeverSource<Integer>(),
-                _ -> new NeverSource<Integer>(), (l, w) -> l)
+                _ -> new NeverSource<Integer>(), (l, _) -> l)
         .stream(new CompositeDisposable());
 
         left.awaitParked();
@@ -701,7 +701,7 @@ public class StreamableGroupJoinTest extends StreamableBaseTest {
         var right = new ManualSource<Integer>();
 
         var streamer = left.groupJoin(right, _ -> new NeverSource<Integer>(),
-                _ -> new NeverSource<Integer>(), (l, w) -> l)
+                _ -> new NeverSource<Integer>(), (l, _) -> l)
         .stream(new CompositeDisposable());
 
         left.awaitParked();
@@ -721,7 +721,7 @@ public class StreamableGroupJoinTest extends StreamableBaseTest {
 
         var cd = new CompositeDisposable();
         var streamer = left.groupJoin(right, _ -> new NeverSource<Integer>(),
-                _ -> new NeverSource<Integer>(), (l, w) -> l).stream(cd);
+                _ -> new NeverSource<Integer>(), (l, _) -> l).stream(cd);
 
         var parked = streamer.next().toCompletableFuture();
         assertFalse(parked.isDone());
@@ -763,7 +763,7 @@ public class StreamableGroupJoinTest extends StreamableBaseTest {
         var right = new ManualSource<Integer>();
 
         var streamer = left.groupJoin(right, _ -> new NeverSource<Integer>(),
-                _ -> new NeverSource<Integer>(), (l, w) -> l)
+                _ -> new NeverSource<Integer>(), (l, _) -> l)
         .stream(new CompositeDisposable());
 
         left.awaitParked();

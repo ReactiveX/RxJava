@@ -18,13 +18,11 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.util.NoSuchElementException;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.Test;
 
 import io.reactivex.rxjava4.core.*;
 import io.reactivex.rxjava4.disposables.CompositeDisposable;
-import io.reactivex.rxjava4.disposables.Disposable;
 import io.reactivex.rxjava4.disposables.StreamerCancellation;
 import io.reactivex.rxjava4.exceptions.MissingBackpressureException;
 import io.reactivex.rxjava4.exceptions.TestException;
@@ -512,7 +510,7 @@ public class StreamablePublishTest extends StreamableBaseTest {
 
     @Test
     public void publishSelectorCrashBecomesFailure() {
-        var connectable = Streamable.<Integer>just(1).<Integer>publish(v -> {
+        var connectable = Streamable.<Integer>just(1).<Integer>publish(_ -> {
             throw new TestException();
         });
 
@@ -523,7 +521,7 @@ public class StreamablePublishTest extends StreamableBaseTest {
 
     @Test
     public void publishSelectorNullResultBecomesFailure() {
-        var connectable = Streamable.<Integer>just(1).<Integer>publish(v -> null);
+        var connectable = Streamable.<Integer>just(1).<Integer>publish(_ -> null);
 
         connectable.test()
         .awaitDone(5, TimeUnit.SECONDS)
@@ -607,7 +605,7 @@ public class StreamablePublishTest extends StreamableBaseTest {
         var original = RxJavaPlugins.getOnConnectableStreamableAssembly();
 
         try {
-            RxJavaPlugins.setOnConnectableStreamableAssembly(s -> {
+            RxJavaPlugins.setOnConnectableStreamableAssembly(_ -> {
                 throw new TestException();
             });
 

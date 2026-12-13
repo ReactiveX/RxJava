@@ -480,7 +480,7 @@ public class StreamableJoinTest extends StreamableBaseTest {
         var right = new ManualSource<Integer>();
 
         var streamer = left.join(right, _ -> new NeverSource<Integer>(),
-                _ -> new NeverSource<Integer>(), (l, r) -> l)
+                _ -> new NeverSource<Integer>(), (l, _) -> l)
         .stream(new CompositeDisposable());
 
         left.awaitParked();
@@ -497,7 +497,7 @@ public class StreamableJoinTest extends StreamableBaseTest {
         var right = new ManualSource<Integer>();
 
         var streamer = left.join(right, _ -> new NeverSource<Integer>(),
-                _ -> new NeverSource<Integer>(), (l, r) -> l)
+                _ -> new NeverSource<Integer>(), (l, _) -> l)
         .stream(new CompositeDisposable());
 
         left.awaitParked();
@@ -518,7 +518,7 @@ public class StreamableJoinTest extends StreamableBaseTest {
 
         var streamer = left.join(right, _ -> {
             throw new IllegalArgumentException("leftEnd");
-        }, _ -> new NeverSource<Integer>(), (l, r) -> l)
+        }, _ -> new NeverSource<Integer>(), (l, _) -> l)
         .stream(new CompositeDisposable());
 
         left.awaitParked();
@@ -536,7 +536,7 @@ public class StreamableJoinTest extends StreamableBaseTest {
 
         var streamer = left.join(right, _ -> new NeverSource<Integer>(), _ -> {
             throw new IllegalArgumentException("rightEnd");
-        }, (l, r) -> l)
+        }, (l, _) -> l)
         .stream(new CompositeDisposable());
 
         right.awaitParked();
@@ -553,7 +553,7 @@ public class StreamableJoinTest extends StreamableBaseTest {
         var right = new ManualSource<Integer>();
 
         var streamer = left.join(right, _ -> new FailingSource<Integer>(new TestException()),
-                _ -> new NeverSource<Integer>(), (l, r) -> l)
+                _ -> new NeverSource<Integer>(), (l, _) -> l)
         .stream(new CompositeDisposable());
 
         left.awaitParked();
@@ -570,7 +570,7 @@ public class StreamableJoinTest extends StreamableBaseTest {
         var right = new ManualSource<Integer>();
 
         var streamer = left.join(right, _ -> new NeverSource<Integer>(),
-                _ -> new FailingSource<Integer>(new TestException()), (l, r) -> l)
+                _ -> new FailingSource<Integer>(new TestException()), (l, _) -> l)
         .stream(new CompositeDisposable());
 
         right.awaitParked();
@@ -586,7 +586,7 @@ public class StreamableJoinTest extends StreamableBaseTest {
         var left = new ManualSource<Integer>();
         var right = new ManualSource<Integer>();
 
-        var streamer = left.join(right, _ -> null, _ -> new NeverSource<Integer>(), (l, r) -> l)
+        var streamer = left.join(right, _ -> null, _ -> new NeverSource<Integer>(), (l, _) -> l)
         .stream(new CompositeDisposable());
 
         left.awaitParked();
@@ -603,7 +603,7 @@ public class StreamableJoinTest extends StreamableBaseTest {
         var right = new ManualSource<Integer>();
 
         var streamer = left.join(right, _ -> new NeverSource<Integer>(),
-                _ -> new NeverSource<Integer>(), (l, r) -> {
+                _ -> new NeverSource<Integer>(), (_, _) -> {
                     throw new IllegalStateException("selector");
                 })
         .stream(new CompositeDisposable());
@@ -625,7 +625,7 @@ public class StreamableJoinTest extends StreamableBaseTest {
         var right = new ManualSource<Integer>();
 
         var streamer = left.join(right, _ -> new NeverSource<Integer>(),
-                _ -> new NeverSource<Integer>(), (l, r) -> null)
+                _ -> new NeverSource<Integer>(), (_, _) -> null)
         .stream(new CompositeDisposable());
 
         left.awaitParked();
@@ -760,7 +760,7 @@ public class StreamableJoinTest extends StreamableBaseTest {
 
         var cd = new CompositeDisposable();
         var streamer = left.join(right, _ -> new NeverSource<Integer>(),
-                _ -> new NeverSource<Integer>(), (l, r) -> l).stream(cd);
+                _ -> new NeverSource<Integer>(), (l, _) -> l).stream(cd);
 
         var parked = streamer.next().toCompletableFuture();
         assertFalse(parked.isDone());

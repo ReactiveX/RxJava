@@ -17,7 +17,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.List;
 import java.util.concurrent.FutureTask;
-import java.util.concurrent.atomic.*;
 
 import org.junit.jupiter.api.Test;
 

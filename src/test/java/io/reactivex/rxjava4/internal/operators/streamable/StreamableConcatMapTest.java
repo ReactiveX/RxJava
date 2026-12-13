@@ -55,7 +55,7 @@ public class StreamableConcatMapTest extends StreamableBaseTest {
     @Test
     public void concatMapMapperCrash() {
         Streamable.just(1)
-        .concatMap(v -> {
+        .concatMap(_ -> {
             throw new TestException();
         })
         .test()
@@ -98,7 +98,7 @@ public class StreamableConcatMapTest extends StreamableBaseTest {
     @Test
     public void concatMapIterableMapperCrash() {
         Streamable.just(1)
-        .concatMapIterable(v -> {
+        .concatMapIterable(_ -> {
             throw new TestException();
         })
         .test()

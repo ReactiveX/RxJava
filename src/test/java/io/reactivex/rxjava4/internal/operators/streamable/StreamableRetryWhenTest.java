@@ -214,7 +214,7 @@ public class StreamableRetryWhenTest extends StreamableBaseTest {
     @Test
     public void retryWhenHandlerCompletingSwallowsTheError() {
         Streamable.<Integer>error(new TestException()).retryWhen(
-                notification -> Streamable.empty())
+                _ -> Streamable.empty())
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertResult();
@@ -225,7 +225,7 @@ public class StreamableRetryWhenTest extends StreamableBaseTest {
         var canceller = DisposableStreamerCancellation.never();
 
         var streamer = Streamable.<Integer>error(new TestException()).retryWhen(
-                notification -> Streamable.error(new IllegalStateException("handler crash")))
+                _ -> Streamable.error(new IllegalStateException("handler crash")))
                 .stream(canceller);
 
         try {
@@ -243,7 +243,7 @@ public class StreamableRetryWhenTest extends StreamableBaseTest {
         var source = new FlakySource(1);
         var gated = new GatedWhen();
 
-        var ts = source.retryWhen(notification -> gated)
+        var ts = source.retryWhen(_ -> gated)
                 .test();
 
         // the first run fails and the trigger pull parks on the gate
@@ -261,7 +261,7 @@ public class StreamableRetryWhenTest extends StreamableBaseTest {
         var when = new PullCountingWhen();
 
         Streamable.just(1)
-        .retryWhen(notification -> when)
+        .retryWhen(_ -> when)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertResult(1);
@@ -319,10 +319,10 @@ public class StreamableRetryWhenTest extends StreamableBaseTest {
         var gated = new GatedWhen();
         var canceller = DisposableStreamerCancellation.never();
 
-        var streamer = source.retryWhen(notification -> gated)
+        var streamer = source.retryWhen(_ -> gated)
                 .stream(canceller);
 
-        var pull = streamer.next();
+        streamer.next();
         awaitRuns(source.runs, 1);
 
         streamer.finish().toCompletableFuture().get(5, TimeUnit.SECONDS);
@@ -338,14 +338,14 @@ public class StreamableRetryWhenTest extends StreamableBaseTest {
         var canceller = DisposableStreamerCancellation.never();
 
         var nullResult = Streamable.<Integer>error(new TestException()).retryWhen(
-                notification -> null).stream(canceller);
+                _ -> null).stream(canceller);
         var failure1 = pullFailure(nullResult);
         assertTrue(failure1 instanceof NullPointerException);
         assertEquals("The handler returned a null Streamable", failure1.getMessage());
         nullResult.finish().toCompletableFuture().get(5, TimeUnit.SECONDS);
 
         var crashResult = Streamable.<Integer>error(new TestException()).retryWhen(
-                notification -> {
+                _ -> {
                     throw new TestException("handler");
                 }).stream(canceller);
         var failure2 = pullFailure(crashResult);
@@ -356,6 +356,7 @@ public class StreamableRetryWhenTest extends StreamableBaseTest {
         canceller.dispose();
     }
 
+    @SuppressWarnings("unchecked")
     @Test
     public void retryWhenHasSource() {
         var source = Streamable.<Integer>error(new TestException());

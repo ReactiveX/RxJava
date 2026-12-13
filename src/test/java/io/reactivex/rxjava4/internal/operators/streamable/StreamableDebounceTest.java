@@ -31,7 +31,7 @@ public class StreamableDebounceTest extends StreamableBaseTest {
         var scheduler = new TestScheduler();
 
         var to = Streamable.intervalRange(1, 3, 0, 100, TimeUnit.MILLISECONDS, scheduler)
-        .debounce(v -> Streamable.timer(50, TimeUnit.MILLISECONDS, scheduler))
+        .debounce(_ -> Streamable.timer(50, TimeUnit.MILLISECONDS, scheduler))
         .toObservable()
         .test();
 
@@ -45,7 +45,7 @@ public class StreamableDebounceTest extends StreamableBaseTest {
         var scheduler = new TestScheduler();
 
         var to = Streamable.intervalRange(1, 3, 0, 100, TimeUnit.MILLISECONDS, scheduler)
-        .debounce(v -> Streamable.timer(150, TimeUnit.MILLISECONDS, scheduler))
+        .debounce(_ -> Streamable.timer(150, TimeUnit.MILLISECONDS, scheduler))
         .toObservable()
         .test();
 
@@ -57,7 +57,7 @@ public class StreamableDebounceTest extends StreamableBaseTest {
     @Test
     public void debounceIndicatorEmpty() {
         Streamable.range(1, 3)
-        .debounce(v -> Streamable.<Integer>empty())
+        .debounce(_ -> Streamable.<Integer>empty())
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertResult(3);
@@ -66,7 +66,7 @@ public class StreamableDebounceTest extends StreamableBaseTest {
     @Test
     public void debounceIndicatorErrors() {
         var to = Streamable.just(1).concatWith(Streamable.never())
-        .debounce((Function<Integer, Streamable<Integer>>)v -> Streamable.error(new TestException()))
+        .debounce((Function<Integer, Streamable<Integer>>)_ -> Streamable.error(new TestException()))
         .toObservable()
         .test()
         .awaitDone(5, TimeUnit.SECONDS);
@@ -78,7 +78,7 @@ public class StreamableDebounceTest extends StreamableBaseTest {
     public void debounceIndicatorUpstreamErrorDropsPending() {
         var to = Streamable.range(1, 2)
         .concatWith(Streamable.error(new TestException()))
-        .debounce(v -> Streamable.<Integer>never())
+        .debounce(_ -> Streamable.<Integer>never())
         .toObservable()
         .test()
         .awaitDone(5, TimeUnit.SECONDS);
@@ -89,7 +89,7 @@ public class StreamableDebounceTest extends StreamableBaseTest {
     @Test
     public void debounceIndicatorMapperCrash() {
         var to = Streamable.just(1)
-        .debounce((Function<Integer, Streamable<Integer>>)v -> {
+        .debounce((Function<Integer, Streamable<Integer>>)_ -> {
             throw new TestException();
         })
         .toObservable()
@@ -102,7 +102,7 @@ public class StreamableDebounceTest extends StreamableBaseTest {
     @Test
     public void debounceIndicatorMapperReturnsNull() {
         var to = Streamable.just(1)
-        .debounce((Function<Integer, Streamable<Integer>>)v -> null)
+        .debounce((Function<Integer, Streamable<Integer>>)_ -> null)
         .toObservable()
         .test()
         .awaitDone(5, TimeUnit.SECONDS);

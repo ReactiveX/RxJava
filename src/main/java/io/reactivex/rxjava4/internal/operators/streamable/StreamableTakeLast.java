@@ -29,7 +29,7 @@ import io.reactivex.rxjava4.disposables.StreamerCancellation;
  * relays them in order once the upstream completes normally.
  * @param <T> the value type
  * @param source the upstream sequence
- * @param count the number of last items to relay
+ * @param itemCount the number of last items to relay
  */
 public record StreamableTakeLast<T>(Streamable<T> source, int itemCount) implements Streamable<T> {
 

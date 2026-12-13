@@ -59,7 +59,7 @@ public class StreamableFlatMapStreamTest extends StreamableBaseTest {
     @Test
     public void flatMapStreamMapperCrash() {
         Streamable.just(1)
-        .flatMapStream(v -> {
+        .flatMapStream(_ -> {
             throw new TestException();
         })
         .test()
@@ -70,7 +70,7 @@ public class StreamableFlatMapStreamTest extends StreamableBaseTest {
     @Test
     public void flatMapStreamNullInner() {
         Streamable.just(1)
-        .flatMapStream(v -> null)
+        .flatMapStream(_ -> null)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(NullPointerException.class);
@@ -123,8 +123,8 @@ public class StreamableFlatMapStreamTest extends StreamableBaseTest {
         var hasClosed = new AtomicBoolean();
 
         Streamable.just(1)
-        .flatMapStream(v -> Stream.<Integer>iterate(1, i -> i + 1).limit(3)
-                .<Integer>map(i -> {
+        .flatMapStream(_ -> Stream.<Integer>iterate(1, i -> i + 1).limit(3)
+                .<Integer>map(_ -> {
                     throw new TestException();
                 })
                 .onClose(() -> hasClosed.set(true)))
