@@ -2801,6 +2801,85 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Consumes this {@code Streamable} entirely on the current thread without handling
+     * the items or the terminal signal in any way; an upstream error is rethrown to the caller,
+     * the same way the no-argument {@code Flowable.blockingSubscribe} does.
+     * @throws RuntimeException if this {@code Streamable} failed with an unchecked exception
+     * @throws CompletionException if this {@code Streamable} failed with a checked exception
+     * @see #blockingSubscribe(Consumer, Consumer, Action)
+     */
+    default void blockingSubscribe() {
+        StreamableBlocking.blockingSubscribe(this);
+    }
+
+    /**
+     * Consumes this {@code Streamable} entirely on the current thread and provides a callback
+     * to handle the items it emits. An upstream error is routed to the
+     * {@link RxJavaPlugins#onError(Throwable)} global error handler because no {@code onError}
+     * callback was provided, the same way the one-argument {@code Flowable.blockingSubscribe} does.
+     * @param onNext the callback that gets the items of this {@code Streamable} until it terminates
+     * @throws NullPointerException if {@code onNext} is {@code null}
+     * @see #blockingSubscribe(Consumer, Consumer, Action)
+     */
+    default void blockingSubscribe(@NonNull Consumer<? super T> onNext) {
+        Objects.requireNonNull(onNext, "onNext is null");
+        StreamableBlocking.blockingSubscribe(this, onNext);
+    }
+
+    /**
+     * Consumes this {@code Streamable} entirely on the current thread and relays the sequence
+     * directly into the given {@link Flow.Subscriber}: its {@code onSubscribe} receives a
+     * {@link Flow.Subscription} whose {@code cancel()} stops the consumption loop, the items are
+     * handed over one-by-one and exactly one terminal signal is relayed.
+     * <p>
+     * Note the pull model hands over one item per {@code Streamer#next()} call, so there is no
+     * demand-batching dimension here.
+     * @param subscriber the {@code Flow.Subscriber} to relay the sequence into
+     * @throws NullPointerException if {@code subscriber} is {@code null}
+     * @see #blockingSubscribe(Consumer, Consumer, Action)
+     */
+    default void blockingSubscribe(@NonNull Flow.Subscriber<? super T> subscriber) {
+        Objects.requireNonNull(subscriber, "subscriber is null");
+        StreamableBlocking.blockingSubscribe(this, subscriber);
+    }
+
+    /**
+     * Consumes this {@code Streamable} entirely on the current thread and provides callbacks
+     * to handle the items it emits and any error notification it issues.
+     * @param onNext the callback that gets the items of this {@code Streamable} until it terminates
+     * @param onError the callback that gets the upstream error or a crash from {@code onNext}
+     * @throws NullPointerException if {@code onNext} or {@code onError} is {@code null}
+     * @see #blockingSubscribe(Consumer, Consumer, Action)
+     */
+    default void blockingSubscribe(@NonNull Consumer<? super T> onNext,
+            @NonNull Consumer<? super Throwable> onError) {
+        Objects.requireNonNull(onNext, "onNext is null");
+        Objects.requireNonNull(onError, "onError is null");
+        StreamableBlocking.blockingSubscribe(this, onNext, onError);
+    }
+
+    /**
+     * Consumes this {@code Streamable} entirely on the current thread and provides callbacks
+     * to handle the items it emits and any error or completion notification it issues.
+     * <p>
+     * An upstream error (as well as a crash of the {@code onNext} callback) is routed to the
+     * {@code onError} callback; a crash of the {@code onError} or {@code onComplete} callback
+     * itself propagates to the caller of this method with the original error attached as
+     * suppressed when present. At most one of the terminal callbacks is invoked.
+     * @param onNext the callback that gets the items of this {@code Streamable} until it terminates
+     * @param onError the callback that gets the upstream error or a crash from {@code onNext}
+     * @param onComplete the callback invoked when the sequence ends normally
+     * @throws NullPointerException if {@code onNext}, {@code onError} or {@code onComplete} is {@code null}
+     */
+    default void blockingSubscribe(@NonNull Consumer<? super T> onNext,
+            @NonNull Consumer<? super Throwable> onError, @NonNull Action onComplete) {
+        Objects.requireNonNull(onNext, "onNext is null");
+        Objects.requireNonNull(onError, "onError is null");
+        Objects.requireNonNull(onComplete, "onComplete is null");
+        StreamableBlocking.blockingSubscribe(this, onNext, onError, onComplete);
+    }
+
+    /**
      * Collects the upstream items into fixed-size lists of the given size and relays those
      * lists one by one; a final, possibly smaller list is relayed when the upstream completes
      * with items left over, and an empty upstream results in an empty sequence.
