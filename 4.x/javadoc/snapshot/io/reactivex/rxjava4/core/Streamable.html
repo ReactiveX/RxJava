@@ -366,6 +366,14 @@ initTheme();
 <li><a href="#startWithItem(T)" tabindex="0">startWithItem(T)</a></li>
 <li><a href="#startWithIterable(java.lang.Iterable)" tabindex="0">startWithIterable(Iterable)</a></li>
 <li><a href="#switchIfEmpty(io.reactivex.rxjava4.core.Streamable)" tabindex="0">switchIfEmpty(Streamable)</a></li>
+<li><a href="#switchMap(io.reactivex.rxjava4.functions.Function)" tabindex="0">switchMap(Function)</a></li>
+<li><a href="#switchMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" tabindex="0">switchMap(Function, StandardBufferedConfig)</a></li>
+<li><a href="#switchMapCompletable(io.reactivex.rxjava4.functions.Function)" tabindex="0">switchMapCompletable(Function)</a></li>
+<li><a href="#switchMapCompletableDelayError(io.reactivex.rxjava4.functions.Function)" tabindex="0">switchMapCompletableDelayError(Function)</a></li>
+<li><a href="#switchMapMaybe(io.reactivex.rxjava4.functions.Function)" tabindex="0">switchMapMaybe(Function)</a></li>
+<li><a href="#switchMapMaybeDelayError(io.reactivex.rxjava4.functions.Function)" tabindex="0">switchMapMaybeDelayError(Function)</a></li>
+<li><a href="#switchMapSingle(io.reactivex.rxjava4.functions.Function)" tabindex="0">switchMapSingle(Function)</a></li>
+<li><a href="#switchMapSingleDelayError(io.reactivex.rxjava4.functions.Function)" tabindex="0">switchMapSingleDelayError(Function)</a></li>
 <li><a href="#switchOnNext(io.reactivex.rxjava4.core.Streamable)" tabindex="0">switchOnNext(Streamable)</a></li>
 <li><a href="#switchOnNext(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" tabindex="0">switchOnNext(Streamable, StandardBufferedConfig)</a></li>
 <li><a href="#take(long)" tabindex="0">take(long)</a></li>
@@ -384,6 +392,12 @@ initTheme();
 <li><a href="#throttleLast(long,java.util.concurrent.TimeUnit)" tabindex="0">throttleLast(long, TimeUnit)</a></li>
 <li><a href="#throttleLast(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" tabindex="0">throttleLast(long, TimeUnit, Scheduler)</a></li>
 <li><a href="#throttleLast(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,io.reactivex.rxjava4.functions.Consumer)" tabindex="0">throttleLast(long, TimeUnit, Scheduler, Consumer)</a></li>
+<li><a href="#throttleLatest(long,java.util.concurrent.TimeUnit)" tabindex="0">throttleLatest(long, TimeUnit)</a></li>
+<li><a href="#throttleLatest(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" tabindex="0">throttleLatest(long, TimeUnit, Scheduler)</a></li>
+<li><a href="#throttleLatest(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,io.reactivex.rxjava4.core.config.SampleConfig)" tabindex="0">throttleLatest(long, TimeUnit, Scheduler, SampleConfig)</a></li>
+<li><a href="#throttleWithTimeout(long,java.util.concurrent.TimeUnit)" tabindex="0">throttleWithTimeout(long, TimeUnit)</a></li>
+<li><a href="#throttleWithTimeout(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" tabindex="0">throttleWithTimeout(long, TimeUnit, Scheduler)</a></li>
+<li><a href="#throttleWithTimeout(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,io.reactivex.rxjava4.functions.Consumer)" tabindex="0">throttleWithTimeout(long, TimeUnit, Scheduler, Consumer)</a></li>
 <li><a href="#throttleFirst(long,java.util.concurrent.TimeUnit)" tabindex="0">throttleFirst(long, TimeUnit)</a></li>
 <li><a href="#throttleFirst(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" tabindex="0">throttleFirst(long, TimeUnit, Scheduler)</a></li>
 <li><a href="#throttleFirst(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,io.reactivex.rxjava4.functions.Consumer)" tabindex="0">throttleFirst(long, TimeUnit, Scheduler, Consumer)</a></li>
@@ -2803,6 +2817,65 @@ on a virtual thread backed executor service.</div>
 <div class="block">Continues with the items of the given alternate <code>Streamable</code> if the
 current sequence turns out to be empty.</div>
 </div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;R&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#switchMap(io.reactivex.rxjava4.functions.Function)" class="member-name-link">switchMap</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends R&gt;&gt;&nbsp;mapper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Maps each upstream item onto an inner <code>Streamable</code> and relays the items of the
+most recent one, switching to each new inner as its emission is consumed and disposing
+the previous one.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;R&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#switchMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" class="member-name-link">switchMap</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends R&gt;&gt;&nbsp;mapper,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="config/StandardBufferedConfig.html" title="class in io.reactivex.rxjava4.core.config">StandardBufferedConfig</a>&nbsp;config)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Maps each upstream item onto an inner <code>Streamable</code> and relays the items of the
+most recent one, switching to each new inner as its emission is consumed and disposing
+the previous one, consuming the outer source up to the configured buffer size ahead of
+the consumption of the current inner source.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Completable.html" title="class in io.reactivex.rxjava4.core">Completable</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#switchMapCompletable(io.reactivex.rxjava4.functions.Function)" class="member-name-link">switchMapCompletable</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="CompletableSource.html" title="interface in io.reactivex.rxjava4.core">CompletableSource</a>&gt;&nbsp;mapper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Maps each upstream item onto a <a href="CompletableSource.html" title="interface in io.reactivex.rxjava4.core"><code>CompletableSource</code></a>, switches to each newer one
+by disposing the previous one (whose signals are then ignored) and signals the terminal
+event of the current sequence: the completion of the outer source and the last inner
+source, or their failure.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Completable.html" title="class in io.reactivex.rxjava4.core">Completable</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#switchMapCompletableDelayError(io.reactivex.rxjava4.functions.Function)" class="member-name-link">switchMapCompletableDelayError</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="CompletableSource.html" title="interface in io.reactivex.rxjava4.core">CompletableSource</a>&gt;&nbsp;mapper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Maps each upstream item onto a <a href="CompletableSource.html" title="interface in io.reactivex.rxjava4.core"><code>CompletableSource</code></a>, switches to each newer one
+by disposing the previous one (whose signals are then ignored) and signals the terminal
+event once the outer source and the inner sources have terminated in some fashion.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;R&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#switchMapMaybe(io.reactivex.rxjava4.functions.Function)" class="member-name-link">switchMapMaybe</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="MaybeSource.html" title="interface in io.reactivex.rxjava4.core">MaybeSource</a>&lt;? extends R&gt;&gt;&nbsp;mapper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Maps each upstream item onto a <a href="MaybeSource.html" title="interface in io.reactivex.rxjava4.core"><code>MaybeSource</code></a>, switches to each newer one by
+disposing the previous one (whose signals are then ignored) and relays the success
+value of the current one; an empty inner source contributes no value.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;R&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#switchMapMaybeDelayError(io.reactivex.rxjava4.functions.Function)" class="member-name-link">switchMapMaybeDelayError</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="MaybeSource.html" title="interface in io.reactivex.rxjava4.core">MaybeSource</a>&lt;? extends R&gt;&gt;&nbsp;mapper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Maps each upstream item onto a <a href="MaybeSource.html" title="interface in io.reactivex.rxjava4.core"><code>MaybeSource</code></a>, switches to each newer one by
+disposing the previous one (whose signals are then ignored) and relays the success
+value of the current one; an empty inner source contributes no value.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;R&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#switchMapSingle(io.reactivex.rxjava4.functions.Function)" class="member-name-link">switchMapSingle</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="SingleSource.html" title="interface in io.reactivex.rxjava4.core">SingleSource</a>&lt;? extends R&gt;&gt;&nbsp;mapper)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Maps each upstream item onto a <a href="SingleSource.html" title="interface in io.reactivex.rxjava4.core"><code>SingleSource</code></a>, switches to each newer one by
+disposing the previous one (whose signals are then ignored) and relays the success
+value of the current one.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;R&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#switchMapSingleDelayError(io.reactivex.rxjava4.functions.Function)" class="member-name-link">switchMapSingleDelayError</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="SingleSource.html" title="interface in io.reactivex.rxjava4.core">SingleSource</a>&lt;? extends R&gt;&gt;&nbsp;mapper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Maps each upstream item onto a <a href="SingleSource.html" title="interface in io.reactivex.rxjava4.core"><code>SingleSource</code></a>, switches to each newer one by
+disposing the previous one (whose signals are then ignored) and relays the success
+value of the current one.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1"><code>static &lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> T&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;T&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1"><code><a href="#switchOnNext(io.reactivex.rxjava4.core.Streamable)" class="member-name-link">switchOnNext</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> T&gt;&gt;&nbsp;sources)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1">
@@ -3001,6 +3074,62 @@ of a specified duration on the specified <a href="Scheduler.html" title="class i
 <div class="block">Emits only the last item emitted by this <code>Streamable</code> during sequential time windows
 of a specified duration on the specified <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>, notifying a callback whenever an
 upstream item is dropped due to being replaced by a newer item.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#throttleLatest(long,java.util.concurrent.TimeUnit)" class="member-name-link">throttleLatest</a><wbr>(long&nbsp;timeout,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Throttles the current <code>Streamable</code> by emitting the first upstream item of a time
+window at once and only the latest of the further items of that window when it closes
+on the default computation <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>; items replaced within their window are dropped.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#throttleLatest(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">throttleLatest</a><wbr>(long&nbsp;timeout,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Throttles the current <code>Streamable</code> by emitting the first upstream item of a time
+window at once and only the latest of the further items of that window when it closes
+on the specified <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>; items replaced within their window are dropped.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#throttleLatest(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,io.reactivex.rxjava4.core.config.SampleConfig)" class="member-name-link">throttleLatest</a><wbr>(long&nbsp;timeout,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="config/SampleConfig.html" title="class in io.reactivex.rxjava4.core.config">SampleConfig</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&nbsp;config)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Throttles the current <code>Streamable</code> by emitting the first upstream item of a time
+window at once and only the latest of the further items of that window when it closes
+on the specified <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>, configured via <a href="config/SampleConfig.html" title="class in io.reactivex.rxjava4.core.config"><code>SampleConfig</code></a>; items replaced
+within their window are dropped.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#throttleWithTimeout(long,java.util.concurrent.TimeUnit)" class="member-name-link">throttleWithTimeout</a><wbr>(long&nbsp;timeout,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Returns a <code>Streamable</code> that mirrors the current <code>Streamable</code>, except that it drops
+items followed by newer items before a timeout value expires on the default computation
+<a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>; the timer resets on each item (alias to <a href="#debounce(long,java.util.concurrent.TimeUnit)"><code>debounce(long, TimeUnit)</code></a>).</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#throttleWithTimeout(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">throttleWithTimeout</a><wbr>(long&nbsp;timeout,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Returns a <code>Streamable</code> that mirrors the current <code>Streamable</code>, except that it drops
+items followed by newer items before a timeout value expires on the specified
+<a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>; the timer resets on each item (alias to <a href="#debounce(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)"><code>debounce(long, TimeUnit, Scheduler)</code></a>).</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#throttleWithTimeout(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,io.reactivex.rxjava4.functions.Consumer)" class="member-name-link">throttleWithTimeout</a><wbr>(long&nbsp;timeout,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Consumer.html" title="interface in io.reactivex.rxjava4.functions">Consumer</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&nbsp;onDropped)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Returns a <code>Streamable</code> that mirrors the current <code>Streamable</code>, except that it drops
+items followed by newer items before a timeout value expires on the specified
+<a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>; the timer resets on each item
+(alias to <a href="#debounce(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,io.reactivex.rxjava4.functions.Consumer)"><code>debounce(long, TimeUnit, Scheduler, Consumer)</code></a>).</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="../schedulers/Timed.html" title="class in io.reactivex.rxjava4.schedulers">Timed</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#timeInterval()" class="member-name-link">timeInterval</a>()</code></div>
@@ -12806,6 +12935,319 @@ current sequence turns out to be empty.</div>
 </section>
 </li>
 <li>
+<section class="detail" id="switchMap(io.reactivex.rxjava4.functions.Function)">
+<h3>switchMap</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("none")
+<a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;R&gt;</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;R&gt;</span>&nbsp;<span class="element-name">switchMap</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends R&gt;&gt;&nbsp;mapper)</span></div>
+<div class="block">Maps each upstream item onto an inner <code>Streamable</code> and relays the items of the
+most recent one, switching to each new inner as its emission is consumed and disposing
+the previous one.
+<p>
+The outer source is consumed ahead of the drain point so the next emission can
+arrive while an inner source is running: the switch applies in emission order, an
+inner item whose pull already completed is relayed before the switch takes effect
+and a pull still pending is cancelled by it, with the switched-away inner source
+disposed and finished silently. With the default settings the outer source is
+consumed one emission ahead of the active inner source; a
+<a href="config/StandardBufferedConfig.html" title="class in io.reactivex.rxjava4.core.config"><code>StandardBufferedConfig</code></a> with a buffer size of <code>1</code> disables this
+concurrent outer consumption and the inner sources run one after the other. If a
+source fails, the sequence fails with that error right away, cancelling the running
+inner source.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="switchMap(io.reactivex.rxjava4.functions.Function)-type-param-R"><code>R</code> - the element type of the inner and output sequences</span></dd>
+<dt>Parameters:</dt>
+<dd><code>mapper</code> - the function that turns an upstream item into a <code>Streamable</code> inner sequence</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>mapper</code> is <code>null</code></dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="#switchMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)"><code>switchMap(Function, StandardBufferedConfig)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="switchMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)">
+<h3>switchMap</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("none")
+<a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;R&gt;</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;R&gt;</span>&nbsp;<span class="element-name">switchMap</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends R&gt;&gt;&nbsp;mapper,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="config/StandardBufferedConfig.html" title="class in io.reactivex.rxjava4.core.config">StandardBufferedConfig</a>&nbsp;config)</span></div>
+<div class="block">Maps each upstream item onto an inner <code>Streamable</code> and relays the items of the
+most recent one, switching to each new inner as its emission is consumed and disposing
+the previous one, consuming the outer source up to the configured buffer size ahead of
+the consumption of the current inner source.
+<p>
+The switch applies in emission order, an inner item whose pull already completed is
+relayed before the switch takes effect and a pull still pending is cancelled by it,
+with the switched-away inner source disposed and finished silently. A buffer size of
+<code>1</code> disables the concurrent outer consumption and the inner sources run one
+after the other. The <a href="config/StandardBufferedConfig.html#errorMode()"><code>errorMode</code></a> of the
+configuration governs error handling: <a href="ErrorMode.html#IMMEDIATE"><code>ErrorMode.IMMEDIATE</code></a> stops at the failure
+and cancels the running inner source, <a href="ErrorMode.html#BOUNDARY"><code>ErrorMode.BOUNDARY</code></a> drops the staged
+items and finishes the current inner source before signaling the error and
+<a href="ErrorMode.html#END"><code>ErrorMode.END</code></a> still processes the staged items and relays the error(s) at the
+very end.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="switchMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)-type-param-R"><code>R</code> - the element type of the inner and output sequences</span></dd>
+<dt>Parameters:</dt>
+<dd><code>mapper</code> - the function that turns an upstream item into a <code>Streamable</code> inner sequence</dd>
+<dd><code>config</code> - the configuration bounding the outer look-ahead and the error relay</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>mapper</code> or <code>config</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="switchMapCompletable(io.reactivex.rxjava4.functions.Function)">
+<h3>switchMapCompletable</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("none")
+<a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Completable.html" title="class in io.reactivex.rxjava4.core">Completable</a></span>&nbsp;<span class="element-name">switchMapCompletable</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="CompletableSource.html" title="interface in io.reactivex.rxjava4.core">CompletableSource</a>&gt;&nbsp;mapper)</span></div>
+<div class="block">Maps each upstream item onto a <a href="CompletableSource.html" title="interface in io.reactivex.rxjava4.core"><code>CompletableSource</code></a>, switches to each newer one
+by disposing the previous one (whose signals are then ignored) and signals the terminal
+event of the current sequence: the completion of the outer source and the last inner
+source, or their failure.
+<p>
+The switch applies in emission order the same way
+<a href="#switchMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)"><code>switchMap(Function, StandardBufferedConfig)</code></a> does: a terminal event whose pull
+already completed is honored before the switch takes effect and a pull still pending is
+cancelled by it, with the switched-away source disposed and finished silently. Since a
+<code>CompletableSource</code> doesn't produce any items, the resulting type is a
+<a href="Completable.html" title="class in io.reactivex.rxjava4.core"><code>Completable</code></a> that can only indicate successful completion or a failure in the
+inner sources or the outer source. If either fails, the resulting <code>Completable</code>
+is terminated immediately with that <code>Throwable</code>; use
+<a href="#switchMapCompletableDelayError(io.reactivex.rxjava4.functions.Function)"><code>switchMapCompletableDelayError(Function)</code></a> to delay such failures until every
+running source terminates.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>mapper</code> - the function that turns an upstream item into a <code>CompletableSource</code></dd>
+<dt>Returns:</dt>
+<dd>the new <code>Completable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>mapper</code> is <code>null</code></dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="#switchMapCompletableDelayError(io.reactivex.rxjava4.functions.Function)"><code>switchMapCompletableDelayError(Function)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="switchMapCompletableDelayError(io.reactivex.rxjava4.functions.Function)">
+<h3>switchMapCompletableDelayError</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("none")
+<a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Completable.html" title="class in io.reactivex.rxjava4.core">Completable</a></span>&nbsp;<span class="element-name">switchMapCompletableDelayError</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="CompletableSource.html" title="interface in io.reactivex.rxjava4.core">CompletableSource</a>&gt;&nbsp;mapper)</span></div>
+<div class="block">Maps each upstream item onto a <a href="CompletableSource.html" title="interface in io.reactivex.rxjava4.core"><code>CompletableSource</code></a>, switches to each newer one
+by disposing the previous one (whose signals are then ignored) and signals the terminal
+event once the outer source and the inner sources have terminated in some fashion.
+<p>
+The switch applies in emission order the same way
+<a href="#switchMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)"><code>switchMap(Function, StandardBufferedConfig)</code></a> does. Unlike the immediate
+variant, a failure doesn't terminate the sequence right away: the remaining sources
+still run and the held error(s) are relayed when the sequence would otherwise
+complete, possibly as a
+<a href="../exceptions/CompositeException.html" title="class in io.reactivex.rxjava4.exceptions"><code>CompositeException</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>mapper</code> - the function that turns an upstream item into a <code>CompletableSource</code></dd>
+<dt>Returns:</dt>
+<dd>the new <code>Completable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>mapper</code> is <code>null</code></dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="#switchMapCompletable(io.reactivex.rxjava4.functions.Function)"><code>switchMapCompletable(Function)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="switchMapMaybe(io.reactivex.rxjava4.functions.Function)">
+<h3>switchMapMaybe</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("none")
+<a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;R&gt;</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;R&gt;</span>&nbsp;<span class="element-name">switchMapMaybe</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="MaybeSource.html" title="interface in io.reactivex.rxjava4.core">MaybeSource</a>&lt;? extends R&gt;&gt;&nbsp;mapper)</span></div>
+<div class="block">Maps each upstream item onto a <a href="MaybeSource.html" title="interface in io.reactivex.rxjava4.core"><code>MaybeSource</code></a>, switches to each newer one by
+disposing the previous one (whose signals are then ignored) and relays the success
+value of the current one; an empty inner source contributes no value.
+<p>
+The switch applies in emission order the same way
+<a href="#switchMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)"><code>switchMap(Function, StandardBufferedConfig)</code></a> does: a success whose pull
+already completed is relayed before the switch takes effect and a pull still pending
+is cancelled by it, with the switched-away source disposed and finished silently. If
+either the outer source or an inner source fails, the sequence fails with that error
+right away; use <a href="#switchMapMaybeDelayError(io.reactivex.rxjava4.functions.Function)"><code>switchMapMaybeDelayError(Function)</code></a> to delay such inner
+failures until the sequence would otherwise complete.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="switchMapMaybe(io.reactivex.rxjava4.functions.Function)-type-param-R"><code>R</code> - the element type of the output sequence</span></dd>
+<dt>Parameters:</dt>
+<dd><code>mapper</code> - the function that turns an upstream item into a <code>MaybeSource</code></dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>mapper</code> is <code>null</code></dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="#switchMapMaybeDelayError(io.reactivex.rxjava4.functions.Function)"><code>switchMapMaybeDelayError(Function)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="switchMapMaybeDelayError(io.reactivex.rxjava4.functions.Function)">
+<h3>switchMapMaybeDelayError</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("none")
+<a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;R&gt;</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;R&gt;</span>&nbsp;<span class="element-name">switchMapMaybeDelayError</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="MaybeSource.html" title="interface in io.reactivex.rxjava4.core">MaybeSource</a>&lt;? extends R&gt;&gt;&nbsp;mapper)</span></div>
+<div class="block">Maps each upstream item onto a <a href="MaybeSource.html" title="interface in io.reactivex.rxjava4.core"><code>MaybeSource</code></a>, switches to each newer one by
+disposing the previous one (whose signals are then ignored) and relays the success
+value of the current one; an empty inner source contributes no value.
+<p>
+The switch applies in emission order the same way
+<a href="#switchMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)"><code>switchMap(Function, StandardBufferedConfig)</code></a> does. Unlike the immediate
+variant, an inner failure doesn't terminate the sequence right away: the remaining
+sources still run and the held error(s) are relayed when the sequence would otherwise
+complete, possibly as a
+<a href="../exceptions/CompositeException.html" title="class in io.reactivex.rxjava4.exceptions"><code>CompositeException</code></a>.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="switchMapMaybeDelayError(io.reactivex.rxjava4.functions.Function)-type-param-R"><code>R</code> - the element type of the output sequence</span></dd>
+<dt>Parameters:</dt>
+<dd><code>mapper</code> - the function that turns an upstream item into a <code>MaybeSource</code></dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>mapper</code> is <code>null</code></dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="#switchMapMaybe(io.reactivex.rxjava4.functions.Function)"><code>switchMapMaybe(Function)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="switchMapSingle(io.reactivex.rxjava4.functions.Function)">
+<h3>switchMapSingle</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("none")
+<a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;R&gt;</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;R&gt;</span>&nbsp;<span class="element-name">switchMapSingle</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="SingleSource.html" title="interface in io.reactivex.rxjava4.core">SingleSource</a>&lt;? extends R&gt;&gt;&nbsp;mapper)</span></div>
+<div class="block">Maps each upstream item onto a <a href="SingleSource.html" title="interface in io.reactivex.rxjava4.core"><code>SingleSource</code></a>, switches to each newer one by
+disposing the previous one (whose signals are then ignored) and relays the success
+value of the current one.
+<p>
+The switch applies in emission order the same way
+<a href="#switchMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)"><code>switchMap(Function, StandardBufferedConfig)</code></a> does: a success whose pull
+already completed is relayed before the switch takes effect and a pull still pending
+is cancelled by it, with the switched-away source disposed and finished silently. If
+either the outer source or an inner source fails, the sequence fails with that error
+right away; use <a href="#switchMapSingleDelayError(io.reactivex.rxjava4.functions.Function)"><code>switchMapSingleDelayError(Function)</code></a> to delay such inner
+failures until the sequence would otherwise complete.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="switchMapSingle(io.reactivex.rxjava4.functions.Function)-type-param-R"><code>R</code> - the element type of the output sequence</span></dd>
+<dt>Parameters:</dt>
+<dd><code>mapper</code> - the function that turns an upstream item into a <code>SingleSource</code></dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>mapper</code> is <code>null</code></dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="#switchMapSingleDelayError(io.reactivex.rxjava4.functions.Function)"><code>switchMapSingleDelayError(Function)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="switchMapSingleDelayError(io.reactivex.rxjava4.functions.Function)">
+<h3>switchMapSingleDelayError</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("none")
+<a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;R&gt;</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;R&gt;</span>&nbsp;<span class="element-name">switchMapSingleDelayError</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="SingleSource.html" title="interface in io.reactivex.rxjava4.core">SingleSource</a>&lt;? extends R&gt;&gt;&nbsp;mapper)</span></div>
+<div class="block">Maps each upstream item onto a <a href="SingleSource.html" title="interface in io.reactivex.rxjava4.core"><code>SingleSource</code></a>, switches to each newer one by
+disposing the previous one (whose signals are then ignored) and relays the success
+value of the current one.
+<p>
+The switch applies in emission order the same way
+<a href="#switchMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)"><code>switchMap(Function, StandardBufferedConfig)</code></a> does. Unlike the immediate
+variant, an inner failure doesn't terminate the sequence right away: the remaining
+sources still run and the held error(s) are relayed when the sequence would otherwise
+complete, possibly as a
+<a href="../exceptions/CompositeException.html" title="class in io.reactivex.rxjava4.exceptions"><code>CompositeException</code></a>.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="switchMapSingleDelayError(io.reactivex.rxjava4.functions.Function)-type-param-R"><code>R</code> - the element type of the output sequence</span></dd>
+<dt>Parameters:</dt>
+<dd><code>mapper</code> - the function that turns an upstream item into a <code>SingleSource</code></dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>mapper</code> is <code>null</code></dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="#switchMapSingle(io.reactivex.rxjava4.functions.Function)"><code>switchMapSingle(Function)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
 <section class="detail" id="switchOnNext(io.reactivex.rxjava4.core.Streamable)">
 <h3>switchOnNext</h3>
 <div class="horizontal-scroll">
@@ -13332,6 +13774,279 @@ upstream item is dropped due to being replaced by a newer item.</div>
 <dd>
 <ul class="tag-list-long">
 <li><a href="#sample(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,io.reactivex.rxjava4.core.config.SampleConfig)"><code>sample(long, TimeUnit, Scheduler, SampleConfig)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="throttleLatest(long,java.util.concurrent.TimeUnit)">
+<h3>throttleLatest</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("io.reactivex:computation")
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">throttleLatest</span><wbr><span class="parameters">(long&nbsp;timeout,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit)</span></div>
+<div class="block">Throttles the current <code>Streamable</code> by emitting the first upstream item of a time
+window at once and only the latest of the further items of that window when it closes
+on the default computation <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>; items replaced within their window are dropped.
+<p>
+If no upstream item arrives before the window closes, the next upstream item is emitted
+at once and the window starts from it.
+<p>
+This differs from <a href="#throttleLast(long,java.util.concurrent.TimeUnit)"><code>throttleLast(long, TimeUnit)</code></a> in that the window starts with
+the item emitted at once instead of ticking at scheduled intervals, which holds back
+every item until the end of its interval.
+<p>
+An item still held back when the upstream completes is not emitted.
+<p>
+The upstream is pulled continuously as soon as the sequence is realized, also while the
+consumer is not pulling: the emitted items are queued for the consumer instead of
+failing with a <a href="../exceptions/MissingBackpressureException.html" title="class in io.reactivex.rxjava4.exceptions"><code>MissingBackpressureException</code></a>
+as <code>Flowable.throttleLatest</code> does when the downstream is not ready.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>timeout</code> - the time to wait after an item emission towards the downstream
+               before trying to emit the latest item from upstream again</dd>
+<dd><code>unit</code> - the time unit of <code>timeout</code></dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>unit</code> is <code>null</code></dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="#throttleLatest(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)"><code>throttleLatest(long, TimeUnit, Scheduler)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="throttleLatest(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)">
+<h3>throttleLatest</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("custom")
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">throttleLatest</span><wbr><span class="parameters">(long&nbsp;timeout,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler)</span></div>
+<div class="block">Throttles the current <code>Streamable</code> by emitting the first upstream item of a time
+window at once and only the latest of the further items of that window when it closes
+on the specified <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>; items replaced within their window are dropped.
+<p>
+If no upstream item arrives before the window closes, the next upstream item is emitted
+at once and the window starts from it.
+<p>
+This differs from <a href="#throttleLast(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)"><code>throttleLast(long, TimeUnit, Scheduler)</code></a> in that the window
+starts with the item emitted at once instead of ticking at scheduled intervals, which
+holds back every item until the end of its interval.
+<p>
+An item still held back when the upstream completes is not emitted.
+<p>
+The upstream is pulled continuously as soon as the sequence is realized, also while the
+consumer is not pulling: the emitted items are queued for the consumer instead of
+failing with a <a href="../exceptions/MissingBackpressureException.html" title="class in io.reactivex.rxjava4.exceptions"><code>MissingBackpressureException</code></a>
+as <code>Flowable.throttleLatest</code> does when the downstream is not ready.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>timeout</code> - the time to wait after an item emission towards the downstream
+               before trying to emit the latest item from upstream again</dd>
+<dd><code>unit</code> - the time unit of <code>timeout</code></dd>
+<dd><code>scheduler</code> - the <code>Scheduler</code> where the timed wait and the latest item
+                 emission are performed</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>unit</code> or <code>scheduler</code> is <code>null</code></dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="#throttleLatest(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,io.reactivex.rxjava4.core.config.SampleConfig)"><code>throttleLatest(long, TimeUnit, Scheduler, SampleConfig)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="throttleLatest(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,io.reactivex.rxjava4.core.config.SampleConfig)">
+<h3>throttleLatest</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("custom")
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">throttleLatest</span><wbr><span class="parameters">(long&nbsp;timeout,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="config/SampleConfig.html" title="class in io.reactivex.rxjava4.core.config">SampleConfig</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&nbsp;config)</span></div>
+<div class="block">Throttles the current <code>Streamable</code> by emitting the first upstream item of a time
+window at once and only the latest of the further items of that window when it closes
+on the specified <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>, configured via <a href="config/SampleConfig.html" title="class in io.reactivex.rxjava4.core.config"><code>SampleConfig</code></a>; items replaced
+within their window are dropped.
+<p>
+If no upstream item arrives before the window closes, the next upstream item is emitted
+at once and the window starts from it.
+<p>
+This differs from <a href="#throttleLast(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)"><code>throttleLast(long, TimeUnit, Scheduler)</code></a> in that the window
+starts with the item emitted at once instead of ticking at scheduled intervals, which
+holds back every item until the end of its interval.
+<p>
+The <code>emitLast</code> option decides whether an item still held back when the upstream
+completes is emitted, <code>onDropped</code> receives the items replaced within their window
+and the held item dropped on completion. An item still held when the consumer finishes
+its consumption is dropped without invoking <code>onDropped</code>.
+<p>
+The upstream is pulled continuously as soon as the sequence is realized, also while the
+consumer is not pulling: the emitted items are queued for the consumer instead of
+failing with a <a href="../exceptions/MissingBackpressureException.html" title="class in io.reactivex.rxjava4.exceptions"><code>MissingBackpressureException</code></a>
+as <code>Flowable.throttleLatest</code> does when the downstream is not ready.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>timeout</code> - the time to wait after an item emission towards the downstream
+               before trying to emit the latest item from upstream again</dd>
+<dd><code>unit</code> - the time unit of <code>timeout</code></dd>
+<dd><code>scheduler</code> - the <code>Scheduler</code> where the timed wait and the latest item
+                 emission are performed</dd>
+<dd><code>config</code> - the configuration specifying <code>emitLast</code> and <code>onDropped</code> behavior</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>unit</code>, <code>scheduler</code>, or <code>config</code> is <code>null</code></dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="#throttleLatest(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)"><code>throttleLatest(long, TimeUnit, Scheduler)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="throttleWithTimeout(long,java.util.concurrent.TimeUnit)">
+<h3>throttleWithTimeout</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("io.reactivex:computation")
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">throttleWithTimeout</span><wbr><span class="parameters">(long&nbsp;timeout,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit)</span></div>
+<div class="block">Returns a <code>Streamable</code> that mirrors the current <code>Streamable</code>, except that it drops
+items followed by newer items before a timeout value expires on the default computation
+<a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>; the timer resets on each item (alias to <a href="#debounce(long,java.util.concurrent.TimeUnit)"><code>debounce(long, TimeUnit)</code></a>).
+<p>
+If items keep being produced by the current <code>Streamable</code> faster than the timeout then
+no items will be emitted by the resulting <code>Streamable</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>timeout</code> - the length of the window of time that must pass after an item was produced by
+           the current <code>Streamable</code> in which it produces no items in order for the item
+           to be emitted by the resulting <code>Streamable</code></dd>
+<dd><code>unit</code> - the unit of time for the specified <code>timeout</code></dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>unit</code> is <code>null</code></dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="#debounce(long,java.util.concurrent.TimeUnit)"><code>debounce(long, TimeUnit)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="throttleWithTimeout(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)">
+<h3>throttleWithTimeout</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("custom")
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">throttleWithTimeout</span><wbr><span class="parameters">(long&nbsp;timeout,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler)</span></div>
+<div class="block">Returns a <code>Streamable</code> that mirrors the current <code>Streamable</code>, except that it drops
+items followed by newer items before a timeout value expires on the specified
+<a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>; the timer resets on each item (alias to <a href="#debounce(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)"><code>debounce(long, TimeUnit, Scheduler)</code></a>).
+<p>
+If items keep being produced by the current <code>Streamable</code> faster than the timeout then
+no items will be emitted by the resulting <code>Streamable</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>timeout</code> - the length of the window of time that must pass after an item was produced by
+           the current <code>Streamable</code> in which it produces no items in order for the item
+           to be emitted by the resulting <code>Streamable</code></dd>
+<dd><code>unit</code> - the unit of time for the specified <code>timeout</code></dd>
+<dd><code>scheduler</code> - the <code>Scheduler</code> to use internally to manage the timers that handle
+           the timeout for each item</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>unit</code> or <code>scheduler</code> is <code>null</code></dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="#debounce(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)"><code>debounce(long, TimeUnit, Scheduler)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="throttleWithTimeout(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,io.reactivex.rxjava4.functions.Consumer)">
+<h3>throttleWithTimeout</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("custom")
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">throttleWithTimeout</span><wbr><span class="parameters">(long&nbsp;timeout,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/TimeUnit.html" title="enum class in java.util.concurrent" class="external-link">TimeUnit</a>&nbsp;unit,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Scheduler.html" title="class in io.reactivex.rxjava4.core">Scheduler</a>&nbsp;scheduler,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Consumer.html" title="interface in io.reactivex.rxjava4.functions">Consumer</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&nbsp;onDropped)</span></div>
+<div class="block">Returns a <code>Streamable</code> that mirrors the current <code>Streamable</code>, except that it drops
+items followed by newer items before a timeout value expires on the specified
+<a href="Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>; the timer resets on each item
+(alias to <a href="#debounce(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,io.reactivex.rxjava4.functions.Consumer)"><code>debounce(long, TimeUnit, Scheduler, Consumer)</code></a>).
+<p>
+If items keep being produced by the current <code>Streamable</code> faster than the timeout then
+no items will be emitted by the resulting <code>Streamable</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>timeout</code> - the length of the window of time that must pass after an item was produced by
+           the current <code>Streamable</code> in which it produces no items in order for the item
+           to be emitted by the resulting <code>Streamable</code></dd>
+<dd><code>unit</code> - the unit of time for the specified <code>timeout</code></dd>
+<dd><code>scheduler</code> - the <code>Scheduler</code> to use internally to manage the timers that handle
+           the timeout for each item</dd>
+<dd><code>onDropped</code> - the callback called with an item that has been replaced by a new one</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>unit</code>, <code>scheduler</code> or <code>onDropped</code> is <code>null</code></dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="#debounce(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,io.reactivex.rxjava4.functions.Consumer)"><code>debounce(long, TimeUnit, Scheduler, Consumer)</code></a></li>
 </ul>
 </dd>
 </dl>

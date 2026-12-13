@@ -11349,6 +11349,19 @@ of these <code>ObservableSource</code>s.</div>
 <code>Observable</code> that returns an <a href="io/reactivex/rxjava4/core/ObservableSource.html" title="interface in io.reactivex.rxjava4.core"><code>ObservableSource</code></a>, and then emitting the items emitted by the most recently emitted
 of these <code>ObservableSource</code>s.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#switchMap(io.reactivex.rxjava4.functions.Function)" class="member-name-link">switchMap(Function)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Maps each upstream item onto an inner <code>Streamable</code> and relays the items of the
+most recent one, switching to each new inner as its emission is consumed and disposing
+the previous one.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#switchMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardBufferedConfig)" class="member-name-link">switchMap(Function, StandardBufferedConfig)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Maps each upstream item onto an inner <code>Streamable</code> and relays the items of the
+most recent one, switching to each new inner as its emission is consumed and disposing
+the previous one, consuming the outer source up to the configured buffer size ahead of
+the consumption of the current inner source.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#switchMap(io.reactivex.rxjava4.functions.Function)" class="member-name-link">switchMap(Function)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a new <code>Flowable</code> by applying a function that you supply to each item emitted by the current
@@ -11373,6 +11386,13 @@ active <code>CompletableSource</code> running.</div>
 disposing the subscription to the previous <code>CompletableSource</code>, thus keeping at most one
 active <code>CompletableSource</code> running.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#switchMapCompletable(io.reactivex.rxjava4.functions.Function)" class="member-name-link">switchMapCompletable(Function)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Maps each upstream item onto a <a href="io/reactivex/rxjava4/core/CompletableSource.html" title="interface in io.reactivex.rxjava4.core"><code>CompletableSource</code></a>, switches to each newer one
+by disposing the previous one (whose signals are then ignored) and signals the terminal
+event of the current sequence: the completion of the outer source and the last inner
+source, or their failure.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Observable.html#switchMapCompletable(io.reactivex.rxjava4.functions.Function,boolean)" class="member-name-link">switchMapCompletable(Function, boolean)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Observable.html" title="class in io.reactivex.rxjava4.core">Observable</a></dt>
 <dd>
 <div class="block">Maps the upstream values into <a href="io/reactivex/rxjava4/core/CompletableSource.html" title="interface in io.reactivex.rxjava4.core"><code>CompletableSource</code></a>s, subscribes to the newer one while
@@ -11386,6 +11406,12 @@ of them terminate.</div>
 disposing the subscription to the previous <code>CompletableSource</code>, thus keeping at most one
 active <code>CompletableSource</code> running and delaying any main or inner errors until all
 of them terminate.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#switchMapCompletableDelayError(io.reactivex.rxjava4.functions.Function)" class="member-name-link">switchMapCompletableDelayError(Function)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Maps each upstream item onto a <a href="io/reactivex/rxjava4/core/CompletableSource.html" title="interface in io.reactivex.rxjava4.core"><code>CompletableSource</code></a>, switches to each newer one
+by disposing the previous one (whose signals are then ignored) and signals the terminal
+event once the outer source and the inner sources have terminated in some fashion.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#switchMapMaybe(io.reactivex.rxjava4.functions.Function)" class="member-name-link">switchMapMaybe(Function)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
@@ -11401,6 +11427,12 @@ while disposing the older ones (and ignoring their signals) and emits the latest
 available while failing immediately if the current <code>Observable</code> or any of the
 active inner <code>MaybeSource</code>s fail.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#switchMapMaybe(io.reactivex.rxjava4.functions.Function)" class="member-name-link">switchMapMaybe(Function)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Maps each upstream item onto a <a href="io/reactivex/rxjava4/core/MaybeSource.html" title="interface in io.reactivex.rxjava4.core"><code>MaybeSource</code></a>, switches to each newer one by
+disposing the previous one (whose signals are then ignored) and relays the success
+value of the current one; an empty inner source contributes no value.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Observable.html#switchMapMaybe(io.reactivex.rxjava4.functions.Function,boolean)" class="member-name-link">switchMapMaybe(Function, boolean)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Observable.html" title="class in io.reactivex.rxjava4.core">Observable</a></dt>
 <dd>
 <div class="block">Maps the upstream items into <a href="io/reactivex/rxjava4/core/MaybeSource.html" title="interface in io.reactivex.rxjava4.core"><code>MaybeSource</code></a>s and switches (subscribes) to the newer ones
@@ -11412,6 +11444,12 @@ available, delaying errors from the current <code>Observable</code> or the inner
 <div class="block">Maps the upstream items into <a href="io/reactivex/rxjava4/core/MaybeSource.html" title="interface in io.reactivex.rxjava4.core"><code>MaybeSource</code></a>s and switches (subscribes) to the newer ones
 while disposing the older ones  (and ignoring their signals) and emits the latest success value of the current one if
 available, delaying errors from this <code>Flowable</code> or the inner <code>MaybeSource</code>s until all terminate.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#switchMapMaybeDelayError(io.reactivex.rxjava4.functions.Function)" class="member-name-link">switchMapMaybeDelayError(Function)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Maps each upstream item onto a <a href="io/reactivex/rxjava4/core/MaybeSource.html" title="interface in io.reactivex.rxjava4.core"><code>MaybeSource</code></a>, switches to each newer one by
+disposing the previous one (whose signals are then ignored) and relays the success
+value of the current one; an empty inner source contributes no value.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#switchMapSingle(io.reactivex.rxjava4.functions.Function)" class="member-name-link">switchMapSingle(Function)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
@@ -11426,6 +11464,12 @@ active inner <code>SingleSource</code>s fail.</div>
 <code>Observable</code> that returns a <a href="io/reactivex/rxjava4/core/SingleSource.html" title="interface in io.reactivex.rxjava4.core"><code>SingleSource</code></a>, and then emitting the item emitted by the most recently emitted
 of these <code>SingleSource</code>s.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#switchMapSingle(io.reactivex.rxjava4.functions.Function)" class="member-name-link">switchMapSingle(Function)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Maps each upstream item onto a <a href="io/reactivex/rxjava4/core/SingleSource.html" title="interface in io.reactivex.rxjava4.core"><code>SingleSource</code></a>, switches to each newer one by
+disposing the previous one (whose signals are then ignored) and relays the success
+value of the current one.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Observable.html#switchMapSingle(io.reactivex.rxjava4.functions.Function,boolean)" class="member-name-link">switchMapSingle(Function, boolean)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Observable.html" title="class in io.reactivex.rxjava4.core">Observable</a></dt>
 <dd>
 <div class="block">Returns a new <code>Observable</code> by applying a function that you supply to each item emitted by the current
@@ -11437,6 +11481,12 @@ of these <code>SingleSource</code>s and delays any error until all <code>SingleS
 <div class="block">Maps the upstream items into <a href="io/reactivex/rxjava4/core/SingleSource.html" title="interface in io.reactivex.rxjava4.core"><code>SingleSource</code></a>s and switches (subscribes) to the newer ones
 while disposing the older ones  (and ignoring their signals) and emits the latest success value of the current one,
 delaying errors from this <code>Flowable</code> or the inner <code>SingleSource</code>s until all terminate.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#switchMapSingleDelayError(io.reactivex.rxjava4.functions.Function)" class="member-name-link">switchMapSingleDelayError(Function)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Maps each upstream item onto a <a href="io/reactivex/rxjava4/core/SingleSource.html" title="interface in io.reactivex.rxjava4.core"><code>SingleSource</code></a>, switches to each newer one by
+disposing the previous one (whose signals are then ignored) and relays the success
+value of the current one.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Observable.html#switchOnNext(io.reactivex.rxjava4.core.ObservableSource)" class="member-name-link">switchOnNext(ObservableSource)</a> - Static method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Observable.html" title="class in io.reactivex.rxjava4.core">Observable</a></dt>
 <dd>
@@ -12008,6 +12058,12 @@ the specified timeout elapses between them.</div>
 item from upstream, then periodically emitting the latest item (if any) when
 the specified timeout elapses between them.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#throttleLatest(long,java.util.concurrent.TimeUnit)" class="member-name-link">throttleLatest(long, TimeUnit)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Throttles the current <code>Streamable</code> by emitting the first upstream item of a time
+window at once and only the latest of the further items of that window when it closes
+on the default computation <a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>; items replaced within their window are dropped.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#throttleLatest(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">throttleLatest(long, TimeUnit, Scheduler)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Throttles items from the upstream <code>Flowable</code> by first emitting the next
@@ -12019,6 +12075,12 @@ the specified timeout elapses between them.</div>
 <div class="block">Throttles items from the current <code>Observable</code> by first emitting the next
 item from upstream, then periodically emitting the latest item (if any) when
 the specified timeout elapses between them.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#throttleLatest(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">throttleLatest(long, TimeUnit, Scheduler)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Throttles the current <code>Streamable</code> by emitting the first upstream item of a time
+window at once and only the latest of the further items of that window when it closes
+on the specified <a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>; items replaced within their window are dropped.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#throttleLatest(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,io.reactivex.rxjava4.core.config.SampleConfig)" class="member-name-link">throttleLatest(long, TimeUnit, Scheduler, SampleConfig)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
@@ -12032,6 +12094,13 @@ the specified timeout elapses between them, invoking the consumer for any droppe
 item from upstream, then periodically emitting the latest item (if any) when
 the specified timeout elapses between them, invoking the consumer for any dropped item.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#throttleLatest(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,io.reactivex.rxjava4.core.config.SampleConfig)" class="member-name-link">throttleLatest(long, TimeUnit, Scheduler, SampleConfig)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Throttles the current <code>Streamable</code> by emitting the first upstream item of a time
+window at once and only the latest of the further items of that window when it closes
+on the specified <a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>, configured via <a href="io/reactivex/rxjava4/core/config/SampleConfig.html" title="class in io.reactivex.rxjava4.core.config"><code>SampleConfig</code></a>; items replaced
+within their window are dropped.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#throttleWithTimeout(long,java.util.concurrent.TimeUnit)" class="member-name-link">throttleWithTimeout(long, TimeUnit)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a <code>Flowable</code> that mirrors the current <code>Flowable</code>, except that it drops items emitted by the
@@ -12041,6 +12110,12 @@ current <code>Flowable</code> that are followed by newer items before a timeout 
 <dd>
 <div class="block">Returns an <code>Observable</code> that mirrors the current <code>Observable</code>, except that it drops items emitted by the
 current <code>Observable</code> that are followed by newer items before a timeout value expires.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#throttleWithTimeout(long,java.util.concurrent.TimeUnit)" class="member-name-link">throttleWithTimeout(long, TimeUnit)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a <code>Streamable</code> that mirrors the current <code>Streamable</code>, except that it drops
+items followed by newer items before a timeout value expires on the default computation
+<a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>; the timer resets on each item (alias to <a href="io/reactivex/rxjava4/core/Streamable.html#debounce(long,java.util.concurrent.TimeUnit)"><code>Streamable.debounce(long, TimeUnit)</code></a>).</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#throttleWithTimeout(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">throttleWithTimeout(long, TimeUnit, Scheduler)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
@@ -12054,6 +12129,12 @@ current <code>Flowable</code> that are followed by newer items before a timeout 
 current <code>Observable</code> that are followed by newer items before a timeout value expires on a specified
 <a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#throttleWithTimeout(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">throttleWithTimeout(long, TimeUnit, Scheduler)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a <code>Streamable</code> that mirrors the current <code>Streamable</code>, except that it drops
+items followed by newer items before a timeout value expires on the specified
+<a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>; the timer resets on each item (alias to <a href="io/reactivex/rxjava4/core/Streamable.html#debounce(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler)"><code>Streamable.debounce(long, TimeUnit, Scheduler)</code></a>).</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#throttleWithTimeout(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,io.reactivex.rxjava4.functions.Consumer)" class="member-name-link">throttleWithTimeout(long, TimeUnit, Scheduler, Consumer)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a <code>Flowable</code> that mirrors the current <code>Flowable</code>, except that it drops items emitted by the
@@ -12065,6 +12146,13 @@ current <code>Flowable</code> that are followed by newer items before a timeout 
 <div class="block">Returns an <code>Observable</code> that mirrors the current <code>Observable</code>, except that it drops items emitted by the
 current <code>Observable</code> that are followed by newer items before a timeout value expires on a specified
 <a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#throttleWithTimeout(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,io.reactivex.rxjava4.functions.Consumer)" class="member-name-link">throttleWithTimeout(long, TimeUnit, Scheduler, Consumer)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a <code>Streamable</code> that mirrors the current <code>Streamable</code>, except that it drops
+items followed by newer items before a timeout value expires on the specified
+<a href="io/reactivex/rxjava4/core/Scheduler.html" title="class in io.reactivex.rxjava4.core"><code>Scheduler</code></a>; the timer resets on each item
+(alias to <a href="io/reactivex/rxjava4/core/Streamable.html#debounce(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,io.reactivex.rxjava4.functions.Consumer)"><code>Streamable.debounce(long, TimeUnit, Scheduler, Consumer)</code></a>).</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/exceptions/Exceptions.html#throwIfFatal(java.lang.Throwable)" class="member-name-link">throwIfFatal(Throwable)</a> - Static method in class io.reactivex.rxjava4.exceptions.<a href="io/reactivex/rxjava4/exceptions/Exceptions.html" title="class in io.reactivex.rxjava4.exceptions">Exceptions</a></dt>
 <dd>
