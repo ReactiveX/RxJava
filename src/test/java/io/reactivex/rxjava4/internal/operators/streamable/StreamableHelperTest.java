@@ -17,10 +17,14 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.List;
 import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BiConsumer;
 
 import org.junit.jupiter.api.Test;
 
+import io.reactivex.rxjava4.core.Streamable;
 import io.reactivex.rxjava4.core.Streamer;
+import io.reactivex.rxjava4.disposables.StreamerCancellation;
 import io.reactivex.rxjava4.exceptions.TestException;
 import io.reactivex.rxjava4.testsupport.TestHelper;
 
@@ -111,5 +115,73 @@ public class StreamableHelperTest extends StreamableBaseTest {
                 "should have been (true, false) -> false");
         assertFalse(StreamableHelper.awaitAllBoolean(List.of(Streamer.NEXT_FALSE, Streamer.NEXT_TRUE)).join(),
                 "should have been (false, true) -> false");
+    }
+
+    @Test
+    public void whenCompleteCancelledStage() {
+        var calls = new AtomicInteger();
+        BiConsumer<Object, Throwable> consumer = (v, e) -> {
+            assertNull(v);
+            assertTrue(StreamableHelper.isCancellation(e), String.valueOf(e));
+            calls.incrementAndGet();
+        };
+
+        // the stage is cancelled while the consumer is already registered
+        var later = new CompletableFuture<String>();
+        later.whenComplete(consumer);
+        later.cancel(false);
+        assertEquals(1, calls.get(), "The deferred path did not report the cancellation");
+
+        // the stage is already cancelled when the helper is called
+        StreamableHelper.whenComplete(cancelledStage(), consumer);
+        assertEquals(2, calls.get(), "The shortcut path did not report the cancellation");
+    }
+
+    @Test
+    public void whenCompleteOperatorWithCancelledFinishStage() {
+        new CancelledFinishSource()
+                .elementAt(0)
+                .test()
+                .assertFailure(CancellationException.class);
+    }
+
+    static CompletableFuture<String> cancelledStage() {
+        var stage = new CompletableFuture<String>();
+        stage.cancel(false);
+        return stage;
+    }
+
+    /**
+     * A source of a single item whose finish stage is already cancelled.
+     */
+    static final class CancelledFinishSource implements Streamable<Integer>, Streamer<Integer> {
+
+        boolean firstPull = true;
+
+        @Override
+        public Streamer<Integer> stream(StreamerCancellation cancellation) {
+            return this;
+        }
+
+        @Override
+        public CompletionStage<Boolean> next() {
+            if (firstPull) {
+                firstPull = false;
+                return Streamer.NEXT_TRUE;
+            }
+            return Streamer.NEXT_FALSE;
+        }
+
+        @Override
+        public Integer current() {
+            return 1;
+        }
+
+        @Override
+        public CompletionStage<Void> finish() {
+            var stage = new CompletableFuture<Void>();
+            stage.cancel(false);
+            return stage;
+        }
     }
 }

@@ -538,6 +538,9 @@ public enum StreamableHelper {
 
     /**
      * Shortcuts the stage to call the consumer directly if it is detected as completed.
+     * <p>
+     * A cancelled stage hands over a {@link CancellationException} to the consumer,
+     * the same way {@link CompletionStage#whenComplete(BiConsumer)} does.
      * @param <T> the signal type of the {@link CompletionStage}
      * @param stage the stage to handle
      * @param consumer the consumer called with the stage's value or its exception
@@ -546,7 +549,8 @@ public enum StreamableHelper {
         var cf = stage.toCompletableFuture();
         switch (cf.state()) {
         case SUCCESS -> consumer.accept(cf.getNow(null), null);
-        case CANCELLED, FAILED -> consumer.accept(null, cf.exceptionNow());
+        case CANCELLED -> consumer.accept(null, new CancellationException());
+        case FAILED -> consumer.accept(null, cf.exceptionNow());
         default -> stage.whenComplete(consumer);
         }
     }
