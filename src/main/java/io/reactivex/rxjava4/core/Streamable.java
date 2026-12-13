@@ -6710,6 +6710,66 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Emits the items of the most recent inner {@code Streamable} produced by the given
+     * sequence of inner {@code Streamable}s, switching to each new inner as its emission
+     * is consumed and disposing the previous one.
+     * <p>
+     * The outer source is consumed ahead of the drain point so the next emission can
+     * arrive while an inner source is running: the switch applies in emission order, an
+     * inner item whose pull already completed is relayed before the switch takes effect
+     * and a pull still pending is cancelled by it, with the switched-away inner source
+     * disposed and finished silently. With the default configuration the outer source is
+     * consumed one emission ahead of the active inner source; a
+     * {@link StandardBufferedConfig} with a buffer size of {@code 1} disables this
+     * concurrent outer consumption and the inner sources run one after the other. The
+     * {@link StandardBufferedConfig#errorMode() error mode} governs error handling the
+     * same way the concat operators do.
+     * <p>
+     * If the outer sequence is empty, the resulting sequence completes immediately. A
+     * {@code null} inner {@code Streamable} fails the sequence with a
+     * {@link NullPointerException}.
+     * @param <T> the common element type of the inner and resulting sequences
+     * @param sources the sequence of {@code Streamable}s to switch over.
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code sources} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    static <@NonNull T> Streamable<T> switchOnNext(@NonNull Streamable<? extends Streamable<? extends T>> sources) {
+        Objects.requireNonNull(sources, "sources is null");
+        return RxJavaPlugins.onAssembly(new StreamableSwitchOnNext<>(sources, ErrorMode.IMMEDIATE, Flowable.bufferSize()));
+    }
+
+    /**
+     * Emits the items of the most recent inner {@code Streamable} produced by the given
+     * sequence of inner {@code Streamable}s, switching to each new inner as its emission
+     * is consumed and disposing the previous one, consuming the outer source up to the
+     * configured buffer size ahead of the consumption of the current inner source.
+     * <p>
+     * The switch applies in emission order, an inner item whose pull already completed is
+     * relayed before the switch takes effect and a pull still pending is cancelled by it,
+     * with the switched-away inner source disposed and finished silently. A buffer size of
+     * {@code 1} disables the concurrent outer consumption and the inner sources run one
+     * after the other. If a source fails, the sequence fails with that error right away,
+     * unless {@code config} indicates delayed errors; then the current and already staged
+     * sources are still consumed and the held error is relayed when the sequence would
+     * otherwise complete.
+     * @param <T> the common element type of the inner and resulting sequences
+     * @param sources the sequence of {@code Streamable}s to switch over.
+     * @param config the configuration bounding the outer look-ahead and the error relay
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code sources} or {@code config} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    static <@NonNull T> Streamable<T> switchOnNext(@NonNull Streamable<? extends Streamable<? extends T>> sources,
+            @NonNull StandardBufferedConfig config) {
+        Objects.requireNonNull(sources, "sources is null");
+        Objects.requireNonNull(config, "config is null");
+        return RxJavaPlugins.onAssembly(new StreamableSwitchOnNext<>(sources, config.errorMode(), config.bufferSize()));
+    }
+
+    /**
      * Takes at most the given number of items from the upstream and relays it to the downstream,
      * then cancels the rest of the sequence.
      * <p>
