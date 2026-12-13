@@ -672,6 +672,58 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Streams the {@code Streamable}s one after the other from the given iterable sequence
+     * of {@code Streamable}s, consuming the source sequence up to the configured buffer size
+     * ahead of the consumption of the current source.
+     * <p>
+     * If a source fails, the sequence fails with that error right away and the remaining
+     * sources are not consumed, unless {@code config} indicates delayed errors; then the
+     * already buffered sources are still consumed and the held error(s) are relayed when
+     * the sequence would otherwise complete.
+     * <p>
+     * A {@code null} element in the iterable fails the sequence with a
+     * {@link NullPointerException} indicating the index of the element.
+     * @param <T> the element type of the inner and resulting {@code Streamable}s
+     * @param sources the iterable sequence of {@code Streamable}s.
+     * @param config the configuration bounding the source look-ahead and the error relay
+     * @return the new {@code Streamable} source
+     * @throws NullPointerException if {@code sources} or {@code config} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    static <@NonNull T> Streamable<T> concat(Iterable<? extends Streamable<? extends T>> sources, @NonNull StandardBufferedConfig config) {
+        Objects.requireNonNull(sources, "sources is null");
+        Objects.requireNonNull(config, "config is null");
+        return RxJavaPlugins.onAssembly(new StreamableConcatConfig<>(fromIterable(sources), config.errorMode(), config.bufferSize()));
+    }
+
+    /**
+     * Streams the {@code Streamable}s one after the other from the given sequence
+     * of {@code Streamable}s, consuming the outer source up to the configured buffer size
+     * ahead of the consumption of the current inner source.
+     * <p>
+     * If a source fails, the sequence fails with that error right away and the remaining
+     * sources are not consumed, unless {@code config} indicates delayed errors; then the
+     * already buffered sources are still consumed and the held error(s) are relayed when
+     * the sequence would otherwise complete.
+     * <p>
+     * A {@code null} inner {@code Streamable} fails the sequence with a
+     * {@link NullPointerException}.
+     * @param <T> the element type of the inner and resulting {@code Streamable}s
+     * @param sources the sequence of {@code Streamable}s.
+     * @param config the configuration bounding the source look-ahead and the error relay
+     * @return the new {@code Streamable} source
+     * @throws NullPointerException if {@code sources} or {@code config} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    static <@NonNull T> Streamable<T> concat(Streamable<? extends Streamable<? extends T>> sources, @NonNull StandardBufferedConfig config) {
+        Objects.requireNonNull(sources, "sources is null");
+        Objects.requireNonNull(config, "config is null");
+        return RxJavaPlugins.onAssembly(new StreamableConcatConfig<>(sources, config.errorMode(), config.bufferSize()));
+    }
+
+    /**
      * Generate a sequence of values via a virtual generator callback (yielder)
      * which is free to block and is natively backpressured.
      * <p>
