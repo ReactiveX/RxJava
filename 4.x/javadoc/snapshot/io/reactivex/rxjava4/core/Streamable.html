@@ -227,6 +227,12 @@ initTheme();
 <li><a href="#elementAt(long,T)" tabindex="0">elementAt(long, T)</a></li>
 <li><a href="#elementAtOrError(long)" tabindex="0">elementAtOrError(long)</a></li>
 <li><a href="#flatMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardConcurrentConfig)" tabindex="0">flatMap(Function, StandardConcurrentConfig)</a></li>
+<li><a href="#flatMap(io.reactivex.rxjava4.functions.Function)" tabindex="0">flatMap(Function)</a></li>
+<li><a href="#flatMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardConcurrentBufferedConfig)" tabindex="0">flatMap(Function, StandardConcurrentBufferedConfig)</a></li>
+<li><a href="#flatMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.BiFunction)" tabindex="0">flatMap(Function, BiFunction)</a></li>
+<li><a href="#flatMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Supplier)" tabindex="0">flatMap(Function, Function, Supplier)</a></li>
+<li><a href="#flatMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.BiFunction,io.reactivex.rxjava4.core.config.StandardConcurrentBufferedConfig)" tabindex="0">flatMap(Function, BiFunction, StandardConcurrentBufferedConfig)</a></li>
+<li><a href="#flatMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Supplier,io.reactivex.rxjava4.core.config.StandardConcurrentBufferedConfig)" tabindex="0">flatMap(Function, Function, Supplier, StandardConcurrentBufferedConfig)</a></li>
 <li><a href="#firstElement()" tabindex="0">firstElement()</a></li>
 <li><a href="#first(T)" tabindex="0">first(T)</a></li>
 <li><a href="#firstOrError()" tabindex="0">firstOrError()</a></li>
@@ -1308,11 +1314,72 @@ the provided <code>defaultItem</code> if the upstream is empty, via
 <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link"><code>CompletionStage</code></a>.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;R&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#flatMap(io.reactivex.rxjava4.functions.Function)" class="member-name-link">flatMap</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends R&gt;&gt;&nbsp;mapper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Maps each upstream item onto a <code>Streamable</code> and runs up to
+<a href="config/StandardConcurrentBufferedConfig.html#maxConcurrency()"><code>maxConcurrency</code></a> of them
+concurrently while relaying their items as they arrive in a first-come-first-served
+manner.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;R&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#flatMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardConcurrentBufferedConfig)" class="member-name-link">flatMap</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends R&gt;&gt;&nbsp;mapper,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="config/StandardConcurrentBufferedConfig.html" title="class in io.reactivex.rxjava4.core.config">StandardConcurrentBufferedConfig</a>&nbsp;config)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Maps each upstream item onto a <code>Streamable</code> and runs up to
+<a href="config/StandardConcurrentBufferedConfig.html#maxConcurrency()"><code>maxConcurrency</code></a> of them
+concurrently while relaying their items as they arrive in a first-come-first-served
+manner.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;R&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#flatMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardConcurrentConfig)" class="member-name-link">flatMap</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends R&gt;&gt;&nbsp;mapper,
  <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="config/StandardConcurrentConfig.html" title="class in io.reactivex.rxjava4.core.config">StandardConcurrentConfig</a>&nbsp;config)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Maps each upstream item onto a <code>Streamable</code> and runs them concurrently while
 relaying inner items as first-come-first-served manner.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;R&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#flatMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Supplier)" class="member-name-link">flatMap</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends R&gt;&gt;&nbsp;onNextMapper,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Throwable.html" title="class in java.lang" class="external-link">Throwable</a>, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends R&gt;&gt;&nbsp;onErrorMapper,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Supplier.html" title="interface in io.reactivex.rxjava4.functions">Supplier</a>&lt;? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends R&gt;&gt;&nbsp;onCompleteSupplier)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Maps each upstream item or the upstream's terminal event onto a <code>Streamable</code>,
+runs up to <a href="config/StandardConcurrentBufferedConfig.html#maxConcurrency()"><code>maxConcurrency</code></a> of
+them concurrently and relays their items as they arrive in a first-come-first-served
+manner: an upstream error is replaced by the inner sequence the <code>onErrorMapper</code>
+maps it onto and the upstream completion is replaced by the inner sequence the
+<code>onCompleteSupplier</code> provides; both continuation sequences are merged like any
+other inner sequence.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;R&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#flatMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Supplier,io.reactivex.rxjava4.core.config.StandardConcurrentBufferedConfig)" class="member-name-link">flatMap</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends R&gt;&gt;&nbsp;onNextMapper,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Throwable.html" title="class in java.lang" class="external-link">Throwable</a>, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends R&gt;&gt;&nbsp;onErrorMapper,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Supplier.html" title="interface in io.reactivex.rxjava4.functions">Supplier</a>&lt;? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends R&gt;&gt;&nbsp;onCompleteSupplier,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="config/StandardConcurrentBufferedConfig.html" title="class in io.reactivex.rxjava4.core.config">StandardConcurrentBufferedConfig</a>&nbsp;config)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Maps each upstream item or the upstream's terminal event onto a <code>Streamable</code>,
+runs up to <a href="config/StandardConcurrentBufferedConfig.html#maxConcurrency()"><code>maxConcurrency</code></a> of
+them concurrently and relays their items as they arrive in a first-come-first-served
+manner: an upstream error is replaced by the inner sequence the <code>onErrorMapper</code>
+maps it onto and the upstream completion is replaced by the inner sequence the
+<code>onCompleteSupplier</code> provides; both continuation sequences are merged like any
+other inner sequence.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;U,<wbr>R&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#flatMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.BiFunction)" class="member-name-link">flatMap</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends U&gt;&gt;&nbsp;mapper,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/BiFunction.html" title="interface in io.reactivex.rxjava4.functions">BiFunction</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? super U, ? extends R&gt;&nbsp;combiner)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Maps each upstream item onto a <code>Streamable</code>, merges these inner sequences
+concurrently (first-come-first-served) and combines each inner item with the very
+outer item the inner sequence was created from via a function.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default &lt;U,<wbr>R&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#flatMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.BiFunction,io.reactivex.rxjava4.core.config.StandardConcurrentBufferedConfig)" class="member-name-link">flatMap</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends U&gt;&gt;&nbsp;mapper,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/BiFunction.html" title="interface in io.reactivex.rxjava4.functions">BiFunction</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? super U, ? extends R&gt;&nbsp;combiner,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="config/StandardConcurrentBufferedConfig.html" title="class in io.reactivex.rxjava4.core.config">StandardConcurrentBufferedConfig</a>&nbsp;config)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Maps each upstream item onto a <code>Streamable</code>, merges these inner sequences
+concurrently (first-come-first-served) and combines each inner item with the very
+outer item the inner sequence was created from via a function.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="CompletionStageDisposable.html" title="class in io.reactivex.rxjava4.core">CompletionStageDisposable</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Void.html" title="class in java.lang" class="external-link">Void</a>&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#forEach(io.reactivex.rxjava4.functions.BiConsumer,io.reactivex.rxjava4.disposables.DisposableStreamerCancellation,java.util.concurrent.ExecutorService)" class="member-name-link">forEach</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/BiConsumer.html" title="interface in io.reactivex.rxjava4.functions">BiConsumer</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? super <a href="../disposables/Disposable.html" title="interface in io.reactivex.rxjava4.disposables">Disposable</a>&gt;&nbsp;consumer,
@@ -8085,6 +8152,230 @@ relaying inner items as first-come-first-served manner.</div>
 <dd>the new <code>Streamable</code> instance</dd>
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>mapper</code> or <code>config</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="flatMap(io.reactivex.rxjava4.functions.Function)">
+<h3>flatMap</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("none")
+<a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;R&gt;</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;R&gt;</span>&nbsp;<span class="element-name">flatMap</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends R&gt;&gt;&nbsp;mapper)</span></div>
+<div class="block">Maps each upstream item onto a <code>Streamable</code> and runs up to
+<a href="config/StandardConcurrentBufferedConfig.html#maxConcurrency()"><code>maxConcurrency</code></a> of them
+concurrently while relaying their items as they arrive in a first-come-first-served
+manner.
+<p>
+This operator works like
+<a href="#flatMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardConcurrentBufferedConfig)"><code>flatMap(Function, StandardConcurrentBufferedConfig)</code></a> with
+<a href="config/StandardConcurrentBufferedConfig.html#DEFAULT"><code>StandardConcurrentBufferedConfig.DEFAULT</code></a> and works like <a href="Flowable.html#flatMap(io.reactivex.rxjava4.functions.Function)"><code>Flowable.flatMap(Function)</code></a>
+with its default settings.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="flatMap(io.reactivex.rxjava4.functions.Function)-type-param-R"><code>R</code> - the element type of the output sequence</span></dd>
+<dt>Parameters:</dt>
+<dd><code>mapper</code> - the function that turns an upstream item into a <code>Streamable</code> inner sequence</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>mapper</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="flatMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardConcurrentBufferedConfig)">
+<h3>flatMap</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("none")
+<a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;R&gt;</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;R&gt;</span>&nbsp;<span class="element-name">flatMap</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends R&gt;&gt;&nbsp;mapper,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="config/StandardConcurrentBufferedConfig.html" title="class in io.reactivex.rxjava4.core.config">StandardConcurrentBufferedConfig</a>&nbsp;config)</span></div>
+<div class="block">Maps each upstream item onto a <code>Streamable</code> and runs up to
+<a href="config/StandardConcurrentBufferedConfig.html#maxConcurrency()"><code>maxConcurrency</code></a> of them
+concurrently while relaying their items as they arrive in a first-come-first-served
+manner.
+<p>
+The memory contract: up to <code>maxConcurrency</code> inner sequences may buffer up to
+<a href="config/StandardConcurrentBufferedConfig.html#bufferSize()"><code>bufferSize</code></a> items each ahead of
+the merge point, i.e., up to <code>maxConcurrency * bufferSize</code> items may accumulate
+in memory while the downstream consumes slowly. The
+<a href="config/StandardConcurrentBufferedConfig.html#errorMode()"><code>errorMode</code></a> governs error handling:
+<a href="ErrorMode.html#IMMEDIATE"><code>ErrorMode.IMMEDIATE</code></a> stops at the failure and disposes the running sources,
+<a href="ErrorMode.html#BOUNDARY"><code>ErrorMode.BOUNDARY</code></a> relays the buffered items of the failing inner source before
+disposing the others and signaling the error and <a href="ErrorMode.html#END"><code>ErrorMode.END</code></a> drains all the
+running and buffered inner sources before relaying the error(s) at the very end.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="flatMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardConcurrentBufferedConfig)-type-param-R"><code>R</code> - the element type of the output sequence</span></dd>
+<dt>Parameters:</dt>
+<dd><code>mapper</code> - the function that turns an upstream item into a <code>Streamable</code> inner sequence</dd>
+<dd><code>config</code> - the configuration record for this operator</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>mapper</code> or <code>config</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="flatMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.BiFunction)">
+<h3>flatMap</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("none")
+<a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;U,<wbr>R&gt;</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;R&gt;</span>&nbsp;<span class="element-name">flatMap</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends U&gt;&gt;&nbsp;mapper,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/BiFunction.html" title="interface in io.reactivex.rxjava4.functions">BiFunction</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? super U, ? extends R&gt;&nbsp;combiner)</span></div>
+<div class="block">Maps each upstream item onto a <code>Streamable</code>, merges these inner sequences
+concurrently (first-come-first-served) and combines each inner item with the very
+outer item the inner sequence was created from via a function.
+<p>
+This operator works like
+<a href="#flatMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.BiFunction,io.reactivex.rxjava4.core.config.StandardConcurrentBufferedConfig)"><code>flatMap(Function, BiFunction, StandardConcurrentBufferedConfig)</code></a> with
+<a href="config/StandardConcurrentBufferedConfig.html#DEFAULT"><code>StandardConcurrentBufferedConfig.DEFAULT</code></a> and works like
+<a href="Flowable.html#flatMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.BiFunction)"><code>Flowable.flatMap(Function, BiFunction)</code></a> with its default settings.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="flatMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.BiFunction)-type-param-U"><code>U</code> - the element type of the inner sequences</span></dd>
+<dd><span id="flatMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.BiFunction)-type-param-R"><code>R</code> - the element type of the output sequence</span></dd>
+<dt>Parameters:</dt>
+<dd><code>mapper</code> - the function that turns an upstream item into a <code>Streamable</code> inner sequence</dd>
+<dd><code>combiner</code> - the function that combines an outer item with an inner item of the
+                sequence the outer item created</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>mapper</code> or <code>combiner</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="flatMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Supplier)">
+<h3>flatMap</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("none")
+<a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;R&gt;</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;R&gt;</span>&nbsp;<span class="element-name">flatMap</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends R&gt;&gt;&nbsp;onNextMapper,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Throwable.html" title="class in java.lang" class="external-link">Throwable</a>, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends R&gt;&gt;&nbsp;onErrorMapper,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Supplier.html" title="interface in io.reactivex.rxjava4.functions">Supplier</a>&lt;? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends R&gt;&gt;&nbsp;onCompleteSupplier)</span></div>
+<div class="block">Maps each upstream item or the upstream's terminal event onto a <code>Streamable</code>,
+runs up to <a href="config/StandardConcurrentBufferedConfig.html#maxConcurrency()"><code>maxConcurrency</code></a> of
+them concurrently and relays their items as they arrive in a first-come-first-served
+manner: an upstream error is replaced by the inner sequence the <code>onErrorMapper</code>
+maps it onto and the upstream completion is replaced by the inner sequence the
+<code>onCompleteSupplier</code> provides; both continuation sequences are merged like any
+other inner sequence.
+<p>
+This operator works like
+<a href="#flatMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Supplier,io.reactivex.rxjava4.core.config.StandardConcurrentBufferedConfig)"><code>flatMap(Function, Function, Supplier, StandardConcurrentBufferedConfig)</code></a> with
+<a href="config/StandardConcurrentBufferedConfig.html#DEFAULT"><code>StandardConcurrentBufferedConfig.DEFAULT</code></a> and works like
+<a href="Flowable.html#flatMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Supplier)"><code>Flowable.flatMap(Function, Function, Supplier)</code></a> with its default settings.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="flatMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Supplier)-type-param-R"><code>R</code> - the element type of the output sequence</span></dd>
+<dt>Parameters:</dt>
+<dd><code>onNextMapper</code> - the function that turns an upstream item into a <code>Streamable</code> inner sequence</dd>
+<dd><code>onErrorMapper</code> - the function that turns an upstream error into a <code>Streamable</code> inner sequence</dd>
+<dd><code>onCompleteSupplier</code> - the supplier that returns a <code>Streamable</code> inner sequence
+                          to be merged when the upstream completes normally</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>onNextMapper</code> or <code>onErrorMapper</code> or <code>onCompleteSupplier</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="flatMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.BiFunction,io.reactivex.rxjava4.core.config.StandardConcurrentBufferedConfig)">
+<h3>flatMap</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("none")
+<a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;U,<wbr>R&gt;</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;R&gt;</span>&nbsp;<span class="element-name">flatMap</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends U&gt;&gt;&nbsp;mapper,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/BiFunction.html" title="interface in io.reactivex.rxjava4.functions">BiFunction</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? super U, ? extends R&gt;&nbsp;combiner,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="config/StandardConcurrentBufferedConfig.html" title="class in io.reactivex.rxjava4.core.config">StandardConcurrentBufferedConfig</a>&nbsp;config)</span></div>
+<div class="block">Maps each upstream item onto a <code>Streamable</code>, merges these inner sequences
+concurrently (first-come-first-served) and combines each inner item with the very
+outer item the inner sequence was created from via a function.
+<p>
+The <code>config</code> behaves the same way as with
+<a href="#flatMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardConcurrentBufferedConfig)"><code>flatMap(Function, StandardConcurrentBufferedConfig)</code></a>.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="flatMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.BiFunction,io.reactivex.rxjava4.core.config.StandardConcurrentBufferedConfig)-type-param-U"><code>U</code> - the element type of the inner sequences</span></dd>
+<dd><span id="flatMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.BiFunction,io.reactivex.rxjava4.core.config.StandardConcurrentBufferedConfig)-type-param-R"><code>R</code> - the element type of the output sequence</span></dd>
+<dt>Parameters:</dt>
+<dd><code>mapper</code> - the function that turns an upstream item into a <code>Streamable</code> inner sequence</dd>
+<dd><code>combiner</code> - the function that combines an outer item with an inner item of the
+                sequence the outer item created</dd>
+<dd><code>config</code> - the configuration record for this operator</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>mapper</code> or <code>combiner</code> or <code>config</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="flatMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Supplier,io.reactivex.rxjava4.core.config.StandardConcurrentBufferedConfig)">
+<h3>flatMap</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/SchedulerSupport.html" title="annotation interface in io.reactivex.rxjava4.annotations">@SchedulerSupport</a>("none")
+<a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="type-parameters">&lt;R&gt;</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;R&gt;</span>&nbsp;<span class="element-name">flatMap</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends R&gt;&gt;&nbsp;onNextMapper,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Function.html" title="interface in io.reactivex.rxjava4.functions">Function</a>&lt;<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Throwable.html" title="class in java.lang" class="external-link">Throwable</a>, ? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends R&gt;&gt;&nbsp;onErrorMapper,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Supplier.html" title="interface in io.reactivex.rxjava4.functions">Supplier</a>&lt;? extends <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends R&gt;&gt;&nbsp;onCompleteSupplier,
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="config/StandardConcurrentBufferedConfig.html" title="class in io.reactivex.rxjava4.core.config">StandardConcurrentBufferedConfig</a>&nbsp;config)</span></div>
+<div class="block">Maps each upstream item or the upstream's terminal event onto a <code>Streamable</code>,
+runs up to <a href="config/StandardConcurrentBufferedConfig.html#maxConcurrency()"><code>maxConcurrency</code></a> of
+them concurrently and relays their items as they arrive in a first-come-first-served
+manner: an upstream error is replaced by the inner sequence the <code>onErrorMapper</code>
+maps it onto and the upstream completion is replaced by the inner sequence the
+<code>onCompleteSupplier</code> provides; both continuation sequences are merged like any
+other inner sequence.
+<p>
+The <code>config</code> behaves the same way as with
+<a href="#flatMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.core.config.StandardConcurrentBufferedConfig)"><code>flatMap(Function, StandardConcurrentBufferedConfig)</code></a>.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="flatMap(io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Function,io.reactivex.rxjava4.functions.Supplier,io.reactivex.rxjava4.core.config.StandardConcurrentBufferedConfig)-type-param-R"><code>R</code> - the element type of the output sequence</span></dd>
+<dt>Parameters:</dt>
+<dd><code>onNextMapper</code> - the function that turns an upstream item into a <code>Streamable</code> inner sequence</dd>
+<dd><code>onErrorMapper</code> - the function that turns an upstream error into a <code>Streamable</code> inner sequence</dd>
+<dd><code>onCompleteSupplier</code> - the supplier that returns a <code>Streamable</code> inner sequence
+                          to be merged when the upstream completes normally</dd>
+<dd><code>config</code> - the configuration record for this operator</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>onNextMapper</code> or <code>onErrorMapper</code> or <code>onCompleteSupplier</code> or <code>config</code> is <code>null</code></dd>
 </dl>
 </div>
 </section>
