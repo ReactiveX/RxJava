@@ -1802,6 +1802,42 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * For each incoming streamer, this operator creates a resource, then
+     * uses that resource to create the actual {@code Streamable} instance to
+     * stream value of and then uses a cleaner callback to dissolve the resource
+     * once the {@code Streamable} terminated.
+     * <p>
+     * With {@code eager} set, the resource is cleaned up before the terminal
+     * outcome of the source is relayed to the consumer: a cleanup crash on the
+     * completion path replaces the completion with that crash and on the error
+     * path it is combined with the upstream failure. Otherwise the cleanup runs
+     * when the consumer finishes the stream.
+     * @param <T> the element type of the sequence
+     * @param <R> the resource type
+     * @param resourceSupplier supplies a resource object per {@link #stream(StreamerCancellation)} call
+     * @param sourceSupplier maps the supplied resource into a {@code Streamable} source
+     * @param resourceCleanup cleans up the supplied resource
+     * @param eager if {@code true}, the resource is cleaned up before the terminal
+     *              outcome is relayed, if {@code false} the cleanup runs when the
+     *              consumer finishes the stream
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code resourceSupplier} or {@code sourceSupplier}
+     *                              or {@code resourceCleanup} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    static <T, R> Streamable<T> using(Supplier<? extends R> resourceSupplier,
+            Function<? super R, ? extends Streamable<? extends T>> sourceSupplier,
+            Consumer<? super R> resourceCleanup, boolean eager) {
+        Objects.requireNonNull(resourceSupplier, "resourceSupplier is null");
+        Objects.requireNonNull(sourceSupplier, "sourceSupplier is null");
+        Objects.requireNonNull(resourceCleanup, "resourceCleanup is null");
+        return RxJavaPlugins.onAssembly(eager
+                ? new StreamableUsingEager<>(resourceSupplier, sourceSupplier, resourceCleanup)
+                : new StreamableUsing<>(resourceSupplier, sourceSupplier, resourceCleanup));
+    }
+
+    /**
      * Takes the next element from each source {@code Streamable} and emits them a a single
      * row of {@link List}.
      * <p>
