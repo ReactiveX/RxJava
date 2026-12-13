@@ -8019,6 +8019,132 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Subscribes to this {@code Streamable} and consumes it entirely, without handling
+     * the items or the terminal signal in any way.
+     * <p>
+     * The consumption happens on a virtual thread via the standard
+     * {@link Executors#newVirtualThreadPerTaskExecutor()}. If the upstream fails, the
+     * returned {@code CompletionStageDisposable} completes exceptionally, the same way
+     * {@link #forEach(Consumer)} does for the otherwise identical consumption.
+     * @return the new {@code CompletionStageDisposable} that completes when the sequence ends
+     *         and lets one cancel the sequence asynchronously
+     * @see #subscribe(Consumer, Consumer, Action)
+     */
+    @CheckReturnValue
+    @NonNull
+    default CompletionStageDisposable<Void> subscribe() {
+        return subscribe(_ -> { });
+    }
+
+    /**
+     * Subscribes to this {@code Streamable} and provides a callback to handle the items it emits.
+     * <p>
+     * The consumption happens on a virtual thread via the standard
+     * {@link Executors#newVirtualThreadPerTaskExecutor()}. If the upstream fails, the
+     * returned {@code CompletionStageDisposable} completes exceptionally, the same way
+     * {@link #forEach(Consumer)} does for the otherwise identical consumption.
+     * @param onNext the callback that gets the items of this {@code Streamable} until it terminates
+     * @return the new {@code CompletionStageDisposable} that completes when the sequence ends
+     *         and lets one cancel the sequence asynchronously
+     * @throws NullPointerException if {@code onNext} is {@code null}
+     * @see #subscribe(Consumer, Consumer, Action)
+     */
+    @CheckReturnValue
+    @NonNull
+    default CompletionStageDisposable<Void> subscribe(@NonNull Consumer<? super T> onNext) {
+        return forEach(onNext);
+    }
+
+    /**
+     * Subscribes to this {@code Streamable} and provides callbacks to handle the items it emits
+     * and any error notification it issues.
+     * <p>
+     * The consumption happens on a virtual thread via the standard
+     * {@link Executors#newVirtualThreadPerTaskExecutor()}. The upstream error (as well as a
+     * crash of the {@code onNext} callback) is routed to the {@code onError} callback and the
+     * returned {@code CompletionStageDisposable} completes normally after it returned; a crash
+     * of the {@code onError} callback itself completes the stage exceptionally.
+     * @param onNext the callback that gets the items of this {@code Streamable} until it terminates
+     * @param onError the callback that gets the upstream error or a crash from {@code onNext}
+     * @return the new {@code CompletionStageDisposable} that completes when the sequence ends
+     *         and lets one cancel the sequence asynchronously
+     * @throws NullPointerException if {@code onNext} or {@code onError} is {@code null}
+     * @see #subscribe(Consumer, Consumer, Action)
+     */
+    @CheckReturnValue
+    @NonNull
+    default CompletionStageDisposable<Void> subscribe(@NonNull Consumer<? super T> onNext,
+            @NonNull Consumer<? super Throwable> onError) {
+        return subscribe(onNext, onError, Functions.EMPTY_ACTION);
+    }
+
+    /**
+     * Subscribes to this {@code Streamable} and provides callbacks to handle the items it emits
+     * and any error or completion notification it issues.
+     * <p>
+     * The consumption happens on a virtual thread via the standard
+     * {@link Executors#newVirtualThreadPerTaskExecutor()}. The upstream error (as well as a
+     * crash of the {@code onNext} callback) is routed to the {@code onError} callback and the
+     * returned {@code CompletionStageDisposable} completes normally after it returned; a crash
+     * of the {@code onError} or {@code onComplete} callback itself completes the stage
+     * exceptionally. At most one of the terminal callbacks is invoked.
+     * @param onNext the callback that gets the items of this {@code Streamable} until it terminates
+     * @param onError the callback that gets the upstream error or a crash from {@code onNext}
+     * @param onComplete the callback invoked when the sequence ends normally
+     * @return the new {@code CompletionStageDisposable} that completes when the terminal callback
+     *         returned and lets one cancel the sequence asynchronously
+     * @throws NullPointerException if {@code onNext}, {@code onError} or {@code onComplete} is {@code null}
+     * @see #subscribe(Consumer, Consumer, Action, DisposableContainer)
+     */
+    @CheckReturnValue
+    @NonNull
+    default CompletionStageDisposable<Void> subscribe(@NonNull Consumer<? super T> onNext,
+            @NonNull Consumer<? super Throwable> onError, @NonNull Action onComplete) {
+        Objects.requireNonNull(onNext, "onNext is null");
+        Objects.requireNonNull(onError, "onError is null");
+        Objects.requireNonNull(onComplete, "onComplete is null");
+        var canceller = new CompositeDisposable();
+        var future = StreamableSubscribe.subscribe(this, onNext, onError, onComplete, canceller,
+                Executors.newVirtualThreadPerTaskExecutor());
+        return new CompletionStageDisposable<>(future, canceller);
+    }
+
+    /**
+     * Wraps the subscription of the {@code subscribe(Consumer, Consumer, Action)} consumption into a
+     * {@link Disposable}, adds it to the given {@link DisposableContainer} and ensures, that if the
+     * upstream terminates or this particular {@code Disposable} is disposed, it is removed
+     * from the given container.
+     * <p>
+     * The subscription is removed after the callback for the terminal event has been invoked.
+     * @param onNext the callback for upstream items
+     * @param onError the callback for an upstream error (or an {@code onNext} crash) if any
+     * @param onComplete the callback for the upstream completion if any
+     * @param container the {@code DisposableContainer} (such as {@link CompositeDisposable}) to add and remove the
+     *                  created {@code Disposable} subscription
+     * @return the new {@code CompletionStageDisposable} whose disposal removes the wrapped subscription
+     *         from the container and cancels the sequence asynchronously
+     * @throws NullPointerException if {@code onNext}, {@code onError},
+     *         {@code onComplete} or {@code container} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default CompletionStageDisposable<Void> subscribe(@NonNull Consumer<? super T> onNext,
+            @NonNull Consumer<? super Throwable> onError, @NonNull Action onComplete,
+            @NonNull DisposableContainer container) {
+        Objects.requireNonNull(onNext, "onNext is null");
+        Objects.requireNonNull(onError, "onError is null");
+        Objects.requireNonNull(onComplete, "onComplete is null");
+        Objects.requireNonNull(container, "container is null");
+        var canceller = new CompositeDisposable();
+        var future = StreamableSubscribe.subscribe(this, onNext, onError, onComplete, canceller,
+                Executors.newVirtualThreadPerTaskExecutor());
+        var wrapper = new StreamableSubscribe.AutoReleaseDisposable(container, canceller);
+        container.add(wrapper);
+        future.whenComplete((_, _) -> container.delete(wrapper));
+        return new CompletionStageDisposable<>(future, wrapper);
+    }
+
+    /**
      * Creates a new {@link TestSubscriber} and subscribes it to this {@code Streamable}.
      * @return the created test subscriber
      */
