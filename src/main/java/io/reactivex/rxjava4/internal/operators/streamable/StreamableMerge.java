@@ -523,7 +523,7 @@ public record StreamableMerge<T>(
 
         void finishOuter() {
             if (upstream != null && outerFinishStarted.compareAndSet(false, true)) {
-                StreamableHelper.whenComplete(upstream.finish(), (v, e) -> {
+                StreamableHelper.whenComplete(upstream.finish(), (_, e) -> {
                     if (e != null && !done && !cancelled.get() && !StreamableHelper.isCancellation(e)) {
                         finishError.compareAndSet(null, ExceptionHelper.unwrap(e));
                     }
@@ -533,7 +533,7 @@ public record StreamableMerge<T>(
         }
 
         void runPumpFinish(SourcePump pump) {
-            StreamableHelper.whenComplete(pump.streamer.finish(), (v, e) -> {
+            StreamableHelper.whenComplete(pump.streamer.finish(), (_, e) -> {
                 if (e != null && !done && !cancelled.get() && !StreamableHelper.isCancellation(e)) {
                     finishError.compareAndSet(null, ExceptionHelper.unwrap(e));
                 }

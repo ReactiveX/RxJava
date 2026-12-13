@@ -130,7 +130,7 @@ public class StreamableConcatMapEagerTest extends StreamableBaseTest {
     @Test
     public void concatMapEagerMapperCrash() {
         Streamable.just(1)
-        .concatMapEager(v -> {
+        .concatMapEager(_ -> {
             throw new TestException();
         })
         .test()
@@ -141,7 +141,7 @@ public class StreamableConcatMapEagerTest extends StreamableBaseTest {
     @Test
     public void concatMapEagerNullInner() {
         Streamable.just(1)
-        .concatMapEager(v -> null)
+        .concatMapEager(_ -> null)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(NullPointerException.class);

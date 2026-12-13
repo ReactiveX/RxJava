@@ -166,7 +166,7 @@ public final class StreamablePublish<T> implements ConnectableStreamable<T>, Has
 
         final AtomicBoolean shouldConnect;
 
-        /// The realized upstream, set once by [realize()].
+        /// The realized upstream, set once by [#realize()].
         Streamer<T> upstream;
 
         /// The consumers of this session, guarded by [this].

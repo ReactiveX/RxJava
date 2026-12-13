@@ -29,7 +29,7 @@ import io.reactivex.rxjava4.disposables.StreamerCancellation;
 import io.reactivex.rxjava4.exceptions.TestException;
 
 /**
- * Tests for the {@link Streamable#combineLatestArray(Streamable[], Function)} array API surface over
+ * Tests for the {@link Streamable#combineLatestArray(Streamable[], io.reactivex.rxjava4.functions.Function)} array API surface over
  * the {@link StreamableCombineLatest} engine: the engine semantics themselves are covered by
  * {@link StreamableCombineLatestTest}.
  */
@@ -160,7 +160,7 @@ public class StreamableCombineLatestArrayTest extends StreamableBaseTest {
         var source2 = new ManualSource<Integer>();
 
         var streamer = Streamable.combineLatestArray(new Streamable<?>[] { source1, source2 },
-                (Object[] a) -> (Integer) a[0] + "-" + (Integer) a[1] + "|" + a.length)
+                (Object[] a) -> a[0] + "-" + a[1] + "|" + a.length)
         .stream(new CompositeDisposable());
 
         source2.awaitParked();
@@ -183,8 +183,8 @@ public class StreamableCombineLatestArrayTest extends StreamableBaseTest {
         var source1 = new ManualSource<Integer>();
         var source2 = new ManualSource<Integer>();
 
-        var streamer = Streamable.combineLatestArray(new Streamable[] { source1, source2 },
-                (Object[] a) -> (Integer) a[0] + "-" + (Integer) a[1],
+        var streamer = Streamable.<Object, String>combineLatestArray(new Streamable[] { source1, source2 },
+                (Object[] a) -> a[0] + "-" + a[1],
                 new StandardBufferedConfig(2))
         .stream(new CompositeDisposable());
 
@@ -261,7 +261,7 @@ public class StreamableCombineLatestArrayTest extends StreamableBaseTest {
         var source2 = new ManualSource<Integer>();
 
         var streamer = Streamable.combineLatestArray(new Streamable<?>[] { source1, source2 },
-                (Object[] a) -> (Integer) a[0] + "-" + (Integer) a[1], StandardBufferedConfig.DEFAULT)
+                (Object[] a) -> a[0] + "-" + a[1], StandardBufferedConfig.DEFAULT)
         .stream(new CompositeDisposable());
 
         source2.awaitParked();

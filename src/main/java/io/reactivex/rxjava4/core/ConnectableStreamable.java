@@ -97,7 +97,7 @@ public interface ConnectableStreamable<@NonNull T> extends Streamable<T> {
      * is at least one active consumption of it.
      * <dl>
      *  <dt><b>Scheduler:</b></dt>
-     *  <dd>This {@code refCount} overload does not operate on any particular {@link io.reactivex.rxjava4.schedulers.Scheduler}.</dd>
+     *  <dd>This {@code refCount} overload does not operate on any particular {@link Scheduler}.</dd>
      * </dl>
      * @return the new {@code Streamable} instance
      * @see <a href="http://reactivex.io/documentation/operators/refcount.html">ReactiveX documentation: RefCount</a>
@@ -125,7 +125,7 @@ public interface ConnectableStreamable<@NonNull T> extends Streamable<T> {
      * to gain access to the {@link Disposable} representing the only connection.
      * <dl>
      *  <dt><b>Scheduler:</b></dt>
-     *  <dd>{@code autoConnect} does not operate by default on a particular {@link io.reactivex.rxjava4.schedulers.Scheduler}.</dd>
+     *  <dd>{@code autoConnect} does not operate by default on a particular {@link Scheduler}.</dd>
      * </dl>
      *
      * @return a new {@code Streamable} instance that automatically connects to this {@code ConnectableStreamable}
@@ -155,7 +155,7 @@ public interface ConnectableStreamable<@NonNull T> extends Streamable<T> {
      * to gain access to the {@link Disposable} representing the only connection.
      * <dl>
      *  <dt><b>Scheduler:</b></dt>
-     *  <dd>{@code autoConnect} does not operate by default on a particular {@link io.reactivex.rxjava4.schedulers.Scheduler}.</dd>
+     *  <dd>{@code autoConnect} does not operate by default on a particular {@link Scheduler}.</dd>
      * </dl>
      *
      * @param numberOfSubscribers the number of consumers to await before calling connect
@@ -185,7 +185,7 @@ public interface ConnectableStreamable<@NonNull T> extends Streamable<T> {
      * connection when all consumers have finished their consumption.
      * <dl>
      *  <dt><b>Scheduler:</b></dt>
-     *  <dd>{@code autoConnect} does not operate by default on a particular {@link io.reactivex.rxjava4.schedulers.Scheduler}.</dd>
+     *  <dd>{@code autoConnect} does not operate by default on a particular {@link Scheduler}.</dd>
      * </dl>
      *
      * @param numberOfSubscribers the number of consumers to await before calling connect

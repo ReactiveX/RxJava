@@ -185,7 +185,7 @@ public class StreamableThrottleFirstTest extends StreamableBaseTest {
         var scheduler = new TestScheduler();
 
         var to = Streamable.intervalRange(1, 5, 0, 100, TimeUnit.MILLISECONDS, scheduler)
-                .throttleFirst(250, TimeUnit.MILLISECONDS, scheduler, v -> {
+                .throttleFirst(250, TimeUnit.MILLISECONDS, scheduler, _ -> {
                     throw new TestException("drop crash");
                 })
                 .toObservable()

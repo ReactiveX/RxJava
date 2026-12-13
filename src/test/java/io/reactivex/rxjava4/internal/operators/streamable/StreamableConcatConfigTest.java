@@ -96,6 +96,7 @@ public class StreamableConcatConfigTest extends StreamableBaseTest {
 
         final Iterator<Streamable<Integer>> it;
 
+        @SafeVarargs
         CountingIterable(Streamable<Integer>... items) {
             this.it = List.of(items).iterator();
         }

@@ -110,7 +110,7 @@ public class StreamableDebounceTimedTest extends StreamableBaseTest {
         var scheduler = new TestScheduler();
 
         var to = Streamable.range(1, 5)
-        .debounce(100, TimeUnit.MILLISECONDS, scheduler, v -> {
+        .debounce(100, TimeUnit.MILLISECONDS, scheduler, _ -> {
             throw new TestException();
         })
         .toObservable()

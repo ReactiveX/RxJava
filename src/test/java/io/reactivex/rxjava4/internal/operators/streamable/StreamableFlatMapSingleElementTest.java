@@ -164,7 +164,7 @@ public class StreamableFlatMapSingleElementTest extends StreamableBaseTest {
     @Test
     public void flatMapMaybeMapperCrash() {
         Streamable.just(1)
-        .flatMapMaybe(v -> {
+        .flatMapMaybe(_ -> {
             throw new TestException();
         })
         .test()
@@ -175,7 +175,7 @@ public class StreamableFlatMapSingleElementTest extends StreamableBaseTest {
     @Test
     public void flatMapMaybeNullInner() {
         Streamable.just(1)
-        .flatMapMaybe(v -> null)
+        .flatMapMaybe(_ -> null)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(NullPointerException.class);
@@ -271,7 +271,7 @@ public class StreamableFlatMapSingleElementTest extends StreamableBaseTest {
     @Test
     public void flatMapSingleMapperCrash() {
         Streamable.just(1)
-        .flatMapSingle(v -> {
+        .flatMapSingle(_ -> {
             throw new TestException();
         })
         .test()
@@ -282,7 +282,7 @@ public class StreamableFlatMapSingleElementTest extends StreamableBaseTest {
     @Test
     public void flatMapSingleNullInner() {
         Streamable.just(1)
-        .flatMapSingle(v -> null)
+        .flatMapSingle(_ -> null)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(NullPointerException.class);
@@ -328,7 +328,7 @@ public class StreamableFlatMapSingleElementTest extends StreamableBaseTest {
     @Test
     public void flatMapCompletableNormal() {
         Streamable.range(1, 3)
-        .flatMapCompletable(v -> Completable.complete())
+        .flatMapCompletable(_ -> Completable.complete())
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertComplete();
@@ -337,7 +337,7 @@ public class StreamableFlatMapSingleElementTest extends StreamableBaseTest {
     @Test
     public void flatMapCompletableUpstreamEmpty() {
         Streamable.<Integer>empty()
-        .flatMapCompletable(v -> Completable.complete())
+        .flatMapCompletable(_ -> Completable.complete())
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertComplete();
@@ -346,7 +346,7 @@ public class StreamableFlatMapSingleElementTest extends StreamableBaseTest {
     @Test
     public void flatMapCompletableUpstreamError() {
         Streamable.<Integer>error(new TestException())
-        .flatMapCompletable(v -> Completable.complete())
+        .flatMapCompletable(_ -> Completable.complete())
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(TestException.class);
@@ -355,7 +355,7 @@ public class StreamableFlatMapSingleElementTest extends StreamableBaseTest {
     @Test
     public void flatMapCompletableMapperCrash() {
         Streamable.just(1)
-        .flatMapCompletable(v -> {
+        .flatMapCompletable(_ -> {
             throw new TestException();
         })
         .test()
@@ -366,7 +366,7 @@ public class StreamableFlatMapSingleElementTest extends StreamableBaseTest {
     @Test
     public void flatMapCompletableNullInner() {
         Streamable.just(1)
-        .flatMapCompletable(v -> null)
+        .flatMapCompletable(_ -> null)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(NullPointerException.class);
@@ -448,7 +448,7 @@ public class StreamableFlatMapSingleElementTest extends StreamableBaseTest {
     @Test
     public void flatMapCompletableConfigNormal() {
         Streamable.range(1, 3)
-        .flatMapCompletable(v -> Completable.complete(), new StandardConcurrentConfig(ErrorMode.IMMEDIATE, 2))
+        .flatMapCompletable(_ -> Completable.complete(), new StandardConcurrentConfig(ErrorMode.IMMEDIATE, 2))
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertComplete();
@@ -495,7 +495,7 @@ public class StreamableFlatMapSingleElementTest extends StreamableBaseTest {
     public void flatMapCompletableNullChecks() {
         assertThrows(NullPointerException.class, () -> Streamable.just(1).flatMapCompletable(null));
         assertThrows(NullPointerException.class, () -> Streamable.just(1).flatMapCompletable(null, StandardConcurrentConfig.DEFAULT));
-        assertThrows(NullPointerException.class, () -> Streamable.just(1).flatMapCompletable(v -> Completable.complete(), (StandardConcurrentConfig)null));
+        assertThrows(NullPointerException.class, () -> Streamable.just(1).flatMapCompletable(_ -> Completable.complete(), (StandardConcurrentConfig)null));
     }
 
     private static boolean gatedDisposed(GatedCompletable gated) throws InterruptedException {

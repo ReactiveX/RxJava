@@ -94,8 +94,8 @@ public class StreamableUsingEagerTest extends StreamableBaseTest {
         var canceller = DisposableStreamerCancellation.never();
 
         var streamer = Streamable.<Integer, String>using(() -> "resource",
-                resource -> Streamable.just(1, 2),
-                resource -> cleanups.incrementAndGet(), true)
+                _ -> Streamable.just(1, 2),
+                _ -> cleanups.incrementAndGet(), true)
                 .stream(canceller);
 
         assertEquals(Boolean.TRUE, streamer.next().toCompletableFuture().get(5, TimeUnit.SECONDS));
@@ -118,8 +118,8 @@ public class StreamableUsingEagerTest extends StreamableBaseTest {
         var canceller = DisposableStreamerCancellation.never();
 
         var streamer = Streamable.<Integer, String>using(() -> "resource",
-                resource -> Streamable.just(1),
-                resource -> {
+                _ -> Streamable.just(1),
+                _ -> {
                     cleanups.incrementAndGet();
                     throw new IllegalStateException("cleanup crash");
                 }, true)
@@ -142,8 +142,8 @@ public class StreamableUsingEagerTest extends StreamableBaseTest {
         var canceller = DisposableStreamerCancellation.never();
 
         var streamer = Streamable.<Integer, String>using(() -> "resource",
-                resource -> Streamable.error(new TestException()),
-                resource -> {
+                _ -> Streamable.error(new TestException()),
+                _ -> {
                     cleanups.incrementAndGet();
                     throw new IllegalStateException("cleanup crash");
                 }, true)
@@ -167,8 +167,8 @@ public class StreamableUsingEagerTest extends StreamableBaseTest {
         var canceller = DisposableStreamerCancellation.never();
 
         var streamer = Streamable.<Integer, String>using(() -> "resource",
-                resource -> Streamable.<Integer>error(new TestException()),
-                resource -> cleanups.incrementAndGet(), true)
+                _ -> Streamable.<Integer>error(new TestException()),
+                _ -> cleanups.incrementAndGet(), true)
                 .stream(canceller);
 
         var failure = pullFailure(streamer);
@@ -186,11 +186,11 @@ public class StreamableUsingEagerTest extends StreamableBaseTest {
         var canceller = DisposableStreamerCancellation.never();
 
         var streamer = Streamable.<Integer, String>using(() -> "resource",
-                resource -> gated,
-                resource -> cleanups.incrementAndGet(), true)
+                _ -> gated,
+                _ -> cleanups.incrementAndGet(), true)
                 .stream(canceller);
 
-        var pull = streamer.next();
+        streamer.next();
         streamer.finish().toCompletableFuture().get(5, TimeUnit.SECONDS);
         canceller.dispose();
 
@@ -204,8 +204,8 @@ public class StreamableUsingEagerTest extends StreamableBaseTest {
         var canceller = DisposableStreamerCancellation.never();
 
         var streamer = Streamable.<Integer, String>using(() -> "resource",
-                resource -> Streamable.just(1),
-                resource -> cleanups.incrementAndGet(), true)
+                _ -> Streamable.just(1),
+                _ -> cleanups.incrementAndGet(), true)
                 .stream(canceller);
 
         assertEquals(Boolean.TRUE, streamer.next().toCompletableFuture().get(5, TimeUnit.SECONDS));
@@ -222,8 +222,8 @@ public class StreamableUsingEagerTest extends StreamableBaseTest {
         var canceller = DisposableStreamerCancellation.never();
 
         var streamer = Streamable.<Integer, String>using(() -> "resource",
-                resource -> null,
-                resource -> cleanups.incrementAndGet(), true)
+                _ -> null,
+                _ -> cleanups.incrementAndGet(), true)
                 .stream(canceller);
 
         var failure = pullFailure(streamer);
@@ -241,10 +241,10 @@ public class StreamableUsingEagerTest extends StreamableBaseTest {
         var canceller = DisposableStreamerCancellation.never();
 
         var streamer = Streamable.<Integer, String>using(() -> "resource",
-                resource -> {
+                _ -> {
                     throw new TestException("mapper");
                 },
-                resource -> cleanups.incrementAndGet(), true)
+                _ -> cleanups.incrementAndGet(), true)
                 .stream(canceller);
 
         var failure = pullFailure(streamer);
@@ -260,10 +260,10 @@ public class StreamableUsingEagerTest extends StreamableBaseTest {
         var canceller = DisposableStreamerCancellation.never();
 
         var streamer = Streamable.<Integer, String>using(() -> "resource",
-                resource -> {
+                _ -> {
                     throw new TestException("mapper");
                 },
-                resource -> {
+                _ -> {
                     throw new IllegalStateException("cleanup crash");
                 }, true)
                 .stream(canceller);
@@ -287,8 +287,8 @@ public class StreamableUsingEagerTest extends StreamableBaseTest {
         var streamer = Streamable.using(() -> {
                     throw new IllegalStateException("resource crash");
                 },
-                resource -> Streamable.just(1),
-                resource -> cleanups.incrementAndGet(), true)
+                _ -> Streamable.just(1),
+                _ -> cleanups.incrementAndGet(), true)
                 .stream(canceller);
 
         var failure = pullFailure(streamer);
@@ -306,8 +306,8 @@ public class StreamableUsingEagerTest extends StreamableBaseTest {
         var canceller = DisposableStreamerCancellation.never();
 
         var streamer = Streamable.<Integer, String>using(() -> "resource",
-                resource -> Streamable.just(1),
-                resource -> cleanups.incrementAndGet(), false)
+                _ -> Streamable.just(1),
+                _ -> cleanups.incrementAndGet(), false)
                 .stream(canceller);
 
         assertEquals(Boolean.TRUE, streamer.next().toCompletableFuture().get(5, TimeUnit.SECONDS));
@@ -321,11 +321,11 @@ public class StreamableUsingEagerTest extends StreamableBaseTest {
 
     @Test
     public void usingNullAssemblyParameters() {
-        assertThrows(NullPointerException.class, () -> Streamable.using(null, resource -> Streamable.just(1), resource -> { }, true));
-        assertThrows(NullPointerException.class, () -> Streamable.using(() -> "r", null, resource -> { }, true));
-        assertThrows(NullPointerException.class, () -> Streamable.using(() -> "r", resource -> Streamable.just(1), null, true));
-        assertThrows(NullPointerException.class, () -> Streamable.using(null, resource -> Streamable.just(1), resource -> { }, false));
-        assertThrows(NullPointerException.class, () -> Streamable.using(() -> "r", null, resource -> { }, false));
-        assertThrows(NullPointerException.class, () -> Streamable.using(() -> "r", resource -> Streamable.just(1), null, false));
+        assertThrows(NullPointerException.class, () -> Streamable.using(null, _ -> Streamable.just(1), _ -> { }, true));
+        assertThrows(NullPointerException.class, () -> Streamable.using(() -> "r", null, _ -> { }, true));
+        assertThrows(NullPointerException.class, () -> Streamable.using(() -> "r", _ -> Streamable.just(1), null, true));
+        assertThrows(NullPointerException.class, () -> Streamable.using(null, _ -> Streamable.just(1), _ -> { }, false));
+        assertThrows(NullPointerException.class, () -> Streamable.using(() -> "r", null, _ -> { }, false));
+        assertThrows(NullPointerException.class, () -> Streamable.using(() -> "r", _ -> Streamable.just(1), null, false));
     }
 }

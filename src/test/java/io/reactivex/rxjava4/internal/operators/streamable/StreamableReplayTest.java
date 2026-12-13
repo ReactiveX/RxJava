@@ -842,7 +842,7 @@ public class StreamableReplayTest extends StreamableBaseTest {
 
     @Test
     public void replaySelectorCrashBecomesFailure() {
-        var connectable = Streamable.<Integer>just(1).<Integer>replay(v -> {
+        var connectable = Streamable.<Integer>just(1).<Integer>replay(_ -> {
             throw new TestException();
         });
 
@@ -853,7 +853,7 @@ public class StreamableReplayTest extends StreamableBaseTest {
 
     @Test
     public void replaySelectorNullResultBecomesFailure() {
-        var connectable = Streamable.<Integer>just(1).<Integer>replay(v -> null);
+        var connectable = Streamable.<Integer>just(1).<Integer>replay(_ -> null);
 
         connectable.test()
         .awaitDone(5, TimeUnit.SECONDS)
@@ -875,7 +875,7 @@ public class StreamableReplayTest extends StreamableBaseTest {
         var original = RxJavaPlugins.getOnConnectableStreamableAssembly();
 
         try {
-            RxJavaPlugins.setOnConnectableStreamableAssembly(s -> {
+            RxJavaPlugins.setOnConnectableStreamableAssembly(_ -> {
                 throw new TestException();
             });
 

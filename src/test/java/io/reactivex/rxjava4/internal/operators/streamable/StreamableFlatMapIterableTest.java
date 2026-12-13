@@ -156,7 +156,7 @@ public class StreamableFlatMapIterableTest extends StreamableBaseTest {
     @Test
     public void flatMapIterableMapperCrash() {
         Streamable.just(1)
-        .flatMapIterable(v -> {
+        .flatMapIterable(_ -> {
             throw new TestException();
         })
         .test()
@@ -167,7 +167,7 @@ public class StreamableFlatMapIterableTest extends StreamableBaseTest {
     @Test
     public void flatMapIterableNullIterable() {
         Streamable.just(1)
-        .flatMapIterable(v -> null)
+        .flatMapIterable(_ -> null)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(NullPointerException.class);
@@ -241,7 +241,7 @@ public class StreamableFlatMapIterableTest extends StreamableBaseTest {
     @Test
     public void flatMapIterableCombinerCrash() {
         Streamable.just(1)
-        .flatMapIterable(v -> List.of(v), (t, u) -> {
+        .flatMapIterable(v -> List.of(v), (_, _) -> {
             throw new TestException();
         })
         .test()
@@ -252,7 +252,7 @@ public class StreamableFlatMapIterableTest extends StreamableBaseTest {
     @Test
     public void flatMapIterableCombinerInnerErrorImmediate() {
         Streamable.range(1, 3)
-        .flatMapIterable(CrashIterable::new, (t, u) -> u, StandardConcurrentBufferedConfig.DEFAULT)
+        .flatMapIterable(CrashIterable::new, (_, u) -> u, StandardConcurrentBufferedConfig.DEFAULT)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(TestException.class);
@@ -261,7 +261,7 @@ public class StreamableFlatMapIterableTest extends StreamableBaseTest {
     @Test
     public void flatMapIterableCombinerInnerErrorBoundary() {
         Streamable.range(1, 3)
-        .flatMapIterable(CrashIterable::new, (t, u) -> u, StandardConcurrentBufferedConfig.DELAY_ERRORS_BOUNDARY)
+        .flatMapIterable(CrashIterable::new, (_, u) -> u, StandardConcurrentBufferedConfig.DELAY_ERRORS_BOUNDARY)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(TestException.class, 10, 11);
@@ -270,7 +270,7 @@ public class StreamableFlatMapIterableTest extends StreamableBaseTest {
     @Test
     public void flatMapIterableCombinerInnerErrorEnd() {
         Streamable.range(1, 3)
-        .flatMapIterable(CrashIterable::new, (t, u) -> u, StandardConcurrentBufferedConfig.DELAY_ERRORS)
+        .flatMapIterable(CrashIterable::new, (_, u) -> u, StandardConcurrentBufferedConfig.DELAY_ERRORS)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(TestException.class, 10, 11, 30, 31);
@@ -284,11 +284,11 @@ public class StreamableFlatMapIterableTest extends StreamableBaseTest {
         assertThrows(NullPointerException.class, () -> Streamable.just(1).flatMapIterable(null));
         assertThrows(NullPointerException.class, () -> Streamable.just(1).flatMapIterable(null, config));
         assertThrows(NullPointerException.class, () -> Streamable.just(1).flatMapIterable(v -> List.of(v), (StandardBufferedConfig)null));
-        assertThrows(NullPointerException.class, () -> Streamable.just(1).flatMapIterable(null, (t, u) -> t));
+        assertThrows(NullPointerException.class, () -> Streamable.just(1).flatMapIterable(null, (t, _) -> t));
         assertThrows(NullPointerException.class, () -> Streamable.just(1).flatMapIterable(v -> List.of(v), (BiFunction<Integer, Integer, Integer>)null));
-        assertThrows(NullPointerException.class, () -> Streamable.just(1).flatMapIterable(null, (t, u) -> t, concurrentConfig));
+        assertThrows(NullPointerException.class, () -> Streamable.just(1).flatMapIterable(null, (t, _) -> t, concurrentConfig));
         assertThrows(NullPointerException.class, () -> Streamable.just(1).flatMapIterable(v -> List.of(v), null, concurrentConfig));
-        assertThrows(NullPointerException.class, () -> Streamable.just(1).flatMapIterable(v -> List.of(v), (t, u) -> t, (StandardConcurrentBufferedConfig)null));
+        assertThrows(NullPointerException.class, () -> Streamable.just(1).flatMapIterable(v -> List.of(v), (t, _) -> t, (StandardConcurrentBufferedConfig)null));
     }
 
     @Test
@@ -297,8 +297,8 @@ public class StreamableFlatMapIterableTest extends StreamableBaseTest {
 
         var m1 = source.flatMapIterable(v -> List.of(v));
         var m2 = source.flatMapIterable(v -> List.of(v), StandardBufferedConfig.DEFAULT);
-        var m3 = source.flatMapIterable(v -> List.of(v), (t, u) -> t);
-        var m4 = source.flatMapIterable(v -> List.of(v), (t, u) -> t, StandardConcurrentBufferedConfig.DEFAULT);
+        var m3 = source.flatMapIterable(v -> List.of(v), (t, _) -> t);
+        var m4 = source.flatMapIterable(v -> List.of(v), (t, _) -> t, StandardConcurrentBufferedConfig.DEFAULT);
 
         assertTrue(m1 instanceof HasUpstreamStreamableSource<?> h1 && source == h1.source(),
                 "HasUpstreamStreamableSource not supported or source() returns something unexpected: " + m1);

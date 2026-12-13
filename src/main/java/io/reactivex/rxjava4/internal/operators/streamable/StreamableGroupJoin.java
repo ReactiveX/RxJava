@@ -487,7 +487,7 @@ public record StreamableGroupJoin<T, TRight, TLeftEnd, TRightEnd, R>(
         }
 
         void runCloserFinish(CloserPump pump) {
-            StreamableHelper.whenComplete(pump.closerStream.finish(), (v, e) -> {
+            StreamableHelper.whenComplete(pump.closerStream.finish(), (_, _) -> {
                 // resource cleanup failures on a finished closer are not stream relevant
             });
         }

@@ -36,7 +36,7 @@ public class StreamableBufferOpenCloseTest extends StreamableBaseTest {
 
         var to = Streamable.intervalRange(1, 12, 0, 50, TimeUnit.MILLISECONDS, scheduler)
         .buffer(Streamable.intervalRange(1, 2, 120, 60, TimeUnit.MILLISECONDS, scheduler),
-                o -> Streamable.timer(100, TimeUnit.MILLISECONDS, scheduler))
+                _ -> Streamable.timer(100, TimeUnit.MILLISECONDS, scheduler))
         .toObservable()
         .test();
 
@@ -51,7 +51,7 @@ public class StreamableBufferOpenCloseTest extends StreamableBaseTest {
 
         var to = Streamable.intervalRange(1, 12, 0, 50, TimeUnit.MILLISECONDS, scheduler)
         .buffer(Streamable.intervalRange(1, 2, 110, 300, TimeUnit.MILLISECONDS, scheduler),
-                o -> Streamable.timer(80, TimeUnit.MILLISECONDS, scheduler))
+                _ -> Streamable.timer(80, TimeUnit.MILLISECONDS, scheduler))
         .toObservable()
         .test();
 
@@ -66,7 +66,7 @@ public class StreamableBufferOpenCloseTest extends StreamableBaseTest {
 
         var to = Streamable.intervalRange(1, 5, 0, 50, TimeUnit.MILLISECONDS, scheduler)
         .buffer(Streamable.intervalRange(1, 1, 120, 120, TimeUnit.MILLISECONDS, scheduler),
-                o -> Streamable.<Long>never())
+                _ -> Streamable.<Long>never())
         .toObservable()
         .test();
 
@@ -81,7 +81,7 @@ public class StreamableBufferOpenCloseTest extends StreamableBaseTest {
 
         var to = Streamable.intervalRange(1, 12, 0, 50, TimeUnit.MILLISECONDS, scheduler)
         .buffer(Streamable.intervalRange(1, 2, 120, 60, TimeUnit.MILLISECONDS, scheduler),
-                o -> Streamable.<Long>empty())
+                _ -> Streamable.<Long>empty())
         .toObservable()
         .test();
 
@@ -93,7 +93,7 @@ public class StreamableBufferOpenCloseTest extends StreamableBaseTest {
     @Test
     public void noOpeningsMeansNoValues() {
         Streamable.range(1, 5)
-        .buffer(Streamable.<Integer>never(), o -> Streamable.<Integer>never())
+        .buffer(Streamable.<Integer>never(), _ -> Streamable.<Integer>never())
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertResult();
@@ -105,7 +105,7 @@ public class StreamableBufferOpenCloseTest extends StreamableBaseTest {
 
         var to = Streamable.<Long>never()
         .buffer(Streamable.intervalRange(1, 1, 100, 100, TimeUnit.MILLISECONDS, scheduler),
-                o -> Streamable.timer(50, TimeUnit.MILLISECONDS, scheduler))
+                _ -> Streamable.timer(50, TimeUnit.MILLISECONDS, scheduler))
         .toObservable()
         .test();
 
@@ -116,9 +116,9 @@ public class StreamableBufferOpenCloseTest extends StreamableBaseTest {
 
     @Test
     public void mainErrorPropagates() {
-        var to = Streamable.range(1, 3)
+        Streamable.range(1, 3)
         .concatWith(Streamable.error(new TestException("main")))
-        .buffer(Streamable.<Integer>never(), o -> Streamable.<Integer>never())
+        .buffer(Streamable.<Integer>never(), _ -> Streamable.<Integer>never())
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(TestException.class);
@@ -126,10 +126,10 @@ public class StreamableBufferOpenCloseTest extends StreamableBaseTest {
 
     @Test
     public void openingsErrorPropagates() {
-        var to = Streamable.range(1, 5)
+        Streamable.range(1, 5)
         .concatWith(Streamable.never())
         .buffer(Streamable.just(1).concatWith(Streamable.<Integer>error(new TestException("openings"))),
-                o -> Streamable.timer(100, TimeUnit.MILLISECONDS))
+                _ -> Streamable.timer(100, TimeUnit.MILLISECONDS))
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(TestException.class);
@@ -137,9 +137,9 @@ public class StreamableBufferOpenCloseTest extends StreamableBaseTest {
 
     @Test
     public void closerErrorPropagates() {
-        var to = Streamable.range(1, 5)
+        Streamable.range(1, 5)
         .concatWith(Streamable.never())
-        .buffer(Streamable.just(1), o -> Streamable.<Integer>error(new TestException("closer")))
+        .buffer(Streamable.just(1), _ -> Streamable.<Integer>error(new TestException("closer")))
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(TestException.class);
@@ -153,7 +153,7 @@ public class StreamableBufferOpenCloseTest extends StreamableBaseTest {
 
         Streamable.range(1, 5)
         .concatWith(Streamable.never())
-        .buffer(Streamable.just(1), o -> Streamable.timer(100, TimeUnit.MILLISECONDS), crashingSupplier)
+        .buffer(Streamable.just(1), _ -> Streamable.timer(100, TimeUnit.MILLISECONDS), crashingSupplier)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(TestException.class);
@@ -163,7 +163,7 @@ public class StreamableBufferOpenCloseTest extends StreamableBaseTest {
     public void closingIndicatorMapperNullResultFails() {
         Streamable.range(1, 5)
         .concatWith(Streamable.never())
-        .buffer(Streamable.just(1), (io.reactivex.rxjava4.functions.Function<Integer, Streamable<Integer>>) o -> null)
+        .buffer(Streamable.just(1), (io.reactivex.rxjava4.functions.Function<Integer, Streamable<Integer>>) _ -> null)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(NullPointerException.class);
@@ -175,7 +175,7 @@ public class StreamableBufferOpenCloseTest extends StreamableBaseTest {
 
         var to = Streamable.intervalRange(1, 12, 0, 50, TimeUnit.MILLISECONDS, scheduler)
         .buffer(Streamable.intervalRange(1, 2, 120, 60, TimeUnit.MILLISECONDS, scheduler),
-                o -> Streamable.timer(100, TimeUnit.MILLISECONDS, scheduler),
+                _ -> Streamable.timer(100, TimeUnit.MILLISECONDS, scheduler),
                 ((Supplier<Set<Long>>)() -> new LinkedHashSet<>()))
         .toObservable()
         .test();
@@ -201,7 +201,8 @@ public class StreamableBufferOpenCloseTest extends StreamableBaseTest {
 
     @Test
     public void nullClosingIndicator() {
-        assertThrows(NullPointerException.class, () -> Streamable.range(1, 5).buffer(Streamable.just(1), (io.reactivex.rxjava4.functions.Function<Integer, Streamable<Integer>>)null));
+        assertThrows(NullPointerException.class,
+                () -> Streamable.range(1, 5).buffer(Streamable.just(1), (io.reactivex.rxjava4.functions.Function<Integer, Streamable<Integer>>)null));
     }
 
     @Test

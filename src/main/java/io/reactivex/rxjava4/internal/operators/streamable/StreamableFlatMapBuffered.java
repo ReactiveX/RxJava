@@ -13,30 +13,20 @@
 
 package io.reactivex.rxjava4.internal.operators.streamable;
 
+import java.io.Serial;
 import java.util.Objects;
-import java.util.concurrent.CancellationException;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CompletionStage;
-import java.util.concurrent.ConcurrentLinkedDeque;
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
 import java.util.function.BiConsumer;
 
-import io.reactivex.rxjava4.annotations.NonNull;
-import io.reactivex.rxjava4.annotations.Nullable;
+import io.reactivex.rxjava4.annotations.*;
 import io.reactivex.rxjava4.core.*;
-import io.reactivex.rxjava4.disposables.Disposable;
-import io.reactivex.rxjava4.disposables.DisposableStreamerCancellation;
-import io.reactivex.rxjava4.disposables.StreamerCancellation;
+import io.reactivex.rxjava4.disposables.*;
 import io.reactivex.rxjava4.exceptions.Exceptions;
-import io.reactivex.rxjava4.functions.BiFunction;
-import io.reactivex.rxjava4.functions.Function;
-import io.reactivex.rxjava4.functions.Supplier;
+import io.reactivex.rxjava4.functions.*;
 import io.reactivex.rxjava4.internal.fuseable.HasUpstreamStreamableSource;
 import io.reactivex.rxjava4.internal.queue.MpscLinkedQueue;
-import io.reactivex.rxjava4.internal.util.AtomicThrowable;
-import io.reactivex.rxjava4.internal.util.ExceptionHelper;
+import io.reactivex.rxjava4.internal.util.*;
 
 /**
  * Maps each upstream item onto a {@code Streamable} and runs up to {@code maxConcurrency} inner
@@ -536,6 +526,9 @@ implements Streamable<R>, HasUpstreamStreamableSource<T> {
         }
 
         static final class InnerSlot<R> extends AtomicInteger {
+
+            @Serial
+            private static final long serialVersionUID = -8205816995894142344L;
 
             final Streamer<? extends R> source;
 

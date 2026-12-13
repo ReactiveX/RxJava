@@ -142,7 +142,7 @@ public class StreamableDoOnTerminateTest extends StreamableBaseTest {
 
         Streamable.<Integer>error(new TestException())
         .doOnTerminate(() -> events.add("terminate"))
-        .doOnError(e -> events.add("error"))
+        .doOnError(_ -> events.add("error"))
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(TestException.class);

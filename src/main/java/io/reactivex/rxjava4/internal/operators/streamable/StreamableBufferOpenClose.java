@@ -677,7 +677,7 @@ public record StreamableBufferOpenClose<T, TOpening, TClosing, C extends Collect
 
             boolean endCloser() {
                 if (ended.compareAndSet(false, true)) {
-                    StreamableHelper.whenComplete(closerStream.finish(), (v, e) -> {
+                    StreamableHelper.whenComplete(closerStream.finish(), (_, _) -> {
                         // resource cleanup failures on a finished closer are not stream relevant
                     });
                     return true;
@@ -691,7 +691,7 @@ public record StreamableBufferOpenClose<T, TOpening, TClosing, C extends Collect
             }
 
             void runCloserFinish() {
-                StreamableHelper.whenComplete(closerStream.finish(), (v, e) -> {
+                StreamableHelper.whenComplete(closerStream.finish(), (_, _) -> {
                     // resource cleanup failures on a finished closer are not stream relevant
                 });
             }

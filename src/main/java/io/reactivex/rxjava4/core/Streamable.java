@@ -3325,9 +3325,10 @@ public interface Streamable<@NonNull T> {
     @SchedulerSupport(SchedulerSupport.NONE)
     @CheckReturnValue
     @NonNull
+    @SuppressWarnings("unchecked")
     default <R> Streamable<R> concatMapMaybe(@NonNull Function<? super T, ? extends MaybeSource<? extends R>> mapper) {
         Objects.requireNonNull(mapper, "mapper is null");
-        return concat(map(v -> fromMaybe(mapper.apply(v))));
+        return concat(map(v -> (Streamable<R>)fromMaybe(mapper.apply(v))));
     }
 
     /**
@@ -3345,11 +3346,12 @@ public interface Streamable<@NonNull T> {
     @SchedulerSupport(SchedulerSupport.NONE)
     @CheckReturnValue
     @NonNull
+    @SuppressWarnings("unchecked")
     default <R> Streamable<R> concatMapMaybe(@NonNull Function<? super T, ? extends MaybeSource<? extends R>> mapper,
             @NonNull StandardBufferedConfig config) {
         Objects.requireNonNull(mapper, "mapper is null");
         Objects.requireNonNull(config, "config is null");
-        return RxJavaPlugins.onAssembly(new StreamableConcatMap<>(this, v -> fromMaybe(mapper.apply(v)), config.bufferSize(), config.errorMode(), null));
+        return RxJavaPlugins.onAssembly(new StreamableConcatMap<>(this, v -> (Streamable<R>)fromMaybe(mapper.apply(v)), config.bufferSize(), config.errorMode(), null));
     }
 
     /**
@@ -3363,9 +3365,10 @@ public interface Streamable<@NonNull T> {
     @SchedulerSupport(SchedulerSupport.NONE)
     @CheckReturnValue
     @NonNull
+    @SuppressWarnings("unchecked")
     default <R> Streamable<R> concatMapSingle(@NonNull Function<? super T, ? extends SingleSource<? extends R>> mapper) {
         Objects.requireNonNull(mapper, "mapper is null");
-        return concat(map(v -> fromSingle(mapper.apply(v))));
+        return concat(map(v -> (Streamable<R>)fromSingle(mapper.apply(v))));
     }
 
     /**
@@ -3383,11 +3386,12 @@ public interface Streamable<@NonNull T> {
     @SchedulerSupport(SchedulerSupport.NONE)
     @CheckReturnValue
     @NonNull
+    @SuppressWarnings("unchecked")
     default <R> Streamable<R> concatMapSingle(@NonNull Function<? super T, ? extends SingleSource<? extends R>> mapper,
             @NonNull StandardBufferedConfig config) {
         Objects.requireNonNull(mapper, "mapper is null");
         Objects.requireNonNull(config, "config is null");
-        return RxJavaPlugins.onAssembly(new StreamableConcatMap<>(this, v -> fromSingle(mapper.apply(v)), config.bufferSize(), config.errorMode(), null));
+        return RxJavaPlugins.onAssembly(new StreamableConcatMap<>(this, v -> (Streamable<R>)fromSingle(mapper.apply(v)), config.bufferSize(), config.errorMode(), null));
     }
 
     /**
@@ -4050,7 +4054,7 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
-     * Calls the specified {@link Flow.Subscriber}'s {@code onNext}, {@code onError} and {@code onComplete}
+     * Calls the specified {@link java.util.concurrent.Flow.Subscriber Flow.Subscriber}'s {@code onNext}, {@code onError} and {@code onComplete}
      * methods with the respective upstream signals before the signal is relayed downstream.
      * <p>
      * Any {@link Throwable} thrown from the {@code Subscriber}'s methods is relayed to the downstream
@@ -4498,11 +4502,12 @@ public interface Streamable<@NonNull T> {
     @SchedulerSupport(SchedulerSupport.NONE)
     @CheckReturnValue
     @NonNull
+    @SuppressWarnings("unchecked")
     default <R> Streamable<R> flatMapMaybe(@NonNull Function<? super T, ? extends MaybeSource<? extends R>> mapper,
             @NonNull StandardConcurrentConfig config) {
         Objects.requireNonNull(mapper, "mapper is null");
         Objects.requireNonNull(config, "config is null");
-        return RxJavaPlugins.onAssembly(new StreamableFlatMapBuffered<>(this, v -> fromMaybe(mapper.apply(v)),
+        return RxJavaPlugins.onAssembly(new StreamableFlatMapBuffered<>(this, v -> (Streamable<R>)fromMaybe(mapper.apply(v)),
                 config.maxConcurrency(), Flowable.bufferSize(), config.errorMode(), null, null));
     }
 
@@ -4560,11 +4565,12 @@ public interface Streamable<@NonNull T> {
     @SchedulerSupport(SchedulerSupport.NONE)
     @CheckReturnValue
     @NonNull
+    @SuppressWarnings("unchecked")
     default <R> Streamable<R> flatMapSingle(@NonNull Function<? super T, ? extends SingleSource<? extends R>> mapper,
             @NonNull StandardConcurrentConfig config) {
         Objects.requireNonNull(mapper, "mapper is null");
         Objects.requireNonNull(config, "config is null");
-        return RxJavaPlugins.onAssembly(new StreamableFlatMapBuffered<>(this, v -> fromSingle(mapper.apply(v)),
+        return RxJavaPlugins.onAssembly(new StreamableFlatMapBuffered<>(this, v -> (Streamable<R>)fromSingle(mapper.apply(v)),
                 config.maxConcurrency(), Flowable.bufferSize(), config.errorMode(), null, null));
     }
 

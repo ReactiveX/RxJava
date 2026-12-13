@@ -28,7 +28,6 @@ import org.junit.jupiter.api.Test;
 import io.reactivex.rxjava4.core.*;
 import io.reactivex.rxjava4.core.config.StandardBufferedConfig;
 import io.reactivex.rxjava4.disposables.Disposable;
-import io.reactivex.rxjava4.disposables.StreamerCancellation;
 import io.reactivex.rxjava4.exceptions.TestException;
 import io.reactivex.rxjava4.observers.TestObserver;
 import io.reactivex.rxjava4.processors.DispatchStreamProcessor;
@@ -102,7 +101,7 @@ public class StreamableConcatMapSingleElementTest extends StreamableBaseTest {
     @Test
     public void concatMapMaybeMapperCrash() {
         Streamable.just(1)
-        .concatMapMaybe(v -> {
+        .concatMapMaybe(_ -> {
             throw new TestException();
         })
         .test()
@@ -113,7 +112,7 @@ public class StreamableConcatMapSingleElementTest extends StreamableBaseTest {
     @Test
     public void concatMapMaybeNullInner() {
         Streamable.just(1)
-        .concatMapMaybe(v -> null)
+        .concatMapMaybe(_ -> null)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(NullPointerException.class);
@@ -185,7 +184,7 @@ public class StreamableConcatMapSingleElementTest extends StreamableBaseTest {
     @Test
     public void concatMapSingleMapperCrash() {
         Streamable.just(1)
-        .concatMapSingle(v -> {
+        .concatMapSingle(_ -> {
             throw new TestException();
         })
         .test()
@@ -240,7 +239,7 @@ public class StreamableConcatMapSingleElementTest extends StreamableBaseTest {
     @Test
     public void concatMapStreamMapperCrash() {
         Streamable.just(1)
-        .concatMapStream(v -> {
+        .concatMapStream(_ -> {
             throw new TestException();
         })
         .test()
@@ -282,7 +281,7 @@ public class StreamableConcatMapSingleElementTest extends StreamableBaseTest {
     @Test
     public void concatMapCompletableNormal() {
         Streamable.range(1, 3)
-        .concatMapCompletable(v -> Completable.complete())
+        .concatMapCompletable(_ -> Completable.complete())
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertComplete();
@@ -291,7 +290,7 @@ public class StreamableConcatMapSingleElementTest extends StreamableBaseTest {
     @Test
     public void concatMapCompletableUpstreamEmpty() {
         Streamable.<Integer>empty()
-        .concatMapCompletable(v -> Completable.complete())
+        .concatMapCompletable(_ -> Completable.complete())
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertComplete();
@@ -309,7 +308,7 @@ public class StreamableConcatMapSingleElementTest extends StreamableBaseTest {
     @Test
     public void concatMapCompletableUpstreamError() {
         Streamable.<Integer>error(new TestException())
-        .concatMapCompletable(v -> Completable.complete())
+        .concatMapCompletable(_ -> Completable.complete())
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(TestException.class);
@@ -318,7 +317,7 @@ public class StreamableConcatMapSingleElementTest extends StreamableBaseTest {
     @Test
     public void concatMapCompletableMapperCrash() {
         Streamable.just(1)
-        .concatMapCompletable(v -> {
+        .concatMapCompletable(_ -> {
             throw new TestException();
         })
         .test()
@@ -329,7 +328,7 @@ public class StreamableConcatMapSingleElementTest extends StreamableBaseTest {
     @Test
     public void concatMapCompletableNullInner() {
         Streamable.just(1)
-        .concatMapCompletable(v -> null)
+        .concatMapCompletable(_ -> null)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(NullPointerException.class);
@@ -374,7 +373,7 @@ public class StreamableConcatMapSingleElementTest extends StreamableBaseTest {
     @Test
     public void concatMapCompletableConfigNormal() {
         Streamable.range(1, 3)
-        .concatMapCompletable(v -> Completable.complete(), StandardBufferedConfig.MIN_DEFAULT)
+        .concatMapCompletable(_ -> Completable.complete(), StandardBufferedConfig.MIN_DEFAULT)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertComplete();
@@ -467,7 +466,7 @@ public class StreamableConcatMapSingleElementTest extends StreamableBaseTest {
     public void concatMapCompletableConfigNullChecks() {
         assertThrows(NullPointerException.class, () -> Streamable.just(1).concatMapCompletable(null));
         assertThrows(NullPointerException.class, () -> Streamable.just(1).concatMapCompletable(null, StandardBufferedConfig.DEFAULT));
-        assertThrows(NullPointerException.class, () -> Streamable.just(1).concatMapCompletable(v -> Completable.complete(), (StandardBufferedConfig)null));
+        assertThrows(NullPointerException.class, () -> Streamable.just(1).concatMapCompletable(_ -> Completable.complete(), (StandardBufferedConfig)null));
     }
 
     @Test
