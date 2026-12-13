@@ -2794,6 +2794,49 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Consumes this {@code Streamable} entirely on the current thread and invokes the given
+     * {@link Consumer} with each item until the sequence terminates; an upstream error is rethrown
+     * to the caller, the same way {@code Flowable.blockingForEach} does.
+     * <p>
+     * A crash of the {@code onNext} callback cancels the pull, finishes the sequence and is rethrown
+     * to the caller as well, with a failure of that finish attached as suppressed when present.
+     * @param onNext the callback that gets the items of this {@code Streamable} until it terminates
+     * @throws NullPointerException if {@code onNext} is {@code null}
+     * @throws RuntimeException if this {@code Streamable} failed with an unchecked exception
+     * @throws CompletionException if this {@code Streamable} failed with a checked exception
+     * @see #blockingIterable()
+     */
+    default void blockingForEach(@NonNull Consumer<? super T> onNext) {
+        Objects.requireNonNull(onNext, "onNext is null");
+        StreamableBlockingIterable.blockingForEach(this, onNext);
+    }
+
+    /**
+     * Converts this {@code Streamable} into an {@link Iterable} whose {@link Iterator} pulls the
+     * source on the calling thread: each {@code hasNext()} call waits for one item of the sequence
+     * and returns {@code true} when it is available, the same way {@code Flowable.blockingIterable}
+     * does.
+     * <p>
+     * An upstream error is rethrown to the caller of the iterator method that ran into it. The
+     * iterator does not support {@code remove()}, its {@code next()} throws a
+     * {@link NoSuchElementException} when the sequence ended and the source is streamed anew for
+     * each {@code iterator()} call.
+     * <p>
+     * Note the pull model hands over one item per {@code Streamer#next()} call, so there is no
+     * prefetching or buffering here. The iterator is also a
+     * {@link io.reactivex.rxjava4.disposables.Disposable}: disposing it cancels the pull, finishes
+     * the sequence and makes {@code hasNext()} report {@code false}. The iterator methods
+     * themselves must be invoked sequentially, like the {@code Streamer} they drive.
+     * @return the new {@code Iterable} instance
+     * @see #blockingStream()
+     */
+    @CheckReturnValue
+    @NonNull
+    default Iterable<T> blockingIterable() {
+        return new StreamableBlockingIterable<>(this);
+    }
+
+    /**
      * Blocks the current thread until this {@code Streamable} produces all of its items
      * and the very last is then returned.
      * @return the very last item of this {@code Streamable}
@@ -2860,6 +2903,27 @@ public interface Streamable<@NonNull T> {
         Objects.requireNonNull(defaultItem, "defaultItem is null");
         Objects.requireNonNull(cancellation, "cancellation is null");
         return StreamableBlocking.blockingLast(this, defaultItem, cancellation);
+    }
+
+    /**
+     * Creates a sequential {@link Stream} to consume or process this {@code Streamable} in a
+     * blocking manner via the Java {@code Stream} API, over {@link #blockingIterable()}.
+     * <p>
+     * Cancellation of the upstream is done via {@link Stream#close()}, therefore, it is strongly
+     * recommended the consumption is performed within a try-with-resources construct:
+     * <pre><code>
+     * try (Stream&lt;Integer&gt; stream = Streamable.range(1, 10).blockingStream()) {
+     *     stream.limit(3).forEach(System.out::println);
+     * }
+     * </code></pre>
+     * An upstream error is rethrown to the caller of the terminal operation that ran into it;
+     * a failure of the cleanup performed by {@link Stream#close()} propagates to its caller.
+     * @return the new {@code Stream} instance
+     */
+    @CheckReturnValue
+    @NonNull
+    default Stream<T> blockingStream() {
+        return StreamableBlockingStream.blockingStream(this);
     }
 
     /**
