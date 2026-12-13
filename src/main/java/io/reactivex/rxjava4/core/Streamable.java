@@ -8808,6 +8808,259 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Combines each item of the current {@code Streamable} sequence with the latest item of
+     * the {@code other} sequence via the {@code combiner}: a result item is signaled only
+     * when the current sequence produces an item (and not when the {@code other} produces
+     * one, unlike {@link #combineLatest(Streamable, Streamable, BiFunction)}).
+     * <p>
+     * The {@code other} sequence is consumed ahead of the downstream pulls without any bound
+     * and is started before the current sequence, so a synchronous {@code other} is consumed
+     * completely before the first item of the current sequence is combined and only its
+     * latest item takes part. The current sequence is consumed ahead of the downstream pulls,
+     * up to the default buffer size of un-pulled items: one downstream pull delivers the item
+     * the {@code combiner} returned for one item of the current sequence and the latest item
+     * of the {@code other} at the moment that item arrived. Items of the current sequence that
+     * arrive before the {@code other} produced its first item are skipped.
+     * <p>
+     * If the {@code other} completes after producing an item, its latest item keeps taking
+     * part until the current sequence completes; if it completes without producing an item,
+     * the resulting sequence completes right away. If any source or the {@code combiner}
+     * fails, the resulting sequence fails; the completion of the current sequence completes it.
+     * @param <U> the element type of the other sequence
+     * @param <R> the result value type
+     * @param other the other {@code Streamable} to combine the latest item of
+     * @param combiner the function receiving one item of the current sequence and the latest
+     *                 item of the other sequence and returning the item to signal downstream
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code other} or {@code combiner} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default <U, R> Streamable<R> withLatestFrom(@NonNull Streamable<? extends U> other,
+            @NonNull BiFunction<? super T, ? super U, ? extends R> combiner) {
+        Objects.requireNonNull(other, "other is null");
+        Objects.requireNonNull(combiner, "combiner is null");
+        return withLatestFrom(List.of(other), StreamableWithLatestFrom.combiner2(combiner));
+    }
+
+    /**
+     * Combines each item of the current {@code Streamable} sequence with the latest item of
+     * each of the {@code source1} and {@code source2} sequences via the {@code combiner}: a
+     * result item is signaled only when the current sequence produces an item (and not when
+     * any of the other sequences does, unlike {@link #combineLatest(Streamable, Streamable, BiFunction)}).
+     * <p>
+     * The other sequences are consumed ahead of the downstream pulls without any bound and
+     * are started before the current sequence, so a synchronous other sequence is consumed
+     * completely before the first item of the current sequence is combined and only its
+     * latest item takes part. The current sequence is consumed ahead of the downstream pulls,
+     * up to the default buffer size of un-pulled items: one downstream pull delivers the item
+     * the {@code combiner} returned for one item of the current sequence and the latest item
+     * of each other sequence at the moment that item arrived. Items of the current sequence
+     * that arrive before every other sequence produced an item are skipped.
+     * <p>
+     * If an other sequence completes after producing an item, its latest item keeps taking
+     * part until the current sequence completes; if it completes without producing an item,
+     * the resulting sequence completes right away. If any source or the {@code combiner}
+     * fails, the resulting sequence fails; the completion of the current sequence completes it.
+     * @param <T1> the element type of the first other sequence
+     * @param <T2> the element type of the second other sequence
+     * @param <R> the result value type
+     * @param source1 the first other {@code Streamable} to combine the latest item of
+     * @param source2 the second other {@code Streamable} to combine the latest item of
+     * @param combiner the function receiving one item of the current sequence and the latest
+     *                 item of each other sequence and returning the item to signal downstream
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code source1}, {@code source2} or {@code combiner} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default <T1, T2, R> Streamable<R> withLatestFrom(@NonNull Streamable<T1> source1, @NonNull Streamable<T2> source2,
+            @NonNull Function3<? super T, ? super T1, ? super T2, ? extends R> combiner) {
+        Objects.requireNonNull(source1, "source1 is null");
+        Objects.requireNonNull(source2, "source2 is null");
+        Objects.requireNonNull(combiner, "combiner is null");
+        return withLatestFrom(List.of(source1, source2), StreamableWithLatestFrom.combiner3(combiner));
+    }
+
+    /**
+     * Combines each item of the current {@code Streamable} sequence with the latest item of
+     * each of the {@code source1}, {@code source2} and {@code source3} sequences via the
+     * {@code combiner}: a result item is signaled only when the current sequence produces an
+     * item (and not when any of the other sequences does, unlike
+     * {@link #combineLatest(Streamable, Streamable, BiFunction)}).
+     * <p>
+     * The other sequences are consumed ahead of the downstream pulls without any bound and
+     * are started before the current sequence, so a synchronous other sequence is consumed
+     * completely before the first item of the current sequence is combined and only its
+     * latest item takes part. The current sequence is consumed ahead of the downstream pulls,
+     * up to the default buffer size of un-pulled items: one downstream pull delivers the item
+     * the {@code combiner} returned for one item of the current sequence and the latest item
+     * of each other sequence at the moment that item arrived. Items of the current sequence
+     * that arrive before every other sequence produced an item are skipped.
+     * <p>
+     * If an other sequence completes after producing an item, its latest item keeps taking
+     * part until the current sequence completes; if it completes without producing an item,
+     * the resulting sequence completes right away. If any source or the {@code combiner}
+     * fails, the resulting sequence fails; the completion of the current sequence completes it.
+     * @param <T1> the element type of the first other sequence
+     * @param <T2> the element type of the second other sequence
+     * @param <T3> the element type of the third other sequence
+     * @param <R> the result value type
+     * @param source1 the first other {@code Streamable} to combine the latest item of
+     * @param source2 the second other {@code Streamable} to combine the latest item of
+     * @param source3 the third other {@code Streamable} to combine the latest item of
+     * @param combiner the function receiving one item of the current sequence and the latest
+     *                 item of each other sequence and returning the item to signal downstream
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code source1}, {@code source2}, {@code source3} or
+     *                              {@code combiner} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default <T1, T2, T3, R> Streamable<R> withLatestFrom(@NonNull Streamable<T1> source1, @NonNull Streamable<T2> source2,
+            @NonNull Streamable<T3> source3,
+            @NonNull Function4<? super T, ? super T1, ? super T2, ? super T3, ? extends R> combiner) {
+        Objects.requireNonNull(source1, "source1 is null");
+        Objects.requireNonNull(source2, "source2 is null");
+        Objects.requireNonNull(source3, "source3 is null");
+        Objects.requireNonNull(combiner, "combiner is null");
+        return withLatestFrom(List.of(source1, source2, source3), StreamableWithLatestFrom.combiner4(combiner));
+    }
+
+    /**
+     * Combines each item of the current {@code Streamable} sequence with the latest item of
+     * each of the {@code source1}, {@code source2}, {@code source3} and {@code source4}
+     * sequences via the {@code combiner}: a result item is signaled only when the current
+     * sequence produces an item (and not when any of the other sequences does, unlike
+     * {@link #combineLatest(Streamable, Streamable, BiFunction)}).
+     * <p>
+     * The other sequences are consumed ahead of the downstream pulls without any bound and
+     * are started before the current sequence, so a synchronous other sequence is consumed
+     * completely before the first item of the current sequence is combined and only its
+     * latest item takes part. The current sequence is consumed ahead of the downstream pulls,
+     * up to the default buffer size of un-pulled items: one downstream pull delivers the item
+     * the {@code combiner} returned for one item of the current sequence and the latest item
+     * of each other sequence at the moment that item arrived. Items of the current sequence
+     * that arrive before every other sequence produced an item are skipped.
+     * <p>
+     * If an other sequence completes after producing an item, its latest item keeps taking
+     * part until the current sequence completes; if it completes without producing an item,
+     * the resulting sequence completes right away. If any source or the {@code combiner}
+     * fails, the resulting sequence fails; the completion of the current sequence completes it.
+     * @param <T1> the element type of the first other sequence
+     * @param <T2> the element type of the second other sequence
+     * @param <T3> the element type of the third other sequence
+     * @param <T4> the element type of the fourth other sequence
+     * @param <R> the result value type
+     * @param source1 the first other {@code Streamable} to combine the latest item of
+     * @param source2 the second other {@code Streamable} to combine the latest item of
+     * @param source3 the third other {@code Streamable} to combine the latest item of
+     * @param source4 the fourth other {@code Streamable} to combine the latest item of
+     * @param combiner the function receiving one item of the current sequence and the latest
+     *                 item of each other sequence and returning the item to signal downstream
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code source1}, {@code source2}, {@code source3},
+     *                              {@code source4} or {@code combiner} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default <T1, T2, T3, T4, R> Streamable<R> withLatestFrom(@NonNull Streamable<T1> source1, @NonNull Streamable<T2> source2,
+            @NonNull Streamable<T3> source3, @NonNull Streamable<T4> source4,
+            @NonNull Function5<? super T, ? super T1, ? super T2, ? super T3, ? super T4, ? extends R> combiner) {
+        Objects.requireNonNull(source1, "source1 is null");
+        Objects.requireNonNull(source2, "source2 is null");
+        Objects.requireNonNull(source3, "source3 is null");
+        Objects.requireNonNull(source4, "source4 is null");
+        Objects.requireNonNull(combiner, "combiner is null");
+        return withLatestFrom(List.of(source1, source2, source3, source4), StreamableWithLatestFrom.combiner5(combiner));
+    }
+
+    /**
+     * Combines each item of the current {@code Streamable} sequence with the latest item of
+     * each of the given {@code Streamable} sequences via the {@code combiner}: a result item
+     * is signaled only when the current sequence produces an item (and not when any of the
+     * other sequences does, unlike {@link #combineLatest(Streamable, Streamable, BiFunction)}).
+     * <p>
+     * The other sequences are consumed ahead of the downstream pulls without any bound and
+     * are started before the current sequence in the array order, so a synchronous other
+     * sequence is consumed completely before the first item of the current sequence is
+     * combined and only its latest item takes part. The current sequence is consumed ahead of
+     * the downstream pulls, up to the default buffer size of un-pulled items: one downstream
+     * pull delivers the item the {@code combiner} returned for one item of the current
+     * sequence and the latest item of each other sequence at the moment that item arrived.
+     * Items of the current sequence that arrive before every other sequence produced an item
+     * are skipped.
+     * <p>
+     * If an other sequence completes after producing an item, its latest item keeps taking
+     * part until the current sequence completes; if it completes without producing an item,
+     * the resulting sequence completes right away. If any source or the {@code combiner}
+     * fails, the resulting sequence fails; the completion of the current sequence completes it.
+     * <p>
+     * The {@code combiner} receives an array holding the item of the current sequence first,
+     * followed by the latest item of each other sequence in the array order. An empty
+     * {@code others} array combines every item of the current sequence with an array that
+     * holds that item alone. A {@code null} array element fails the sequence with a
+     * {@link NullPointerException} indicating the index of the element.
+     * @param <R> the result value type
+     * @param others the array of the other {@code Streamable}s to combine the latest items of
+     * @param combiner the function receiving the array of the current item and the latest item
+     *                 of each other sequence and returning the item to signal downstream
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code others} or {@code combiner} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default <R> Streamable<R> withLatestFrom(@NonNull Streamable<?>[] others, @NonNull Function<? super Object[], R> combiner) {
+        Objects.requireNonNull(others, "others is null");
+        Objects.requireNonNull(combiner, "combiner is null");
+        return RxJavaPlugins.onAssembly(new StreamableWithLatestFrom<>(this, Arrays.asList(others), combiner,
+                StandardBufferedConfig.DEFAULT.bufferSize()));
+    }
+
+    /**
+     * Combines each item of the current {@code Streamable} sequence with the latest item of
+     * each of the given {@code Streamable} sequences via the {@code combiner}: a result item
+     * is signaled only when the current sequence produces an item (and not when any of the
+     * other sequences does, unlike {@link #combineLatest(Streamable, Streamable, BiFunction)}).
+     * <p>
+     * The other sequences are consumed ahead of the downstream pulls without any bound and
+     * are started before the current sequence in the {@code others} order, so a synchronous
+     * other sequence is consumed completely before the first item of the current sequence is
+     * combined and only its latest item takes part. The current sequence is consumed ahead of
+     * the downstream pulls, up to the default buffer size of un-pulled items: one downstream
+     * pull delivers the item the {@code combiner} returned for one item of the current
+     * sequence and the latest item of each other sequence at the moment that item arrived.
+     * Items of the current sequence that arrive before every other sequence produced an item
+     * are skipped.
+     * <p>
+     * If an other sequence completes after producing an item, its latest item keeps taking
+     * part until the current sequence completes; if it completes without producing an item,
+     * the resulting sequence completes right away. If any source or the {@code combiner}
+     * fails, the resulting sequence fails; the completion of the current sequence completes it.
+     * <p>
+     * The {@code combiner} receives an array holding the item of the current sequence first,
+     * followed by the latest item of each other sequence in the {@code others} order. An empty
+     * {@code others} sequence combines every item of the current sequence with an array that
+     * holds that item alone. A {@code null} element fails the sequence with a
+     * {@link NullPointerException} indicating the index of the element.
+     * @param <R> the result value type
+     * @param others the {@link Iterable} sequence of the other {@code Streamable}s to combine
+     *               the latest items of
+     * @param combiner the function receiving the array of the current item and the latest item
+     *                 of each other sequence and returning the item to signal downstream
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code others} or {@code combiner} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    default <R> Streamable<R> withLatestFrom(@NonNull Iterable<? extends Streamable<?>> others, @NonNull Function<? super Object[], R> combiner) {
+        Objects.requireNonNull(others, "others is null");
+        Objects.requireNonNull(combiner, "combiner is null");
+        return RxJavaPlugins.onAssembly(new StreamableWithLatestFrom<>(this, others, combiner,
+                StandardBufferedConfig.DEFAULT.bufferSize()));
+    }
+
+    /**
      * Zips the items of the current {@code Streamable} sequence with the items of the given
      * {@code Iterable} sequence together: the {@code n}-th result item is produced by applying
      * the {@code zipper} to the {@code n}-th item of each sequence, and the shorter sequence
