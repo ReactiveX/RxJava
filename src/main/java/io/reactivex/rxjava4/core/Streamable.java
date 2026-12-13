@@ -5483,7 +5483,7 @@ public interface Streamable<@NonNull T> {
      */
     @CheckReturnValue
     @NonNull
-    default Streamable<T> repeatWhen(Function<? super Long, ? extends CompletionStage<Boolean>> whenFunction) {
+    default Streamable<T> repeatWhenStage(Function<? super Long, ? extends CompletionStage<Boolean>> whenFunction) {
         Objects.requireNonNull(whenFunction, "whenFunction is null");
         return RxJavaPlugins.onAssembly(new StreamableRepeat<>(this, whenFunction));
     }
