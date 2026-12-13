@@ -9337,6 +9337,227 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Collects the upstream items into non-overlapping windows, each relayed after the
+     * {@code timespan} elapses; the upstream completion relays the latest window before
+     * completing, and if the upstream fails, the failure is propagated immediately.
+     * <p>
+     * This version of {@code window} operates by default on the {@code computation} {@link Scheduler}.
+     * <p>
+     * Unlike {@code Flowable.window()}, which hands out live windows receiving the upstream items
+     * as they arrive, this operator hands out resolved windows: one pull of the resulting sequence
+     * collects one window completely and only then receives it, as a {@code Streamable} over the
+     * already collected items that can be consumed independently of the source and more than once.
+     * @param timespan the period of time each window collects upstream items before it is relayed
+     *                 and replaced with a new window
+     * @param unit the unit of time that applies to the {@code timespan} argument
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    @SchedulerSupport(SchedulerSupport.COMPUTATION)
+    default Streamable<Streamable<T>> window(long timespan, @NonNull TimeUnit unit) {
+        return buffer(timespan, unit).map(Streamable::fromIterable);
+    }
+
+    /**
+     * Collects the upstream items into non-overlapping windows, each relayed after the
+     * {@code timespan} elapses; the upstream completion relays the latest window before
+     * completing, and if the upstream fails, the failure is propagated immediately.
+     * <p>
+     * Unlike {@code Flowable.window()}, which hands out live windows receiving the upstream items
+     * as they arrive, this operator hands out resolved windows: one pull of the resulting sequence
+     * collects one window completely and only then receives it, as a {@code Streamable} over the
+     * already collected items that can be consumed independently of the source and more than once.
+     * @param timespan the period of time each window collects upstream items before it is relayed
+     *                 and replaced with a new window
+     * @param unit the unit of time that applies to the {@code timespan} argument
+     * @param scheduler the {@code Scheduler} to use when relaying and replacing the windows
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    default Streamable<Streamable<T>> window(long timespan, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
+        return buffer(timespan, unit, scheduler).map(Streamable::fromIterable);
+    }
+
+    /**
+     * Collects the upstream items into overlapping windows: a new window is started every
+     * {@code timeskip} and each window is relayed once it has been collecting for {@code timespan};
+     * the upstream completion relays all still-open windows before completing, and if the upstream
+     * fails, the failure is propagated immediately.
+     * <p>
+     * This version of {@code window} operates by default on the {@code computation} {@link Scheduler}.
+     * <p>
+     * Unlike {@code Flowable.window()}, which hands out live windows receiving the upstream items
+     * as they arrive, this operator hands out resolved windows: one pull of the resulting sequence
+     * collects one window completely and only then receives it, as a {@code Streamable} over the
+     * already collected items that can be consumed independently of the source and more than once.
+     * @param timespan the period of time each window collects upstream items before it is relayed
+     * @param timeskip the interval at which a new window is started
+     * @param unit the unit of time that applies to the {@code timespan} and {@code timeskip} arguments
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    @SchedulerSupport(SchedulerSupport.COMPUTATION)
+    default Streamable<Streamable<T>> window(long timespan, long timeskip, @NonNull TimeUnit unit) {
+        return buffer(timespan, timeskip, unit).map(Streamable::fromIterable);
+    }
+
+    /**
+     * Collects the upstream items into overlapping windows: a new window is started every
+     * {@code timeskip} and each window is relayed once it has been collecting for {@code timespan};
+     * the upstream completion relays all still-open windows before completing, and if the upstream
+     * fails, the failure is propagated immediately.
+     * <p>
+     * Unlike {@code Flowable.window()}, which hands out live windows receiving the upstream items
+     * as they arrive, this operator hands out resolved windows: one pull of the resulting sequence
+     * collects one window completely and only then receives it, as a {@code Streamable} over the
+     * already collected items that can be consumed independently of the source and more than once.
+     * @param timespan the period of time each window collects upstream items before it is relayed
+     * @param timeskip the interval at which a new window is started
+     * @param unit the unit of time that applies to the {@code timespan} and {@code timeskip} arguments
+     * @param scheduler the {@code Scheduler} to use when starting and relaying the windows
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    default Streamable<Streamable<T>> window(long timespan, long timeskip, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
+        return buffer(timespan, timeskip, unit, scheduler).map(Streamable::fromIterable);
+    }
+
+    /**
+     * Collects the upstream items into non-overlapping windows, each relayed after the
+     * {@code timespan} elapses or when a window reaches {@code count} items, whichever
+     * happens first; the upstream completion relays the latest window before completing,
+     * and if the upstream fails, the failure is propagated immediately.
+     * <p>
+     * This version of {@code window} operates by default on the {@code computation} {@link Scheduler}.
+     * <p>
+     * A {@code count} above {@link Integer#MAX_VALUE} is limited to {@code Integer#MAX_VALUE}.
+     * <p>
+     * Unlike {@code Flowable.window()}, which hands out live windows receiving the upstream items
+     * as they arrive, this operator hands out resolved windows: one pull of the resulting sequence
+     * collects one window completely and only then receives it, as a {@code Streamable} over the
+     * already collected items that can be consumed independently of the source and more than once.
+     * @param timespan the period of time each window collects upstream items before it is relayed
+     *                 and replaced with a new window
+     * @param unit the unit of time that applies to the {@code timespan} argument
+     * @param count the maximum size of each window before it is relayed and a new one is started
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} is {@code null}
+     * @throws IllegalArgumentException if {@code count} is zero or negative
+     */
+    @CheckReturnValue
+    @NonNull
+    @SchedulerSupport(SchedulerSupport.COMPUTATION)
+    default Streamable<Streamable<T>> window(long timespan, @NonNull TimeUnit unit, long count) {
+        return buffer(timespan, unit, (int) Math.min(count, Integer.MAX_VALUE)).map(Streamable::fromIterable);
+    }
+
+    /**
+     * Collects the upstream items into non-overlapping windows, each relayed after the
+     * {@code timespan} elapses or when a window reaches {@code count} items, whichever
+     * happens first; the upstream completion relays the latest window before completing,
+     * and if the upstream fails, the failure is propagated immediately.
+     * <p>
+     * A {@code count} above {@link Integer#MAX_VALUE} is limited to {@code Integer#MAX_VALUE}.
+     * <p>
+     * Unlike {@code Flowable.window()}, which hands out live windows receiving the upstream items
+     * as they arrive, this operator hands out resolved windows: one pull of the resulting sequence
+     * collects one window completely and only then receives it, as a {@code Streamable} over the
+     * already collected items that can be consumed independently of the source and more than once.
+     * @param timespan the period of time each window collects upstream items before it is relayed
+     *                 and replaced with a new window
+     * @param unit the unit of time that applies to the {@code timespan} argument
+     * @param scheduler the {@code Scheduler} to use when relaying and replacing the windows
+     * @param count the maximum size of each window before it is relayed and a new one is started
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
+     * @throws IllegalArgumentException if {@code count} is zero or negative
+     */
+    @CheckReturnValue
+    @NonNull
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    default Streamable<Streamable<T>> window(long timespan, @NonNull TimeUnit unit, @NonNull Scheduler scheduler, long count) {
+        return buffer(timespan, unit, scheduler, (int) Math.min(count, Integer.MAX_VALUE)).map(Streamable::fromIterable);
+    }
+
+    /**
+     * Collects the upstream items into non-overlapping windows, each relayed after the
+     * {@code timespan} elapses or when a window reaches {@code count} items, whichever
+     * happens first; the upstream completion relays the latest window before completing,
+     * and if the upstream fails, the failure is propagated immediately. If {@code restart}
+     * is {@code true}, reaching {@code count} items also restarts the time window, otherwise
+     * the timer keeps its original schedule.
+     * <p>
+     * This version of {@code window} operates by default on the {@code computation} {@link Scheduler}.
+     * <p>
+     * A {@code count} above {@link Integer#MAX_VALUE} is limited to {@code Integer#MAX_VALUE}.
+     * <p>
+     * Unlike {@code Flowable.window()}, which hands out live windows receiving the upstream items
+     * as they arrive, this operator hands out resolved windows: one pull of the resulting sequence
+     * collects one window completely and only then receives it, as a {@code Streamable} over the
+     * already collected items that can be consumed independently of the source and more than once.
+     * @param timespan the period of time each window collects upstream items before it is relayed
+     *                 and replaced with a new window
+     * @param unit the unit of time that applies to the {@code timespan} argument
+     * @param count the maximum size of each window before it is relayed and a new one is started
+     * @param restart if {@code true}, the time window is restarted when the maximum size of the
+     *                current window is reached
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} is {@code null}
+     * @throws IllegalArgumentException if {@code count} is zero or negative
+     */
+    @CheckReturnValue
+    @NonNull
+    @SchedulerSupport(SchedulerSupport.COMPUTATION)
+    default Streamable<Streamable<T>> window(long timespan, @NonNull TimeUnit unit, long count, boolean restart) {
+        return buffer(timespan, unit, Schedulers.computation(), (int) Math.min(count, Integer.MAX_VALUE),
+                ArrayListSupplier.asSupplier(), restart).map(Streamable::fromIterable);
+    }
+
+    /**
+     * Collects the upstream items into non-overlapping windows, each relayed after the
+     * {@code timespan} elapses or when a window reaches {@code count} items, whichever
+     * happens first; the upstream completion relays the latest window before completing,
+     * and if the upstream fails, the failure is propagated immediately. If {@code restart}
+     * is {@code true}, reaching {@code count} items also restarts the time window, otherwise
+     * the timer keeps its original schedule.
+     * <p>
+     * A {@code count} above {@link Integer#MAX_VALUE} is limited to {@code Integer#MAX_VALUE}.
+     * <p>
+     * Unlike {@code Flowable.window()}, which hands out live windows receiving the upstream items
+     * as they arrive, this operator hands out resolved windows: one pull of the resulting sequence
+     * collects one window completely and only then receives it, as a {@code Streamable} over the
+     * already collected items that can be consumed independently of the source and more than once.
+     * @param timespan the period of time each window collects upstream items before it is relayed
+     *                 and replaced with a new window
+     * @param unit the unit of time that applies to the {@code timespan} argument
+     * @param scheduler the {@code Scheduler} to use when relaying and replacing the windows
+     * @param count the maximum size of each window before it is relayed and a new one is started
+     * @param restart if {@code true}, the time window is restarted when the maximum size of the
+     *                current window is reached
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
+     * @throws IllegalArgumentException if {@code count} is zero or negative
+     */
+    @CheckReturnValue
+    @NonNull
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    default Streamable<Streamable<T>> window(long timespan, @NonNull TimeUnit unit, @NonNull Scheduler scheduler,
+            long count, boolean restart) {
+        return buffer(timespan, unit, scheduler, (int) Math.min(count, Integer.MAX_VALUE),
+                ArrayListSupplier.asSupplier(), restart).map(Streamable::fromIterable);
+    }
+
+    /**
      * Zips the items of the current {@code Streamable} sequence with the items of the given
      * {@code Iterable} sequence together: the {@code n}-th result item is produced by applying
      * the {@code zipper} to the {@code n}-th item of each sequence, and the shorter sequence
