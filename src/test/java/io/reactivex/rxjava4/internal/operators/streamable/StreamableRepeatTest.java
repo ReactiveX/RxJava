@@ -93,7 +93,7 @@ public class StreamableRepeatTest extends StreamableBaseTest {
     @Test
     public void normalDontRepeat() throws Throwable {
         Streamable.range(1, 5)
-        .repeatWhen(_ -> CompletableFuture.completedStage(false))
+        .repeatWhenStage(_ -> CompletableFuture.completedStage(false))
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertResult(1, 2, 3, 4, 5);
@@ -102,7 +102,7 @@ public class StreamableRepeatTest extends StreamableBaseTest {
     @Test
     public void failDontRepeat() throws Throwable {
         Streamable.range(1, 5)
-        .repeatWhen(_ -> CompletableFuture.failedStage(new TestException()))
+        .repeatWhenStage(_ -> CompletableFuture.failedStage(new TestException()))
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(TestException.class, 1, 2, 3, 4, 5);
@@ -111,7 +111,7 @@ public class StreamableRepeatTest extends StreamableBaseTest {
     @Test
     public void timeoutWhen() throws Throwable {
         var ts = Streamable.empty()
-        .repeatWhen(_ -> new CompletableFuture<>())
+        .repeatWhenStage(_ -> new CompletableFuture<>())
         .test();
 
         ts.awaitOnSubscribe(1, TimeUnit.SECONDS);
@@ -124,7 +124,7 @@ public class StreamableRepeatTest extends StreamableBaseTest {
     @Test
     public void functionCrashes() throws Throwable {
         Streamable.just(1)
-        .repeatWhen(_ -> { throw new TestException(); })
+        .repeatWhenStage(_ -> { throw new TestException(); })
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(TestException.class, 1);
@@ -134,7 +134,7 @@ public class StreamableRepeatTest extends StreamableBaseTest {
     public void functionCrashesDebug() throws Throwable {
         withCachedExecutor(exec -> {
             Streamable.just(1)
-            .repeatWhen(_ -> { throw new TestException(); })
+            .repeatWhenStage(_ -> { throw new TestException(); })
             .test(exec)
             .awaitDone(5, TimeUnit.SECONDS)
             .assertFailure(TestException.class, 1);
@@ -145,7 +145,7 @@ public class StreamableRepeatTest extends StreamableBaseTest {
     public void functionCrashesEmptyDebug() throws Throwable {
         withCachedExecutor(exec -> {
             Streamable.empty()
-            .repeatWhen(_ -> { throw new TestException(); })
+            .repeatWhenStage(_ -> { throw new TestException(); })
             .test(exec)
             .awaitDone(5, TimeUnit.SECONDS)
             .assertFailure(TestException.class);
