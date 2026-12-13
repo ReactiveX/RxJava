@@ -724,6 +724,132 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Streams the {@code Streamable}s one after the other from the given array of
+     * {@code Streamable}s, the same way {@link #concat(Iterable)} does.
+     * <p>
+     * A source failing fails the sequence right away and the remaining sources are not
+     * streamed. A {@code null} array element fails the sequence with a
+     * {@link NullPointerException}.
+     * @param <T> the element type of the inner and resulting {@code Streamable}s
+     * @param sources the array of {@code Streamable}s.
+     * @return the new {@code Streamable} source
+     * @throws NullPointerException if {@code sources} is {@code null}
+     */
+    @SafeVarargs
+    @CheckReturnValue
+    @NonNull
+    static <@NonNull T> Streamable<T> concatArray(Streamable<? extends T>... sources) {
+        Objects.requireNonNull(sources, "sources is null");
+        return concat(Arrays.asList(sources));
+    }
+
+    /**
+     * Streams the {@code Streamable}s one after the other from the given array of
+     * {@code Streamable}s, reading the array up to the configured buffer size ahead of the
+     * consumption of the current source, the same way
+     * {@link #concat(Iterable, StandardBufferedConfig)} does.
+     * <p>
+     * If a source fails, the sequence fails with that error right away and the remaining
+     * sources are not consumed, unless {@code config} indicates delayed errors; then the
+     * already buffered sources are still consumed and the held error(s) are relayed when
+     * the sequence would otherwise complete.
+     * <p>
+     * A {@code null} array element fails the sequence with a
+     * {@link NullPointerException} indicating the index of the element.
+     * @param <T> the element type of the inner and resulting {@code Streamable}s
+     * @param config the configuration bounding the source look-ahead and the error relay
+     * @param sources the array of {@code Streamable}s.
+     * @return the new {@code Streamable} source
+     * @throws NullPointerException if {@code sources} or {@code config} is {@code null}
+     */
+    @SafeVarargs
+    @CheckReturnValue
+    @NonNull
+    static <@NonNull T> Streamable<T> concatArray(@NonNull StandardBufferedConfig config,
+            Streamable<? extends T>... sources) {
+        Objects.requireNonNull(sources, "sources is null");
+        Objects.requireNonNull(config, "config is null");
+        return concat(Arrays.asList(sources), config);
+    }
+
+    /**
+     * Streams the {@code Streamable}s of the given array eagerly: all sources are streamed
+     * at once (up to the default maximum concurrency) and their items are buffered, while
+     * the items are still signaled in the array order, each source after the previous one
+     * completed.
+     * <p>
+     * Each running source is consumed ahead of the downstream pulls, up to the default
+     * buffer size of un-drained items, the same way
+     * {@link #concatMapEager(Function, StandardConcurrentBufferedConfig)} does. A source
+     * failing fails the sequence right away.
+     * @param <T> the element type of the inner and resulting {@code Streamable}s
+     * @param sources the array of {@code Streamable}s.
+     * @return the new {@code Streamable} source
+     * @throws NullPointerException if {@code sources} is {@code null}
+     */
+    @SafeVarargs
+    @CheckReturnValue
+    @NonNull
+    static <@NonNull T> Streamable<T> concatArrayEager(Streamable<? extends T>... sources) {
+        Objects.requireNonNull(sources, "sources is null");
+        var config = StandardConcurrentBufferedConfig.DEFAULT;
+        return RxJavaPlugins.onAssembly(new StreamableConcatMapEager<>(fromArray(sources), s -> s,
+                config.maxConcurrency(), config.bufferSize(), config.errorMode()));
+    }
+
+    /**
+     * Streams the {@code Streamable}s of the given sequence eagerly: all sources are
+     * streamed at once (up to the default maximum concurrency) and their items are buffered,
+     * while the items are still signaled in the source order, each source after the previous
+     * one completed.
+     * <p>
+     * Each running source is consumed ahead of the downstream pulls, up to the default
+     * buffer size of un-drained items. The default
+     * {@link StandardConcurrentBufferedConfig#DELAY_ERRORS_BOUNDARY} configuration applies:
+     * when a source fails, the items of the sources before it are still signaled and the
+     * error is relayed once the source right before the failing one completed; the sources
+     * after the failing one are not signaled.
+     * @param <T> the element type of the inner and resulting {@code Streamable}s
+     * @param sources the iterable sequence of {@code Streamable}s.
+     * @return the new {@code Streamable} source
+     * @throws NullPointerException if {@code sources} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    static <@NonNull T> Streamable<T> concatEager(Iterable<? extends Streamable<? extends T>> sources) {
+        Objects.requireNonNull(sources, "sources is null");
+        var config = StandardConcurrentBufferedConfig.DELAY_ERRORS_BOUNDARY;
+        return RxJavaPlugins.onAssembly(new StreamableConcatMapEager<>(fromIterable(sources), s -> s,
+                config.maxConcurrency(), config.bufferSize(), config.errorMode()));
+    }
+
+    /**
+     * Streams the {@code Streamable}s of the given sequence of {@code Streamable}s eagerly:
+     * all sources are streamed at once (up to the default maximum concurrency) and their
+     * items are buffered, while the items are still signaled in the source order, each source
+     * after the previous one completed.
+     * <p>
+     * Each running source is consumed ahead of the downstream pulls, up to the default
+     * buffer size of un-drained items. The default
+     * {@link StandardConcurrentBufferedConfig#DELAY_ERRORS_BOUNDARY} configuration applies:
+     * when a source fails, the items of the sources before it are still signaled and the
+     * error is relayed once the source right before the failing one completed; the sources
+     * after the failing one are not signaled.
+     * @param <T> the element type of the inner and resulting {@code Streamable}s
+     * @param sources the sequence of {@code Streamable}s.
+     * @return the new {@code Streamable} source
+     * @throws NullPointerException if {@code sources} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    static <@NonNull T> Streamable<T> concatEager(Streamable<? extends Streamable<? extends T>> sources) {
+        Objects.requireNonNull(sources, "sources is null");
+        var config = StandardConcurrentBufferedConfig.DELAY_ERRORS_BOUNDARY;
+        return RxJavaPlugins.onAssembly(new StreamableConcatMapEager<>(sources, s -> s,
+                config.maxConcurrency(), config.bufferSize(), config.errorMode()));
+    }
+
+    /**
      * Generate a sequence of values via a virtual generator callback (yielder)
      * which is free to block and is natively backpressured.
      * <p>
@@ -6666,6 +6792,61 @@ public interface Streamable<@NonNull T> {
         Objects.requireNonNull(seedSupplier, "seedSupplier is null");
         Objects.requireNonNull(accumulator, "accumulator is null");
         return RxJavaPlugins.onAssembly(new StreamableScan<>(this, seedSupplier, accumulator));
+    }
+
+    /**
+     * Returns a {@link Single} that emits a {@link Boolean} value indicating whether two
+     * {@code Streamable} sequences are the same by comparing the items of each sequence
+     * pairwise via {@link Object#equals(Object)}.
+     * <p>
+     * The two sources are pulled in lockstep, one item from each source per comparison: the
+     * comparison stops with {@code false} at the first pair that differs or when one source
+     * completed while the other still has an item, and signals {@code true} when both
+     * sources complete at the same time. If either source fails, the {@code Single} fails
+     * with that error. The sources are not pulled past the pair that decided the outcome.
+     * @param <T> the element type of the sequences being compared
+     * @param source1 the first {@code Streamable} to compare
+     * @param source2 the second {@code Streamable} to compare
+     * @return the new {@code Single} instance
+     * @throws NullPointerException if {@code source1} or {@code source2} is {@code null}
+     * @see #sequenceEqual(Streamable, Streamable, SequenceEqualConfig)
+     */
+    @CheckReturnValue
+    @NonNull
+    static <@NonNull T> Single<Boolean> sequenceEqual(@NonNull Streamable<? extends T> source1, @NonNull Streamable<? extends T> source2) {
+        return sequenceEqual(source1, source2, SequenceEqualConfig.DEFAULT);
+    }
+
+    /**
+     * Returns a {@link Single} that emits a {@link Boolean} value indicating whether two
+     * {@code Streamable} sequences are the same by comparing the items of each sequence
+     * pairwise via the {@link SequenceEqualConfig#isEqual() isEqual} predicate of the given
+     * configuration.
+     * <p>
+     * The two sources are pulled in lockstep, one item from each source per comparison: the
+     * comparison stops with {@code false} at the first pair that differs or when one source
+     * completed while the other still has an item, and signals {@code true} when both
+     * sources complete at the same time. If either source fails, the {@code Single} fails
+     * with that error. The sources are not pulled past the pair that decided the outcome.
+     * <p>
+     * The {@link SequenceEqualConfig#bufferSize() bufferSize} of the configuration has no
+     * effect here: the sources are pulled one item at a time, so no items are buffered.
+     * @param <T> the element type of the sequences being compared
+     * @param source1 the first {@code Streamable} to compare
+     * @param source2 the second {@code Streamable} to compare
+     * @param config the configuration record for this operator
+     * @return the new {@code Single} instance
+     * @throws NullPointerException if {@code source1}, {@code source2} or {@code config} is {@code null}
+     * @see #sequenceEqual(Streamable, Streamable)
+     */
+    @CheckReturnValue
+    @NonNull
+    static <@NonNull T> Single<Boolean> sequenceEqual(@NonNull Streamable<? extends T> source1, @NonNull Streamable<? extends T> source2,
+            @NonNull SequenceEqualConfig<T> config) {
+        Objects.requireNonNull(source1, "source1 is null");
+        Objects.requireNonNull(source2, "source2 is null");
+        Objects.requireNonNull(config, "config is null");
+        return RxJavaPlugins.onAssembly(new StreamableSequenceEqual<>(source1, source2, config.isEqual()));
     }
 
     /**
