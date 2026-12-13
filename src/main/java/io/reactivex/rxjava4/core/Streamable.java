@@ -546,6 +546,67 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Combines the most recent items of the given {@code Streamable} sequences together: after
+     * each source has emitted at least once, every emission of any source applies the
+     * {@code combiner} to the array of the latest item of each source and signals the resulting
+     * item downstream.
+     * <p>
+     * Each source is consumed ahead of the downstream pulls, up to the default buffer size of
+     * un-combined rows per source. If a source completed, its latest item keeps participating in
+     * the combination until the remaining sources complete; a source completing without ever
+     * emitting an item completes the whole sequence.
+     * @param <T> the common element type of the sequences
+     * @param <R> the result value type
+     * @param sources the array of the source {@code Streamable}s
+     * @param combiner the function receiving the array of the latest item per source and
+     *                returning the item to signal downstream
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code sources} or {@code combiner} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    static <T, R> Streamable<R> combineLatestArray(@NonNull Streamable<? extends T>[] sources,
+            @NonNull Function<? super Object[], ? extends R> combiner) {
+        Objects.requireNonNull(sources, "sources is null");
+        Objects.requireNonNull(combiner, "combiner is null");
+        return RxJavaPlugins.onAssembly(new StreamableCombineLatest<>(Arrays.asList(sources), combiner, StandardBufferedConfig.DEFAULT));
+    }
+
+    /**
+     * Combines the most recent items of the given {@code Streamable} sequences together: after
+     * each source has emitted at least once, every emission of any source applies the
+     * {@code combiner} to the array of the latest item of each source and signals the resulting
+     * item downstream.
+     * <p>
+     * Each source is consumed ahead of the downstream pulls, up to
+     * {@link StandardBufferedConfig#bufferSize() config.bufferSize()} un-combined rows per
+     * source. If a source completed, its latest item keeps participating in the combination
+     * until the remaining sources complete; a source completing without ever emitting an item
+     * completes the whole sequence. The {@link StandardBufferedConfig#errorMode()
+     * config.errorMode()} governs error handling: {@code IMMEDIATE} terminates at the failure,
+     * {@code END} and {@code BOUNDARY} keep combining with the latest item of the failing source
+     * and relay the error when the sequence would otherwise complete.
+     * @param <T> the common element type of the sequences
+     * @param <R> the result value type
+     * @param sources the array of the source {@code Streamable}s
+     * @param combiner the function receiving the array of the latest item per source and
+     *                returning the item to signal downstream
+     * @param config the configuration record for this operator
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code sources}, {@code combiner} or {@code config} is {@code null}
+     */
+    @CheckReturnValue
+    @NonNull
+    static <T, R> Streamable<R> combineLatestArray(@NonNull Streamable<? extends T>[] sources,
+            @NonNull Function<? super Object[], ? extends R> combiner,
+            @NonNull StandardBufferedConfig config) {
+        Objects.requireNonNull(sources, "sources is null");
+        Objects.requireNonNull(combiner, "combiner is null");
+        Objects.requireNonNull(config, "config is null");
+        return RxJavaPlugins.onAssembly(new StreamableCombineLatest<>(Arrays.asList(sources), combiner, config));
+    }
+
+    /**
      * Emits the elements of each inner sequence produced by the outer sequence.
      * @param <T> the common element type
      * @param sources a streamable of inner streamables
