@@ -16,11 +16,16 @@ package io.reactivex.rxjava4.internal.operators.streamable;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.*;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
 import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.Test;
 
 import io.reactivex.rxjava4.core.Streamable;
+import io.reactivex.rxjava4.core.Streamer;
+import io.reactivex.rxjava4.disposables.StreamerCancellation;
 import io.reactivex.rxjava4.exceptions.TestException;
 import io.reactivex.rxjava4.schedulers.Schedulers;
 
@@ -143,6 +148,15 @@ public class StreamableConcatIterableTest extends StreamableBaseTest {
             .awaitDone(5, TimeUnit.MINUTES)
             .assertFailure(TestException.class);
         });
+    }
+
+    @Test
+    public void cancelledInnerFinishStageIsACancellation() {
+        // a finish stage cancelled by the source itself can not lead to an outcome
+        Streamable.concat(List.of(new CancelledFinishSource()))
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertFailure(CancellationException.class, 1);
     }
 
     @Test
@@ -318,6 +332,40 @@ public class StreamableConcatIterableTest extends StreamableBaseTest {
                 6, 7, 8, 9, 10,
                 11, 12, 13, 14, 15
                 );
+    }
+
+    /**
+     * A source of a single item whose finish stage is already cancelled.
+     */
+    static final class CancelledFinishSource implements Streamable<Integer>, Streamer<Integer> {
+
+        boolean firstPull = true;
+
+        @Override
+        public Streamer<Integer> stream(StreamerCancellation cancellation) {
+            return this;
+        }
+
+        @Override
+        public CompletionStage<Boolean> next() {
+            if (firstPull) {
+                firstPull = false;
+                return Streamer.NEXT_TRUE;
+            }
+            return Streamer.NEXT_FALSE;
+        }
+
+        @Override
+        public Integer current() {
+            return 1;
+        }
+
+        @Override
+        public CompletionStage<Void> finish() {
+            var stage = new CompletableFuture<Void>();
+            stage.cancel(false);
+            return stage;
+        }
     }
 
 }

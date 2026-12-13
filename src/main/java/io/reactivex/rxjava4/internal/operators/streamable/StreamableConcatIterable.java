@@ -86,7 +86,7 @@ public record StreamableConcatIterable<T>(
                                 cancellation.delete(currentCancellation);
                                 currentCancellation = null;
                                 if (cff.isCompletedExceptionally()) {
-                                    return CompletableFuture.failedFuture(cff.exceptionNow());
+                                    return CompletableFuture.failedFuture(cff.state() == State.CANCELLED ? new CancellationException() : cff.exceptionNow());
                                 }
                                 // will get the next source synchronously
                             } else {
