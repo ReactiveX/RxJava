@@ -908,6 +908,11 @@ throw a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/ja
 <div class="block">If the current <code>Observable</code> completes after emitting a single item, return that item, otherwise
 throw a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/NoSuchElementException.html" title="class in java.util" class="external-link"><code>NoSuchElementException</code></a>.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#blockingSingle()" class="member-name-link">blockingSingle()</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Blocks the current thread until this <code>Streamable</code> terminates and returns its only item,
+the same way <code>Flowable.blockingSingle</code> does over <code>singleOrError()</code>.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#blockingSingle(T)" class="member-name-link">blockingSingle(T)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">If this <code>Flowable</code> completes after emitting a single item, return that item; if it emits
@@ -919,6 +924,12 @@ value.</div>
 <div class="block">If the current <code>Observable</code> completes after emitting a single item, return that item; if it emits
 more than one item, throw an <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link"><code>IllegalArgumentException</code></a>; if it emits no items, return a default
 value.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#blockingSingle(T)" class="member-name-link">blockingSingle(T)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Blocks the current thread until this <code>Streamable</code> terminates and returns its only item,
+or the <code>defaultItem</code> if the upstream is empty, the same way <code>Flowable.blockingSingle</code>
+does over <code>single(defaultItem)</code>.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#blockingStream()" class="member-name-link">blockingStream()</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
@@ -2124,10 +2135,22 @@ till all terminate as a <a href="io/reactivex/rxjava4/core/Flowable.html" title=
 <div class="block">Concatenate the single values, in a non-overlapping fashion, of the <a href="io/reactivex/rxjava4/core/SingleSource.html" title="interface in io.reactivex.rxjava4.core"><code>SingleSource</code></a>s provided in
 an array.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#concatArray(io.reactivex.rxjava4.core.config.StandardBufferedConfig,io.reactivex.rxjava4.core.Streamable...)" class="member-name-link">concatArray(StandardBufferedConfig, Streamable...)</a> - Static method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Streams the <code>Streamable</code>s one after the other from the given array of
+<code>Streamable</code>s, reading the array up to the configured buffer size ahead of the
+consumption of the current source, the same way
+<a href="io/reactivex/rxjava4/core/Streamable.html#concat(java.lang.Iterable,io.reactivex.rxjava4.core.config.StandardBufferedConfig)"><code>Streamable.concat(Iterable, StandardBufferedConfig)</code></a> does.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#concatArray(io.reactivex.rxjava4.core.config.StandardBufferedConfig,java.util.concurrent.Flow.Publisher...)" class="member-name-link">concatArray(StandardBufferedConfig, Flow.Publisher...)</a> - Static method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Concatenates a variable number of <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/Flow.Publisher.html" title="interface in java.util.concurrent" class="external-link"><code>Flow.Publisher</code></a> sources and delays errors from any of them
 till all terminate.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#concatArray(io.reactivex.rxjava4.core.Streamable...)" class="member-name-link">concatArray(Streamable...)</a> - Static method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Streams the <code>Streamable</code>s one after the other from the given array of
+<code>Streamable</code>s, the same way <a href="io/reactivex/rxjava4/core/Streamable.html#concat(java.lang.Iterable)"><code>Streamable.concat(Iterable)</code></a> does.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#concatArray(java.util.concurrent.Flow.Publisher...)" class="member-name-link">concatArray(Flow.Publisher...)</a> - Static method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
@@ -2161,6 +2184,13 @@ till all terminate.</div>
 <dd>
 <div class="block">Concatenates an array of <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/Flow.Publisher.html" title="interface in java.util.concurrent" class="external-link"><code>Flow.Publisher</code></a>s eagerly into a single stream of values.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#concatArrayEager(io.reactivex.rxjava4.core.Streamable...)" class="member-name-link">concatArrayEager(Streamable...)</a> - Static method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Streams the <code>Streamable</code>s of the given array eagerly: all sources are streamed
+at once (up to the default maximum concurrency) and their items are buffered, while
+the items are still signaled in the array order, each source after the previous one
+completed.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#concatArrayEager(java.util.concurrent.Flow.Publisher...)" class="member-name-link">concatArrayEager(Flow.Publisher...)</a> - Static method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Concatenates an array of <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/Flow.Publisher.html" title="interface in java.util.concurrent" class="external-link"><code>Flow.Publisher</code></a>s eagerly into a single stream of values.</div>
@@ -2173,6 +2203,13 @@ till all terminate.</div>
 <dd>
 <div class="block">Concatenates an <a href="io/reactivex/rxjava4/core/ObservableSource.html" title="interface in io.reactivex.rxjava4.core"><code>ObservableSource</code></a> sequence of <code>ObservableSource</code>s eagerly into a single stream of values
 and runs a limited number of inner sequences at once.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#concatEager(io.reactivex.rxjava4.core.Streamable)" class="member-name-link">concatEager(Streamable)</a> - Static method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Streams the <code>Streamable</code>s of the given sequence of <code>Streamable</code>s eagerly:
+all sources are streamed at once (up to the default maximum concurrency) and their
+items are buffered, while the items are still signaled in the source order, each source
+after the previous one completed.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Maybe.html#concatEager(java.lang.Iterable)" class="member-name-link">concatEager(Iterable)</a> - Static method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Maybe.html" title="class in io.reactivex.rxjava4.core">Maybe</a></dt>
 <dd>
@@ -2209,6 +2246,13 @@ runs a limited number of the inner sources at once.</div>
 <dd>
 <div class="block">Concatenates a sequence of <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/Flow.Publisher.html" title="interface in java.util.concurrent" class="external-link"><code>Flow.Publisher</code></a>s eagerly into a single stream of values and
 runs a limited number of inner sequences at once.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#concatEager(java.lang.Iterable)" class="member-name-link">concatEager(Iterable)</a> - Static method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Streams the <code>Streamable</code>s of the given sequence eagerly: all sources are
+streamed at once (up to the default maximum concurrency) and their items are buffered,
+while the items are still signaled in the source order, each source after the previous
+one completed.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Maybe.html#concatEager(java.util.concurrent.Flow.Publisher)" class="member-name-link">concatEager(Flow.Publisher)</a> - Static method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Maybe.html" title="class in io.reactivex.rxjava4.core">Maybe</a></dt>
 <dd>
@@ -9946,6 +9990,19 @@ equality function.</div>
 <dt><a href="io/reactivex/rxjava4/core/Single.html#sequenceEqual(io.reactivex.rxjava4.core.SingleSource,io.reactivex.rxjava4.core.SingleSource)" class="member-name-link">sequenceEqual(SingleSource, SingleSource)</a> - Static method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Single.html" title="class in io.reactivex.rxjava4.core">Single</a></dt>
 <dd>
 <div class="block">Compares two <a href="io/reactivex/rxjava4/core/SingleSource.html" title="interface in io.reactivex.rxjava4.core"><code>SingleSource</code></a>s and emits <code>true</code> if they emit the same value (compared via <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)" class="external-link"><code>Object.equals(Object)</code></a>).</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#sequenceEqual(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable)" class="member-name-link">sequenceEqual(Streamable, Streamable)</a> - Static method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a <a href="io/reactivex/rxjava4/core/Single.html" title="class in io.reactivex.rxjava4.core"><code>Single</code></a> that emits a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Boolean.html" title="class in java.lang" class="external-link"><code>Boolean</code></a> value indicating whether two
+<code>Streamable</code> sequences are the same by comparing the items of each sequence
+pairwise via <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)" class="external-link"><code>Object.equals(Object)</code></a>.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#sequenceEqual(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.config.SequenceEqualConfig)" class="member-name-link">sequenceEqual(Streamable, Streamable, SequenceEqualConfig)</a> - Static method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Returns a <a href="io/reactivex/rxjava4/core/Single.html" title="class in io.reactivex.rxjava4.core"><code>Single</code></a> that emits a <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Boolean.html" title="class in java.lang" class="external-link"><code>Boolean</code></a> value indicating whether two
+<code>Streamable</code> sequences are the same by comparing the items of each sequence
+pairwise via the <a href="io/reactivex/rxjava4/core/config/SequenceEqualConfig.html#isEqual()"><code>isEqual</code></a> predicate of the given
+configuration.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#sequenceEqual(java.util.concurrent.Flow.Publisher,java.util.concurrent.Flow.Publisher)" class="member-name-link">sequenceEqual(Flow.Publisher, Flow.Publisher)</a> - Static method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
