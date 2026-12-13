@@ -264,7 +264,7 @@ implements Streamable<R>, HasUpstreamStreamableSource<T> {
                     upstreamResult = null;
                     upstreamFailure = null;
                     if (e != null) {
-                        if (!done && !(cancelled.get() && StreamableHelper.isCancellation(e))) {
+                        if (!(cancelled.get() && StreamableHelper.isCancellation(e))) {
                             upstreamDone = true;
                             handleOuterError(e);
                         }
@@ -514,7 +514,7 @@ implements Streamable<R>, HasUpstreamStreamableSource<T> {
         }
 
         void slotFailed(InnerSlot<R> slot, Throwable e) {
-            if (!(cancelled.get() && StreamableHelper.isCancellation(e))) {
+            if (!done && !(cancelled.get() && StreamableHelper.isCancellation(e))) {
                 errors.tryAddThrowableOrReport(ExceptionHelper.unwrap(e));
                 if (failingSlot == null) {
                     failingSlot = slot;

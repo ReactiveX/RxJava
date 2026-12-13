@@ -4383,6 +4383,192 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Maps each upstream item onto a {@link CompletableSource} and subscribes to them as they
+     * arrive, up to {@link StandardConcurrentConfig#maxConcurrency() maxConcurrency} of them
+     * concurrently, completing when the upstream and all the inner sources have completed.
+     * <p>
+     * This operator works like
+     * {@link #flatMapCompletable(Function, StandardConcurrentConfig)} with
+     * {@link StandardConcurrentConfig#DEFAULT} and works like
+     * {@link Flowable#flatMapCompletable(Function)} with its default settings.
+     * <p>
+     * The {@link StandardConcurrentConfig#errorMode() errorMode} of the configuration governs
+     * error handling: {@link ErrorMode#IMMEDIATE} stops at the failure and disposes the running
+     * sources, {@link ErrorMode#BOUNDARY} lets the currently running sources finish before
+     * signaling the error and {@link ErrorMode#END} runs all the remaining buffered sources
+     * before relaying the error(s) at the very end. Inner errors do not route through any
+     * continuation because {@code flatMapCompletable} has none.
+     * @param mapper the function that turns an upstream item into a {@code CompletableSource}
+     * @return the new {@code Completable} instance
+     * @throws NullPointerException if {@code mapper} is {@code null}
+     * @see #concatMapCompletable(Function)
+     * @see #flatMapCompletable(Function, StandardConcurrentConfig)
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default Completable flatMapCompletable(@NonNull Function<? super T, ? extends CompletableSource> mapper) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        return flatMapCompletable(mapper, StandardConcurrentConfig.DEFAULT);
+    }
+
+    /**
+     * Maps each upstream item onto a {@link CompletableSource} and subscribes to them as they
+     * arrive, up to {@link StandardConcurrentConfig#maxConcurrency() maxConcurrency} of them
+     * concurrently, completing when the upstream and all the inner sources have completed.
+     * <p>
+     * The {@link StandardConcurrentConfig#errorMode() errorMode} of the configuration governs
+     * error handling: {@link ErrorMode#IMMEDIATE} stops at the failure and disposes the running
+     * sources, {@link ErrorMode#BOUNDARY} lets the currently running sources finish before
+     * signaling the error and {@link ErrorMode#END} runs all the remaining buffered sources
+     * before relaying the error(s) at the very end. Inner errors do not route through any
+     * continuation because {@code flatMapCompletable} has none. The underlying merge engine
+     * buffers up to the default {@link Flowable#bufferSize() bufferSize} items per inner source
+     * because {@link StandardConcurrentConfig} does not carry a buffer size.
+     * @param mapper the function that turns an upstream item into a {@code CompletableSource}
+     * @param config the configuration record for this operator
+     * @return the new {@code Completable} instance
+     * @throws NullPointerException if {@code mapper} or {@code config} is {@code null}
+     * @see #concatMapCompletable(Function, StandardBufferedConfig)
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default Completable flatMapCompletable(@NonNull Function<? super T, ? extends CompletableSource> mapper,
+            @NonNull StandardConcurrentConfig config) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        Objects.requireNonNull(config, "config is null");
+        return RxJavaPlugins.onAssembly(new StreamableFlatMapCompletable<>(this, mapper,
+                config.maxConcurrency(), Flowable.bufferSize(), config.errorMode()));
+    }
+
+    /**
+     * Maps each upstream item onto a {@link MaybeSource} and subscribes to them as they arrive,
+     * up to {@link StandardConcurrentConfig#maxConcurrency() maxConcurrency} of them
+     * concurrently, relaying their values as they arrive in a first-come-first-served manner;
+     * an empty inner source contributes no value.
+     * <p>
+     * This operator works like
+     * {@link #flatMapMaybe(Function, StandardConcurrentConfig)} with
+     * {@link StandardConcurrentConfig#DEFAULT} and works like
+     * {@link Flowable#flatMapMaybe(Function)} with its default settings.
+     * <p>
+     * The {@link StandardConcurrentConfig#errorMode() errorMode} of the configuration governs
+     * error handling: {@link ErrorMode#IMMEDIATE} stops at the failure and disposes the running
+     * sources, {@link ErrorMode#BOUNDARY} lets the currently running sources finish before
+     * signaling the error and {@link ErrorMode#END} runs all the remaining buffered sources
+     * before relaying the error(s) at the very end. Inner errors do not route through any
+     * continuation because {@code flatMapMaybe} has none.
+     * @param <R> the element type of the output sequence
+     * @param mapper the function that turns an upstream item into a {@code MaybeSource}
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code mapper} is {@code null}
+     * @see #concatMapMaybe(Function)
+     * @see #flatMapMaybe(Function, StandardConcurrentConfig)
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <R> Streamable<R> flatMapMaybe(@NonNull Function<? super T, ? extends MaybeSource<? extends R>> mapper) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        return flatMapMaybe(mapper, StandardConcurrentConfig.DEFAULT);
+    }
+
+    /**
+     * Maps each upstream item onto a {@link MaybeSource} and subscribes to them as they arrive,
+     * up to {@link StandardConcurrentConfig#maxConcurrency() maxConcurrency} of them
+     * concurrently, relaying their values as they arrive in a first-come-first-served manner;
+     * an empty inner source contributes no value.
+     * <p>
+     * The {@link StandardConcurrentConfig#errorMode() errorMode} of the configuration governs
+     * error handling: {@link ErrorMode#IMMEDIATE} stops at the failure and disposes the running
+     * sources, {@link ErrorMode#BOUNDARY} lets the currently running sources finish before
+     * signaling the error and {@link ErrorMode#END} runs all the remaining buffered sources
+     * before relaying the error(s) at the very end. Inner errors do not route through any
+     * continuation because {@code flatMapMaybe} has none. The underlying merge engine buffers
+     * up to the default {@link Flowable#bufferSize() bufferSize} items per inner source because
+     * {@link StandardConcurrentConfig} does not carry a buffer size.
+     * @param <R> the element type of the output sequence
+     * @param mapper the function that turns an upstream item into a {@code MaybeSource}
+     * @param config the configuration record for this operator
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code mapper} or {@code config} is {@code null}
+     * @see #concatMapMaybe(Function, StandardBufferedConfig)
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <R> Streamable<R> flatMapMaybe(@NonNull Function<? super T, ? extends MaybeSource<? extends R>> mapper,
+            @NonNull StandardConcurrentConfig config) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        Objects.requireNonNull(config, "config is null");
+        return RxJavaPlugins.onAssembly(new StreamableFlatMapBuffered<>(this, v -> fromMaybe(mapper.apply(v)),
+                config.maxConcurrency(), Flowable.bufferSize(), config.errorMode(), null, null));
+    }
+
+    /**
+     * Maps each upstream item onto a {@link SingleSource} and subscribes to them as they arrive,
+     * up to {@link StandardConcurrentConfig#maxConcurrency() maxConcurrency} of them
+     * concurrently, relaying their values as they arrive in a first-come-first-served manner.
+     * <p>
+     * This operator works like
+     * {@link #flatMapSingle(Function, StandardConcurrentConfig)} with
+     * {@link StandardConcurrentConfig#DEFAULT} and works like
+     * {@link Flowable#flatMapSingle(Function)} with its default settings.
+     * <p>
+     * The {@link StandardConcurrentConfig#errorMode() errorMode} of the configuration governs
+     * error handling: {@link ErrorMode#IMMEDIATE} stops at the failure and disposes the running
+     * sources, {@link ErrorMode#BOUNDARY} lets the currently running sources finish before
+     * signaling the error and {@link ErrorMode#END} runs all the remaining buffered sources
+     * before relaying the error(s) at the very end. Inner errors do not route through any
+     * continuation because {@code flatMapSingle} has none.
+     * @param <R> the element type of the output sequence
+     * @param mapper the function that turns an upstream item into a {@code SingleSource}
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code mapper} is {@code null}
+     * @see #concatMapSingle(Function)
+     * @see #flatMapSingle(Function, StandardConcurrentConfig)
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <R> Streamable<R> flatMapSingle(@NonNull Function<? super T, ? extends SingleSource<? extends R>> mapper) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        return flatMapSingle(mapper, StandardConcurrentConfig.DEFAULT);
+    }
+
+    /**
+     * Maps each upstream item onto a {@link SingleSource} and subscribes to them as they arrive,
+     * up to {@link StandardConcurrentConfig#maxConcurrency() maxConcurrency} of them
+     * concurrently, relaying their values as they arrive in a first-come-first-served manner.
+     * <p>
+     * The {@link StandardConcurrentConfig#errorMode() errorMode} of the configuration governs
+     * error handling: {@link ErrorMode#IMMEDIATE} stops at the failure and disposes the running
+     * sources, {@link ErrorMode#BOUNDARY} lets the currently running sources finish before
+     * signaling the error and {@link ErrorMode#END} runs all the remaining buffered sources
+     * before relaying the error(s) at the very end. Inner errors do not route through any
+     * continuation because {@code flatMapSingle} has none. The underlying merge engine buffers
+     * up to the default {@link Flowable#bufferSize() bufferSize} items per inner source because
+     * {@link StandardConcurrentConfig} does not carry a buffer size.
+     * @param <R> the element type of the output sequence
+     * @param mapper the function that turns an upstream item into a {@code SingleSource}
+     * @param config the configuration record for this operator
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code mapper} or {@code config} is {@code null}
+     * @see #concatMapSingle(Function, StandardBufferedConfig)
+     */
+    @SchedulerSupport(SchedulerSupport.NONE)
+    @CheckReturnValue
+    @NonNull
+    default <R> Streamable<R> flatMapSingle(@NonNull Function<? super T, ? extends SingleSource<? extends R>> mapper,
+            @NonNull StandardConcurrentConfig config) {
+        Objects.requireNonNull(mapper, "mapper is null");
+        Objects.requireNonNull(config, "config is null");
+        return RxJavaPlugins.onAssembly(new StreamableFlatMapBuffered<>(this, v -> fromSingle(mapper.apply(v)),
+                config.maxConcurrency(), Flowable.bufferSize(), config.errorMode(), null, null));
+    }
+
+    /**
      * Signals the very first item from the upstream {@code Streamable} via
      * {@link #elementAt(long) elementAt(0)} as the success value of a {@link Maybe};
      * an empty upstream results in an empty {@code Maybe}.
