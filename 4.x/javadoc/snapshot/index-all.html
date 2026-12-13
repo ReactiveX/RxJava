@@ -3698,6 +3698,12 @@ of those objects returned by the key selector function.</div>
 <dd>
 <div class="block">Calls the specified <a href="io/reactivex/rxjava4/functions/Consumer.html" title="interface in io.reactivex.rxjava4.functions"><code>Consumer</code></a> with the current item after this item has been emitted to the downstream.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#doAfterNext(io.reactivex.rxjava4.functions.Consumer)" class="member-name-link">doAfterNext(Consumer)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Calls the given consumer with each item after the downstream moved past it: when it pulls
+for the next item, before that pull is relayed to the upstream, or when it finishes the
+stream, whichever happens first.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/parallel/ParallelFlowable.html#doAfterNext(io.reactivex.rxjava4.functions.Consumer)" class="member-name-link">doAfterNext(Consumer)</a> - Method in class io.reactivex.rxjava4.parallel.<a href="io/reactivex/rxjava4/parallel/ParallelFlowable.html" title="class in io.reactivex.rxjava4.parallel">ParallelFlowable</a></dt>
 <dd>
 <div class="block">Call the specified consumer with the current element passing through any 'rail'
@@ -3735,6 +3741,12 @@ completes normally or with an exception.</div>
 <dt><a href="io/reactivex/rxjava4/core/Single.html#doAfterTerminate(io.reactivex.rxjava4.functions.Action)" class="member-name-link">doAfterTerminate(Action)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Single.html" title="class in io.reactivex.rxjava4.core">Single</a></dt>
 <dd>
 <div class="block">Registers an <a href="io/reactivex/rxjava4/functions/Action.html" title="interface in io.reactivex.rxjava4.functions"><code>Action</code></a> to be called after this <code>Single</code> invokes either <code>onSuccess</code> or <code>onError</code>.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#doAfterTerminate(io.reactivex.rxjava4.functions.Action)" class="member-name-link">doAfterTerminate(Action)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Calls the specified <a href="io/reactivex/rxjava4/functions/Action.html" title="interface in io.reactivex.rxjava4.functions"><code>Action</code></a> after the terminal signal, the normal completion or
+a failure, was relayed to the downstream: when the stream is finished, after the upstream's
+<a href="io/reactivex/rxjava4/core/Streamer.html#finish()"><code>finish</code></a> completed.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/parallel/ParallelFlowable.html#doAfterTerminated(io.reactivex.rxjava4.functions.Action)" class="member-name-link">doAfterTerminated(Action)</a> - Method in class io.reactivex.rxjava4.parallel.<a href="io/reactivex/rxjava4/parallel/ParallelFlowable.html" title="class in io.reactivex.rxjava4.parallel">ParallelFlowable</a></dt>
 <dd>
@@ -3777,6 +3789,11 @@ fails or the consumer stops early, when the stream is finished.</div>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#doOnCancel(io.reactivex.rxjava4.functions.Action)" class="member-name-link">doOnCancel(Action)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Calls the cancel <a href="io/reactivex/rxjava4/functions/Action.html" title="interface in io.reactivex.rxjava4.functions"><code>Action</code></a> if the downstream cancels the sequence.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#doOnCancel(io.reactivex.rxjava4.functions.Action)" class="member-name-link">doOnCancel(Action)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Calls the specified <a href="io/reactivex/rxjava4/functions/Action.html" title="interface in io.reactivex.rxjava4.functions"><code>Action</code></a> when the downstream cancels the stream, that is, disposes
+the <a href="io/reactivex/rxjava4/disposables/StreamerCancellation.html" title="interface in io.reactivex.rxjava4.disposables"><code>StreamerCancellation</code></a> it handed to <a href="io/reactivex/rxjava4/core/Streamable.html#stream(io.reactivex.rxjava4.disposables.StreamerCancellation)"><code>Streamable.stream(StreamerCancellation)</code></a>.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/parallel/ParallelFlowable.html#doOnCancel(io.reactivex.rxjava4.functions.Action)" class="member-name-link">doOnCancel(Action)</a> - Method in class io.reactivex.rxjava4.parallel.<a href="io/reactivex/rxjava4/parallel/ParallelFlowable.html" title="class in io.reactivex.rxjava4.parallel">ParallelFlowable</a></dt>
 <dd>
@@ -3984,6 +4001,12 @@ its <a href="io/reactivex/rxjava4/core/Observer.html" title="interface in io.rea
 <dd>
 <div class="block">Calls the shared consumer with the <a href="io/reactivex/rxjava4/disposables/Disposable.html" title="interface in io.reactivex.rxjava4.disposables"><code>Disposable</code></a> sent through the <code>onSubscribe</code> for each
 <a href="io/reactivex/rxjava4/core/SingleObserver.html" title="interface in io.reactivex.rxjava4.core"><code>SingleObserver</code></a> that subscribes to the current <code>Single</code>.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#doOnSubscribe(io.reactivex.rxjava4.functions.Consumer)" class="member-name-link">doOnSubscribe(Consumer)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Calls the given consumer with the <a href="io/reactivex/rxjava4/disposables/StreamerCancellation.html" title="interface in io.reactivex.rxjava4.disposables"><code>StreamerCancellation</code></a> the downstream provided when
+it realized this <code>Streamable</code> via <a href="io/reactivex/rxjava4/core/Streamable.html#stream(io.reactivex.rxjava4.disposables.StreamerCancellation)"><code>Streamable.stream(StreamerCancellation)</code></a>, before the
+first pull is relayed to the upstream.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#doOnSubscribe(io.reactivex.rxjava4.functions.Consumer)" class="member-name-link">doOnSubscribe(Consumer)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>

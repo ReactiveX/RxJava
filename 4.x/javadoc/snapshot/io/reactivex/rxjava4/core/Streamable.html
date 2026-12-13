@@ -242,12 +242,16 @@ initTheme();
 <li><a href="#distinctUntilChanged()" tabindex="0">distinctUntilChanged()</a></li>
 <li><a href="#distinctUntilChanged(io.reactivex.rxjava4.functions.Function)" tabindex="0">distinctUntilChanged(Function)</a></li>
 <li><a href="#distinctUntilChanged(io.reactivex.rxjava4.functions.BiPredicate)" tabindex="0">distinctUntilChanged(BiPredicate)</a></li>
+<li><a href="#doAfterNext(io.reactivex.rxjava4.functions.Consumer)" tabindex="0">doAfterNext(Consumer)</a></li>
+<li><a href="#doAfterTerminate(io.reactivex.rxjava4.functions.Action)" tabindex="0">doAfterTerminate(Action)</a></li>
 <li><a href="#doFinally(io.reactivex.rxjava4.functions.Action)" tabindex="0">doFinally(Action)</a></li>
+<li><a href="#doOnCancel(io.reactivex.rxjava4.functions.Action)" tabindex="0">doOnCancel(Action)</a></li>
 <li><a href="#doOnComplete(io.reactivex.rxjava4.functions.Action)" tabindex="0">doOnComplete(Action)</a></li>
 <li><a href="#doOnEach(io.reactivex.rxjava4.functions.Consumer)" tabindex="0">doOnEach(Consumer)</a></li>
 <li><a href="#doOnEach(java.util.concurrent.Flow.Subscriber)" tabindex="0">doOnEach(Flow.Subscriber)</a></li>
 <li><a href="#doOnError(io.reactivex.rxjava4.functions.Consumer)" tabindex="0">doOnError(Consumer)</a></li>
 <li><a href="#doOnNext(io.reactivex.rxjava4.functions.Consumer)" tabindex="0">doOnNext(Consumer)</a></li>
+<li><a href="#doOnSubscribe(io.reactivex.rxjava4.functions.Consumer)" tabindex="0">doOnSubscribe(Consumer)</a></li>
 <li><a href="#doOnTerminate(io.reactivex.rxjava4.functions.Action)" tabindex="0">doOnTerminate(Action)</a></li>
 <li><a href="#elementAt(long)" tabindex="0">elementAt(long)</a></li>
 <li><a href="#elementAt(long,T)" tabindex="0">elementAt(long, T)</a></li>
@@ -1363,39 +1367,66 @@ immediate predecessors, according to the key extracted by the given selector and
 via <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)" class="external-link"><code>Object.equals(Object)</code></a>.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#doAfterNext(io.reactivex.rxjava4.functions.Consumer)" class="member-name-link">doAfterNext</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Consumer.html" title="interface in io.reactivex.rxjava4.functions">Consumer</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&nbsp;onAfterNext)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Calls the given consumer with each item after the downstream moved past it: when it pulls
+for the next item, before that pull is relayed to the upstream, or when it finishes the
+stream, whichever happens first.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#doAfterTerminate(io.reactivex.rxjava4.functions.Action)" class="member-name-link">doAfterTerminate</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Action.html" title="interface in io.reactivex.rxjava4.functions">Action</a>&nbsp;onAfterTerminate)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Calls the specified <a href="../functions/Action.html" title="interface in io.reactivex.rxjava4.functions"><code>Action</code></a> after the terminal signal, the normal completion or
+a failure, was relayed to the downstream: when the stream is finished, after the upstream's
+<a href="Streamer.html#finish()"><code>finish</code></a> completed.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#doFinally(io.reactivex.rxjava4.functions.Action)" class="member-name-link">doFinally</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Action.html" title="interface in io.reactivex.rxjava4.functions">Action</a>&nbsp;onFinally)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Calls the specified <a href="../functions/Action.html" title="interface in io.reactivex.rxjava4.functions"><code>Action</code></a> once the sequence ends: after the upstream completes,
 fails or the consumer stops early, when the stream is finished.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#doOnComplete(io.reactivex.rxjava4.functions.Action)" class="member-name-link">doOnComplete</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Action.html" title="interface in io.reactivex.rxjava4.functions">Action</a>&nbsp;onComplete)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#doOnCancel(io.reactivex.rxjava4.functions.Action)" class="member-name-link">doOnCancel</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Action.html" title="interface in io.reactivex.rxjava4.functions">Action</a>&nbsp;onCancel)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
-<div class="block">Calls the specified <a href="../functions/Action.html" title="interface in io.reactivex.rxjava4.functions"><code>Action</code></a> when the upstream completes normally without an error.</div>
+<div class="block">Calls the specified <a href="../functions/Action.html" title="interface in io.reactivex.rxjava4.functions"><code>Action</code></a> when the downstream cancels the stream, that is, disposes
+the <a href="../disposables/StreamerCancellation.html" title="interface in io.reactivex.rxjava4.disposables"><code>StreamerCancellation</code></a> it handed to <a href="#stream(io.reactivex.rxjava4.disposables.StreamerCancellation)"><code>stream(StreamerCancellation)</code></a>.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#doOnEach(io.reactivex.rxjava4.functions.Consumer)" class="member-name-link">doOnEach</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Consumer.html" title="interface in io.reactivex.rxjava4.functions">Consumer</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> ? super <a href="Notification.html" title="class in io.reactivex.rxjava4.core">Notification</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;&nbsp;onNotification)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#doOnComplete(io.reactivex.rxjava4.functions.Action)" class="member-name-link">doOnComplete</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Action.html" title="interface in io.reactivex.rxjava4.functions">Action</a>&nbsp;onComplete)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Calls the specified <a href="../functions/Action.html" title="interface in io.reactivex.rxjava4.functions"><code>Action</code></a> when the upstream completes normally without an error.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#doOnEach(io.reactivex.rxjava4.functions.Consumer)" class="member-name-link">doOnEach</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Consumer.html" title="interface in io.reactivex.rxjava4.functions">Consumer</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> ? super <a href="Notification.html" title="class in io.reactivex.rxjava4.core">Notification</a>&lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&gt;&nbsp;onNotification)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Calls the given consumer with a <a href="Notification.html" title="class in io.reactivex.rxjava4.core"><code>Notification</code></a> for each upstream signal:
 an item wrapped into <code>Notification.createOnNext</code>, the normal completion
 wrapped into <code>Notification.createOnComplete</code> and a failure wrapped into
 <code>Notification.createOnError</code>, before the signal is relayed downstream.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#doOnEach(java.util.concurrent.Flow.Subscriber)" class="member-name-link">doOnEach</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/Flow.Subscriber.html" title="interface in java.util.concurrent" class="external-link">Flow.Subscriber</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&nbsp;subscriber)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#doOnEach(java.util.concurrent.Flow.Subscriber)" class="member-name-link">doOnEach</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/Flow.Subscriber.html" title="interface in java.util.concurrent" class="external-link">Flow.Subscriber</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&nbsp;subscriber)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Calls the specified <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/Flow.Subscriber.html" title="interface in java.util.concurrent" class="external-link"><code>Flow.Subscriber</code></a>'s <code>onNext</code>, <code>onError</code> and <code>onComplete</code>
 methods with the respective upstream signals before the signal is relayed downstream.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#doOnError(io.reactivex.rxjava4.functions.Consumer)" class="member-name-link">doOnError</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Consumer.html" title="interface in io.reactivex.rxjava4.functions">Consumer</a>&lt;? super <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Throwable.html" title="class in java.lang" class="external-link">Throwable</a>&gt;&nbsp;consumer)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#doOnError(io.reactivex.rxjava4.functions.Consumer)" class="member-name-link">doOnError</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Consumer.html" title="interface in io.reactivex.rxjava4.functions">Consumer</a>&lt;? super <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Throwable.html" title="class in java.lang" class="external-link">Throwable</a>&gt;&nbsp;consumer)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Calls the specific <a href="../functions/Consumer.html" title="interface in io.reactivex.rxjava4.functions"><code>Consumer</code></a> if there is an error from the upstream.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#doOnNext(io.reactivex.rxjava4.functions.Consumer)" class="member-name-link">doOnNext</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Consumer.html" title="interface in io.reactivex.rxjava4.functions">Consumer</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&nbsp;consumer)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#doOnNext(io.reactivex.rxjava4.functions.Consumer)" class="member-name-link">doOnNext</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Consumer.html" title="interface in io.reactivex.rxjava4.functions">Consumer</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&nbsp;consumer)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Calls the given consumer whenever an upstream item becomes available.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#doOnSubscribe(io.reactivex.rxjava4.functions.Consumer)" class="member-name-link">doOnSubscribe</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Consumer.html" title="interface in io.reactivex.rxjava4.functions">Consumer</a>&lt;? super <a href="../disposables/StreamerCancellation.html" title="interface in io.reactivex.rxjava4.disposables">StreamerCancellation</a>&gt;&nbsp;onSubscribe)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Calls the given consumer with the <a href="../disposables/StreamerCancellation.html" title="interface in io.reactivex.rxjava4.disposables"><code>StreamerCancellation</code></a> the downstream provided when
+it realized this <code>Streamable</code> via <a href="#stream(io.reactivex.rxjava4.disposables.StreamerCancellation)"><code>stream(StreamerCancellation)</code></a>, before the
+first pull is relayed to the upstream.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#doOnTerminate(io.reactivex.rxjava4.functions.Action)" class="member-name-link">doOnTerminate</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Action.html" title="interface in io.reactivex.rxjava4.functions">Action</a>&nbsp;onTerminate)</code></div>
@@ -9183,6 +9214,70 @@ comparison result and uses it in the next comparison with the next upstream item
 </section>
 </li>
 <li>
+<section class="detail" id="doAfterNext(io.reactivex.rxjava4.functions.Consumer)">
+<h3>doAfterNext</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">doAfterNext</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Consumer.html" title="interface in io.reactivex.rxjava4.functions">Consumer</a>&lt;? super <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&nbsp;onAfterNext)</span></div>
+<div class="block">Calls the given consumer with each item after the downstream moved past it: when it pulls
+for the next item, before that pull is relayed to the upstream, or when it finishes the
+stream, whichever happens first.
+<p>
+Unlike <a href="Flowable.html#doAfterNext(io.reactivex.rxjava4.functions.Consumer)"><code>Flowable.doAfterNext(Consumer)</code></a>, the pull model hands an item over through
+<a href="Streamer.html#current()"><code>Streamer.current()</code></a> and has no signal for a failing downstream handler, therefore
+the consumer is also invoked when the downstream finishes the stream right after taking
+the item. The item is relayed downstream unmodified.
+<p>
+If the consumer throws at a pull, the exception replaces the outcome of that pull; if it
+throws at the end of the stream, the exception is relayed through the <code>finish()</code>
+stage of the stream, combined with the upstream failure, if any.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>onAfterNext</code> - the callback to invoke with the item the downstream moved past</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>onAfterNext</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="doAfterTerminate(io.reactivex.rxjava4.functions.Action)">
+<h3>doAfterTerminate</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">doAfterTerminate</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Action.html" title="interface in io.reactivex.rxjava4.functions">Action</a>&nbsp;onAfterTerminate)</span></div>
+<div class="block">Calls the specified <a href="../functions/Action.html" title="interface in io.reactivex.rxjava4.functions"><code>Action</code></a> after the terminal signal, the normal completion or
+a failure, was relayed to the downstream: when the stream is finished, after the upstream's
+<a href="Streamer.html#finish()"><code>finish</code></a> completed.
+<p>
+Unlike <a href="#doFinally(io.reactivex.rxjava4.functions.Action)"><code>doFinally(Action)</code></a>, the action is not called if the consumer stops early or
+the stream was cancelled. If the action throws, the exception is relayed through the
+<code>finish()</code> stage of the stream, combined with the upstream failure, if any.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>onAfterTerminate</code> - the action to invoke once the stream ended with a terminal signal</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>onAfterTerminate</code> is <code>null</code></dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="#doOnTerminate(io.reactivex.rxjava4.functions.Action)"><code>doOnTerminate(Action)</code></a></li>
+<li><a href="#doFinally(io.reactivex.rxjava4.functions.Action)"><code>doFinally(Action)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
 <section class="detail" id="doFinally(io.reactivex.rxjava4.functions.Action)">
 <h3>doFinally</h3>
 <div class="horizontal-scroll">
@@ -9202,6 +9297,39 @@ stream, combined with the upstream failure, if any.</div>
 <dd>the new <code>Streamable</code> instance</dd>
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>onFinally</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="doOnCancel(io.reactivex.rxjava4.functions.Action)">
+<h3>doOnCancel</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">doOnCancel</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Action.html" title="interface in io.reactivex.rxjava4.functions">Action</a>&nbsp;onCancel)</span></div>
+<div class="block">Calls the specified <a href="../functions/Action.html" title="interface in io.reactivex.rxjava4.functions"><code>Action</code></a> when the downstream cancels the stream, that is, disposes
+the <a href="../disposables/StreamerCancellation.html" title="interface in io.reactivex.rxjava4.disposables"><code>StreamerCancellation</code></a> it handed to <a href="#stream(io.reactivex.rxjava4.disposables.StreamerCancellation)"><code>stream(StreamerCancellation)</code></a>.
+<p>
+The action is invoked on the thread that disposes the cancellation, at most once per stream,
+and not after the terminal signal was relayed or the stream was finished. Unlike
+<a href="Flowable.html#doOnCancel(io.reactivex.rxjava4.functions.Action)"><code>Flowable.doOnCancel(Action)</code></a>, stopping early, such as via <a href="#take(long)"><code>take(long)</code></a>, finishes
+the stream instead of cancelling it and does not invoke the action. If the action throws,
+the exception is routed to the <a href="../plugins/RxJavaPlugins.html#onError(java.lang.Throwable)"><code>RxJavaPlugins.onError(Throwable)</code></a> global error handler.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>onCancel</code> - the action to invoke when the downstream cancels the stream</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>onCancel</code> is <code>null</code></dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="#doFinally(io.reactivex.rxjava4.functions.Action)"><code>doFinally(Action)</code></a></li>
+</ul>
+</dd>
 </dl>
 </div>
 </section>
@@ -9317,6 +9445,33 @@ as-is, replacing the original signal if any.</div>
 <dd>the new <code>Streamable</code> instance</dd>
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>consumer</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="doOnSubscribe(io.reactivex.rxjava4.functions.Consumer)">
+<h3>doOnSubscribe</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">doOnSubscribe</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="../functions/Consumer.html" title="interface in io.reactivex.rxjava4.functions">Consumer</a>&lt;? super <a href="../disposables/StreamerCancellation.html" title="interface in io.reactivex.rxjava4.disposables">StreamerCancellation</a>&gt;&nbsp;onSubscribe)</span></div>
+<div class="block">Calls the given consumer with the <a href="../disposables/StreamerCancellation.html" title="interface in io.reactivex.rxjava4.disposables"><code>StreamerCancellation</code></a> the downstream provided when
+it realized this <code>Streamable</code> via <a href="#stream(io.reactivex.rxjava4.disposables.StreamerCancellation)"><code>stream(StreamerCancellation)</code></a>, before the
+first pull is relayed to the upstream.
+<p>
+Unlike <a href="Flowable.html#doOnSubscribe(io.reactivex.rxjava4.functions.Consumer)"><code>Flowable.doOnSubscribe(Consumer)</code></a>, the pull model has no <code>Subscription</code>:
+the consumer receives the <code>StreamerCancellation</code> itself, the same instance the
+downstream registers its resources with and whose disposal cancels the stream. If the
+consumer throws, the exception is signaled as the failure of the first pull.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>onSubscribe</code> - the callback to invoke with the downstream's <code>StreamerCancellation</code></dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>onSubscribe</code> is <code>null</code></dd>
 </dl>
 </div>
 </section>
