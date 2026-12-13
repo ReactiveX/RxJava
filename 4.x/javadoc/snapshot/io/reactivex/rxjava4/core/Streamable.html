@@ -133,6 +133,12 @@ initTheme();
 <li><a href="#merge(java.lang.Iterable,io.reactivex.rxjava4.core.config.StandardConcurrentBufferedConfig)" tabindex="0">merge(Iterable, StandardConcurrentBufferedConfig)</a></li>
 <li><a href="#merge(io.reactivex.rxjava4.core.Streamable)" tabindex="0">merge(Streamable)</a></li>
 <li><a href="#merge(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.core.config.StandardConcurrentBufferedConfig)" tabindex="0">merge(Streamable, StandardConcurrentBufferedConfig)</a></li>
+<li><a href="#mergeArray(io.reactivex.rxjava4.core.Streamable...)" tabindex="0">mergeArray(Streamable...)</a></li>
+<li><a href="#mergeArray(io.reactivex.rxjava4.core.config.StandardConcurrentBufferedConfig,io.reactivex.rxjava4.core.Streamable...)" tabindex="0">mergeArray(StandardConcurrentBufferedConfig, Streamable...)</a></li>
+<li><a href="#mergeWith(io.reactivex.rxjava4.core.Streamable)" tabindex="0">mergeWith(Streamable)</a></li>
+<li><a href="#mergeWith(io.reactivex.rxjava4.core.SingleSource)" tabindex="0">mergeWith(SingleSource)</a></li>
+<li><a href="#mergeWith(io.reactivex.rxjava4.core.MaybeSource)" tabindex="0">mergeWith(MaybeSource)</a></li>
+<li><a href="#mergeWith(io.reactivex.rxjava4.core.CompletableSource)" tabindex="0">mergeWith(CompletableSource)</a></li>
 <li><a href="#never()" tabindex="0">never()</a></li>
 <li><a href="#range(int,int)" tabindex="0">range(int, int)</a></li>
 <li><a href="#rangeLong(long,long)" tabindex="0">rangeLong(long, long)</a></li>
@@ -1947,6 +1953,51 @@ sequence completes when all sources have completed and their items have been del
 <div class="block">Merges the items of the given <code>Streamable</code> sequences together: every item of every
 source is signaled as it arrives (first-come-first-served across the sources), and the
 sequence completes when all sources have completed and their items have been delivered.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;T&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1"><code><a href="#mergeArray(io.reactivex.rxjava4.core.config.StandardConcurrentBufferedConfig,io.reactivex.rxjava4.core.Streamable...)" class="member-name-link">mergeArray</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="config/StandardConcurrentBufferedConfig.html" title="class in io.reactivex.rxjava4.core.config">StandardConcurrentBufferedConfig</a>&nbsp;config,
+ <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T&gt;...&nbsp;sources)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1">
+<div class="block">Merges the items of the given <code>Streamable</code> sequences together: every item of every
+source is signaled as it arrives (first-come-first-served across the sources), and the
+sequence completes when all sources have completed and their items have been delivered.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1"><code>static &lt;T&gt;&nbsp;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;T&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1"><code><a href="#mergeArray(io.reactivex.rxjava4.core.Streamable...)" class="member-name-link">mergeArray</a><wbr>(<a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T&gt;...&nbsp;sources)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1">
+<div class="block">Merges the items of the given <code>Streamable</code> sequences together: every item of every
+source is signaled as it arrives (first-come-first-served across the sources), and the
+sequence completes when all sources have completed and their items have been delivered.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#mergeWith(io.reactivex.rxjava4.core.CompletableSource)" class="member-name-link">mergeWith</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="CompletableSource.html" title="interface in io.reactivex.rxjava4.core">CompletableSource</a>&nbsp;other)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Relays the items of the current sequence and completes only when the given
+<a href="CompletableSource.html" title="interface in io.reactivex.rxjava4.core"><code>CompletableSource</code></a> completes as well.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#mergeWith(io.reactivex.rxjava4.core.MaybeSource)" class="member-name-link">mergeWith</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="MaybeSource.html" title="interface in io.reactivex.rxjava4.core">MaybeSource</a>&lt;? extends <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&nbsp;other)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Merges the items of the current sequence with the success value of the given
+<a href="MaybeSource.html" title="interface in io.reactivex.rxjava4.core"><code>MaybeSource</code></a> or completes when both sources have completed normally if the
+<code>MaybeSource</code> is empty: the value can be interleaved at any point of the current
+sequence.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#mergeWith(io.reactivex.rxjava4.core.SingleSource)" class="member-name-link">mergeWith</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="SingleSource.html" title="interface in io.reactivex.rxjava4.core">SingleSource</a>&lt;? extends <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&nbsp;other)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Merges the items of the current sequence with the success value of the given
+<a href="SingleSource.html" title="interface in io.reactivex.rxjava4.core"><code>SingleSource</code></a>: the value can be interleaved at any point of the current sequence,
+and the sequence completes when the current sequence has completed and the value has been
+delivered.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#mergeWith(io.reactivex.rxjava4.core.Streamable)" class="member-name-link">mergeWith</a><wbr>(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&nbsp;other)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Merges the items of the current sequence with the items of the given <code>Streamable</code>:
+every item of either sequence is signaled as it arrives (first-come-first-served between
+the two), and the sequence completes when both sources have completed and their items have
+been delivered.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1"><code>static &lt;<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> T&gt;<br><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a><wbr>&lt;T&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1"><code><a href="#never()" class="member-name-link">never</a>()</code></div>
@@ -5550,6 +5601,167 @@ relay the error when the sequence would otherwise complete.</div>
 <dd>the new <code>Streamable</code> instance</dd>
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>sources</code> or <code>config</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="mergeArray(io.reactivex.rxjava4.core.Streamable...)">
+<h3>mergeArray</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/SafeVarargs.html" title="annotation interface in java.lang" class="external-link">@SafeVarargs</a>
+<a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">static</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;T&gt;</span>&nbsp;<span class="element-name">mergeArray</span><wbr><span class="parameters">(<a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T&gt;...&nbsp;sources)</span></div>
+<div class="block">Merges the items of the given <code>Streamable</code> sequences together: every item of every
+source is signaled as it arrives (first-come-first-served across the sources), and the
+sequence completes when all sources have completed and their items have been delivered.
+<p>
+Each source is consumed ahead of the downstream pulls, up to the default buffer size of
+items per source, with all sources running concurrently. A source failure terminates the
+whole sequence immediately.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="mergeArray(io.reactivex.rxjava4.core.Streamable...)-type-param-T"><code>T</code> - the common element type of the sequences</span></dd>
+<dt>Parameters:</dt>
+<dd><code>sources</code> - the array of the source <code>Streamable</code>s</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>sources</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="mergeArray(io.reactivex.rxjava4.core.config.StandardConcurrentBufferedConfig,io.reactivex.rxjava4.core.Streamable...)">
+<h3>mergeArray</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/SafeVarargs.html" title="annotation interface in java.lang" class="external-link">@SafeVarargs</a>
+<a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">static</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;T&gt;</span>&nbsp;<span class="element-name">mergeArray</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="config/StandardConcurrentBufferedConfig.html" title="class in io.reactivex.rxjava4.core.config">StandardConcurrentBufferedConfig</a>&nbsp;config,
+ <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends T&gt;...&nbsp;sources)</span></div>
+<div class="block">Merges the items of the given <code>Streamable</code> sequences together: every item of every
+source is signaled as it arrives (first-come-first-served across the sources), and the
+sequence completes when all sources have completed and their items have been delivered.
+<p>
+Each source is consumed ahead of the downstream pulls, up to
+<a href="config/StandardConcurrentBufferedConfig.html#bufferSize()"><code>config.bufferSize()</code></a> items per source,
+with at most <a href="config/StandardConcurrentBufferedConfig.html#maxConcurrency()"><code>config.maxConcurrency()</code></a>
+sources running concurrently: the sources are activated in the <code>sources</code> order and the
+next one starts as a running one completes. The
+<a href="config/StandardConcurrentBufferedConfig.html#errorMode()"><code>config.errorMode()</code></a> governs error
+handling: <code>IMMEDIATE</code> terminates at the failure and disposes the running sources,
+<code>END</code> and <code>BOUNDARY</code> keep relaying the remaining sources and relay the error
+when the sequence would otherwise complete.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="mergeArray(io.reactivex.rxjava4.core.config.StandardConcurrentBufferedConfig,io.reactivex.rxjava4.core.Streamable...)-type-param-T"><code>T</code> - the common element type of the sequences</span></dd>
+<dt>Parameters:</dt>
+<dd><code>config</code> - the configuration record for this operator</dd>
+<dd><code>sources</code> - the array of the source <code>Streamable</code>s</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>sources</code> or <code>config</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="mergeWith(io.reactivex.rxjava4.core.Streamable)">
+<h3>mergeWith</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">mergeWith</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;? extends <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&nbsp;other)</span></div>
+<div class="block">Merges the items of the current sequence with the items of the given <code>Streamable</code>:
+every item of either sequence is signaled as it arrives (first-come-first-served between
+the two), and the sequence completes when both sources have completed and their items have
+been delivered.
+<p>
+Each source is consumed ahead of the downstream pulls, up to the default buffer size of
+items per source, with both sources running concurrently. A source failure terminates the
+whole sequence immediately.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>other</code> - the <code>Streamable</code> whose items to merge with the current sequence</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>other</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="mergeWith(io.reactivex.rxjava4.core.SingleSource)">
+<h3>mergeWith</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">mergeWith</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="SingleSource.html" title="interface in io.reactivex.rxjava4.core">SingleSource</a>&lt;? extends <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&nbsp;other)</span></div>
+<div class="block">Merges the items of the current sequence with the success value of the given
+<a href="SingleSource.html" title="interface in io.reactivex.rxjava4.core"><code>SingleSource</code></a>: the value can be interleaved at any point of the current sequence,
+and the sequence completes when the current sequence has completed and the value has been
+delivered.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>other</code> - the <code>SingleSource</code> whose success value to merge with the current
+             sequence</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>other</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="mergeWith(io.reactivex.rxjava4.core.MaybeSource)">
+<h3>mergeWith</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">mergeWith</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="MaybeSource.html" title="interface in io.reactivex.rxjava4.core">MaybeSource</a>&lt;? extends <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;&nbsp;other)</span></div>
+<div class="block">Merges the items of the current sequence with the success value of the given
+<a href="MaybeSource.html" title="interface in io.reactivex.rxjava4.core"><code>MaybeSource</code></a> or completes when both sources have completed normally if the
+<code>MaybeSource</code> is empty: the value can be interleaved at any point of the current
+sequence.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>other</code> - the <code>MaybeSource</code> whose success value to merge with the current
+             sequence or whose completion to await</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>other</code> is <code>null</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="mergeWith(io.reactivex.rxjava4.core.CompletableSource)">
+<h3>mergeWith</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../annotations/CheckReturnValue.html" title="annotation interface in io.reactivex.rxjava4.annotations">@CheckReturnValue</a>
+<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a>&lt;<a href="#type-param-T" title="type parameter in Streamable">T</a>&gt;</span>&nbsp;<span class="element-name">mergeWith</span><wbr><span class="parameters">(<a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a>
+ <a href="../annotations/NonNull.html" title="annotation interface in io.reactivex.rxjava4.annotations">@NonNull</a> <a href="CompletableSource.html" title="interface in io.reactivex.rxjava4.core">CompletableSource</a>&nbsp;other)</span></div>
+<div class="block">Relays the items of the current sequence and completes only when the given
+<a href="CompletableSource.html" title="interface in io.reactivex.rxjava4.core"><code>CompletableSource</code></a> completes as well.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>other</code> - the <code>CompletableSource</code> to await for completion</dd>
+<dt>Returns:</dt>
+<dd>the new <code>Streamable</code> instance</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/NullPointerException.html" title="class in java.lang" class="external-link">NullPointerException</a></code> - if <code>other</code> is <code>null</code></dd>
 </dl>
 </div>
 </section>

@@ -7142,6 +7142,12 @@ completes only when all source <a href="io/reactivex/rxjava4/core/CompletableSou
 <div class="block">Flattens an array of <a href="io/reactivex/rxjava4/core/ObservableSource.html" title="interface in io.reactivex.rxjava4.core"><code>ObservableSource</code></a>s into one <code>Observable</code>, without any transformation, while limiting the
 number of concurrent subscriptions to these <code>ObservableSource</code>s.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#mergeArray(io.reactivex.rxjava4.core.config.StandardConcurrentBufferedConfig,io.reactivex.rxjava4.core.Streamable...)" class="member-name-link">mergeArray(StandardConcurrentBufferedConfig, Streamable...)</a> - Static method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Merges the items of the given <code>Streamable</code> sequences together: every item of every
+source is signaled as it arrives (first-come-first-served across the sources), and the
+sequence completes when all sources have completed and their items have been delivered.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#mergeArray(io.reactivex.rxjava4.core.config.StandardConcurrentBufferedConfig,java.util.concurrent.Flow.Publisher...)" class="member-name-link">mergeArray(StandardConcurrentBufferedConfig, Flow.Publisher...)</a> - Static method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Flattens an array of <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/Flow.Publisher.html" title="interface in java.util.concurrent" class="external-link"><code>Flow.Publisher</code></a>s into one <code>Publisher</code>, without any transformation, while limiting the
@@ -7175,6 +7181,12 @@ running all <code>MaybeSource</code>s at once.</div>
 <div class="block">Merges an array of <a href="io/reactivex/rxjava4/core/SingleSource.html" title="interface in io.reactivex.rxjava4.core"><code>SingleSource</code></a> instances into a single <a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core"><code>Flowable</code></a> sequence,
 running all <code>SingleSource</code>s at once.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#mergeArray(io.reactivex.rxjava4.core.Streamable...)" class="member-name-link">mergeArray(Streamable...)</a> - Static method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Merges the items of the given <code>Streamable</code> sequences together: every item of every
+source is signaled as it arrives (first-come-first-served across the sources), and the
+sequence completes when all sources have completed and their items have been delivered.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#mergeArray(java.util.concurrent.Flow.Publisher...)" class="member-name-link">mergeArray(Flow.Publisher...)</a> - Static method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Flattens an array of <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/Flow.Publisher.html" title="interface in java.util.concurrent" class="external-link"><code>Flow.Publisher</code></a>s into one <code>Publisher</code>, without any transformation.</div>
@@ -7194,6 +7206,11 @@ as well.</div>
 <div class="block">Relays the items of the current <code>Observable</code> and completes only when the other <a href="io/reactivex/rxjava4/core/CompletableSource.html" title="interface in io.reactivex.rxjava4.core"><code>CompletableSource</code></a> completes
 as well.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#mergeWith(io.reactivex.rxjava4.core.CompletableSource)" class="member-name-link">mergeWith(CompletableSource)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Relays the items of the current sequence and completes only when the given
+<a href="io/reactivex/rxjava4/core/CompletableSource.html" title="interface in io.reactivex.rxjava4.core"><code>CompletableSource</code></a> completes as well.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#mergeWith(io.reactivex.rxjava4.core.MaybeSource)" class="member-name-link">mergeWith(MaybeSource)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Merges the sequence of items of this <code>Flowable</code> with the success value of the other <a href="io/reactivex/rxjava4/core/MaybeSource.html" title="interface in io.reactivex.rxjava4.core"><code>MaybeSource</code></a>
@@ -7207,6 +7224,13 @@ or waits for both to complete normally if the <code>MaybeSource</code> is empty.
 <dd>
 <div class="block">Merges the sequence of items of the current <code>Observable</code> with the success value of the other <a href="io/reactivex/rxjava4/core/MaybeSource.html" title="interface in io.reactivex.rxjava4.core"><code>MaybeSource</code></a>
 or waits both to complete normally if the <code>MaybeSource</code> is empty.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#mergeWith(io.reactivex.rxjava4.core.MaybeSource)" class="member-name-link">mergeWith(MaybeSource)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Merges the items of the current sequence with the success value of the given
+<a href="io/reactivex/rxjava4/core/MaybeSource.html" title="interface in io.reactivex.rxjava4.core"><code>MaybeSource</code></a> or completes when both sources have completed normally if the
+<code>MaybeSource</code> is empty: the value can be interleaved at any point of the current
+sequence.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Observable.html#mergeWith(io.reactivex.rxjava4.core.ObservableSource)" class="member-name-link">mergeWith(ObservableSource)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Observable.html" title="class in io.reactivex.rxjava4.core">Observable</a></dt>
 <dd>
@@ -7223,6 +7247,20 @@ or waits both to complete normally if the <code>MaybeSource</code> is empty.</di
 <dt><a href="io/reactivex/rxjava4/core/Single.html#mergeWith(io.reactivex.rxjava4.core.SingleSource)" class="member-name-link">mergeWith(SingleSource)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Single.html" title="class in io.reactivex.rxjava4.core">Single</a></dt>
 <dd>
 <div class="block">Flattens this <code>Single</code> and another <a href="io/reactivex/rxjava4/core/SingleSource.html" title="interface in io.reactivex.rxjava4.core"><code>SingleSource</code></a> into one <a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core"><code>Flowable</code></a>, without any transformation.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#mergeWith(io.reactivex.rxjava4.core.SingleSource)" class="member-name-link">mergeWith(SingleSource)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Merges the items of the current sequence with the success value of the given
+<a href="io/reactivex/rxjava4/core/SingleSource.html" title="interface in io.reactivex.rxjava4.core"><code>SingleSource</code></a>: the value can be interleaved at any point of the current sequence,
+and the sequence completes when the current sequence has completed and the value has been
+delivered.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#mergeWith(io.reactivex.rxjava4.core.Streamable)" class="member-name-link">mergeWith(Streamable)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Merges the items of the current sequence with the items of the given <code>Streamable</code>:
+every item of either sequence is signaled as it arrives (first-come-first-served between
+the two), and the sequence completes when both sources have completed and their items have
+been delivered.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#mergeWith(java.util.concurrent.Flow.Publisher)" class="member-name-link">mergeWith(Flow.Publisher)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
