@@ -5969,6 +5969,20 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Passes the items and the terminal events of this {@code Streamable} through while
+     * dropping the reference to the upstream {@link Streamer} of the realized streamer once
+     * the sequence terminated: the pull resolved {@code false} or exceptionally, or the
+     * {@code finish()} cleanup completed. A long-lived reference to such a realized streamer
+     * then no longer retains the pipeline above it.
+     * @return the new {@code Streamable} instance
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> onTerminateDetach() {
+        return RxJavaPlugins.onAssembly(new StreamableOnTerminateDetach<>(this));
+    }
+
+    /**
      * Returns a {@link ConnectableStreamable} that shares a single streaming of the underlying
      * {@code Streamable} with the consumers that realize themselves before
      * {@link ConnectableStreamable#connect() connect()} is called. A connectable
