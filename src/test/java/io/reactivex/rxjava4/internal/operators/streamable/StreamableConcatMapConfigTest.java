@@ -52,6 +52,8 @@ public class StreamableConcatMapConfigTest extends StreamableBaseTest {
 
         final AtomicBoolean nextCalled = new AtomicBoolean();
 
+        final AtomicBoolean settleOnCancel = new AtomicBoolean(true);
+
         final AtomicBoolean disposed = new AtomicBoolean();
 
         final AtomicBoolean finished = new AtomicBoolean();
@@ -72,7 +74,9 @@ public class StreamableConcatMapConfigTest extends StreamableBaseTest {
         public Streamer<Integer> stream(StreamerCancellation cancellation) {
             cancellation.add(Disposable.fromRunnable(() -> {
                 disposed.set(true);
-                gate.completeExceptionally(new CancellationException());
+                if (settleOnCancel.get()) {
+                    gate.completeExceptionally(new CancellationException());
+                }
             }));
             return this;
         }
@@ -447,5 +451,23 @@ public class StreamableConcatMapConfigTest extends StreamableBaseTest {
 
         assertTrue(gated.disposed.get(), "The active inner must be disposed on finish");
         assertTrue(gated.finished.get(), "The active inner must be finished on finish");
+    }
+
+    @Test
+    public void cancelUnblocksPendingInner() throws Throwable {
+        var gated = new GatedInner(1);
+        gated.settleOnCancel.set(false);
+
+        var ts = Streamable.just(1)
+        .concatMap(v -> gated, StandardBufferedConfig.DEFAULT)
+        .test();
+
+        awaitCondition(true, gated.nextCalled::get, 5000);
+
+        ts.cancel();
+        ts.assertNotComplete();
+
+        awaitCondition(true, gated.disposed::get, 5000);
+        awaitCondition(true, gated.finished::get, 5000);
     }
 }
