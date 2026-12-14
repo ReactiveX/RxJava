@@ -34,6 +34,7 @@ public final class Burst<T> extends Flowable<T> {
     final List<T> items;
     final Throwable error;
 
+
     Burst(Throwable error, List<T> items) {
         if (items.isEmpty()) {
             throw new IllegalArgumentException("items cannot be empty");
