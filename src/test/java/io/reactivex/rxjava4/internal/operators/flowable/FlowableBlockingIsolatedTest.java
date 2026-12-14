@@ -13,7 +13,7 @@
 
 package io.reactivex.rxjava4.internal.operators.flowable;
 
-import java.util.concurrent.atomic.AtomicInteger;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Isolated;
@@ -34,24 +34,14 @@ public class FlowableBlockingIsolatedTest extends RxJavaTest {
 
             final PublishProcessor<Integer> pp = PublishProcessor.create();
 
-            final Runnable r1 = ts::cancel;
+            final Runnable cancelAndEmit = () -> TestHelper.race(ts::cancel, () -> pp.onNext(1));
 
-            final Runnable r2 = () -> pp.onNext(1);
+            final Runnable subscribe = () -> pp.blockingSubscribe(ts);
 
-            final AtomicInteger c = new AtomicInteger(2);
+            // The inner race already uses Schedulers.single() for cancellation.
+            TestHelper.race(cancelAndEmit, subscribe, Schedulers.computation());
 
-            Schedulers.computation().scheduleDirect(() -> {
-                c.decrementAndGet();
-                while (c.get() != 0 && !pp.hasSubscribers()) { }
-
-                TestHelper.race(r1, r2);
-            });
-
-            c.decrementAndGet();
-            while (c.get() != 0) { }
-
-            pp
-            .blockingSubscribe(ts);
+            assertFalse(pp.hasSubscribers(), "Round " + i);
         }
     }
 }
