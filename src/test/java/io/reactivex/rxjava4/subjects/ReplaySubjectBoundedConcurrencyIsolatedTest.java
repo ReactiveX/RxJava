@@ -20,6 +20,7 @@ import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Isolated;
 
 import io.reactivex.rxjava4.core.*;
 import io.reactivex.rxjava4.core.Observable;
@@ -28,7 +29,8 @@ import io.reactivex.rxjava4.observers.DefaultObserver;
 import io.reactivex.rxjava4.schedulers.Schedulers;
 import io.reactivex.rxjava4.testsupport.TestObserverEx;
 
-public class ReplaySubjectBoundedConcurrencyTest extends RxJavaTest {
+@Isolated
+public class ReplaySubjectBoundedConcurrencyIsolatedTest extends RxJavaTest {
 
     @Test
     public void replaySubjectConcurrentSubscribersDoingReplayDontBlockEachOther() throws InterruptedException {
