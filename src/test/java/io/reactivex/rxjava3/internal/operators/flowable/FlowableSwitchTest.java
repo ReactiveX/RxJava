@@ -1312,6 +1312,35 @@ public class FlowableSwitchTest extends RxJavaTest {
     }
 
     @Test
+    public void reentrantCompletedInnerConsumesDemand() {
+        reentrantCompletedInnerConsumesDemand(false);
+    }
+
+    @Test
+    public void reentrantCompletedInnerConsumesDemandDelayError() {
+        reentrantCompletedInnerConsumesDemand(true);
+    }
+
+    private void reentrantCompletedInnerConsumesDemand(boolean delayError) {
+        PublishProcessor<Integer> source = PublishProcessor.create();
+        Flowable<Integer> switched = delayError
+                ? source.switchMapDelayError(Flowable::just)
+                : source.switchMap(Flowable::just);
+        TestSubscriber<Integer> ts = switched.doOnNext(value -> {
+            if (value == 1) {
+                source.onNext(2);
+            }
+        }).test(1L);
+
+        source.onNext(1);
+        ts.assertValuesOnly(1);
+        source.onComplete();
+        ts.assertValuesOnly(1);
+
+        ts.requestMore(1).assertResult(1, 2);
+    }
+
+    @Test
     public void innerCompletedDelayError() {
         BehaviorProcessor.createDefault(Flowable.empty().hide())
         .switchMapDelayError(v -> v)
