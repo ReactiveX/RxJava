@@ -3032,6 +3032,86 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Converts this {@code Streamable} into an {@link Iterable} whose {@link Iterator} returns the
+     * latest item the sequence has produced, waiting if necessary for one to become available, the
+     * same way {@code Flowable.blockingLatest} does.
+     * <p>
+     * Unlike {@link #blockingIterable()}, which pulls the source on the calling thread, a background
+     * pull loop runs on {@link Executors#newVirtualThreadPerTaskExecutor()}: it pulls the source as
+     * fast as the iterator consumes it and overwrites an unconsumed item with the next one, so items
+     * may be skipped when the source produces them faster than {@code Iterator.next} takes them,
+     * while an error or the completion is never skipped. Note also that an item directly followed by
+     * the completion might hide the item.
+     * <p>
+     * The source is streamed anew for each {@code iterator()} call, the iterator does not support
+     * {@code remove()}, and it is a {@link io.reactivex.rxjava4.disposables.Disposable}: disposing
+     * it stops the background puller, makes a waiting {@code hasNext()} report {@code false} and
+     * ends the iteration.
+     * @return the new {@code Iterable} instance
+     * @see #blockingIterable()
+     * @see #blockingNext()
+     */
+    @CheckReturnValue
+    @NonNull
+    default Iterable<T> blockingLatest() {
+        return new StreamableBlockingLatest<>(this);
+    }
+
+    /**
+     * Converts this {@code Streamable} into an {@link Iterable} that always returns the item most
+     * recently pulled from the sequence, or the {@code initialItem} until the first item arrives,
+     * without ever blocking, the same way {@code Flowable.blockingMostRecent} does.
+     * <p>
+     * Unlike {@link #blockingIterable()}, which pulls the source on the calling thread, a background
+     * pull loop runs on {@link Executors#newVirtualThreadPerTaskExecutor()}: it pulls the source as
+     * fast as the iterator reads it and overwrites the remembered item with every new one, so items
+     * may be skipped when the source produces them faster than {@code Iterator.next} reads them.
+     * After the sequence completed, {@code hasNext()} reports {@code false}; if it failed, the
+     * failure is rethrown by {@code next()}.
+     * <p>
+     * The source is streamed anew for each {@code iterator()} call, the iterator does not support
+     * {@code remove()}, and it is a {@link io.reactivex.rxjava4.disposables.Disposable}: disposing
+     * it cancels the background puller and, once the cancelled pull returned, the iteration ends.
+     * @param initialItem the initial item the sequence yields until the first item arrives
+     * @return the new {@code Iterable} instance
+     * @throws NullPointerException if {@code initialItem} is {@code null}
+     * @see #blockingIterable()
+     * @see #blockingNext()
+     */
+    @CheckReturnValue
+    @NonNull
+    default Iterable<T> blockingMostRecent(@NonNull T initialItem) {
+        Objects.requireNonNull(initialItem, "initialItem is null");
+        return new StreamableBlockingMostRecent<>(this, initialItem);
+    }
+
+    /**
+     * Converts this {@code Streamable} into an {@link Iterable} that blocks until the sequence
+     * produces another item, then returns that item, the same way {@code Flowable.blockingNext}
+     * does.
+     * <p>
+     * Unlike {@link #blockingIterable()}, which pulls the source on the calling thread, a background
+     * pull loop runs on {@link Executors#newVirtualThreadPerTaskExecutor()}: it pulls the source
+     * ahead of the iterator through a one-slot handoff queue and parks there while the iterator is
+     * not consuming, so no item is ever skipped; an error or the completion is relayed after any
+     * item already taken from the queue.
+     * <p>
+     * The source is streamed anew for each {@code iterator()} call (the background puller starts on
+     * the first iterator call), the iterator does not support {@code remove()}, and it is a
+     * {@link io.reactivex.rxjava4.disposables.Disposable}: disposing it stops the background puller,
+     * unblocks a waiting {@code hasNext()} with the end of the iteration and drops any item still
+     * queued, so dispose of it when stopping early.
+     * @return the new {@code Iterable} instance
+     * @see #blockingIterable()
+     * @see #blockingLatest()
+     */
+    @CheckReturnValue
+    @NonNull
+    default Iterable<T> blockingNext() {
+        return new StreamableBlockingNext<>(this);
+    }
+
+    /**
      * Blocks the current thread until this {@code Streamable} terminates and returns its only item,
      * the same way {@code Flowable.blockingSingle} does over {@code singleOrError()}.
      * @return the single item of this {@code Streamable}
