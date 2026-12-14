@@ -166,6 +166,8 @@ implements Streamable<R> {
             if (ic != null) {
                 ic.dispose();
             }
+            // Finish the active inner even if its pending pull never settles.
+            loop();
             return upstream.finish();
         }
 
@@ -190,6 +192,14 @@ implements Streamable<R> {
                 if (finished) {
                     buffered.clear();
                     ready.lazySet(null);
+                    // The active inner must still be finished on cancellation: its
+                    // pending pull settling (or finish() itself) re-enters this loop,
+                    // and without this the inner source is disposed but never finished.
+                    innerFailure = null;
+                    innerCompleted = false;
+                    if (inner != null) {
+                        finishInner();
+                    }
                     missed = wip.addAndGet(-missed);
                     if (missed == 0) {
                         break;
