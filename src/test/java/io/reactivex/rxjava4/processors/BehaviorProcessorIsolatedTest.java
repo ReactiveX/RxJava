@@ -13,12 +13,18 @@
 
 package io.reactivex.rxjava4.processors;
 
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicReference;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Isolated;
 
 import io.reactivex.rxjava4.core.*;
 import io.reactivex.rxjava4.exceptions.*;
 import io.reactivex.rxjava4.processors.BehaviorProcessor.BehaviorSubscription;
+import io.reactivex.rxjava4.schedulers.Schedulers;
 import io.reactivex.rxjava4.subscribers.*;
 import io.reactivex.rxjava4.testsupport.TestHelper;
 
@@ -178,6 +184,71 @@ public class BehaviorProcessorIsolatedTest extends RxJavaTest {
             Runnable r2 = bs::cancel;
 
             TestHelper.race(r1, r2);
+        }
+    }
+
+    @Test
+    public void emissionSubscriptionRace() throws Exception {
+        Scheduler s = Schedulers.cached();
+        Scheduler.Worker worker = Schedulers.cached().createWorker();
+        try {
+            for (int i = 0; i < 50000; i++) {
+                if (i % 1000 == 0) {
+                    System.out.println(i);
+                }
+                final BehaviorProcessor<Object> rs = BehaviorProcessor.create();
+
+                final CountDownLatch finish = new CountDownLatch(1);
+                final CountDownLatch start = new CountDownLatch(1);
+
+                worker.schedule(() -> {
+                    try {
+                        start.await();
+                    } catch (Exception e1) {
+                        e1.printStackTrace();
+                    }
+                    rs.onNext(1);
+                });
+
+                final AtomicReference<Object> o = new AtomicReference<>();
+
+                rs.subscribeOn(s).observeOn(Schedulers.cached())
+                .subscribe(new DefaultSubscriber<>() /* NFI */ {
+
+                    @Override
+                    public void onComplete() {
+                        o.set(-1);
+                        finish.countDown();
+                    }
+
+                    @Override
+                    public void onError(Throwable e) {
+                        o.set(e);
+                        finish.countDown();
+                    }
+
+                    @Override
+                    public void onNext(Object t) {
+                        o.set(t);
+                        finish.countDown();
+                    }
+
+                });
+                start.countDown();
+
+                if (!finish.await(5, TimeUnit.SECONDS)) {
+                    System.out.println(o.get());
+                    System.out.println(rs.hasSubscribers());
+                    rs.onComplete();
+                    fail("Timeout @ " + i);
+                    break;
+                } else {
+                    assertEquals(1, o.get());
+                    worker.schedule(rs::onComplete);
+                }
+            }
+        } finally {
+            worker.dispose();
         }
     }
 }
