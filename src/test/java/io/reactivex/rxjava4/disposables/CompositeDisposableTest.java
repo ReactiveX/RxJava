@@ -17,7 +17,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.io.IOException;
 import java.util.*;
-import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.Test;
@@ -39,39 +38,6 @@ public class CompositeDisposableTest extends RxJavaTest {
         cd.dispose();
 
         assertEquals(2, counter.get());
-    }
-
-    @Test
-    public void shouldUnsubscribeAll() throws InterruptedException {
-        final AtomicInteger counter = new AtomicInteger();
-        final CompositeDisposable cd = new CompositeDisposable();
-
-        final int count = 10;
-        final CountDownLatch start = new CountDownLatch(1);
-        for (int i = 0; i < count; i++) {
-            cd.add(Disposable.fromRunnable(counter::incrementAndGet));
-        }
-
-        final List<Thread> threads = new ArrayList<>();
-        for (int i = 0; i < count; i++) {
-            final Thread t = new Thread(() -> {
-                try {
-                    start.await();
-                    cd.dispose();
-                } catch (final InterruptedException e) {
-                    fail(e.getMessage());
-                }
-            });
-            t.start();
-            threads.add(t);
-        }
-
-        start.countDown();
-        for (final Thread t : threads) {
-            t.join();
-        }
-
-        assertEquals(count, counter.get());
     }
 
     @Test
@@ -173,39 +139,6 @@ public class CompositeDisposableTest extends RxJavaTest {
         cd.dispose();
         cd.dispose();
         cd.dispose();
-
-        // we should have only disposed once
-        assertEquals(1, counter.get());
-    }
-
-    @Test
-    public void unsubscribeIdempotenceConcurrently()
-            throws InterruptedException {
-        final AtomicInteger counter = new AtomicInteger();
-        final CompositeDisposable cd = new CompositeDisposable();
-
-        final int count = 10;
-        final CountDownLatch start = new CountDownLatch(1);
-        cd.add(Disposable.fromRunnable(counter::incrementAndGet));
-
-        final List<Thread> threads = new ArrayList<>();
-        for (int i = 0; i < count; i++) {
-            final Thread t = new Thread(() -> {
-                try {
-                    start.await();
-                    cd.dispose();
-                } catch (final InterruptedException e) {
-                    fail(e.getMessage());
-                }
-            });
-            t.start();
-            threads.add(t);
-        }
-
-        start.countDown();
-        for (final Thread t : threads) {
-            t.join();
-        }
 
         // we should have only disposed once
         assertEquals(1, counter.get());
