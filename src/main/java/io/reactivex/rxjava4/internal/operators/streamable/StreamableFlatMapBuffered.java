@@ -258,8 +258,13 @@ implements Streamable<R>, HasUpstreamStreamableSource<T> {
                     upstreamPending = false;
                     if (e != null) {
                         if (!(cancelled.get() && StreamableHelper.isCancellation(e))) {
-                            upstreamDone = true;
+                            // Only mark the upstream done after the error continuation
+                            // slot exists: a concurrent drain() seeing upstreamDone with
+                            // no slots would otherwise terminate the sequence and drop
+                            // the continuation's items.
                             handleOuterError(e);
+                            upstreamDone = true;
+                            drain();
                         }
                     } else if (v) {
                         if (!done) {
@@ -267,8 +272,11 @@ implements Streamable<R>, HasUpstreamStreamableSource<T> {
                         }
                     } else {
                         if (!done) {
-                            upstreamDone = true;
+                            // Same ordering as the error path above, for the completion
+                            // continuation slot.
                             handleOuterComplete();
+                            upstreamDone = true;
+                            drain();
                         }
                     }
                 }
