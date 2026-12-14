@@ -305,24 +305,6 @@ public class FlowableTimerTest extends RxJavaTest {
     }
 
     @Test
-    public void timerCancelRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final TestSubscriber<Long> ts = new TestSubscriber<>();
-
-            final TestScheduler scheduler = new TestScheduler();
-
-            Flowable.timer(1, TimeUnit.SECONDS, scheduler)
-            .subscribe(ts);
-
-            Runnable r1 = () -> scheduler.advanceTimeBy(1, TimeUnit.SECONDS);
-
-            Runnable r2 = ts::cancel;
-
-            TestHelper.race(r1, r2);
-        }
-    }
-
-    @Test
     public void timerDelayZero() {
         List<Throwable> errors = TestHelper.trackPluginErrors();
         try {

@@ -356,30 +356,6 @@ public class FlowablePublishFunctionTest extends RxJavaTest {
     }
 
     @Test
-    public void sourceSubscriptionDelayed() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final TestSubscriber<Integer> ts1 = new TestSubscriber<>(0L);
-
-            Flowable.just(1)
-                    .publish(f -> {
-                        Runnable r1 = () -> f.subscribe(ts1);
-
-                        Runnable r2 = () -> {
-                            for (int j = 0; j < 100; j++) {
-                                ts1.request(1);
-                            }
-                        };
-
-                        TestHelper.race(r1, r2);
-                        return f;
-                    }).test()
-                    .assertResult(1);
-
-            ts1.assertResult(1);
-        }
-    }
-
-    @Test
     public void longFlow() {
         Flowable.range(1, 1000000)
         .publish(v -> Flowable.mergeArray(

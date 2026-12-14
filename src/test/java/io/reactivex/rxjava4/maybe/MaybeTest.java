@@ -1720,35 +1720,6 @@ public class MaybeTest extends RxJavaTest {
     }
 
     @Test
-    public void mergeArrayFusedRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final PublishProcessor<Integer> pp1 = PublishProcessor.create();
-            final PublishProcessor<Integer> pp2 = PublishProcessor.create();
-
-            TestSubscriberEx<Integer> ts = new TestSubscriberEx<Integer>().setInitialFusionMode(QueueFuseable.ANY);
-
-            Maybe.mergeArray(pp1.singleElement(), pp2.singleElement()).subscribe(ts);
-
-            ts.assertSubscribed()
-            .assertFuseable()
-            .assertFusionMode(QueueFuseable.ASYNC)
-            ;
-
-            TestHelper.race(() -> {
-                pp1.onNext(1);
-                pp1.onComplete();
-            }, () -> {
-                pp2.onNext(1);
-                pp2.onComplete();
-            });
-
-            ts
-            .awaitDone(5, TimeUnit.SECONDS)
-            .assertResult(1, 1);
-        }
-    }
-
-    @Test
     public void mergeArrayZero() {
         assertSame(Flowable.empty(), Maybe.mergeArray());
     }

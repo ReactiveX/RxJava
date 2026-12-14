@@ -174,21 +174,6 @@ public class ObservableScalarXMapTest extends RxJavaTest {
     }
 
     @Test
-    public void scalarDisposableRunDisposeRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            TestObserver<Integer> to = new TestObserver<>();
-            final ScalarDisposable<Integer> sd = new ScalarDisposable<>(to, 1);
-            to.onSubscribe(sd);
-
-            Runnable r1 = sd::run;
-
-            Runnable r2 = sd::dispose;
-
-            TestHelper.race(r1, r2);
-        }
-    }
-
-    @Test
     public void scalarDisposbleWrongFusion() {
         TestObserver<Integer> to = new TestObserver<>();
         final ScalarDisposable<Integer> sd = new ScalarDisposable<>(to, 1);

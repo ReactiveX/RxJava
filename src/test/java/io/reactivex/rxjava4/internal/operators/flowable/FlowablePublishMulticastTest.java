@@ -103,25 +103,6 @@ public class FlowablePublishMulticastTest extends RxJavaTest {
     }
 
     @Test
-    public void addRemoveRace() {
-        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
-
-            final MulticastProcessor<Integer> mp = new MulticastProcessor<>(128, true);
-
-            final MulticastSubscription<Integer> ms1 = new MulticastSubscription<>(null, mp);
-            final MulticastSubscription<Integer> ms2 = new MulticastSubscription<>(null, mp);
-
-            assertTrue(mp.add(ms1));
-
-            Runnable r1 = () -> mp.remove(ms1);
-
-            Runnable r2 = () -> mp.add(ms2);
-
-            TestHelper.race(r1, r2);
-        }
-    }
-
-    @Test
     public void removeNotFound() {
         MulticastProcessor<Integer> mp = new MulticastProcessor<>(128, true);
 

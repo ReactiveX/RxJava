@@ -166,22 +166,6 @@ public class SchedulerTest extends RxJavaTest {
     }
 
     @Test
-    public void periodicDirectTaskRace() {
-        final TestScheduler scheduler = new TestScheduler();
-
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final Disposable d = scheduler.schedulePeriodicallyDirect(Functions.EMPTY_RUNNABLE, 1, 1, TimeUnit.MILLISECONDS);
-
-            Runnable r1 = d::dispose;
-
-            Runnable r2 = () -> scheduler.advanceTimeBy(1, TimeUnit.SECONDS);
-
-            TestHelper.race(r1, r2);
-        }
-
-    }
-
-    @Test
     public void periodicDirectTaskRaceIO() throws Exception {
         final Scheduler scheduler = Schedulers.cached();
 

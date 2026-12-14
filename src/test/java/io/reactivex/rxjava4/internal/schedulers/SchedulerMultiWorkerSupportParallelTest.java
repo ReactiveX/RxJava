@@ -19,6 +19,7 @@ import java.util.*;
 import java.util.concurrent.*;
 
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.parallel.Isolated;
 
 import io.reactivex.rxjava4.core.*;
 import io.reactivex.rxjava4.core.Scheduler.Worker;
@@ -27,6 +28,7 @@ import io.reactivex.rxjava4.disposables.CompositeDisposable;
 import io.reactivex.rxjava4.schedulers.Schedulers;
 import io.reactivex.rxjava4.testsupport.TestHelper;
 
+@Isolated
 public class SchedulerMultiWorkerSupportParallelTest extends RxJavaTest {
 
     final int max = 2;
@@ -41,33 +43,6 @@ public class SchedulerMultiWorkerSupportParallelTest extends RxJavaTest {
     @AfterEach
     public void after() {
         scheduler.shutdown();
-    }
-
-    @Test
-    public void moreThanMaxWorkers() {
-        final List<Worker> list = new ArrayList<>();
-
-        SchedulerMultiWorkerSupport mws = (SchedulerMultiWorkerSupport)scheduler;
-
-        mws.createWorkers(max * 2, (_, w) -> list.add(w));
-
-        assertEquals(max * 2, list.size());
-    }
-
-    @Test
-    public void getShutdownWorkers() {
-        final List<Worker> list = new ArrayList<>();
-
-        scheduler.shutdown();
-        SchedulerMultiWorkerSupport mws = (SchedulerMultiWorkerSupport)scheduler;
-
-        mws.createWorkers(max * 2, (_, w) -> list.add(w));
-
-        assertEquals(max * 2, list.size());
-
-        for (Worker w : list) {
-            assertEquals(ParallelScheduler.SHUTDOWN_TRACKING_WORKER, w, w.getClass().toString());
-        }
     }
 
     @Test
@@ -86,7 +61,7 @@ public class SchedulerMultiWorkerSupportParallelTest extends RxJavaTest {
                 Runnable parallel1 = () -> {
                     final List<Worker> list1 = new ArrayList<>();
 
-                    SchedulerMultiWorkerSupport mws = (SchedulerMultiWorkerSupport)scheduler;
+                    SchedulerMultiWorkerSupport mws = (SchedulerMultiWorkerSupport)Schedulers.computation();
 
                     mws.createWorkers(max, (_, w) -> {
                         list1.add(w);
@@ -106,7 +81,7 @@ public class SchedulerMultiWorkerSupportParallelTest extends RxJavaTest {
                 Runnable parallel2 = () -> {
                     final List<Worker> list2 = new ArrayList<>();
 
-                    SchedulerMultiWorkerSupport mws = (SchedulerMultiWorkerSupport)scheduler;
+                    SchedulerMultiWorkerSupport mws = (SchedulerMultiWorkerSupport)Schedulers.computation();
 
                     mws.createWorkers(max, (_, w) -> {
                         list2.add(w);

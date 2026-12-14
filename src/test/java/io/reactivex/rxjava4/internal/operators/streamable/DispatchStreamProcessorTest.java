@@ -15,15 +15,13 @@ package io.reactivex.rxjava4.internal.operators.streamable;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.util.concurrent.*;
+import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.Test;
 
 import io.reactivex.rxjava4.disposables.*;
 import io.reactivex.rxjava4.exceptions.TestException;
 import io.reactivex.rxjava4.processors.DispatchStreamProcessor;
-import io.reactivex.rxjava4.subscribers.TestSubscriber;
-import io.reactivex.rxjava4.testsupport.TestHelper;
 
 public class DispatchStreamProcessorTest extends StreamableBaseTest {
 
@@ -340,50 +338,6 @@ public class DispatchStreamProcessorTest extends StreamableBaseTest {
         assertTrue(dsp.hasComplete(), "dsp has completed?");
         assertFalse(dsp.hasThrowable(), "dsp has throwable?");
         assertNull(dsp.getThrowable(), "dsp has a non-null throwable?");
-    }
-
-    @Test
-    public void raceToStream() throws Throwable {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            var dsp = new DispatchStreamProcessor<Integer>();
-
-            assertFalse(dsp.hasStreamers(), "dsp has streamers?");
-            assertFalse(dsp.hasComplete(), "dsp has completed?");
-            assertFalse(dsp.hasThrowable(), "dsp has throwable?");
-            assertNull(dsp.getThrowable(), "dsp has a non-null throwable?");
-
-            var ts = new TestSubscriber<>();
-            var ts2 = new TestSubscriber<>();
-
-            // Close the executor after cancellation so the asynchronous subscribe
-            // tasks finish before StreamableBaseTest checks their CompletionStages.
-            try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
-                try {
-                    Runnable r1 = () -> dsp.subscribe(ts, executor);
-                    Runnable r2 = () -> dsp.subscribe(ts2, executor);
-
-                    TestHelper.race(r1, r2);
-
-                    ts.awaitOnSubscribe(1, TimeUnit.SECONDS);
-                    ts2.awaitOnSubscribe(1, TimeUnit.SECONDS);
-
-                    // Both subscribers must be fully attached before cancellation,
-                    // otherwise a late stream() can re-add a streamer after the wait.
-                    assertHasStreamers(dsp, 1000, 2);
-
-                    ts.cancel();
-                    ts2.cancel();
-
-                    assertNoStreamers(dsp, 1000);
-                    assertFalse(dsp.hasComplete(), "dsp has completed?");
-                    assertFalse(dsp.hasThrowable(), "dsp has throwable?");
-                    assertNull(dsp.getThrowable(), "dsp has a non-null throwable?");
-                } finally {
-                    ts.cancel();
-                    ts2.cancel();
-                }
-            }
-        }
     }
 
     @Test

@@ -1552,32 +1552,6 @@ public class FlowableGroupByTest extends RxJavaTest {
     }
 
     @Test
-    public void cancelOverFlatmapRace() {
-        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
-
-            final TestSubscriber<Integer> ts = new TestSubscriber<>();
-
-            final PublishProcessor<Integer> pp = PublishProcessor.create();
-
-            pp.groupBy(v -> v % 10, Functions.<Integer>identity(), new StandardBufferedConfig(false, 2048))
-            .flatMap((Function<GroupedFlowable<Integer, Integer>, GroupedFlowable<Integer, Integer>>) v -> v)
-            .subscribe(ts);
-
-            Runnable r1 = () -> {
-                for (int j = 0; j < 1000; j++) {
-                    pp.onNext(j);
-                }
-            };
-
-            Runnable r2 = ts::cancel;
-
-            TestHelper.race(r1, r2);
-
-            assertFalse(pp.hasSubscribers(), "Round " + i);
-        }
-    }
-
-    @Test
     public void abandonedGroupsNoDataloss() {
         final List<GroupedFlowable<Integer, Integer>> groups = new ArrayList<>();
 

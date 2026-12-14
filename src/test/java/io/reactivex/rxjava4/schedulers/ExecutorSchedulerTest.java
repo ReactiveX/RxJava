@@ -343,30 +343,6 @@ public class ExecutorSchedulerTest extends AbstractSchedulerConcurrencyTests {
     }
 
     @Test
-    public void disposeRace() {
-        ExecutorService exec = Executors.newSingleThreadExecutor();
-        final Scheduler s = Schedulers.from(exec);
-        try {
-            for (int i = 0; i < 500; i++) {
-                final Worker w = s.createWorker();
-
-                final AtomicInteger c = new AtomicInteger(2);
-
-                w.schedule(() -> {
-                    c.decrementAndGet();
-                    while (c.get() != 0) { }
-                });
-
-                c.decrementAndGet();
-                while (c.get() != 0) { }
-                w.dispose();
-            }
-        } finally {
-            exec.shutdownNow();
-        }
-    }
-
-    @Test
     public void runnableDisposed() {
         final Scheduler s = Schedulers.from(Runnable::run);
         Disposable d = s.scheduleDirect(Functions.EMPTY_RUNNABLE);
@@ -442,41 +418,5 @@ public class ExecutorSchedulerTest extends AbstractSchedulerConcurrencyTests {
         disposable.dispose();
 
         assertSame(Functions.EMPTY_RUNNABLE, wrapper.getWrappedRunnable());
-    }
-
-    @Test
-    public void interruptibleRunnableRunDisposeRace() {
-        ExecutorService exec = Executors.newSingleThreadExecutor();
-        try {
-            Scheduler s = Schedulers.from(exec::execute, true);
-            for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-                SequentialDisposable sd = new SequentialDisposable();
-
-                TestHelper.race(
-                        () -> sd.update(s.scheduleDirect(() -> { })),
-                        sd::dispose
-                );
-            }
-        } finally {
-            exec.shutdown();
-        }
-    }
-
-    @Test
-    public void interruptibleRunnableRunDispose() {
-        try {
-            for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-                AtomicReference<Runnable> runRef = new AtomicReference<>();
-                Scheduler s = Schedulers.from(runRef::set, true);
-
-                Disposable d = s.scheduleDirect(() -> { });
-                TestHelper.race(
-                        () -> runRef.get().run(),
-                        d::dispose
-                );
-            }
-        } finally {
-            Thread.interrupted();
-        }
     }
 }

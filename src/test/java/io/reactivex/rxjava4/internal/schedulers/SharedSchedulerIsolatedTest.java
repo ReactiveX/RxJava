@@ -13,7 +13,7 @@
 
 package io.reactivex.rxjava4.internal.schedulers;
 
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.lang.management.ManagementFactory;
 import java.util.concurrent.TimeUnit;
@@ -23,11 +23,21 @@ import org.junit.jupiter.api.parallel.Isolated;
 
 import io.reactivex.rxjava4.core.RxJavaTest;
 import io.reactivex.rxjava4.core.Scheduler.Worker;
+import io.reactivex.rxjava4.disposables.*;
 import io.reactivex.rxjava4.internal.functions.Functions;
+import io.reactivex.rxjava4.internal.schedulers.SharedScheduler.SharedWorker.SharedAction;
 import io.reactivex.rxjava4.schedulers.Schedulers;
+import io.reactivex.rxjava4.testsupport.TestHelper;
 
 @Isolated
-public class SharedSchedulerIsolatedTest extends RxJavaTest {
+public class SharedSchedulerIsolatedTest extends RxJavaTest implements Runnable {
+
+    volatile int calls;
+
+    @Override
+    public void run() {
+        calls++;
+    }
 
     long memoryUsage() {
         return ManagementFactory.getMemoryMXBean().getHeapMemoryUsage().getUsed();
@@ -85,6 +95,39 @@ public class SharedSchedulerIsolatedTest extends RxJavaTest {
 
         } finally {
             scheduler.shutdown();
+        }
+    }
+
+    @Test
+    public void disposeSetFutureRace() {
+        for (int i = 0; i < 1000; i++) {
+            var sa = new SharedAction(this, new CompositeDisposable());
+            final Disposable d = Disposable.empty();
+
+            Runnable r1 = () -> sa.setFuture(d);
+
+            Runnable r2 = sa::dispose;
+
+            TestHelper.race(r1, r2, Schedulers.single());
+
+            assertTrue(d.isDisposed(), "Future not disposed");
+        }
+    }
+
+    @Test
+    public void runSetFutureRace() {
+        for (int i = 0; i < 1000; i++) {
+            var sa = new SharedAction(this, new CompositeDisposable());
+            final Disposable d = Disposable.empty();
+
+            Runnable r1 = () -> sa.setFuture(d);
+
+            Runnable r2 = sa::run;
+
+            TestHelper.race(r1, r2, Schedulers.single());
+
+            assertFalse(d.isDisposed(), "Future disposed");
+            assertEquals(i + 1, calls);
         }
     }
 }

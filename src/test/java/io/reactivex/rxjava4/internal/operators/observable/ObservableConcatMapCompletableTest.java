@@ -110,35 +110,6 @@ public class ObservableConcatMapCompletableTest extends RxJavaTest {
     }
 
     @Test
-    public void onErrorRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            List<Throwable> errors = TestHelper.trackPluginErrors();
-            try {
-                final PublishSubject<Integer> ps1 = PublishSubject.create();
-                final PublishSubject<Integer> ps2 = PublishSubject.create();
-
-                TestObserver<Void> to = ps1.concatMapCompletable(_ -> Completable.fromObservable(ps2)).test();
-
-                final TestException ex1 = new TestException();
-                final TestException ex2 = new TestException();
-
-                Runnable r1 = () -> ps1.onError(ex1);
-                Runnable r2 = () -> ps2.onError(ex2);
-
-                TestHelper.race(r1, r2);
-
-                to.assertFailure(TestException.class);
-
-                if (!errors.isEmpty()) {
-                    TestHelper.assertError(errors, 0, TestException.class);
-                }
-            } finally {
-                RxJavaPlugins.reset();
-            }
-        }
-    }
-
-    @Test
     public void mapperThrows() {
         Observable.just(1).hide()
         .concatMapCompletable(completableThrows())

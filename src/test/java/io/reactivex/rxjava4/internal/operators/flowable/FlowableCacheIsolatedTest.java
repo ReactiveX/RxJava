@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Isolated;
 
 import io.reactivex.rxjava4.core.*;
+import io.reactivex.rxjava4.processors.PublishProcessor;
 import io.reactivex.rxjava4.subscribers.TestSubscriber;
 import io.reactivex.rxjava4.testsupport.*;
 
@@ -66,6 +67,57 @@ public class FlowableCacheIsolatedTest extends RxJavaTest {
                     ts::cancel,
                     f::test
             );
+        }
+    }
+
+    @Test
+    public void subscribeEmitRace() {
+        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
+            final PublishProcessor<Integer> pp = PublishProcessor.<Integer>create();
+
+            final Flowable<Integer> cache = pp.cache();
+
+            cache.test();
+
+            final TestSubscriberEx<Integer> ts = new TestSubscriberEx<>();
+
+            Runnable r1 = () -> cache.subscribe(ts);
+
+            Runnable r2 = () -> {
+                for (int j = 0; j < 500; j++) {
+                    pp.onNext(j);
+                }
+                pp.onComplete();
+            };
+
+            TestHelper.race(r1, r2);
+
+            ts
+            .awaitDone(5, TimeUnit.SECONDS)
+            .assertSubscribed().assertValueCount(500).assertComplete().assertNoErrors();
+        }
+    }
+
+    @Test
+    public void subscribeCompleteRace() {
+        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
+            final PublishProcessor<Integer> pp = PublishProcessor.<Integer>create();
+
+            final Flowable<Integer> cache = pp.cache();
+
+            cache.test();
+
+            final TestSubscriber<Integer> ts = new TestSubscriber<>();
+
+            Runnable r1 = () -> cache.subscribe(ts);
+
+            Runnable r2 = pp::onComplete;
+
+            TestHelper.race(r1, r2);
+
+            ts
+            .awaitDone(5, TimeUnit.SECONDS)
+            .assertResult();
         }
     }
 }

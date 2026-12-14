@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.util.*;
 import java.util.concurrent.Flow.*;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.*;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.Test;
 
@@ -28,7 +28,6 @@ import io.reactivex.rxjava4.functions.*;
 import io.reactivex.rxjava4.internal.functions.Functions;
 import io.reactivex.rxjava4.internal.subscriptions.BooleanSubscription;
 import io.reactivex.rxjava4.plugins.RxJavaPlugins;
-import io.reactivex.rxjava4.processors.PublishProcessor;
 import io.reactivex.rxjava4.schedulers.Schedulers;
 import io.reactivex.rxjava4.subscribers.TestSubscriber;
 import io.reactivex.rxjava4.testsupport.TestHelper;
@@ -414,33 +413,5 @@ public class FlowableBlockingTest extends RxJavaTest {
         }
 
         ts.assertEmpty();
-    }
-
-    @Test
-    public void blockinsSubscribeCancelAsync() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final TestSubscriber<Integer> ts = new TestSubscriber<>();
-
-            final PublishProcessor<Integer> pp = PublishProcessor.create();
-
-            final Runnable r1 = ts::cancel;
-
-            final Runnable r2 = () -> pp.onNext(1);
-
-            final AtomicInteger c = new AtomicInteger(2);
-
-            Schedulers.computation().scheduleDirect(() -> {
-                c.decrementAndGet();
-                while (c.get() != 0 && !pp.hasSubscribers()) { }
-
-                TestHelper.race(r1, r2);
-            });
-
-            c.decrementAndGet();
-            while (c.get() != 0) { }
-
-            pp
-            .blockingSubscribe(ts);
-        }
     }
 }

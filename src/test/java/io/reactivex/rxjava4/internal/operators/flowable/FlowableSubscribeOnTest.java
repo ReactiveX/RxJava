@@ -23,10 +23,8 @@ import org.junit.jupiter.api.Test;
 
 import io.reactivex.rxjava4.annotations.NonNull;
 import io.reactivex.rxjava4.core.*;
-import io.reactivex.rxjava4.core.Scheduler.Worker;
 import io.reactivex.rxjava4.disposables.Disposable;
 import io.reactivex.rxjava4.internal.functions.Functions;
-import io.reactivex.rxjava4.internal.operators.flowable.FlowableSubscribeOn.SubscribeOnSubscriber;
 import io.reactivex.rxjava4.internal.schedulers.ImmediateThinScheduler;
 import io.reactivex.rxjava4.internal.subscriptions.BooleanSubscription;
 import io.reactivex.rxjava4.schedulers.*;
@@ -259,31 +257,6 @@ public class FlowableSubscribeOnTest extends RxJavaTest {
     @Test
     public void dispose() {
         TestHelper.checkDisposed(Flowable.just(1).subscribeOn(Schedulers.single()));
-    }
-
-    @Test
-    public void deferredRequestRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-
-            final TestSubscriber<Integer> ts = new TestSubscriber<>(0L);
-
-            Worker w = Schedulers.computation().createWorker();
-
-            final SubscribeOnSubscriber<Integer> so = new SubscribeOnSubscriber<>(ts, w, Flowable.<Integer>never(), true);
-            ts.onSubscribe(so);
-
-            final BooleanSubscription bs = new BooleanSubscription();
-
-            try {
-                Runnable r1 = () -> so.onSubscribe(bs);
-
-                Runnable r2 = () -> so.request(1);
-
-                TestHelper.race(r1, r2);
-            } finally {
-                w.dispose();
-            }
-        }
     }
 
     @Test

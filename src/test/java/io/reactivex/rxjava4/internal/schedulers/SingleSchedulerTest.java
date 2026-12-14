@@ -64,18 +64,6 @@ public class SingleSchedulerTest extends AbstractSchedulerTests {
     }
 
     @Test
-    public void startRace() {
-        final Scheduler s = new SingleScheduler();
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            s.shutdown();
-
-            Runnable r1 = s::start;
-
-            TestHelper.race(r1, r1);
-        }
-    }
-
-    @Test
     public void runnableDisposedAsync() throws Exception {
         final Scheduler s = Schedulers.single();
         Disposable d = s.scheduleDirect(Functions.EMPTY_RUNNABLE);

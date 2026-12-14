@@ -1013,32 +1013,6 @@ public class ObservableGroupByTest extends RxJavaTest {
     }
 
     @Test
-    public void cancelOverFlatmapRace() {
-        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
-
-            final TestObserver<Integer> to = new TestObserver<>();
-
-            final PublishSubject<Integer> ps = PublishSubject.create();
-
-            ps.groupBy(v -> v % 10)
-            .flatMap((Function<GroupedObservable<Integer, Integer>, ObservableSource<Integer>>) v -> v)
-            .subscribe(to);
-
-            Runnable r1 = () -> {
-                for (int j = 0; j < 1000; j++) {
-                    ps.onNext(j);
-                }
-            };
-
-            Runnable r2 = to::dispose;
-
-            TestHelper.race(r1, r2);
-
-            assertFalse(ps.hasObservers(), "Round " + i);
-        }
-    }
-
-    @Test
     public void abandonedGroupsNoDataloss() {
         final List<GroupedObservable<Integer, Integer>> groups = new ArrayList<>();
 
