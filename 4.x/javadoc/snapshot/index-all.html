@@ -4014,6 +4014,11 @@ the sequence (subscription, disposal).</div>
 <div class="block">Calls the appropriate <code>onXXX</code> method (shared between all <a href="io/reactivex/rxjava4/core/SingleObserver.html" title="interface in io.reactivex.rxjava4.core"><code>SingleObserver</code></a>s) for the lifecycle events of
 the sequence (subscription, disposal).</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#doOnLifecycle(io.reactivex.rxjava4.functions.Consumer,io.reactivex.rxjava4.functions.LongConsumer,io.reactivex.rxjava4.functions.Action)" class="member-name-link">doOnLifecycle(Consumer, LongConsumer, Action)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Calls the appropriate callbacks for the lifecycle events of the sequence: the handshake,
+the pulls and the cancellation.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#doOnLifecycle(io.reactivex.rxjava4.functions.Consumer,io.reactivex.rxjava4.functions.LongConsumer,io.reactivex.rxjava4.functions.Action)" class="member-name-link">doOnLifecycle(Consumer, LongConsumer, Action)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Calls the appropriate <code>onXXX</code> method (shared between all <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/Flow.Subscriber.html" title="interface in java.util.concurrent" class="external-link"><code>Flow.Subscriber</code></a>s) for the lifecycle events of
@@ -13754,6 +13759,12 @@ the upstream completes are relayed as well, and an empty upstream results in an 
 <dd>
 <div class="block">Returns an <code>Observable</code> that emits windows of items it collects from the current <code>Observable</code>.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#window(long,long,int)" class="member-name-link">window(long, long, int)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Collects the upstream items into windows of at most <code>count</code> items each, starting a new
+window every <code>skip</code> items and relaying those windows one by one; windows still open when
+the upstream completes are relayed as well, and an empty upstream results in an empty sequence.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#window(long,long,java.util.concurrent.TimeUnit)" class="member-name-link">window(long, long, TimeUnit)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns a <code>Flowable</code> that emits windows of items it collects from the current <code>Flowable</code>.</div>
@@ -13791,6 +13802,13 @@ fails, the failure is propagated immediately.</div>
 <dt><a href="io/reactivex/rxjava4/core/Observable.html#window(long,long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,int)" class="member-name-link">window(long, long, TimeUnit, Scheduler, int)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Observable.html" title="class in io.reactivex.rxjava4.core">Observable</a></dt>
 <dd>
 <div class="block">Returns an <code>Observable</code> that emits windows of items it collects from the current <code>Observable</code>.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#window(long,long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,int)" class="member-name-link">window(long, long, TimeUnit, Scheduler, int)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Collects the upstream items into overlapping windows: a new window is started every
+<code>timeskip</code> and each window is relayed once it has been collecting for <code>timespan</code>;
+the upstream completion relays all still-open windows before completing, and if the upstream
+fails, the failure is propagated immediately.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#window(long,java.util.concurrent.TimeUnit)" class="member-name-link">window(long, TimeUnit)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
@@ -13888,6 +13906,13 @@ and if the upstream fails, the failure is propagated immediately.</div>
 <dd>
 <div class="block">Returns an <code>Observable</code> that emits windows of items it collects from the current <code>Observable</code>.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#window(long,java.util.concurrent.TimeUnit,io.reactivex.rxjava4.core.Scheduler,long,boolean,int)" class="member-name-link">window(long, TimeUnit, Scheduler, long, boolean, int)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Collects the upstream items into non-overlapping windows, each relayed after the
+<code>timespan</code> elapses or when a window reaches <code>count</code> items, whichever
+happens first; the upstream completion relays the latest window before completing,
+and if the upstream fails, the failure is propagated immediately.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Observable.html#window(io.reactivex.rxjava4.core.ObservableSource)" class="member-name-link">window(ObservableSource)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Observable.html" title="class in io.reactivex.rxjava4.core">Observable</a></dt>
 <dd>
 <div class="block">Returns an <code>Observable</code> that emits non-overlapping windows of items it collects from the current <code>Observable</code>
@@ -13909,6 +13934,15 @@ where the boundary of each window is determined by the items emitted from a spec
 <div class="block">Returns an <code>Observable</code> that emits windows of items it collects from the current <code>Observable</code>.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/core/Streamable.html#window(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function)" class="member-name-link">window(Streamable, Function)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Collects the upstream items into windows whose lifetimes are driven by an opening
+indicator and per-opening closing indicators: each emission of the <code>openingIndicator</code>
+starts a new window that is relayed when the <code>Streamable</code> returned by the
+<code>closingIndicator</code> for that opening token emits its first item or completes;
+the upstream completion flushes all open windows before completing, and if any of the
+involved sequences fail, the failure is propagated immediately.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#window(io.reactivex.rxjava4.core.Streamable,io.reactivex.rxjava4.functions.Function,int)" class="member-name-link">window(Streamable, Function, int)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
 <dd>
 <div class="block">Collects the upstream items into windows whose lifetimes are driven by an opening
 indicator and per-opening closing indicators: each emission of the <code>openingIndicator</code>
