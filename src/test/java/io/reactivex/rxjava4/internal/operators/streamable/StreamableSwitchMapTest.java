@@ -29,6 +29,7 @@ import io.reactivex.rxjava4.core.ErrorMode;
 import io.reactivex.rxjava4.core.Streamable;
 import io.reactivex.rxjava4.core.Streamer;
 import io.reactivex.rxjava4.core.config.StandardBufferedConfig;
+import io.reactivex.rxjava4.disposables.CompositeDisposable;
 import io.reactivex.rxjava4.disposables.Disposable;
 import io.reactivex.rxjava4.disposables.StreamerCancellation;
 import io.reactivex.rxjava4.exceptions.TestException;
@@ -45,6 +46,8 @@ public class StreamableSwitchMapTest extends StreamableBaseTest {
         final CompletableFuture<Void> gate = new CompletableFuture<>();
 
         final AtomicBoolean subscribed = new AtomicBoolean();
+
+        final AtomicBoolean nextCalled = new AtomicBoolean();
 
         final AtomicBoolean disposed = new AtomicBoolean();
 
@@ -75,6 +78,7 @@ public class StreamableSwitchMapTest extends StreamableBaseTest {
         @Override
         public CompletionStage<Boolean> next() {
             if (state == 0) {
+                nextCalled.set(true);
                 return gate.thenApply(_ -> {
                     state = 1;
                     return true;
@@ -401,5 +405,23 @@ public class StreamableSwitchMapTest extends StreamableBaseTest {
 
         assertTrue(await(first.disposed::get), "The active inner must be disposed on cancellation");
         assertTrue(await(first.finished::get), "The active inner must be finished on cancellation");
+    }
+
+    @Test
+    public void finishFinishesActiveInner() throws Throwable {
+        var first = new GatedInner(1);
+        var outer = new GatedOuter(null, first);
+
+        var streamer = Streamable.defer(() -> outer)
+        .switchMap(v -> first)
+        .stream(new CompositeDisposable());
+
+        outer.release(0);
+        assertTrue(await(first.nextCalled::get), "The inner must be started first");
+
+        streamer.finish().toCompletableFuture().get(5, TimeUnit.SECONDS);
+
+        assertTrue(first.disposed.get(), "The active inner must be disposed on finish");
+        assertTrue(first.finished.get(), "The active inner must be finished on finish");
     }
 }
