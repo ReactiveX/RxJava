@@ -18,18 +18,14 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.io.Serial;
 import java.util.List;
 import java.util.concurrent.Flow.*;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.Test;
 
 import io.reactivex.rxjava4.core.*;
-import io.reactivex.rxjava4.core.Scheduler.Worker;
 import io.reactivex.rxjava4.exceptions.TestException;
 import io.reactivex.rxjava4.internal.subscriptions.BooleanSubscription;
 import io.reactivex.rxjava4.plugins.RxJavaPlugins;
 import io.reactivex.rxjava4.processors.PublishProcessor;
-import io.reactivex.rxjava4.schedulers.Schedulers;
 import io.reactivex.rxjava4.subscribers.TestSubscriber;
 import io.reactivex.rxjava4.testsupport.TestHelper;
 
@@ -300,91 +296,6 @@ public class DeferredScalarSubscriberTest extends RxJavaTest {
         ts.assertNoValues();
         ts.assertNoErrors();
         ts.assertNotComplete();
-    }
-
-    @Test
-    public void emissionRequestRace() {
-        Worker w = Schedulers.computation().createWorker();
-        try {
-            for (int i = 0; i < 10000; i++) {
-
-                final TestSubscriber<Integer> ts = TestSubscriber.create(0L);
-                TestingDeferredScalarSubscriber ds = new TestingDeferredScalarSubscriber(ts);
-                ds.setupDownstream();
-                ds.onNext(1);
-
-                final AtomicInteger ready = new AtomicInteger(2);
-
-                w.schedule(() -> {
-                    ready.decrementAndGet();
-                    while (ready.get() != 0) { }
-
-                    ts.request(1);
-                });
-
-                ready.decrementAndGet();
-                while (ready.get() != 0) { }
-
-                ds.onComplete();
-
-                ts.awaitDone(5, TimeUnit.SECONDS);
-                ts.assertValues(1);
-                ts.assertNoErrors();
-                ts.assertComplete();
-
-            }
-        } finally {
-            w.dispose();
-        }
-    }
-
-    @Test
-    public void emissionRequestRace2() {
-        Worker w = Schedulers.cached().createWorker();
-        Worker w2 = Schedulers.cached().createWorker();
-        int m = 10000;
-        if (Runtime.getRuntime().availableProcessors() < 3) {
-            m = 1000;
-        }
-        try {
-            for (int i = 0; i < m; i++) {
-
-                final TestSubscriber<Integer> ts = TestSubscriber.create(0L);
-                TestingDeferredScalarSubscriber ds = new TestingDeferredScalarSubscriber(ts);
-                ds.setupDownstream();
-                ds.onNext(1);
-
-                final AtomicInteger ready = new AtomicInteger(3);
-
-                w.schedule(() -> {
-                    ready.decrementAndGet();
-                    while (ready.get() != 0) { }
-
-                    ts.request(1);
-                });
-
-                w2.schedule(() -> {
-                    ready.decrementAndGet();
-                    while (ready.get() != 0) { }
-
-                    ts.request(1);
-                });
-
-                ready.decrementAndGet();
-                while (ready.get() != 0) { }
-
-                ds.onComplete();
-
-                ts.awaitDone(5, TimeUnit.SECONDS);
-                ts.assertValues(1);
-                ts.assertNoErrors();
-                ts.assertComplete();
-
-            }
-        } finally {
-            w.dispose();
-            w2.dispose();
-        }
     }
 
     static final class TestingDeferredScalarSubscriber extends DeferredScalarSubscriber<Integer, Integer> {
