@@ -39,13 +39,15 @@ implements Streamable<GroupedStreamable<K, T>>, HasUpstreamStreamableSource<T> {
     implements Streamer<GroupedStreamable<K, T>>,
     BiConsumer<Object, Throwable>, java.util.function.Function<Boolean, Boolean> {
 
+        static final Object NULL_KEY = new Object();
+
         final Streamer<T> upstream;
 
         final Function<? super T, ? extends K> keySelector;
 
         final AtomicInteger wip;
 
-        final Map<K, BasicGroupedStreamable<K, T>> groups;
+        final Map<Object, BasicGroupedStreamable<K, T>> groups;
 
         final CompletableFuture<Void> onFinish;
 
@@ -136,10 +138,11 @@ implements Streamable<GroupedStreamable<K, T>>, HasUpstreamStreamableSource<T> {
                         var c = upstream.current();
                         var key = keySelector.apply(c);
 
-                        var g = groups.get(key);
+                        var mapKey = key != null ? key : NULL_KEY;
+                        var g = groups.get(mapKey);
                         if (g == null) {
                             g = new AsyncGroup<>(key, this);
-                            groups.put(key, g);
+                            groups.put(mapKey, g);
                             currentGroup = g;
                             mainNext.ready().complete(true);
                         }
@@ -166,11 +169,11 @@ implements Streamable<GroupedStreamable<K, T>>, HasUpstreamStreamableSource<T> {
 
         @SuppressWarnings("unchecked")
         void delete(K key) {
-            groups.replace(key, (BasicGroupedStreamable<K, T>)TombstoneGroup.INSTANCE);
+            groups.replace(key != null ? key : NULL_KEY, (BasicGroupedStreamable<K, T>)TombstoneGroup.INSTANCE);
         }
 
         boolean isDeleted(K key) {
-            var e = groups.get(key);
+            var e = groups.get(key != null ? key : NULL_KEY);
             return e == null || e == TombstoneGroup.INSTANCE;
         }
     }

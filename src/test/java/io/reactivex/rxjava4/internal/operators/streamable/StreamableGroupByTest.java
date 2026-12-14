@@ -15,15 +15,20 @@ package io.reactivex.rxjava4.internal.operators.streamable;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.*;
 
+import io.reactivex.rxjava4.annotations.NonNull;
 import io.reactivex.rxjava4.core.*;
 import io.reactivex.rxjava4.core.config.StandardConcurrentConfig;
+import io.reactivex.rxjava4.disposables.CompositeDisposable;
 import io.reactivex.rxjava4.disposables.Disposable;
+import io.reactivex.rxjava4.disposables.StreamerCancellation;
 import io.reactivex.rxjava4.exceptions.*;
 import io.reactivex.rxjava4.processors.PublishProcessor;
 
@@ -90,6 +95,55 @@ public class StreamableGroupByTest extends StreamableBaseTest {
             .awaitDone(5, TimeUnit.SECONDS)
             .assertFailure(TestException.class);
         });
+    }
+
+    @Test
+    public void nullKey() {
+        var groups = new ArrayList<GroupedStreamable<Integer, Integer>>();
+        Streamable.just(1, 2)
+        .groupBy(v -> v == 1 ? 1 : null)
+        .map(g -> {
+            groups.add(g);
+            return g;
+        })
+        .flatMap(v -> v, StandardConcurrentConfig.DEFAULT)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(1, 2);
+
+        assertEquals(2, groups.size());
+        assertEquals(1, groups.get(0).getKey());
+        assertNull(groups.get(1).getKey());
+    }
+
+    @Test
+    public void nullKeyDispose() throws Exception {
+        var source = new ManualSource<Integer>();
+        var cancel = new CompositeDisposable();
+        var main = source.groupBy((Integer v) -> v == 1 ? 1 : null).stream(cancel);
+
+        source.awaitParked();
+        source.emit(1);
+        var group1 = pull(main);
+        assertEquals(1, group1.getKey());
+        assertEquals(1, pull(stream(group1)));
+
+        source.awaitParked();
+        source.emit(2);
+        var group2 = pull(main);
+        assertNull(group2.getKey());
+        assertEquals(2, pull(stream(group2)));
+
+        source.completeSource();
+        assertFalse(awaitResult(main.next().toCompletableFuture()));
+        awaitDone(main.finish().toCompletableFuture());
+
+        ((Disposable)group1).dispose();
+        ((Disposable)group2).dispose();
+        assertTrue(((Disposable)group1).isDisposed());
+        assertTrue(((Disposable)group2).isDisposed());
+
+        cancel.dispose();
     }
 
     @Test
@@ -293,5 +347,128 @@ public class StreamableGroupByTest extends StreamableBaseTest {
             .awaitDone(5, TimeUnit.SECONDS)
             .assertFailure(TestException.class);
         });
+    }
+
+    /**
+     * A source whose pulls park on a stage the test completes manually, giving
+     * deterministic interleaving of the pump. The stages are completed on the test
+     * thread, so the main pump runs inline and its state is settled when an
+     * emission call returns.
+     */
+    static final class ManualSource<T> implements Streamable<T> {
+
+        final AtomicReference<CompletableFuture<Boolean>> pending = new AtomicReference<>();
+
+        final AtomicInteger pulls = new AtomicInteger();
+
+        volatile T current;
+
+        volatile boolean streamed;
+
+        volatile boolean finished;
+
+        @Override
+        public @NonNull Streamer<@NonNull T> stream(@NonNull StreamerCancellation cancellation) {
+            streamed = true;
+            var s = new ManualStreamer<>(this);
+            cancellation.add(s);
+            return s;
+        }
+
+        void emit(T item) {
+            current = item;
+            var cf = pending.getAndSet(null);
+            if (cf != null) {
+                cf.complete(true);
+            }
+        }
+
+        void completeSource() {
+            var cf = pending.getAndSet(null);
+            if (cf != null) {
+                cf.complete(false);
+            }
+        }
+
+        boolean isParked() {
+            return pending.get() != null;
+        }
+
+        void awaitParked() throws Exception {
+            var end = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+            while (!isParked()) {
+                if (System.nanoTime() >= end) {
+                    throw new TimeoutException("source did not park a pull in time");
+                }
+                Thread.yield();
+            }
+        }
+    }
+
+    static final class ManualStreamer<T> implements Streamer<T>, Disposable {
+
+        final ManualSource<T> parent;
+
+        ManualStreamer(ManualSource<T> parent) {
+            this.parent = parent;
+        }
+
+        @Override
+        public @NonNull CompletionStage<Boolean> next() {
+            parent.pulls.incrementAndGet();
+            var cf = new CompletableFuture<Boolean>();
+            if (!parent.pending.compareAndSet(null, cf)) {
+                cf.completeExceptionally(new IllegalStateException("overlapping next()"));
+            }
+            return cf;
+        }
+
+        @Override
+        public @NonNull T current() {
+            return parent.current;
+        }
+
+        @Override
+        public @NonNull CompletionStage<Void> finish() {
+            parent.finished = true;
+            unblock();
+            return Streamer.FINISHED;
+        }
+
+        void unblock() {
+            var cf = parent.pending.getAndSet(null);
+            if (cf != null) {
+                cf.completeExceptionally(new CancellationException());
+            }
+        }
+
+        @Override
+        public void dispose() {
+            unblock();
+        }
+
+        @Override
+        public boolean isDisposed() {
+            return parent.finished;
+        }
+    }
+
+    static <T> T pull(Streamer<T> streamer) throws Exception {
+        var b = streamer.next().toCompletableFuture().get(5, TimeUnit.SECONDS);
+        assertTrue(b, "expected an item but got completion");
+        return streamer.current();
+    }
+
+    static <K, V> Streamer<V> stream(GroupedStreamable<K, V> group) {
+        return group.stream(new CompositeDisposable());
+    }
+
+    /// Awaits a stage of a [#next()] call: {@code true} when an item is available.
+    static Boolean awaitResult(CompletableFuture<?> cf) throws Exception {
+        return (Boolean)cf.get(5, TimeUnit.SECONDS);
+    }
+
+    static void awaitDone(CompletableFuture<?> cf) throws Exception {
+        awaitResult(cf);
     }
 }
