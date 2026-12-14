@@ -46,7 +46,7 @@ public abstract class StreamableBaseTest extends RxJavaTest {
         undeliverablesExpected = false;
 
         stageTrackingState = CompletionStageDisposable.getAllocationTrace();
-        CompletionStageDisposable.setAllocationTrace(cleaners::add, testInfo.getDisplayName());
+        CompletionStageDisposable.setAllocationTrace(cleaners::add, testInfo.getTestClass().map(Object::toString).orElse("?") + "." + testInfo.getDisplayName());
 
         oldHandler = RxJavaPlugins.getErrorHandler();
         RxJavaPlugins.setErrorHandler(e -> {
