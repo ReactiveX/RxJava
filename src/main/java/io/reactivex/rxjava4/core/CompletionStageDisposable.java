@@ -135,6 +135,14 @@ public final class CompletionStageDisposable<T> implements AutoCloseable {
         return trackAllocations;
     }
 
+    /**
+     * Returns the current tag used with the allocation tracing.
+     * @return the current tag used with the allocation tracing
+     */
+    public static String getTag() {
+        return tag;
+    }
+
     /***
      * Returns the associated completion stage value.
      * @return the associated completion stage value.
