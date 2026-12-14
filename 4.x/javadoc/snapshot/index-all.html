@@ -874,6 +874,12 @@ waiting if necessary for one to become available.</div>
 <div class="block">Returns an <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Iterable.html" title="interface in java.lang" class="external-link"><code>Iterable</code></a> that returns the latest item emitted by the current <code>Observable</code>,
 waiting if necessary for one to become available.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#blockingLatest()" class="member-name-link">blockingLatest()</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Converts this <code>Streamable</code> into an <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Iterable.html" title="interface in java.lang" class="external-link"><code>Iterable</code></a> whose <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/Iterator.html" title="interface in java.util" class="external-link"><code>Iterator</code></a> returns the
+latest item the sequence has produced, waiting if necessary for one to become available, the
+same way <code>Flowable.blockingLatest</code> does.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#blockingMostRecent(T)" class="member-name-link">blockingMostRecent(T)</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns an <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Iterable.html" title="interface in java.lang" class="external-link"><code>Iterable</code></a> that always returns the item most recently emitted by this
@@ -884,6 +890,12 @@ waiting if necessary for one to become available.</div>
 <div class="block">Returns an <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Iterable.html" title="interface in java.lang" class="external-link"><code>Iterable</code></a> that always returns the item most recently emitted by the current
 <code>Observable</code>.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#blockingMostRecent(T)" class="member-name-link">blockingMostRecent(T)</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Converts this <code>Streamable</code> into an <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Iterable.html" title="interface in java.lang" class="external-link"><code>Iterable</code></a> that always returns the item most
+recently pulled from the sequence, or the <code>initialItem</code> until the first item arrives,
+without ever blocking, the same way <code>Flowable.blockingMostRecent</code> does.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/Flowable.html#blockingNext()" class="member-name-link">blockingNext()</a> - Method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Flowable.html" title="class in io.reactivex.rxjava4.core">Flowable</a></dt>
 <dd>
 <div class="block">Returns an <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Iterable.html" title="interface in java.lang" class="external-link"><code>Iterable</code></a> that blocks until this <code>Flowable</code> emits another item, then
@@ -893,6 +905,12 @@ returns that item.</div>
 <dd>
 <div class="block">Returns an <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Iterable.html" title="interface in java.lang" class="external-link"><code>Iterable</code></a> that blocks until the current <code>Observable</code> emits another item, then
 returns that item.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#blockingNext()" class="member-name-link">blockingNext()</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Converts this <code>Streamable</code> into an <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Iterable.html" title="interface in java.lang" class="external-link"><code>Iterable</code></a> that blocks until the sequence
+produces another item, then returns that item, the same way <code>Flowable.blockingNext</code>
+does.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/schedulers/BlockingScheduler.html" class="type-name-link" title="class in io.reactivex.rxjava4.schedulers">BlockingScheduler</a> - Record Class in <a href="io/reactivex/rxjava4/schedulers/package-summary.html">io.reactivex.rxjava4.schedulers</a></dt>
 <dd>
@@ -5865,6 +5883,10 @@ is set.</div>
 <dd>
 <div class="block">Returns the current hook function.</div>
 </dd>
+<dt><a href="io/reactivex/rxjava4/core/CompletionStageDisposable.html#getTag()" class="member-name-link">getTag()</a> - Static method in class io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/CompletionStageDisposable.html" title="class in io.reactivex.rxjava4.core">CompletionStageDisposable</a></dt>
+<dd>
+<div class="block">Returns the current tag used with the allocation tracing.</div>
+</dd>
 <dt><a href="io/reactivex/rxjava4/core/StreamProcessor.html#getThrowable()" class="member-name-link">getThrowable()</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/StreamProcessor.html" title="interface in io.reactivex.rxjava4.core">StreamProcessor</a></dt>
 <dd>
 <div class="block">Returns the terminal <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/Throwable.html" title="class in java.lang" class="external-link"><code>Throwable</code></a> if this <code>StreamProcessor</code> was completed
@@ -8577,6 +8599,13 @@ the sequence is terminated or downstream calls <code>dispose()</code>.</div>
 <dd>
 <div class="block">Nulls out references to the upstream producer and downstream <a href="io/reactivex/rxjava4/core/SingleObserver.html" title="interface in io.reactivex.rxjava4.core"><code>SingleObserver</code></a> if
 the sequence is terminated or downstream calls <code>dispose()</code>.</div>
+</dd>
+<dt><a href="io/reactivex/rxjava4/core/Streamable.html#onTerminateDetach()" class="member-name-link">onTerminateDetach()</a> - Method in interface io.reactivex.rxjava4.core.<a href="io/reactivex/rxjava4/core/Streamable.html" title="interface in io.reactivex.rxjava4.core">Streamable</a></dt>
+<dd>
+<div class="block">Passes the items and the terminal events of this <code>Streamable</code> through while
+dropping the reference to the upstream <a href="io/reactivex/rxjava4/core/Streamer.html" title="interface in io.reactivex.rxjava4.core"><code>Streamer</code></a> of the realized streamer once
+the sequence terminated: the pull resolved <code>false</code> or exceptionally, or the
+<code>finish()</code> cleanup completed.</div>
 </dd>
 <dt><a href="io/reactivex/rxjava4/plugins/RxJavaPlugins.html#onVirtualScheduler(io.reactivex.rxjava4.core.Scheduler)" class="member-name-link">onVirtualScheduler(Scheduler)</a> - Static method in class io.reactivex.rxjava4.plugins.<a href="io/reactivex/rxjava4/plugins/RxJavaPlugins.html" title="class in io.reactivex.rxjava4.plugins">RxJavaPlugins</a></dt>
 <dd>

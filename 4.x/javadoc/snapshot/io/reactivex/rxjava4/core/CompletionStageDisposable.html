@@ -75,6 +75,7 @@ initTheme();
 <li><a href="#close()" tabindex="0">close()</a></li>
 <li><a href="#setAllocationTrace(java.util.function.Consumer,java.lang.String)" tabindex="0">setAllocationTrace(Consumer, String)</a></li>
 <li><a href="#getAllocationTrace()" tabindex="0">getAllocationTrace()</a></li>
+<li><a href="#getTag()" tabindex="0">getTag()</a></li>
 <li><a href="#stage()" tabindex="0">stage()</a></li>
 <li><a href="#disposable()" tabindex="0">disposable()</a></li>
 </ol>
@@ -157,20 +158,25 @@ implements <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Returns the current allocation stacktrace capturing consumer.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#ignore()" class="member-name-link">ignore</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getTag()" class="member-name-link">getTag</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Returns the current tag used with the allocation tracing.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#ignore()" class="member-name-link">ignore</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Indicate this instance is deliberately not awaiting its stage.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#setAllocationTrace(java.util.function.Consumer,java.lang.String)" class="member-name-link">setAllocationTrace</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/function/Consumer.html" title="interface in java.util.function" class="external-link">Consumer</a>&lt;<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/ref/Cleaner.Cleanable.html" title="interface in java.lang.ref" class="external-link">Cleaner.Cleanable</a>&gt;&nbsp;callback,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#setAllocationTrace(java.util.function.Consumer,java.lang.String)" class="member-name-link">setAllocationTrace</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/function/Consumer.html" title="interface in java.util.function" class="external-link">Consumer</a>&lt;<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/ref/Cleaner.Cleanable.html" title="interface in java.lang.ref" class="external-link">Cleaner.Cleanable</a>&gt;&nbsp;callback,
  <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a>&nbsp;tag)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Set an allocator tracer callback to track where CompletionStageDisposables are leaking.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link">CompletionStage</a><wbr>&lt;<a href="#type-param-T" title="type parameter in CompletionStageDisposable">T</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#stage()" class="member-name-link">stage</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/CompletionStage.html" title="interface in java.util.concurrent" class="external-link">CompletionStage</a><wbr>&lt;<a href="#type-param-T" title="type parameter in CompletionStageDisposable">T</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#stage()" class="member-name-link">stage</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the associated completion stage value.</div>
 </div>
 </div>
@@ -276,6 +282,19 @@ Rethrows any original unchecked exceptions as is.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the current allocation stacktrace capturing consumer.</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="getTag()">
+<h3>getTag</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getTag</span>()</div>
+<div class="block">Returns the current tag used with the allocation tracing.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the current tag used with the allocation tracing</dd>
 </dl>
 </div>
 </section>
