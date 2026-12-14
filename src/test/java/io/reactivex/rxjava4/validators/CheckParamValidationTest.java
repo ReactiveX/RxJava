@@ -632,8 +632,11 @@ public class CheckParamValidationTest extends RxJavaTest {
         addOverride(new ParamOverride(Streamable.class, 0, ParamMode.ANY, "window", Long.TYPE, TimeUnit.class, Scheduler.class, Long.TYPE, Boolean.TYPE));
         addOverride(new ParamOverride(Streamable.class, 0, ParamMode.ANY, "window", Long.TYPE, Long.TYPE, TimeUnit.class));
         addOverride(new ParamOverride(Streamable.class, 0, ParamMode.ANY, "window", Long.TYPE, Long.TYPE, TimeUnit.class, Scheduler.class));
+        addOverride(new ParamOverride(Streamable.class, 0, ParamMode.ANY, "window", Long.TYPE, Long.TYPE, TimeUnit.class, Scheduler.class, Integer.TYPE));
+        addOverride(new ParamOverride(Streamable.class, 0, ParamMode.ANY, "window", Long.TYPE, TimeUnit.class, Scheduler.class, Long.TYPE, Boolean.TYPE, Integer.TYPE));
         addOverride(new ParamOverride(Streamable.class, 1, ParamMode.ANY, "window", Long.TYPE, Long.TYPE, TimeUnit.class));
         addOverride(new ParamOverride(Streamable.class, 1, ParamMode.ANY, "window", Long.TYPE, Long.TYPE, TimeUnit.class, Scheduler.class));
+        addOverride(new ParamOverride(Streamable.class, 1, ParamMode.ANY, "window", Long.TYPE, Long.TYPE, TimeUnit.class, Scheduler.class, Integer.TYPE));
         addOverride(new ParamOverride(Streamable.class, 0, ParamMode.NON_NEGATIVE, "repeat", Long.TYPE));
         addOverride(new ParamOverride(Streamable.class, 0, ParamMode.NON_NEGATIVE, "retry", Long.TYPE));
         addOverride(new ParamOverride(Streamable.class, 0, ParamMode.NON_NEGATIVE, "retry", Long.TYPE, Predicate.class));
