@@ -20,12 +20,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.Test;
 
 import io.reactivex.rxjava4.core.*;
 import io.reactivex.rxjava4.core.config.StandardConcurrentBufferedConfig;
+import io.reactivex.rxjava4.disposables.CompositeDisposable;
+import io.reactivex.rxjava4.disposables.Disposable;
 import io.reactivex.rxjava4.disposables.StreamerCancellation;
 import io.reactivex.rxjava4.exceptions.TestException;
 import io.reactivex.rxjava4.internal.fuseable.HasUpstreamStreamableSource;
@@ -41,6 +44,12 @@ public class StreamableConcatMapEagerTest extends StreamableBaseTest {
 
         final AtomicInteger subscribed;
 
+        final AtomicBoolean nextCalled = new AtomicBoolean();
+
+        final AtomicBoolean disposed = new AtomicBoolean();
+
+        final AtomicBoolean finished = new AtomicBoolean();
+
         final int base;
 
         GatedEagerInner(CompletableFuture<Void> gate, AtomicInteger subscribed, int base) {
@@ -52,6 +61,7 @@ public class StreamableConcatMapEagerTest extends StreamableBaseTest {
         @Override
         public Streamer<Integer> stream(StreamerCancellation cancellation) {
             subscribed.incrementAndGet();
+            cancellation.add(Disposable.fromRunnable(() -> disposed.set(true)));
             return new Inner();
         }
 
@@ -62,6 +72,7 @@ public class StreamableConcatMapEagerTest extends StreamableBaseTest {
             @Override
             public CompletionStage<Boolean> next() {
                 if (index == 0) {
+                    nextCalled.set(true);
                     index++;
                     return gate.thenApply(_ -> true);
                 }
@@ -79,6 +90,7 @@ public class StreamableConcatMapEagerTest extends StreamableBaseTest {
 
             @Override
             public CompletionStage<Void> finish() {
+                finished.set(true);
                 return CompletableFuture.completedFuture(null);
             }
         }
@@ -204,6 +216,25 @@ public class StreamableConcatMapEagerTest extends StreamableBaseTest {
 
         ts.awaitDone(5, TimeUnit.SECONDS)
         .assertResult(10, 11, 20, 21, 30, 31);
+    }
+
+    @Test
+    public void finishFinishesActiveInner() throws Throwable {
+        var gate = new CompletableFuture<Void>();
+        var subscribed = new AtomicInteger();
+        var first = new GatedEagerInner(gate, subscribed, 1);
+
+        var streamer = Streamable.just(1)
+        .concatMapEager(v -> first, StandardConcurrentBufferedConfig.DEFAULT)
+        .stream(new CompositeDisposable());
+
+        awaitSubscribed(subscribed, 1);
+        awaitCondition(true, first.nextCalled::get, 5000);
+
+        streamer.finish().toCompletableFuture().get(5, TimeUnit.SECONDS);
+
+        assertTrue(first.disposed.get(), "The active inner must be disposed on finish");
+        assertTrue(first.finished.get(), "The active inner must be finished on finish");
     }
 
     @Test
