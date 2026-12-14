@@ -18,10 +18,12 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
@@ -30,6 +32,8 @@ import org.junit.jupiter.api.Test;
 
 import io.reactivex.rxjava4.core.*;
 import io.reactivex.rxjava4.core.config.StandardBufferedConfig;
+import io.reactivex.rxjava4.disposables.CompositeDisposable;
+import io.reactivex.rxjava4.disposables.Disposable;
 import io.reactivex.rxjava4.disposables.StreamerCancellation;
 import io.reactivex.rxjava4.exceptions.TestException;
 import io.reactivex.rxjava4.internal.fuseable.HasUpstreamStreamableSource;
@@ -46,6 +50,12 @@ public class StreamableConcatMapConfigTest extends StreamableBaseTest {
 
         final CompletableFuture<Void> gate = new CompletableFuture<>();
 
+        final AtomicBoolean nextCalled = new AtomicBoolean();
+
+        final AtomicBoolean disposed = new AtomicBoolean();
+
+        final AtomicBoolean finished = new AtomicBoolean();
+
         private final int item;
 
         private int state;
@@ -60,12 +70,17 @@ public class StreamableConcatMapConfigTest extends StreamableBaseTest {
 
         @Override
         public Streamer<Integer> stream(StreamerCancellation cancellation) {
+            cancellation.add(Disposable.fromRunnable(() -> {
+                disposed.set(true);
+                gate.completeExceptionally(new CancellationException());
+            }));
             return this;
         }
 
         @Override
         public CompletionStage<Boolean> next() {
             if (state == 0) {
+                nextCalled.set(true);
                 return gate.thenApply(_ -> {
                     state = 1;
                     return true;
@@ -81,6 +96,7 @@ public class StreamableConcatMapConfigTest extends StreamableBaseTest {
 
         @Override
         public CompletionStage<Void> finish() {
+            finished.set(true);
             state = 2;
             return CompletableFuture.completedFuture(null);
         }
@@ -415,5 +431,21 @@ public class StreamableConcatMapConfigTest extends StreamableBaseTest {
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertResult(10, 20, 30);
+    }
+
+    @Test
+    public void finishFinishesActiveInner() throws Throwable {
+        var gated = new GatedInner(1);
+
+        var streamer = Streamable.just(1)
+        .concatMap(v -> gated, StandardBufferedConfig.DEFAULT)
+        .stream(new CompositeDisposable());
+
+        awaitCondition(true, gated.nextCalled::get, 5000);
+
+        streamer.finish().toCompletableFuture().get(5, TimeUnit.SECONDS);
+
+        assertTrue(gated.disposed.get(), "The active inner must be disposed on finish");
+        assertTrue(gated.finished.get(), "The active inner must be finished on finish");
     }
 }
