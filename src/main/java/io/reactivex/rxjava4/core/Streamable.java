@@ -3767,10 +3767,12 @@ public interface Streamable<@NonNull T> {
     @SchedulerSupport(SchedulerSupport.NONE)
     @CheckReturnValue
     @NonNull
-    @SuppressWarnings("unchecked")
     default <R> Streamable<R> concatMapMaybe(@NonNull Function<? super T, ? extends MaybeSource<? extends R>> mapper) {
         Objects.requireNonNull(mapper, "mapper is null");
-        return concat(map(v -> (Streamable<R>)fromMaybe(mapper.apply(v))));
+        return concat(map(v -> {
+            var m = mapper.apply(v);
+            return fromMaybe(m);
+        }));
     }
 
     /**
@@ -3788,12 +3790,14 @@ public interface Streamable<@NonNull T> {
     @SchedulerSupport(SchedulerSupport.NONE)
     @CheckReturnValue
     @NonNull
-    @SuppressWarnings("unchecked")
     default <R> Streamable<R> concatMapMaybe(@NonNull Function<? super T, ? extends MaybeSource<? extends R>> mapper,
             @NonNull StandardBufferedConfig config) {
         Objects.requireNonNull(mapper, "mapper is null");
         Objects.requireNonNull(config, "config is null");
-        return RxJavaPlugins.onAssembly(new StreamableConcatMap<>(this, v -> (Streamable<R>)fromMaybe(mapper.apply(v)), config.bufferSize(), config.errorMode(), null));
+        return RxJavaPlugins.onAssembly(new StreamableConcatMap<>(this, v -> {
+                    var m = mapper.apply(v);
+                    return fromMaybe(m);
+                }, config.bufferSize(), config.errorMode(), null));
     }
 
     /**
@@ -3807,10 +3811,13 @@ public interface Streamable<@NonNull T> {
     @SchedulerSupport(SchedulerSupport.NONE)
     @CheckReturnValue
     @NonNull
-    @SuppressWarnings("unchecked")
     default <R> Streamable<R> concatMapSingle(@NonNull Function<? super T, ? extends SingleSource<? extends R>> mapper) {
         Objects.requireNonNull(mapper, "mapper is null");
-        return concat(map(v -> (Streamable<R>)fromSingle(mapper.apply(v))));
+        return concat(map(v -> {
+                    // Workaround for Eclipse compiler and JLS inference grey area
+                    var m = mapper.apply(v);
+                    return fromSingle(m);
+                }));
     }
 
     /**
@@ -3828,12 +3835,15 @@ public interface Streamable<@NonNull T> {
     @SchedulerSupport(SchedulerSupport.NONE)
     @CheckReturnValue
     @NonNull
-    @SuppressWarnings("unchecked")
     default <R> Streamable<R> concatMapSingle(@NonNull Function<? super T, ? extends SingleSource<? extends R>> mapper,
             @NonNull StandardBufferedConfig config) {
         Objects.requireNonNull(mapper, "mapper is null");
         Objects.requireNonNull(config, "config is null");
-        return RxJavaPlugins.onAssembly(new StreamableConcatMap<>(this, v -> (Streamable<R>)fromSingle(mapper.apply(v)), config.bufferSize(), config.errorMode(), null));
+        return RxJavaPlugins.onAssembly(new StreamableConcatMap<>(this, v -> {
+                    // Workaround for Eclipse compiler and JLS inference grey area
+                    var m = mapper.apply(v);
+                    return fromSingle(m);
+                }, config.bufferSize(), config.errorMode(), null));
     }
 
     /**
@@ -5074,13 +5084,14 @@ public interface Streamable<@NonNull T> {
     @SchedulerSupport(SchedulerSupport.NONE)
     @CheckReturnValue
     @NonNull
-    @SuppressWarnings("unchecked")
     default <R> Streamable<R> flatMapMaybe(@NonNull Function<? super T, ? extends MaybeSource<? extends R>> mapper,
             @NonNull StandardConcurrentConfig config) {
         Objects.requireNonNull(mapper, "mapper is null");
         Objects.requireNonNull(config, "config is null");
-        return RxJavaPlugins.onAssembly(new StreamableFlatMapBuffered<>(this, v -> (Streamable<R>)fromMaybe(mapper.apply(v)),
-                config.maxConcurrency(), Flowable.bufferSize(), config.errorMode(), null, null));
+        return RxJavaPlugins.onAssembly(new StreamableFlatMapBuffered<>(this, v -> {
+                    var m = mapper.apply(v);
+                    return fromMaybe(m);
+                }, config.maxConcurrency(), Flowable.bufferSize(), config.errorMode(), null, null));
     }
 
     /**
@@ -5137,13 +5148,15 @@ public interface Streamable<@NonNull T> {
     @SchedulerSupport(SchedulerSupport.NONE)
     @CheckReturnValue
     @NonNull
-    @SuppressWarnings("unchecked")
     default <R> Streamable<R> flatMapSingle(@NonNull Function<? super T, ? extends SingleSource<? extends R>> mapper,
             @NonNull StandardConcurrentConfig config) {
         Objects.requireNonNull(mapper, "mapper is null");
         Objects.requireNonNull(config, "config is null");
-        return RxJavaPlugins.onAssembly(new StreamableFlatMapBuffered<>(this, v -> (Streamable<R>)fromSingle(mapper.apply(v)),
-                config.maxConcurrency(), Flowable.bufferSize(), config.errorMode(), null, null));
+        return RxJavaPlugins.onAssembly(new StreamableFlatMapBuffered<>(this, v -> {
+                    // Workaround for Eclipse compiler and JLS inference grey area
+                    var m = mapper.apply(v);
+                    return fromSingle(m);
+                }, config.maxConcurrency(), Flowable.bufferSize(), config.errorMode(), null, null));
     }
 
     /**
@@ -7663,8 +7676,11 @@ public interface Streamable<@NonNull T> {
     @NonNull
     default <R> Streamable<R> switchMapMaybe(@NonNull Function<? super T, ? extends MaybeSource<? extends R>> mapper) {
         Objects.requireNonNull(mapper, "mapper is null");
-        return RxJavaPlugins.onAssembly(new StreamableSwitchMap<>(this, v -> fromMaybe(mapper.apply(v)),
-                ErrorMode.IMMEDIATE, Flowable.bufferSize()));
+        return RxJavaPlugins.onAssembly(new StreamableSwitchMap<>(this, v -> {
+                // Workaround for Eclipse compiler and JLS inference grey area
+                var m = mapper.apply(v);
+                return fromMaybe(m);
+            }, ErrorMode.IMMEDIATE, Flowable.bufferSize()));
     }
 
     /**
@@ -7689,8 +7705,11 @@ public interface Streamable<@NonNull T> {
     @NonNull
     default <R> Streamable<R> switchMapMaybeDelayError(@NonNull Function<? super T, ? extends MaybeSource<? extends R>> mapper) {
         Objects.requireNonNull(mapper, "mapper is null");
-        return RxJavaPlugins.onAssembly(new StreamableSwitchMap<>(this, v -> fromMaybe(mapper.apply(v)),
-                ErrorMode.END, Flowable.bufferSize()));
+        return RxJavaPlugins.onAssembly(new StreamableSwitchMap<>(this, v -> {
+                    // Workaround for Eclipse compiler and JLS inference grey area
+                    var m = mapper.apply(v);
+                    return fromMaybe(m);
+                }, ErrorMode.END, Flowable.bufferSize()));
     }
 
     /**
@@ -7716,8 +7735,11 @@ public interface Streamable<@NonNull T> {
     @NonNull
     default <R> Streamable<R> switchMapSingle(@NonNull Function<? super T, ? extends SingleSource<? extends R>> mapper) {
         Objects.requireNonNull(mapper, "mapper is null");
-        return RxJavaPlugins.onAssembly(new StreamableSwitchMap<>(this, v -> fromSingle(mapper.apply(v)),
-                ErrorMode.IMMEDIATE, Flowable.bufferSize()));
+        return RxJavaPlugins.onAssembly(new StreamableSwitchMap<>(this, v -> {
+                    // Workaround for Eclipse compiler and JLS inference grey area
+                    var m = mapper.apply(v);
+                    return fromSingle(m);
+                }, ErrorMode.IMMEDIATE, Flowable.bufferSize()));
     }
 
     /**
@@ -7742,8 +7764,11 @@ public interface Streamable<@NonNull T> {
     @NonNull
     default <R> Streamable<R> switchMapSingleDelayError(@NonNull Function<? super T, ? extends SingleSource<? extends R>> mapper) {
         Objects.requireNonNull(mapper, "mapper is null");
-        return RxJavaPlugins.onAssembly(new StreamableSwitchMap<>(this, v -> fromSingle(mapper.apply(v)),
-                ErrorMode.END, Flowable.bufferSize()));
+        return RxJavaPlugins.onAssembly(new StreamableSwitchMap<>(this, v -> {
+                    // Workaround for Eclipse compiler and JLS inference grey area
+                    var m = mapper.apply(v);
+                    return fromSingle(m);
+                }, ErrorMode.END, Flowable.bufferSize()));
     }
     /**
      * Emits the items of the most recent inner {@code Streamable} produced by the given
