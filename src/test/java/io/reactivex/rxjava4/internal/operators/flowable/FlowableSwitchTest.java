@@ -1041,4 +1041,31 @@ public class FlowableSwitchTest extends RxJavaTest {
 
         ts.assertEmpty();
     }
+
+    @Test
+    public void innerCompletionDeducesRequestsCorreclyNoErrorDelay() {
+        PublishProcessor<Integer> outer = PublishProcessor.create();
+        TestSubscriber<Integer> ts = outer.switchMap(v -> Flowable.just(v * 10)).test(1);
+
+        outer.onNext(1);  // inner emits 10 (uses the single request) and completes
+        outer.onNext(2);  // new inner; downstream has requested nothing more
+
+        ts.assertValuesOnly(10);
+
+        ts.requestMore(1)
+        .assertValuesOnly(10, 20);
+    }
+
+    @Test
+    public void innerCompletionDeducesRequestsCorrectlyErrorDelay() {
+        PublishProcessor<Integer> outer = PublishProcessor.create();
+        TestSubscriber<Integer> ts = outer.switchMap(v -> Flowable.just(v * 10), StandardBufferedConfig.DELAY_ERRORS).test(1);
+
+        outer.onNext(1);  // inner emits 10 (uses the single request) and completes
+        outer.onNext(2);  // new inner; downstream has requested nothing more
+
+        ts.assertValuesOnly(10);
+        ts.requestMore(1)
+        .assertValuesOnly(10, 20);
+    }
 }
