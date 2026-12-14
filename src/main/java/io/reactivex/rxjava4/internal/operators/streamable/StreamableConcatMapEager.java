@@ -167,6 +167,8 @@ implements Streamable<R>, HasUpstreamStreamableSource<T> {
             for (var s : slots) {
                 s.canceller.dispose();
             }
+            // Finish the active inners even if their pending pulls never settle.
+            drain();
             return upstream.finish();
         }
 
@@ -280,6 +282,10 @@ implements Streamable<R>, HasUpstreamStreamableSource<T> {
             for (;;) {
                 if (finished) {
                     ready.lazySet(null);
+                    // The active inners must still be finished on cancellation: their
+                    // pending pulls settling (or finish() itself) re-enters the drain,
+                    // and without this the inner sources are disposed but never finished.
+                    finishSlots();
                     missed = drainWip.addAndGet(-missed);
                     if (missed == 0) {
                         break;
@@ -346,6 +352,19 @@ implements Streamable<R>, HasUpstreamStreamableSource<T> {
                 if (missed == 0) {
                     break;
                 }
+            }
+        }
+
+        /// Finishes and removes the active inner slots on cancellation, even if their
+        /// pending pulls never settle.
+        void finishSlots() {
+            for (;;) {
+                var s = slots.pollFirst();
+                if (s == null) {
+                    break;
+                }
+                s.finishing = true;
+                s.finishAndNotify();
             }
         }
 
