@@ -46,6 +46,10 @@ public class StreamableSwitchOnNextTest extends StreamableBaseTest {
 
         final AtomicBoolean subscribed = new AtomicBoolean();
 
+        final AtomicBoolean nextCalled = new AtomicBoolean();
+
+        final AtomicBoolean settleOnCancel = new AtomicBoolean(true);
+
         final AtomicBoolean disposed = new AtomicBoolean();
 
         final AtomicBoolean finished = new AtomicBoolean();
@@ -67,7 +71,9 @@ public class StreamableSwitchOnNextTest extends StreamableBaseTest {
             subscribed.set(true);
             cancellation.add(Disposable.fromRunnable(() -> {
                 disposed.set(true);
-                gate.completeExceptionally(new CancellationException());
+                if (settleOnCancel.get()) {
+                    gate.completeExceptionally(new CancellationException());
+                }
             }));
             return this;
         }
@@ -75,6 +81,7 @@ public class StreamableSwitchOnNextTest extends StreamableBaseTest {
         @Override
         public CompletionStage<Boolean> next() {
             if (state == 0) {
+                nextCalled.set(true);
                 return gate.thenApply(_ -> {
                     state = 1;
                     return true;
@@ -377,6 +384,25 @@ public class StreamableSwitchOnNextTest extends StreamableBaseTest {
         assertTrue(await(first.subscribed::get), "The inner must be started first");
 
         ts.cancel();
+
+        assertTrue(await(first.disposed::get), "The active inner must be disposed on cancellation");
+        assertTrue(await(first.finished::get), "The active inner must be finished on cancellation");
+    }
+
+    @Test
+    public void cancelUnblocksPendingInner() throws Throwable {
+        var first = new GatedInner(1);
+        first.settleOnCancel.set(false);
+        var outer = new GatedOuter(null, first);
+
+        var ts = Streamable.switchOnNext(Streamable.defer(() -> outer))
+        .test();
+
+        outer.release(0);
+        assertTrue(await(first.nextCalled::get), "The inner must be started first");
+
+        ts.cancel();
+        ts.assertNotComplete();
 
         assertTrue(await(first.disposed::get), "The active inner must be disposed on cancellation");
         assertTrue(await(first.finished::get), "The active inner must be finished on cancellation");
