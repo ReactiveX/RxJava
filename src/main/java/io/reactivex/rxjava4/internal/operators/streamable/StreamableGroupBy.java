@@ -25,6 +25,16 @@ import io.reactivex.rxjava4.exceptions.Exceptions;
 import io.reactivex.rxjava4.functions.Function;
 import io.reactivex.rxjava4.internal.fuseable.HasUpstreamStreamableSource;
 
+/// Groups the upstream items by key into {@link GroupedStreamable}s, one item at a time: an
+/// item is handed over to its group only when that group's consumer pulls it, so the upstream
+/// runs no ahead of the groups.
+/// <p>
+/// When the main sequence finishes, groups nobody streamed are abandoned the way
+/// {@code FlowableGroupBy} abandons groups without a subscriber: they leave the group map (a
+/// later item of their key would start a new group), the item parked in their hand-off is
+/// dropped and a late {@code stream()} on them completes right away.
+/// @param <K> the key type
+/// @param <T> the upstream value type
 public record StreamableGroupBy<K, T>(Streamable<T> source, Function<? super T, ? extends K> keySelector)
 implements Streamable<GroupedStreamable<K, T>>, HasUpstreamStreamableSource<T> {
 
@@ -93,8 +103,18 @@ implements Streamable<GroupedStreamable<K, T>>, HasUpstreamStreamableSource<T> {
         @Override
         public @NonNull CompletionStage<Void> finish() {
             done = true;
+            abandonUnstreamed();
             drain();
             return onFinish;
+        }
+
+        /// Abandons the groups nobody streamed so none of their hand-offs stays pending.
+        void abandonUnstreamed() {
+            for (var g : groups.values()) {
+                if (g instanceof AsyncGroup<K, T> a) {
+                    a.abandon();
+                }
+            }
         }
 
         void drain() {
@@ -172,6 +192,11 @@ implements Streamable<GroupedStreamable<K, T>>, HasUpstreamStreamableSource<T> {
             groups.replace(key != null ? key : NULL_KEY, (BasicGroupedStreamable<K, T>)TombstoneGroup.INSTANCE);
         }
 
+        /// Removes the group from the map unless it was already replaced by a tombstone.
+        void remove(K key, BasicGroupedStreamable<K, T> group) {
+            groups.remove(key != null ? key : NULL_KEY, group);
+        }
+
         boolean isDeleted(K key) {
             var e = groups.get(key != null ? key : NULL_KEY);
             return e == null || e == TombstoneGroup.INSTANCE;
@@ -204,6 +229,9 @@ implements Streamable<GroupedStreamable<K, T>>, HasUpstreamStreamableSource<T> {
 
         volatile T current;
 
+        /// Set once the group was abandoned by the parent: it delivers nothing and completes.
+        volatile boolean abandoned;
+
         StreamerCancellation cancellation;
 
         AsyncGroup(K key, GroupByStreamer<K, T> parent) {
@@ -222,6 +250,21 @@ implements Streamable<GroupedStreamable<K, T>>, HasUpstreamStreamableSource<T> {
                 return this;
             }
             return StreamableError.createFailed(new IllegalStateException("Only one streamer is allowed!"));
+        }
+
+        /// Abandons the group nobody streamed, the way {@code FlowableGroupBy} abandons groups
+        /// without a subscriber: the item parked in its hand-off is dropped, the group leaves
+        /// the map so a later item of the key may start a new group, and a late {@link Streamer}
+        /// completes right away. Returns false if the group was streamed and stays alive.
+        boolean abandon() {
+            if (once.get()) {
+                return false;
+            }
+            abandoned = true;
+            // releases the parent-side hand-off so the item does not stay parked in it
+            sendCanProgress.ready().complete(true);
+            parent.remove(getKey(), this);
+            return true;
         }
 
         @Override
@@ -246,6 +289,9 @@ implements Streamable<GroupedStreamable<K, T>>, HasUpstreamStreamableSource<T> {
 
         @Override
         public @NonNull CompletionStage<Boolean> next() {
+            if (abandoned) {
+                return NEXT_FALSE;
+            }
             sendCanProgress.ready().complete(true);
             return nextCanProgress.await().thenApply(this);
         }

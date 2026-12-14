@@ -349,6 +349,80 @@ public class StreamableGroupByTest extends StreamableBaseTest {
         });
     }
 
+    @Test
+    public void abandonUnstreamedGroupOnFinish() throws Exception {
+        var source = new ManualSource<Integer>();
+        var cancel = new CompositeDisposable();
+        var main = source.groupBy(v -> v).stream(cancel);
+
+        source.awaitParked();
+        source.emit(1);
+        var group1 = pull(main);
+        assertEquals(1, group1.getKey());
+        assertEquals(1, pull(stream(group1)));
+
+        source.awaitParked();
+        source.emit(2);
+        var group2 = pull(main);
+        assertEquals(2, group2.getKey());
+
+        // a disposed group stays in the map as a tombstone and is left alone
+        ((Disposable)group1).dispose();
+
+        awaitDone(main.finish().toCompletableFuture());
+        assertTrue(source.finished, "upstream not finished");
+
+        // the abandoned group completes immediately instead of parking the first pull forever;
+        // its parked item was dropped
+        var s2 = stream(group2);
+        assertFalse(awaitResult(s2.next().toCompletableFuture()));
+        assertTrue(((Disposable)group2).isDisposed(), "abandoned group not detached");
+
+        cancel.dispose();
+    }
+
+    @Test
+    public void abandonNullKeyGroup() throws Exception {
+        var source = new ManualSource<Integer>();
+        var cancel = new CompositeDisposable();
+        var parent = new StreamableGroupBy.GroupByStreamer<Integer, Integer>(source.stream(cancel), v -> v);
+        var group = new StreamableGroupBy.AsyncGroup<Integer, Integer>(null, parent);
+        parent.groups.put(StreamableGroupBy.GroupByStreamer.NULL_KEY, group);
+
+        assertFalse(((Disposable)group).isDisposed());
+
+        assertTrue(group.abandon());
+        assertTrue(((Disposable)group).isDisposed(), "abandoned group not detached");
+        assertFalse(awaitResult(group.next().toCompletableFuture()));
+
+        // abandoning an already abandoned group is a harmless no-op
+        assertTrue(group.abandon());
+
+        cancel.dispose();
+    }
+
+    @Test
+    public void streamedGroupNotAbandoned() throws Exception {
+        var source = new ManualSource<Integer>();
+        var cancel = new CompositeDisposable();
+        var main = source.groupBy(v -> v).stream(cancel);
+
+        source.awaitParked();
+        source.emit(1);
+        var group1 = pull(main);
+        assertEquals(1, group1.getKey());
+
+        var s = stream(group1);
+
+        // the streamed group is left alone by the main finish and its parked item survives
+        awaitDone(main.finish().toCompletableFuture());
+        assertTrue(source.finished, "upstream not finished");
+        assertFalse(((Disposable)group1).isDisposed(), "streamed group abandoned");
+        assertEquals(1, pull(s));
+
+        cancel.dispose();
+    }
+
     /**
      * A source whose pulls park on a stage the test completes manually, giving
      * deterministic interleaving of the pump. The stages are completed on the test
