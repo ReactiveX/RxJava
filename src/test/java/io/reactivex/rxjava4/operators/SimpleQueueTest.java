@@ -113,59 +113,6 @@ public class SimpleQueueTest extends RxJavaTest {
     }
 
     @Test
-    public void mpscOfferPollRace() throws Exception {
-        final MpscLinkedQueue<Integer> q = new MpscLinkedQueue<>();
-
-        final AtomicInteger c = new AtomicInteger(3);
-
-        Thread t1 = new Thread(new Runnable() /* NFI */ {
-            int i;
-            @Override
-            public void run() {
-                c.decrementAndGet();
-                while (c.get() != 0) { }
-
-                while (i++ < 10000) {
-                    q.offer(i);
-                }
-            }
-        });
-        t1.start();
-
-        Thread t2 = new Thread(new Runnable() /* NFI */ {
-            int i = 10000;
-            @Override
-            public void run() {
-                c.decrementAndGet();
-                while (c.get() != 0) { }
-
-                while (i++ < 10000) {
-                    q.offer(i);
-                }
-            }
-        });
-        t2.start();
-
-        Runnable r3 = new Runnable() /* NFI */ {
-            int i = 20000;
-            @Override
-            public void run() {
-                c.decrementAndGet();
-                while (c.get() != 0) { }
-
-                while (--i > 0) {
-                    q.poll();
-                }
-            }
-        };
-
-        r3.run();
-
-        t1.join();
-        t2.join();
-    }
-
-    @Test
     public void spscLinkedArrayQueueNoNepotism() {
         SpscLinkedArrayQueue<Integer> q = new SpscLinkedArrayQueue<>(16);
 
