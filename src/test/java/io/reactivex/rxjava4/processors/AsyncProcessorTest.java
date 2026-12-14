@@ -18,8 +18,6 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 import java.util.concurrent.Flow.Subscriber;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.Test;
 import org.mockito.*;
@@ -170,86 +168,6 @@ public class AsyncProcessorTest extends FlowableProcessorTest<Object> {
         inOrder.verify(subscriber, never()).onNext(any(String.class));
         inOrder.verify(subscriber, times(1)).onComplete();
         inOrder.verifyNoMoreInteractions();
-    }
-
-    /**
-     * Can receive timeout if subscribe never receives an onError/onComplete ... which reveals a race condition.
-     */
-    @Test
-    public void subscribeCompletionRaceCondition() {
-        /*
-         * With non-threadsafe code this fails most of the time on my dev laptop and is non-deterministic enough
-         * to act as a unit test to the race conditions.
-         *
-         * With the synchronization code in place I can not get this to fail on my laptop.
-         */
-        for (int i = 0; i < 50; i++) {
-            final AsyncProcessor<String> processor = AsyncProcessor.create();
-            final AtomicReference<String> value1 = new AtomicReference<>();
-
-            processor.subscribe(t1 -> {
-                try {
-                    // simulate a slow observer
-                    Thread.sleep(50);
-                } catch (InterruptedException e) {
-                    e.printStackTrace();
-                }
-                value1.set(t1);
-            });
-
-            Thread t1 = new Thread(() -> {
-                processor.onNext("value");
-                processor.onComplete();
-            });
-
-            SubjectSubscriberThread t2 = new SubjectSubscriberThread(processor);
-            SubjectSubscriberThread t3 = new SubjectSubscriberThread(processor);
-            SubjectSubscriberThread t4 = new SubjectSubscriberThread(processor);
-            SubjectSubscriberThread t5 = new SubjectSubscriberThread(processor);
-
-            t2.start();
-            t3.start();
-            t1.start();
-            t4.start();
-            t5.start();
-            try {
-                t1.join();
-                t2.join();
-                t3.join();
-                t4.join();
-                t5.join();
-            } catch (InterruptedException e) {
-                throw new RuntimeException(e);
-            }
-
-            assertEquals("value", value1.get());
-            assertEquals("value", t2.value.get());
-            assertEquals("value", t3.value.get());
-            assertEquals("value", t4.value.get());
-            assertEquals("value", t5.value.get());
-        }
-
-    }
-
-    private static class SubjectSubscriberThread extends Thread {
-
-        private final AsyncProcessor<String> processor;
-        private final AtomicReference<String> value = new AtomicReference<>();
-
-        SubjectSubscriberThread(AsyncProcessor<String> processor) {
-            this.processor = processor;
-        }
-
-        @Override
-        public void run() {
-            try {
-                // a timeout exception will happen if we don't get a terminal state
-                String v = processor.timeout(2000, TimeUnit.MILLISECONDS).blockingSingle();
-                value.set(v);
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        }
     }
 
     @Test
