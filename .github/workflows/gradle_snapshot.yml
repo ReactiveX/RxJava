@@ -51,6 +51,9 @@ jobs:
         check_name: "🧪 RxJava Test Results"
         report_individual_runs: true
 
+    - name: Test failure details
+      if: ${{ !cancelled() }}
+      run: python3 .github/scripts/junit_failures.py "🧪 Snapshot test failures"
     - name: Upload to Codecov  
       uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
       with:
