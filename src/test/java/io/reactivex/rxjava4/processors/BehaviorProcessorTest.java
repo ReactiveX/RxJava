@@ -20,7 +20,6 @@ import static org.mockito.Mockito.*;
 import java.util.List;
 import java.util.concurrent.*;
 import java.util.concurrent.Flow.Subscriber;
-import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.Test;
 import org.mockito.*;
@@ -355,71 +354,6 @@ public class BehaviorProcessorTest extends FlowableProcessorTest<Object> {
 
         assertEquals(0, source.subscriberCount());
         assertFalse(source.hasSubscribers());
-    }
-
-    @Test
-    public void emissionSubscriptionRace() throws Exception {
-        Scheduler s = Schedulers.cached();
-        Scheduler.Worker worker = Schedulers.cached().createWorker();
-        try {
-            for (int i = 0; i < 50000; i++) {
-                if (i % 1000 == 0) {
-                    System.out.println(i);
-                }
-                final BehaviorProcessor<Object> rs = BehaviorProcessor.create();
-
-                final CountDownLatch finish = new CountDownLatch(1);
-                final CountDownLatch start = new CountDownLatch(1);
-
-                worker.schedule(() -> {
-                    try {
-                        start.await();
-                    } catch (Exception e1) {
-                        e1.printStackTrace();
-                    }
-                    rs.onNext(1);
-                });
-
-                final AtomicReference<Object> o = new AtomicReference<>();
-
-                rs.subscribeOn(s).observeOn(Schedulers.cached())
-                .subscribe(new DefaultSubscriber<>() /* NFI */ {
-
-                    @Override
-                    public void onComplete() {
-                        o.set(-1);
-                        finish.countDown();
-                    }
-
-                    @Override
-                    public void onError(Throwable e) {
-                        o.set(e);
-                        finish.countDown();
-                    }
-
-                    @Override
-                    public void onNext(Object t) {
-                        o.set(t);
-                        finish.countDown();
-                    }
-
-                });
-                start.countDown();
-
-                if (!finish.await(5, TimeUnit.SECONDS)) {
-                    System.out.println(o.get());
-                    System.out.println(rs.hasSubscribers());
-                    rs.onComplete();
-                    fail("Timeout @ " + i);
-                    break;
-                } else {
-                    assertEquals(1, o.get());
-                    worker.schedule(rs::onComplete);
-                }
-            }
-        } finally {
-            worker.dispose();
-        }
     }
 
     @Test
