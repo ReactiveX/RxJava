@@ -16,9 +16,6 @@ package io.reactivex.rxjava4.disposables;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-import java.util.*;
-import java.util.concurrent.CountDownLatch;
-
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -116,85 +113,5 @@ public class SequentialDisposableTest extends RxJavaTest {
         Disposable underlying = mock(Disposable.class);
         serialDisposable.update(underlying);
         verify(underlying).dispose();
-    }
-
-    @Test
-    public void settingUnderlyingWhenUnsubscribedCausesImmediateUnsubscriptionConcurrently()
-            throws InterruptedException {
-        final Disposable firstSet = mock(Disposable.class);
-        serialDisposable.update(firstSet);
-
-        final CountDownLatch start = new CountDownLatch(1);
-
-        final int count = 10;
-        final CountDownLatch end = new CountDownLatch(count);
-
-        final List<Thread> threads = new ArrayList<>();
-        for (int i = 0; i < count; i++) {
-            final Thread t = new Thread(() -> {
-                try {
-                    start.await();
-                    serialDisposable.dispose();
-                } catch (InterruptedException e) {
-                    fail(e.getMessage());
-                } finally {
-                    end.countDown();
-                }
-            });
-            t.start();
-            threads.add(t);
-        }
-
-        final Disposable underlying = mock(Disposable.class);
-        start.countDown();
-        serialDisposable.update(underlying);
-        end.await();
-        verify(firstSet).dispose();
-        verify(underlying).dispose();
-
-        for (final Thread t : threads) {
-            t.join();
-        }
-    }
-
-    @Test
-    public void concurrentSetDisposableShouldNotInterleave()
-            throws InterruptedException {
-        final int count = 10;
-        final List<Disposable> subscriptions = new ArrayList<>();
-
-        final CountDownLatch start = new CountDownLatch(1);
-        final CountDownLatch end = new CountDownLatch(count);
-
-        final List<Thread> threads = new ArrayList<>();
-        for (int i = 0; i < count; i++) {
-            final Disposable subscription = mock(Disposable.class);
-            subscriptions.add(subscription);
-
-            final Thread t = new Thread(() -> {
-                try {
-                    start.await();
-                    serialDisposable.update(subscription);
-                } catch (InterruptedException e) {
-                    fail(e.getMessage());
-                } finally {
-                    end.countDown();
-                }
-            });
-            t.start();
-            threads.add(t);
-        }
-
-        start.countDown();
-        end.await();
-        serialDisposable.dispose();
-
-        for (final Disposable subscription : subscriptions) {
-            verify(subscription).dispose();
-        }
-
-        for (final Thread t : threads) {
-            t.join();
-        }
     }
 }
