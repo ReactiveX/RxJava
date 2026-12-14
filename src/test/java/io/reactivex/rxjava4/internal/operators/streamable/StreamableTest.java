@@ -29,6 +29,9 @@ import io.reactivex.rxjava4.subscribers.TestSubscriber;
 
 public class StreamableTest extends StreamableBaseTest {
 
+    // Tests that pass a managed executor to the Streamable operators also subscribe
+    // with test(exec), so the bridge tasks finish before the executor is closed.
+
     @Test
     public void empty() throws Throwable {
         withVirtual(exec -> {
@@ -113,7 +116,7 @@ public class StreamableTest extends StreamableBaseTest {
                 }
             }, exec)
             .transform((item, emitter, _) -> emitter.emit(-item - 1), exec)
-            .test()
+            .test(exec)
             .awaitDone(5, TimeUnit.SECONDS)
             .assertResult(-2, -3, -4, -5, -6, -7, -8, -9, -10, -11);
 
@@ -128,7 +131,7 @@ public class StreamableTest extends StreamableBaseTest {
             Flowable.range(1, 10)
             .toStreamable(exec)
             .transform((item, emitter, _) -> emitter.emit(-item - 1), exec)
-            .test()
+            .test(exec)
             .awaitDone(5, TimeUnit.SECONDS)
             .assertResult(-2, -3, -4, -5, -6, -7, -8, -9, -10, -11);
 
@@ -151,7 +154,7 @@ public class StreamableTest extends StreamableBaseTest {
             .doOnNext(v -> System.out.println("Flowable::doOnNext " + v))
             .toStreamable(exec)
             .transform((item, emitter, _) -> emitter.emit(-item - 1), exec)
-            .test()
+            .test(exec)
             .awaitDone(5, TimeUnit.SECONDS)
             .assertResult(-2, -3, -4, -5, -6, -7, -8, -9, -10, -11);
             System.out.println(">> END");
@@ -180,7 +183,7 @@ public class StreamableTest extends StreamableBaseTest {
                 emitter.emit(-item - 1);
             }, exec)
             .toStreamable()
-            .test()
+            .test(exec)
             .awaitDone(5, TimeUnit.SECONDS)
             .assertResult(-2, -3, -4, -5, -6, -7, -8, -9, -10, -11);
             System.out.println(">> END");
@@ -207,7 +210,7 @@ public class StreamableTest extends StreamableBaseTest {
                 System.out.println("Transform " + item);
                 emitter.emit(-item - 1);
             }, exec)
-            .test()
+            .test(exec)
             .awaitDone(5, TimeUnit.SECONDS)
             ;
             System.out.println(">> CHECK");
@@ -228,7 +231,7 @@ public class StreamableTest extends StreamableBaseTest {
                     emitter.emit(item);
                 }
             }, exec)
-            .test()
+            .test(exec)
             .awaitDone(5, TimeUnit.SECONDS)
             .assertResult(2, 4, 6, 8, 10)
         );
@@ -247,7 +250,7 @@ public class StreamableTest extends StreamableBaseTest {
                 }
                 emitter.emit(item);
             }, exec)
-            .test()
+            .test(exec)
             .awaitDone(5, TimeUnit.SECONDS)
             .assertResult(1, 2, 3, 4, 5);
 
@@ -263,7 +266,7 @@ public class StreamableTest extends StreamableBaseTest {
             .toStreamable();
 
             Streamable.concat(srcs, exec)
-            .test()
+            .test(exec)
             .awaitDone(5, TimeUnit.SECONDS)
             .assertResult(1, 2);
 
@@ -282,7 +285,7 @@ public class StreamableTest extends StreamableBaseTest {
     public void fromPublisherExec() throws Throwable {
         withVirtual(exec -> {
             Streamable.fromPublisher(Flowable.range(1, 5), exec)
-            .test()
+            .test(exec)
             .awaitDone(5, TimeUnit.SECONDS)
             .assertResult(1, 2, 3, 4, 5);
         });
