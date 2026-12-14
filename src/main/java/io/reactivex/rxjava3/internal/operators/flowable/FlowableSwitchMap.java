@@ -294,12 +294,12 @@ public final class FlowableSwitchMap<T, R> extends AbstractFlowableWithUpstream<
                                 } else
                                 if (q.isEmpty()) {
                                     active.compareAndSet(inner, null);
-                                    continue;
+                                    retry = true;
                                 }
                             } else {
                                 if (q.isEmpty()) {
                                     active.compareAndSet(inner, null);
-                                    continue;
+                                    retry = true;
                                 }
                             }
                         }
