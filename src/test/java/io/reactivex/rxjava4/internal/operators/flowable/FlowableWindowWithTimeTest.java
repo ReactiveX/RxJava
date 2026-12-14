@@ -902,7 +902,7 @@ public class FlowableWindowWithTimeTest extends RxJavaTest {
         final CountDownLatch doOnNextDone = new CountDownLatch(1);
         final CountDownLatch secondWindowProcessing = new CountDownLatch(1);
 
-        pp.window(100, TimeUnit.MILLISECONDS)
+        var ts = pp.window(100, TimeUnit.MILLISECONDS)
         .doOnNext(new Consumer<>() /* NFI */ {
             int count;
 
@@ -930,6 +930,8 @@ public class FlowableWindowWithTimeTest extends RxJavaTest {
         pp.onError(new TestException());
 
         assertTrue(doOnNextDone.await(5, TimeUnit.SECONDS));
+
+        ts.awaitDone(5, TimeUnit.SECONDS).assertError(TestException.class);
 
         assertFalse(isInterrupted.get(), "The doOnNext got interrupted!");
     }
@@ -985,7 +987,7 @@ public class FlowableWindowWithTimeTest extends RxJavaTest {
         final CountDownLatch doOnNextDone = new CountDownLatch(1);
         final CountDownLatch secondWindowProcessing = new CountDownLatch(1);
 
-        pp.window(100, TimeUnit.MILLISECONDS, 10)
+        var ts = pp.window(100, TimeUnit.MILLISECONDS, 10)
         .doOnNext(new Consumer<>() /* NFI */ {
             int count;
 
@@ -1013,6 +1015,8 @@ public class FlowableWindowWithTimeTest extends RxJavaTest {
         pp.onError(new TestException());
 
         assertTrue(doOnNextDone.await(5, TimeUnit.SECONDS));
+
+        ts.awaitDone(5, TimeUnit.SECONDS).assertError(TestException.class); // drain has fully finished
 
         assertFalse(isInterrupted.get(), "The doOnNext got interrupted!");
     }
@@ -1068,7 +1072,7 @@ public class FlowableWindowWithTimeTest extends RxJavaTest {
         final CountDownLatch doOnNextDone = new CountDownLatch(1);
         final CountDownLatch secondWindowProcessing = new CountDownLatch(1);
 
-        pp.window(90, 100, TimeUnit.MILLISECONDS)
+        var ts = pp.window(90, 100, TimeUnit.MILLISECONDS)
         .doOnNext(new Consumer<>() /* NFI */ {
             int count;
 
@@ -1096,6 +1100,8 @@ public class FlowableWindowWithTimeTest extends RxJavaTest {
         pp.onError(new TestException());
 
         assertTrue(doOnNextDone.await(5, TimeUnit.SECONDS));
+
+        ts.awaitDone(5, TimeUnit.SECONDS).assertError(TestException.class); // drain has fully finished
 
         assertFalse(isInterrupted.get(), "The doOnNext got interrupted!");
     }
