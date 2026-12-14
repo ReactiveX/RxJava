@@ -73,7 +73,7 @@ initTheme();
 <li><a href="#await()" tabindex="0">await()</a></li>
 <li><a href="#ignore()" tabindex="0">ignore()</a></li>
 <li><a href="#close()" tabindex="0">close()</a></li>
-<li><a href="#setAllocationTrace(java.util.function.Consumer,java.lang.String)" tabindex="0">setAllocationTrace(Consumer, String)</a></li>
+<li><a href="#setAllocationTrace(java.util.function.Consumer)" tabindex="0">setAllocationTrace(Consumer)</a></li>
 <li><a href="#getAllocationTrace()" tabindex="0">getAllocationTrace()</a></li>
 <li><a href="#stage()" tabindex="0">stage()</a></li>
 <li><a href="#disposable()" tabindex="0">disposable()</a></li>
@@ -163,8 +163,7 @@ implements <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base
 <div class="block">Indicate this instance is deliberately not awaiting its stage.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#setAllocationTrace(java.util.function.Consumer,java.lang.String)" class="member-name-link">setAllocationTrace</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/function/Consumer.html" title="interface in java.util.function" class="external-link">Consumer</a>&lt;<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/ref/Cleaner.Cleanable.html" title="interface in java.lang.ref" class="external-link">Cleaner.Cleanable</a>&gt;&nbsp;callback,
- <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a>&nbsp;tag)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#setAllocationTrace(java.util.function.Consumer)" class="member-name-link">setAllocationTrace</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/function/Consumer.html" title="interface in java.util.function" class="external-link">Consumer</a>&lt;<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/ref/Cleaner.Cleanable.html" title="interface in java.lang.ref" class="external-link">Cleaner.Cleanable</a>&gt;&nbsp;callback)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Set an allocator tracer callback to track where CompletionStageDisposables are leaking.</div>
 </div>
@@ -253,16 +252,14 @@ Rethrows any original unchecked exceptions as is.</div>
 </section>
 </li>
 <li>
-<section class="detail" id="setAllocationTrace(java.util.function.Consumer,java.lang.String)">
+<section class="detail" id="setAllocationTrace(java.util.function.Consumer)">
 <h3>setAllocationTrace</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">setAllocationTrace</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/function/Consumer.html" title="interface in java.util.function" class="external-link">Consumer</a>&lt;<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/ref/Cleaner.Cleanable.html" title="interface in java.lang.ref" class="external-link">Cleaner.Cleanable</a>&gt;&nbsp;callback,
- <a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a>&nbsp;tag)</span></div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">setAllocationTrace</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/function/Consumer.html" title="interface in java.util.function" class="external-link">Consumer</a>&lt;<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/ref/Cleaner.Cleanable.html" title="interface in java.lang.ref" class="external-link">Cleaner.Cleanable</a>&gt;&nbsp;callback)</span></div>
 <div class="block">Set an allocator tracer callback to track where CompletionStageDisposables are leaking.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>callback</code> - the callback to call when a new trace is being established</dd>
-<dd><code>tag</code> - the extra information to add when the instance is created</dd>
 </dl>
 </div>
 </section>
