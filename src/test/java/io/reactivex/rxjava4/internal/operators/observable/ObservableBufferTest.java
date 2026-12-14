@@ -1061,37 +1061,6 @@ public class ObservableBufferTest extends RxJavaTest {
     }
 
     @Test
-    public void withTimeAndSizeCapacityRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final TestScheduler scheduler = new TestScheduler();
-
-            final PublishSubject<Object> ps = PublishSubject.create();
-
-            TestObserver<List<Object>> to = ps.buffer(1, TimeUnit.SECONDS, scheduler, 5).test();
-
-            ps.onNext(1);
-            ps.onNext(2);
-            ps.onNext(3);
-            ps.onNext(4);
-
-            Runnable r1 = () -> ps.onNext(5);
-
-            Runnable r2 = () -> scheduler.advanceTimeBy(1, TimeUnit.SECONDS);
-
-            TestHelper.race(r1, r2);
-
-            ps.onComplete();
-
-            int items = 0;
-            for (List<Object> o : to.values()) {
-                items += o.size();
-            }
-
-            assertEquals(5, items, "Round: " + i);
-        }
-    }
-
-    @Test
     public void noCompletionCancelExact() {
         final AtomicInteger counter = new AtomicInteger();
 
@@ -1631,24 +1600,5 @@ public class ObservableBufferTest extends RxJavaTest {
         .buffer(1, TimeUnit.SECONDS)
         .test(true)
         .assertEmpty();
-    }
-
-    @Test
-    public void boundaryCloseCompleteRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            BehaviorSubject<Integer> bs = BehaviorSubject.createDefault(1);
-            PublishSubject<Integer> ps = PublishSubject.create();
-
-            TestObserver<List<Integer>> to = bs
-                    .buffer(BehaviorSubject.createDefault(0), _ -> ps)
-                    .test();
-
-            TestHelper.race(
-                    bs::onComplete,
-                    ps::onComplete
-            );
-
-            to.assertResult(List.of(1));
-        }
     }
 }

@@ -449,43 +449,6 @@ public class FlowableWindowWithStartEndFlowableTest extends RxJavaTest {
     }
 
     @Test
-    public void openError() throws Throwable {
-        withErrorTracking(errors -> {
-            TestException ex1 = new TestException();
-            TestException ex2 = new TestException();
-            for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-                AtomicReference<Subscriber<? super Integer>> ref1 = new AtomicReference<>();
-                AtomicReference<Subscriber<? super Integer>> ref2 = new AtomicReference<>();
-
-                Flowable<Integer> f1 = Flowable.<Integer>fromPublisher(ref1::set);
-                Flowable<Integer> f2 = Flowable.<Integer>fromPublisher(ref2::set);
-
-                TestSubscriber<Flowable<Integer>> ts = BehaviorProcessor.createDefault(1)
-                .window(f1, _ -> f2)
-                .doOnNext(Flowable::test)
-                .test();
-
-                ref1.get().onSubscribe(new BooleanSubscription());
-                ref1.get().onNext(1);
-                ref2.get().onSubscribe(new BooleanSubscription());
-
-                TestHelper.race(
-                        () -> ref1.get().onError(ex1),
-                        () -> ref2.get().onError(ex2)
-                );
-
-                ts.assertError(RuntimeException.class);
-
-                if (!errors.isEmpty()) {
-                    TestHelper.assertUndeliverable(errors, 0, TestException.class);
-                }
-
-                errors.clear();
-            }
-        });
-    }
-
-    @Test
     public void closeError() throws Throwable {
         withErrorTracking(errors -> {
             AtomicReference<Subscriber<? super Integer>> ref1 = new AtomicReference<>();

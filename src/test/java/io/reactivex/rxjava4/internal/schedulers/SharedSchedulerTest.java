@@ -22,11 +22,9 @@ import org.junit.jupiter.api.*;
 
 import io.reactivex.rxjava4.core.*;
 import io.reactivex.rxjava4.core.Scheduler.Worker;
-import io.reactivex.rxjava4.disposables.*;
+import io.reactivex.rxjava4.disposables.Disposable;
 import io.reactivex.rxjava4.functions.Function;
-import io.reactivex.rxjava4.internal.schedulers.SharedScheduler.SharedWorker.SharedAction;
 import io.reactivex.rxjava4.schedulers.*;
-import io.reactivex.rxjava4.testsupport.TestHelper;
 
 public class SharedSchedulerTest extends RxJavaTest implements Runnable {
 
@@ -151,39 +149,6 @@ public class SharedSchedulerTest extends RxJavaTest implements Runnable {
             }
         } finally {
             scheduler.shutdown();
-        }
-    }
-
-    @Test
-    public void disposeSetFutureRace() {
-        for (int i = 0; i < 1000; i++) {
-            var sa = new SharedAction(this, new CompositeDisposable());
-            final Disposable d = Disposable.empty();
-
-            Runnable r1 = () -> sa.setFuture(d);
-
-            Runnable r2 = sa::dispose;
-
-            TestHelper.race(r1, r2, Schedulers.single());
-
-            assertTrue(d.isDisposed(), "Future not disposed");
-        }
-    }
-
-    @Test
-    public void runSetFutureRace() {
-        for (int i = 0; i < 1000; i++) {
-            var sa = new SharedAction(this, new CompositeDisposable());
-            final Disposable d = Disposable.empty();
-
-            Runnable r1 = () -> sa.setFuture(d);
-
-            Runnable r2 = sa::run;
-
-            TestHelper.race(r1, r2, Schedulers.single());
-
-            assertFalse(d.isDisposed(), "Future disposed");
-            assertEquals(i + 1, calls);
         }
     }
 

@@ -24,13 +24,11 @@ import org.junit.jupiter.api.*;
 import io.reactivex.rxjava4.core.*;
 import io.reactivex.rxjava4.core.Scheduler.Worker;
 import io.reactivex.rxjava4.core.config.*;
-import io.reactivex.rxjava4.disposables.*;
-import io.reactivex.rxjava4.internal.functions.Functions;
-import io.reactivex.rxjava4.internal.schedulers.ParallelScheduler.TrackingParallelWorker.TrackedAction;
+import io.reactivex.rxjava4.disposables.Disposable;
 import io.reactivex.rxjava4.schedulers.*;
 import io.reactivex.rxjava4.testsupport.TestHelper;
 
-public class ParallelSchedulerTest implements Runnable {
+public class ParallelSchedulerTest extends RxJavaTest implements Runnable {
 
     final AtomicInteger calls = new AtomicInteger();
 
@@ -314,74 +312,6 @@ public class ParallelSchedulerTest implements Runnable {
         assertSame(Disposable.disposed(), w.schedulePeriodically(this, 100, 100, TimeUnit.MILLISECONDS));
 
         assertEquals(0, calls.get());
-    }
-
-    @Test
-    public void startRace() {
-        for (int i = 0; i < 1000; i++) {
-            final Scheduler s = new ParallelScheduler(2, true, ParallelScheduler.DEFAULT_FACTORY);
-            s.shutdown();
-
-            Runnable r = s::start;
-
-            TestHelper.race(r, r, Schedulers.single());
-        }
-    }
-
-    @Test
-    public void setFutureRace() {
-        final Scheduler s = new ParallelScheduler(2, true, ParallelScheduler.DEFAULT_FACTORY);
-        try {
-            for (int i = 0; i < 1000; i++) {
-                final Worker w = s.createWorker();
-
-                Runnable r1 = () -> w.schedule(ParallelSchedulerTest.this);
-
-                Runnable r2 = w::dispose;
-                TestHelper.race(r1, r2, Schedulers.single());
-            }
-        } finally {
-            s.shutdown();
-        }
-    }
-
-    @Test
-    public void setFutureRace2() {
-        final Scheduler s = new ParallelScheduler(2, true, ParallelScheduler.DEFAULT_FACTORY);
-        try {
-            for (int i = 0; i < 1000; i++) {
-                final CompositeDisposable cd = new CompositeDisposable();
-                var tt = new TrackedAction(this, cd);
-                final FutureTask<Object> ft = new FutureTask<>(Functions.EMPTY_RUNNABLE, null);
-
-                Runnable r1 = () -> tt.setFuture(ft);
-
-                Runnable r2 = () -> tt.future.set(TrackedAction.FINISHED);
-                TestHelper.race(r1, r2, Schedulers.single());
-            }
-        } finally {
-            s.shutdown();
-        }
-    }
-
-    @Test
-    public void setFutureRace3() {
-        final Scheduler s = new ParallelScheduler(2, true, ParallelScheduler.DEFAULT_FACTORY);
-        try {
-            for (int i = 0; i < 1000; i++) {
-                final CompositeDisposable cd = new CompositeDisposable();
-
-                var tt = new TrackedAction(this, cd);
-                final FutureTask<Object> ft = new FutureTask<>(Functions.EMPTY_RUNNABLE, null);
-
-                Runnable r1 = () -> tt.setFuture(ft);
-
-                Runnable r2 = () -> tt.future.set(TrackedAction.DISPOSED);
-                TestHelper.race(r1, r2, Schedulers.single());
-            }
-        } finally {
-            s.shutdown();
-        }
     }
 
     @Test

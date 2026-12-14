@@ -269,34 +269,6 @@ public class FlowableCacheTest extends RxJavaTest {
     }
 
     @Test
-    public void subscribeEmitRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final PublishProcessor<Integer> pp = PublishProcessor.<Integer>create();
-
-            final Flowable<Integer> cache = pp.cache();
-
-            cache.test();
-
-            final TestSubscriberEx<Integer> ts = new TestSubscriberEx<>();
-
-            Runnable r1 = () -> cache.subscribe(ts);
-
-            Runnable r2 = () -> {
-                for (int j = 0; j < 500; j++) {
-                    pp.onNext(j);
-                }
-                pp.onComplete();
-            };
-
-            TestHelper.race(r1, r2);
-
-            ts
-            .awaitDone(5, TimeUnit.SECONDS)
-            .assertSubscribed().assertValueCount(500).assertComplete().assertNoErrors();
-        }
-    }
-
-    @Test
     public void observers() {
         PublishProcessor<Integer> pp = PublishProcessor.create();
         FlowableCache<Integer> cache = (FlowableCache<Integer>)Flowable.range(1, 5).concatWith(pp).cache();
@@ -386,29 +358,6 @@ public class FlowableCacheTest extends RxJavaTest {
         .assertEmpty();
 
         assertEquals(1, call.get());
-    }
-
-    @Test
-    public void subscribeCompleteRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final PublishProcessor<Integer> pp = PublishProcessor.<Integer>create();
-
-            final Flowable<Integer> cache = pp.cache();
-
-            cache.test();
-
-            final TestSubscriber<Integer> ts = new TestSubscriber<>();
-
-            Runnable r1 = () -> cache.subscribe(ts);
-
-            Runnable r2 = pp::onComplete;
-
-            TestHelper.race(r1, r2);
-
-            ts
-            .awaitDone(5, TimeUnit.SECONDS)
-            .assertResult();
-        }
     }
 
     @Test

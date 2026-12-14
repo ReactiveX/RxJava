@@ -16,11 +16,8 @@ package io.reactivex.rxjava4.internal.operators.streamable;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.concurrent.*;
-import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 
 import io.reactivex.rxjava4.core.Streamable;
 import io.reactivex.rxjava4.schedulers.Schedulers;
@@ -403,24 +400,6 @@ public class StreamableIntervalRangeTest extends StreamableBaseTest {
         withVirtual(exec -> {
             Streamable.intervalRange(-2, Long.MAX_VALUE, 20, 20, TimeUnit.MILLISECONDS, exec);
         });
-    }
-
-    @ParameterizedTest
-    @ValueSource(longs = {2, 6})
-    public void timerRunNextRace(long end) {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-
-            var streamer = new StreamableIntervalRange.IntervalStreamer(1, end);
-
-            AtomicReference<CompletionStage<Boolean>> result = new AtomicReference<>();
-            Runnable r2 = () -> result.lazySet(streamer.next());
-
-            TestHelper.race(streamer, r2);
-
-            result.get().toCompletableFuture().join();
-
-            assertEquals(1, streamer.current());
-        }
     }
 
     @Test

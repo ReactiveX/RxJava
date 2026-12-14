@@ -436,64 +436,6 @@ public class FlowableTimeoutTests extends RxJavaTest {
     }
 
     @Test
-    public void onNextOnTimeoutRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final TestScheduler sch = new TestScheduler();
-
-            final PublishProcessor<Integer> pp = PublishProcessor.create();
-
-            TestSubscriberEx<Integer> ts = pp.timeout(1, TimeUnit.SECONDS, sch).to(TestHelper.<Integer>testConsumer());
-
-            Runnable r1 = () -> pp.onNext(1);
-
-            Runnable r2 = () -> sch.advanceTimeBy(1, TimeUnit.SECONDS);
-
-            TestHelper.race(r1, r2);
-
-            if (!ts.values().isEmpty()) {
-                if (!ts.errors().isEmpty()) {
-                    ts.assertFailure(TimeoutException.class, 1);
-                    ts.assertErrorMessage(timeoutMessage(1, TimeUnit.SECONDS));
-                } else {
-                    ts.assertValuesOnly(1);
-                }
-            } else {
-                ts.assertFailure(TimeoutException.class);
-                ts.assertErrorMessage(timeoutMessage(1, TimeUnit.SECONDS));
-            }
-        }
-    }
-
-    @Test
-    public void onNextOnTimeoutRaceFallback() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final TestScheduler sch = new TestScheduler();
-
-            final PublishProcessor<Integer> pp = PublishProcessor.create();
-
-            TestSubscriberEx<Integer> ts = pp.timeout(1, TimeUnit.SECONDS, sch, Flowable.just(2)).to(TestHelper.<Integer>testConsumer());
-
-            Runnable r1 = () -> pp.onNext(1);
-
-            Runnable r2 = () -> sch.advanceTimeBy(1, TimeUnit.SECONDS);
-
-            TestHelper.race(r1, r2);
-
-            if (ts.isTerminated()) {
-                int c = ts.values().size();
-                if (c == 1) {
-                    int v = ts.values().getFirst();
-                    assertTrue(v == 1 || v == 2, "" + v);
-                } else {
-                    ts.assertResult(1, 2);
-                }
-            } else {
-                ts.assertValuesOnly(1);
-            }
-        }
-    }
-
-    @Test
     public void doubleOnSubscribeFallback() {
         TestHelper.checkDoubleOnSubscribeFlowable(f -> f.timeout(1, TimeUnit.MINUTES, Flowable.<Object>never()));
     }

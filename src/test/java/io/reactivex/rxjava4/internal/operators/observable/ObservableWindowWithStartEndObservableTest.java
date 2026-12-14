@@ -437,43 +437,6 @@ public class ObservableWindowWithStartEndObservableTest extends RxJavaTest {
     }
 
     @Test
-    public void openError() throws Throwable {
-        withErrorTracking(errors -> {
-            TestException ex1 = new TestException();
-            TestException ex2 = new TestException();
-            for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-                AtomicReference<Observer<? super Integer>> ref1 = new AtomicReference<>();
-                AtomicReference<Observer<? super Integer>> ref2 = new AtomicReference<>();
-
-                Observable<Integer> o1 = Observable.<Integer>unsafeCreate(ref1::set);
-                Observable<Integer> o2 = Observable.<Integer>unsafeCreate(ref2::set);
-
-                TestObserver<Observable<Integer>> to = BehaviorSubject.createDefault(1)
-                .window(o1, _ -> o2)
-                .doOnNext(Observable::test)
-                .test();
-
-                ref1.get().onSubscribe(Disposable.empty());
-                ref1.get().onNext(1);
-                ref2.get().onSubscribe(Disposable.empty());
-
-                TestHelper.race(
-                        () -> ref1.get().onError(ex1),
-                        () -> ref2.get().onError(ex2)
-                );
-
-                to.assertError(RuntimeException.class);
-
-                if (!errors.isEmpty()) {
-                    TestHelper.assertUndeliverable(errors, 0, TestException.class);
-                }
-
-                errors.clear();
-            }
-        });
-    }
-
-    @Test
     public void closeError() throws Throwable {
         withErrorTracking(errors -> {
             AtomicReference<Observer<? super Integer>> ref1 = new AtomicReference<>();

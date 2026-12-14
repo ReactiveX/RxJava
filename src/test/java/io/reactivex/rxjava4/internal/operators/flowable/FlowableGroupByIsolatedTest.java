@@ -13,6 +13,8 @@
 
 package io.reactivex.rxjava4.internal.operators.flowable;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
+
 import java.time.Duration;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.TimeUnit;
@@ -22,13 +24,16 @@ import org.junit.jupiter.api.parallel.Isolated;
 
 import com.google.common.cache.CacheBuilder;
 
-import io.reactivex.rxjava4.core.Flowable;
-import io.reactivex.rxjava4.core.RxJavaTest;
+import io.reactivex.rxjava4.core.*;
 import io.reactivex.rxjava4.core.config.StandardBufferedConfig;
 import io.reactivex.rxjava4.core.config.StandardConcurrentBufferedConfig;
 import io.reactivex.rxjava4.functions.Consumer;
 import io.reactivex.rxjava4.functions.Function;
+import io.reactivex.rxjava4.internal.functions.Functions;
+import io.reactivex.rxjava4.processors.PublishProcessor;
 import io.reactivex.rxjava4.schedulers.Schedulers;
+import io.reactivex.rxjava4.subscribers.TestSubscriber;
+import io.reactivex.rxjava4.testsupport.TestHelper;
 
 @Isolated
 public class FlowableGroupByIsolatedTest extends RxJavaTest {
@@ -68,5 +73,31 @@ public class FlowableGroupByIsolatedTest extends RxJavaTest {
         .awaitDone(5, TimeUnit.SECONDS)
         .assertNoErrors()
         .assertComplete();
+    }
+
+    @Test
+    public void cancelOverFlatmapRace() {
+        for (int i = 0; i < TestHelper.RACE_LONG_LOOPS; i++) {
+
+            final TestSubscriber<Integer> ts = new TestSubscriber<>();
+
+            final PublishProcessor<Integer> pp = PublishProcessor.create();
+
+            pp.groupBy(v -> v % 10, Functions.<Integer>identity(), new StandardBufferedConfig(false, 2048))
+            .flatMap((Function<GroupedFlowable<Integer, Integer>, GroupedFlowable<Integer, Integer>>) v -> v)
+            .subscribe(ts);
+
+            Runnable r1 = () -> {
+                for (int j = 0; j < 1000; j++) {
+                    pp.onNext(j);
+                }
+            };
+
+            Runnable r2 = ts::cancel;
+
+            TestHelper.race(r1, r2);
+
+            assertFalse(pp.hasSubscribers(), "Round " + i);
+        }
     }
 }
