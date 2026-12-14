@@ -15,14 +15,63 @@ package io.reactivex.rxjava4.internal.operators.streamable;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.junit.jupiter.api.Test;
 
 import io.reactivex.rxjava4.core.Streamable;
+import io.reactivex.rxjava4.core.Streamer;
+import io.reactivex.rxjava4.disposables.Disposable;
+import io.reactivex.rxjava4.disposables.StreamerCancellation;
 import io.reactivex.rxjava4.exceptions.TestException;
 
 public class StreamableConcatTest extends StreamableBaseTest {
+
+    /**
+     * An inner source whose only pull stays pending until it is cancelled.
+     * Cancellation settles the pending pull exceptionally and lets the
+     * consuming loop finish, so the test can await complete cleanup.
+     */
+    static final class CancellableNever implements Streamable<Integer>, Streamer<Integer> {
+
+        final CompletableFuture<Boolean> pending = new CompletableFuture<>();
+
+        final AtomicBoolean subscribed = new AtomicBoolean();
+
+        final AtomicBoolean disposed = new AtomicBoolean();
+
+        final AtomicBoolean finished = new AtomicBoolean();
+
+        @Override
+        public Streamer<Integer> stream(StreamerCancellation cancellation) {
+            cancellation.add(Disposable.fromRunnable(() -> {
+                disposed.set(true);
+                pending.completeExceptionally(new CancellationException());
+            }));
+            subscribed.set(true);
+            return this;
+        }
+
+        @Override
+        public CompletionStage<Boolean> next() {
+            return pending;
+        }
+
+        @Override
+        public Integer current() {
+            return null;
+        }
+
+        @Override
+        public CompletionStage<Void> finish() {
+            finished.set(true);
+            return CompletableFuture.completedFuture(null);
+        }
+    }
 
     @Test
     public void normal() throws Throwable {
@@ -111,15 +160,23 @@ public class StreamableConcatTest extends StreamableBaseTest {
 
     @Test
     public void cancellation() throws Throwable {
+        var second = new CancellableNever();
+
         var ts = Streamable.concat(Streamable.fromArray(
                 Streamable.range(1, 5),
-                Streamable.never()))
+                second))
         .test();
 
         ts.awaitOnSubscribe(1, TimeUnit.SECONDS);
         ts.awaitCount(5);
+
+        awaitCondition(true, second.subscribed::get, 5000);
+
         ts.cancel();
         ts.assertNotComplete();
+
+        awaitCondition(true, second.disposed::get, 5000);
+        awaitCondition(true, second.finished::get, 5000);
     }
 
     @Test
