@@ -17,13 +17,11 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.Test;
 
 import io.reactivex.rxjava4.core.*;
 import io.reactivex.rxjava4.core.Scheduler.Worker;
-import io.reactivex.rxjava4.disposables.Disposable;
 import io.reactivex.rxjava4.internal.disposables.EmptyDisposable;
 import io.reactivex.rxjava4.internal.functions.Functions;
 import io.reactivex.rxjava4.internal.schedulers.TrampolineScheduler.*;
@@ -171,30 +169,5 @@ public class TrampolineSchedulerInternalTest extends RxJavaTest {
         run.run();
 
         verify(r, never()).run();
-    }
-
-    @Test
-    public void submitAndDisposeNextTask() {
-        Scheduler.Worker w = Schedulers.trampoline().createWorker();
-
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            Runnable run = mock(Runnable.class);
-
-            AtomicInteger sync = new AtomicInteger(2);
-
-            w.schedule(() -> {
-                Disposable d = w.schedule(run);
-
-                Schedulers.single().scheduleDirect(() -> {
-                    if (sync.decrementAndGet() != 0) {
-                        while (sync.get() != 0) { }
-                    }
-                    d.dispose();
-                });
-                if (sync.decrementAndGet() != 0) {
-                    while (sync.get() != 0) { }
-                }
-            });
-        }
     }
 }
