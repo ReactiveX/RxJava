@@ -40,13 +40,13 @@ public abstract class StreamableBaseTest extends RxJavaTest {
     protected volatile boolean undeliverablesExpected;
 
     @BeforeEach
-    protected final void beforeTest() {
+    protected final void beforeTest(TestInfo testInfo) {
         errors = Collections.synchronizedList(new ArrayList<>());
         cleaners = Collections.synchronizedList(new ArrayList<>());
         undeliverablesExpected = false;
 
         stageTrackingState = CompletionStageDisposable.getAllocationTrace();
-        CompletionStageDisposable.setAllocationTrace(cleaners::add);
+        CompletionStageDisposable.setAllocationTrace(cleaners::add, testInfo.getDisplayName());
 
         oldHandler = RxJavaPlugins.getErrorHandler();
         RxJavaPlugins.setErrorHandler(e -> {
@@ -61,7 +61,7 @@ public abstract class StreamableBaseTest extends RxJavaTest {
 
     @AfterEach
     protected final void afterTest(TestInfo testInfo) {
-        CompletionStageDisposable.setAllocationTrace(stageTrackingState);
+        CompletionStageDisposable.setAllocationTrace(stageTrackingState, null);
         for (var c : cleaners) {
             c.clean();
         }

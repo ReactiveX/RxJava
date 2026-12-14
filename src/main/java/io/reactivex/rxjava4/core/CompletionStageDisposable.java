@@ -39,6 +39,8 @@ public final class CompletionStageDisposable<T> implements AutoCloseable {
 
     static volatile Consumer<Cleaner.Cleanable> trackAllocations;
 
+    static volatile String tag;
+
     static final class State extends AtomicBoolean implements Runnable {
 
         /** */
@@ -76,7 +78,7 @@ public final class CompletionStageDisposable<T> implements AutoCloseable {
         this.state = new State();
         this.cleanable = cleaner.register(this, state);
         if (trackAllocations != null) {
-            state.allocationTrace = new StackOverflowError("CompletionStageDisposable::AllocationTrace");
+            state.allocationTrace = new StackOverflowError("CompletionStageDisposable::AllocationTrace(" + tag + ")");
             trackAllocations.accept(this.cleanable);
         } else {
             state.allocationTrace = null;
@@ -118,9 +120,11 @@ public final class CompletionStageDisposable<T> implements AutoCloseable {
     /**
      * Set an allocator tracer callback to track where CompletionStageDisposables are leaking.
      * @param callback the callback to call when a new trace is being established
+     * @param tag the extra information to add when the instance is created
      */
-    public static void setAllocationTrace(Consumer<Cleaner.Cleanable> callback) {
+    public static void setAllocationTrace(Consumer<Cleaner.Cleanable> callback, String tag) {
         trackAllocations = callback;
+        CompletionStageDisposable.tag = tag;
     }
 
     /**
