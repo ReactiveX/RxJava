@@ -237,6 +237,107 @@ public class StreamableGroupByBufferedTest extends StreamableBaseTest {
     }
 
     // ------------------------------------------------------------------------------------------
+    // abandonment of never-streamed groups
+    // ------------------------------------------------------------------------------------------
+
+    @Test
+    public void abandonUnstreamedGroupOnFinish() throws Exception {
+        var source = new ManualSource<Integer>();
+        var cancel = new CompositeDisposable();
+        var main = source.groupBy((Integer v) -> v == 1 ? 1 : null, CONFIG).stream(cancel);
+
+        source.awaitParked();
+        source.emit(1);
+        var group1 = pull(main);
+        assertEquals(1, group1.getKey());
+        assertEquals(1, pull(stream(group1)));
+
+        source.awaitParked();
+        source.emit(2);
+        var group2 = pull(main);
+        assertNull(group2.getKey());
+
+        ((Disposable)group1).dispose();
+
+        // the never-streamed group held the count: the main finish could not complete before
+        var onFinish = main.finish().toCompletableFuture();
+        awaitDone(onFinish);
+        assertTrue(source.finished, "upstream not finished");
+
+        // the abandoned null-key group delivers its queued item then completes
+        var s = stream(group2);
+        assertEquals(2, pull(s));
+        assertFalse(awaitResult(s.next().toCompletableFuture()));
+
+        cancel.dispose();
+    }
+
+    @Test
+    public void abandonUnstreamedGroupWithFullQueue() throws Exception {
+        var source = new ManualSource<Integer>();
+        var cancel = new CompositeDisposable();
+        var main = source.groupBy(v -> v, new StandardBufferedConfig(1)).stream(cancel);
+
+        source.awaitParked();
+        source.emit(1);
+        var group1 = pull(main);
+        assertEquals(1, group1.getKey());
+        assertEquals(1, pull(stream(group1)));
+
+        source.awaitParked();
+        source.emit(2);
+        var group2 = pull(main);
+        assertEquals(2, group2.getKey());
+
+        // the second item of the never-streamed group parks the main pump and the upstream
+        source.emit(2);
+        assertFalse(source.isParked(), "the main should be parked on the full group");
+
+        ((Disposable)group1).dispose();
+
+        var onFinish = main.finish().toCompletableFuture();
+        awaitDone(onFinish);
+        assertTrue(source.finished, "upstream not finished");
+
+        // the abandoned group delivers its queued items then completes
+        var s = stream(group2);
+        assertEquals(2, pull(s));
+        assertEquals(2, pull(s));
+        assertFalse(awaitResult(s.next().toCompletableFuture()));
+
+        cancel.dispose();
+    }
+
+    @Test
+    public void streamedGroupStillHoldsUpstreamAfterFinish() throws Exception {
+        var source = new ManualSource<Integer>();
+        var cancel = new CompositeDisposable();
+        var main = source.groupBy(v -> v, CONFIG).stream(cancel);
+
+        source.awaitParked();
+        source.emit(1);
+        var group1 = pull(main);
+        assertEquals(1, group1.getKey());
+
+        var s = stream(group1);
+
+        var onFinish = main.finish().toCompletableFuture();
+
+        // the streamed active group still keeps the upstream running after the main finish
+        assertFalse(onFinish.isDone(), "onFinish completed prematurely");
+        assertFalse(source.finished, "upstream finished prematurely");
+
+        assertEquals(1, pull(s));
+
+        ((Disposable)group1).dispose();
+
+        awaitDone(onFinish);
+        assertTrue(source.finished, "upstream not finished");
+
+        cancel.dispose();
+    }
+
+    // ------------------------------------------------------------------------------------------
     // hand-off
     // ------------------------------------------------------------------------------------------
 
@@ -853,22 +954,25 @@ public class StreamableGroupByBufferedTest extends StreamableBaseTest {
 
         var first = pull(main);
         var second = pull(main);
+
+        // both groups are streamed, so the main finish leaves them with their consumers
+        var firstCanceller = new CompositeDisposable();
+        first.stream(firstCanceller);
+        var secondCanceller = new CompositeDisposable();
+        second.stream(secondCanceller);
+
         var onFinish = main.finish().toCompletableFuture();
         assertFalse(onFinish.isDone());
 
         action.get().accept(first);
         assertFalse(onFinish.isDone(), "the second group is still active");
 
-        var firstCanceller = new CompositeDisposable();
-        first.stream(firstCanceller);
         firstCanceller.dispose();       // detaching an already evicted group
         assertFalse(onFinish.isDone(), "the second group must keep the upstream running");
 
         source.emit(2);                 // still pulled for the second group
         source.awaitParked();
 
-        var secondCanceller = new CompositeDisposable();
-        second.stream(secondCanceller);
         secondCanceller.dispose();
         onFinish.get(5, TimeUnit.SECONDS);
         assertTrue(source.finished);
@@ -891,6 +995,11 @@ public class StreamableGroupByBufferedTest extends StreamableBaseTest {
 
         var first = pull(main);
         var second = pull(main);
+
+        // both groups are streamed, so the main finish leaves them with their consumers
+        first.stream(new CompositeDisposable());
+        second.stream(new CompositeDisposable());
+
         var onFinish = main.finish().toCompletableFuture();
         assertFalse(onFinish.isDone());
 
@@ -926,6 +1035,11 @@ public class StreamableGroupByBufferedTest extends StreamableBaseTest {
         source.awaitParked();
 
         var group = pull(main);
+
+        // the group is streamed, so the main finish leaves it with its consumer
+        var canceller = new CompositeDisposable();
+        var items = group.stream(canceller);
+
         var onFinish = main.finish().toCompletableFuture();
         assertFalse(onFinish.isDone());
 
@@ -936,8 +1050,6 @@ public class StreamableGroupByBufferedTest extends StreamableBaseTest {
         source.emit(7);
         source.awaitParked();
 
-        var canceller = new CompositeDisposable();
-        var items = group.stream(canceller);
         assertEquals(1, pull(items).intValue());
         assertEquals(2, pull(items).intValue());
 

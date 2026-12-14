@@ -44,6 +44,10 @@ import io.reactivex.rxjava4.internal.util.ExceptionHelper;
  * <p>
  * The optional {@code mapFactory} creates the map holding the groups; when the map evicts an
  * entry, the group of that entry completes after its queued items were handed over.
+ * <p>
+ * When the main sequence finishes, groups nobody streamed are abandoned the way
+ * {@code FlowableGroupBy} abandons groups without a subscriber: they no longer hold the
+ * upstream and a late {@code stream()} on them delivers their queued items and completes.
  * @param <T> the upstream value type
  * @param <K> the key type
  * @param <V> the value type of the groups
@@ -175,8 +179,23 @@ implements Streamable<GroupedStreamable<K, V>>, HasUpstreamStreamableSource<T> {
         public @NonNull CompletionStage<Void> finish() {
             finished = true;
             groupCount.decrementAndGet();
+            abandonUnstreamed();
             drain();
             return onFinish;
+        }
+
+        /// The main sequence ended: groups nobody streamed no longer hold the upstream, the way
+        /// {@code FlowableGroupBy} abandons groups without a subscriber.
+        void abandonUnstreamed() {
+            int count = 0;
+            for (var group : groups.values()) {
+                if (group.abandon()) {
+                    count++;
+                }
+            }
+            if (count != 0) {
+                groupCount.addAndGet(-count);
+            }
         }
 
         @Override
@@ -500,6 +519,24 @@ implements Streamable<GroupedStreamable<K, V>>, HasUpstreamStreamableSource<T> {
         /// The map reported this group as evicted.
         void evictionNotice() {
             parent.evictionNotice(this);
+        }
+
+        /// The main sequence ended without this group ever being streamed: it stops holding the
+        /// upstream and completes after its queued items, like an evicted group. Returns false
+        /// if the group was streamed and stays with its consumer.
+        boolean abandon() {
+            if (once.get()) {
+                return false;
+            }
+            CompletableFuture<Boolean> pump;
+            synchronized (gate) {
+                pump = unpark();
+            }
+            if (pump != null) {
+                pump.complete(true);
+            }
+            finish(null);
+            return detached.compareAndSet(false, true);
         }
 
         // ------------------------------------------------------------------------------------------
