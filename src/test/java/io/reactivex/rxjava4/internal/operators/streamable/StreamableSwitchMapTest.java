@@ -49,6 +49,8 @@ public class StreamableSwitchMapTest extends StreamableBaseTest {
 
         final AtomicBoolean nextCalled = new AtomicBoolean();
 
+        final AtomicBoolean settleOnCancel = new AtomicBoolean(true);
+
         final AtomicBoolean disposed = new AtomicBoolean();
 
         final AtomicBoolean finished = new AtomicBoolean();
@@ -70,7 +72,9 @@ public class StreamableSwitchMapTest extends StreamableBaseTest {
             subscribed.set(true);
             cancellation.add(Disposable.fromRunnable(() -> {
                 disposed.set(true);
-                gate.completeExceptionally(new CancellationException());
+                if (settleOnCancel.get()) {
+                    gate.completeExceptionally(new CancellationException());
+                }
             }));
             return this;
         }
@@ -423,5 +427,25 @@ public class StreamableSwitchMapTest extends StreamableBaseTest {
 
         assertTrue(first.disposed.get(), "The active inner must be disposed on finish");
         assertTrue(first.finished.get(), "The active inner must be finished on finish");
+    }
+
+    @Test
+    public void cancelUnblocksPendingInner() throws Throwable {
+        var first = new GatedInner(1);
+        first.settleOnCancel.set(false);
+        var outer = new GatedOuter(null, first);
+
+        var ts = Streamable.defer(() -> outer)
+        .switchMap(v -> first)
+        .test();
+
+        outer.release(0);
+        assertTrue(await(first.nextCalled::get), "The inner must be started first");
+
+        ts.cancel();
+        ts.assertNotComplete();
+
+        assertTrue(await(first.disposed::get), "The active inner must be disposed on cancellation");
+        assertTrue(await(first.finished::get), "The active inner must be finished on cancellation");
     }
 }

@@ -238,6 +238,26 @@ public class StreamableConcatMapEagerTest extends StreamableBaseTest {
     }
 
     @Test
+    public void cancelUnblocksPendingInner() throws Throwable {
+        var gate = new CompletableFuture<Void>();
+        var subscribed = new AtomicInteger();
+        var first = new GatedEagerInner(gate, subscribed, 1);
+
+        var ts = Streamable.just(1)
+        .concatMapEager(v -> first, StandardConcurrentBufferedConfig.DEFAULT)
+        .test();
+
+        awaitSubscribed(subscribed, 1);
+        awaitCondition(true, first.nextCalled::get, 5000);
+
+        ts.cancel();
+        ts.assertNotComplete();
+
+        awaitCondition(true, first.disposed::get, 5000);
+        awaitCondition(true, first.finished::get, 5000);
+    }
+
+    @Test
     public void concatMapEagerNullChecks() {
         var config = StandardConcurrentBufferedConfig.DEFAULT;
 

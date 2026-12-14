@@ -23,6 +23,7 @@ import java.util.function.BiConsumer;
 
 import io.reactivex.rxjava4.annotations.NonNull;
 import io.reactivex.rxjava4.core.*;
+import io.reactivex.rxjava4.disposables.Disposable;
 import io.reactivex.rxjava4.disposables.DisposableStreamerCancellation;
 import io.reactivex.rxjava4.disposables.StreamerCancellation;
 import io.reactivex.rxjava4.exceptions.Exceptions;
@@ -156,6 +157,11 @@ implements Streamable<R>, HasUpstreamStreamableSource<T> {
         @Override
         public @NonNull CompletionStage<Boolean> next() {
             var cf = new CompletableFuture<Boolean>();
+            // If the consumer is parked on this pull while the main canceller is
+            // disposed, cancel the pull so the consumer can run its finish sequence.
+            var d = Disposable.fromFuture(cf, true);
+            mainCanceller.add(d);
+            cf.whenComplete((_, _) -> mainCanceller.delete(d));
             ready.lazySet(cf);
             loop();
             return cf;
