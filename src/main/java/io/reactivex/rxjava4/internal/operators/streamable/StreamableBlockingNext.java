@@ -99,7 +99,9 @@ public final class StreamableBlockingNext<T> implements Iterable<T> {
                 try {
                     while (!canceller.isDisposed()) {
                         if (!streamer.awaitNext()) {
-                            completed = true;
+                            if (offerToConsumer(Notification.createOnComplete())) {
+                                completed = true;
+                            }
                             break;
                         }
                         var item = Objects.requireNonNull(streamer.current(),
@@ -128,8 +130,7 @@ public final class StreamableBlockingNext<T> implements Iterable<T> {
                 return;
             }
             if (completed) {
-                // the sequence completed: relay the end; a finish crash has nowhere to go
-                offerToConsumer(Notification.createOnComplete());
+                // the sequence completed; a finish crash has nowhere to go
                 if (finallyCrash != null) {
                     RxJavaPlugins.onError(finallyCrash);
                 }

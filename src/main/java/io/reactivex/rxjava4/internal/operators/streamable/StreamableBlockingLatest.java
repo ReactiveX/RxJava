@@ -61,6 +61,7 @@ public final class StreamableBlockingLatest<T> implements Iterable<T> {
                     while (!canceller.isDisposed()) {
                         if (!streamer.awaitNext()) {
                             terminal = Notification.createOnComplete();
+                            iterator.onNotification(terminal);
                             break;
                         }
                         iterator.onNotification(Notification.createOnNext(Objects.requireNonNull(streamer.current(),
@@ -79,8 +80,7 @@ public final class StreamableBlockingLatest<T> implements Iterable<T> {
                 finallyCrash = ExceptionHelper.unwrapAndCombine(crash, finallyCrash);
             }
             if (terminal != null) {
-                // the sequence completed: relay the end; a finish crash has nowhere to go
-                iterator.onNotification(terminal);
+                // the sequence completed; a finish crash has nowhere to go
                 if (finallyCrash != null) {
                     RxJavaPlugins.onError(finallyCrash);
                 }

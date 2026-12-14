@@ -61,6 +61,7 @@ public final class StreamableBlockingMostRecent<T> implements Iterable<T> {
                 try {
                     while (!canceller.isDisposed()) {
                         if (!streamer.awaitNext()) {
+                            iterator.onComplete();
                             completed = true;
                             break;
                         }
@@ -80,8 +81,7 @@ public final class StreamableBlockingMostRecent<T> implements Iterable<T> {
                 finallyCrash = ExceptionHelper.unwrapAndCombine(crash, finallyCrash);
             }
             if (completed) {
-                // the sequence completed: remember the end; a finish crash has nowhere to go
-                iterator.onComplete();
+                // the sequence completed; a finish crash has nowhere to go
                 if (finallyCrash != null) {
                     RxJavaPlugins.onError(finallyCrash);
                 }
