@@ -59,9 +59,10 @@ public class StreamableBlockingMostRecentTest extends StreamableBaseTest {
             if (disposed) {
                 return NEXT_FALSE;
             }
-            pulls.incrementAndGet();
             var gate = new CompletableFuture<Boolean>();
             gates.add(gate);
+            // counted after the add so pulls == N implies the Nth gate is queued
+            pulls.incrementAndGet();
             return gate;
         }
 
@@ -185,6 +186,7 @@ public class StreamableBlockingMostRecentTest extends StreamableBaseTest {
         assertTrue(iterator.hasNext());
         assertEquals(1, iterator.next());
 
+        // the pending gate 2 was already queued when pulls == 2 was observed
         gate.end();
         assertTrue(gate.finished.await(5, TimeUnit.SECONDS));
         assertFalse(iterator.hasNext());
@@ -292,6 +294,7 @@ public class StreamableBlockingMostRecentTest extends StreamableBaseTest {
 
             awaitCondition(true, () -> gate.pulls.get() == 1, 5_000, "The puller did not start");
             gate.crashOnFinish = true;
+            // the pending pull exists already (pull 1); end() completes it
             gate.end();
             assertTrue(gate.finished.await(5, TimeUnit.SECONDS));
             awaitCondition(true, () -> !errors.isEmpty(), 5_000, "The undeliverable was not reported yet");

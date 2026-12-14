@@ -54,9 +54,10 @@ public class StreamableBlockingLatestTest extends StreamableBaseTest {
             if (disposed) {
                 return NEXT_FALSE;
             }
-            pulls.incrementAndGet();
             var gate = new CompletableFuture<Boolean>();
             gates.add(gate);
+            // counted after the add so pulls == N implies the Nth gate is queued
+            pulls.incrementAndGet();
             return gate;
         }
 
@@ -128,6 +129,7 @@ public class StreamableBlockingLatestTest extends StreamableBaseTest {
         gate.deliver(2);
         assertTrue(iterator.hasNext());
         assertEquals(2, iterator.next());
+        awaitCondition(true, () -> gate.pulls.get() == 3, 5_000, "The puller did not continue");
 
         gate.end();
         assertFalse(iterator.hasNext());
