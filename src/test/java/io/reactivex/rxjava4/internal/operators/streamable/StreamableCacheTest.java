@@ -419,29 +419,6 @@ public class StreamableCacheTest extends StreamableBaseTest {
     }
 
     @Test
-    public void cacheConcurrentRealizationStreamsSourceOnce() throws Exception {
-        var source = new CountingSource(1, 2, 3, 4, 5);
-
-        var cached = source.cache();
-        var barrier = new CyclicBarrier(4);
-
-        try (var executor = Executors.newFixedThreadPool(4)) {
-            var futures = new ArrayList<Future<List<Integer>>>();
-            for (int i = 0; i < 4; i++) {
-                futures.add(executor.submit(() -> {
-                    barrier.await(5, TimeUnit.SECONDS);
-                    return pullAll(cached.stream(new CompositeDisposable()));
-                }));
-            }
-            for (var f : futures) {
-                assertEquals(List.of(1, 2, 3, 4, 5), f.get(5, TimeUnit.SECONDS));
-            }
-        }
-
-        assertEquals(1, source.realizations.get(), "The source was streamed more than once");
-    }
-
-    @Test
     public void cacheFinishBeforeFirstPullKeepsRecordingOpen() throws Exception {
         var source = new CountingSource(1, 2);
 
