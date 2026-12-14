@@ -78,6 +78,9 @@ jobs:
         ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.SONATYPE_PASSWORD }}
         ORG_GRADLE_PROJECT_SIGNING_PRIVATE_KEY: ${{ secrets.SIGNING_PRIVATE_KEY }}
         ORG_GRADLE_PROJECT_SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+    - name: Test failure details
+      if: ${{ !cancelled() }}
+      run: python3 .github/scripts/junit_failures.py "🧪 Release test failures"
     - name: Push Javadoc
       run: ./push_javadoc.sh
       env:
