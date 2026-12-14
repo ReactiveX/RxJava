@@ -182,6 +182,43 @@ public class StreamableWindowTest extends StreamableBaseTest {
     }
 
     // -------------------------------------------------------------------------------------------
+    // window(count, skip, bufferSize)
+
+    @Test
+    public void skipCapacitySameWindows() {
+        assertEquals(List.of(List.of(1, 2), List.of(4, 5), List.of(7)),
+                completed(Streamable.range(1, 7).window(2, 3, 16).test().awaitDone(5, TimeUnit.SECONDS)));
+    }
+
+    @Test
+    public void skipCapacityIsNotALimit() {
+        assertEquals(List.of(List.of(1, 2, 3), List.of(4, 5, 6)),
+                completed(Streamable.range(1, 6).window(3, 3, 1).test().awaitDone(5, TimeUnit.SECONDS)));
+    }
+
+    @Test
+    public void skipCapacityEmpty() {
+        assertEquals(List.of(), completed(Streamable.<Integer>empty().window(2, 3, 16).test().awaitDone(5, TimeUnit.SECONDS)));
+    }
+
+    @Test
+    public void skipCapacityError() {
+        Streamable.<Integer>error(new TestException("error"))
+        .window(2, 3, 16)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertFailure(TestException.class);
+    }
+
+    @Test
+    public void skipCapacityZeroRejected() {
+        assertThrows(IllegalArgumentException.class, () -> Streamable.range(1, 5).window(2, 3, 0));
+        assertThrows(IllegalArgumentException.class, () -> Streamable.range(1, 5).window(2, 3, -1));
+        assertThrows(IllegalArgumentException.class, () -> Streamable.range(1, 5).window(0, 3, 16));
+        assertThrows(IllegalArgumentException.class, () -> Streamable.range(1, 5).window(2, 0, 16));
+    }
+
+    // -------------------------------------------------------------------------------------------
     // window(boundaryIndicator) and window(boundaryIndicator, bufferSize)
 
     @Test
@@ -425,5 +462,59 @@ public class StreamableWindowTest extends StreamableBaseTest {
     public void openCloseNulls() {
         assertThrows(NullPointerException.class, () -> Streamable.range(1, 5).window((Streamable<Integer>)null, _ -> Streamable.<Integer>never()));
         assertThrows(NullPointerException.class, () -> Streamable.range(1, 5).window(Streamable.<Integer>never(), null));
+    }
+
+    // -------------------------------------------------------------------------------------------
+    // window(openingIndicator, closingIndicator, bufferSize)
+
+    @Test
+    public void openCloseCapacityOverlappingWindows() {
+        var scheduler = new TestScheduler();
+
+        var to = Streamable.intervalRange(1, 12, 0, 50, TimeUnit.MILLISECONDS, scheduler)
+        .window(Streamable.intervalRange(1, 2, 120, 60, TimeUnit.MILLISECONDS, scheduler),
+                _ -> Streamable.timer(100, TimeUnit.MILLISECONDS, scheduler), 16)
+        .toObservable()
+        .test();
+
+        scheduler.advanceTimeBy(1, TimeUnit.SECONDS);
+
+        assertEquals(List.of(List.of(4L, 5L), List.of(5L, 6L)), completed(to));
+    }
+
+    @Test
+    public void openCloseCapacityIsNotALimit() {
+        var scheduler = new TestScheduler();
+
+        var to = Streamable.intervalRange(1, 5, 0, 50, TimeUnit.MILLISECONDS, scheduler)
+        .window(Streamable.just(1L), _ -> Streamable.timer(1, TimeUnit.SECONDS, scheduler), 2)
+        .toObservable()
+        .test();
+
+        scheduler.advanceTimeBy(2, TimeUnit.SECONDS);
+
+        assertEquals(List.of(List.of(1L, 2L, 3L, 4L, 5L)), completed(to));
+    }
+
+    @Test
+    public void openCloseCapacityErrorPropagates() {
+        Streamable.range(1, 5)
+        .concatWith(Streamable.never())
+        .window(Streamable.just(1), _ -> Streamable.<Integer>error(new TestException("closer")), 16)
+        .test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertFailure(TestException.class);
+    }
+
+    @Test
+    public void openCloseCapacityZeroRejected() {
+        assertThrows(IllegalArgumentException.class, () -> Streamable.range(1, 5).window(Streamable.just(1), _ -> Streamable.<Integer>never(), 0));
+        assertThrows(IllegalArgumentException.class, () -> Streamable.range(1, 5).window(Streamable.just(1), _ -> Streamable.<Integer>never(), -1));
+    }
+
+    @Test
+    public void openCloseCapacityNulls() {
+        assertThrows(NullPointerException.class, () -> Streamable.range(1, 5).window((Streamable<Integer>)null, _ -> Streamable.<Integer>never(), 16));
+        assertThrows(NullPointerException.class, () -> Streamable.range(1, 5).window(Streamable.<Integer>never(), null, 16));
     }
 }

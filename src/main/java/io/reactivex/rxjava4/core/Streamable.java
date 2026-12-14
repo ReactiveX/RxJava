@@ -4656,6 +4656,43 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Calls the appropriate callbacks for the lifecycle events of the sequence: the handshake,
+     * the pulls and the cancellation.
+     * <p>
+     * Unlike {@link Flowable#doOnLifecycle(Consumer, LongConsumer, Action)}, the pull model has no
+     * {@code Subscription} and no request amounts: {@code onSubscribe} receives the
+     * {@code StreamerCancellation} itself, the same instance the downstream registers its resources
+     * with and whose disposal cancels the stream, and {@code onRequest} is called with {@code 1}
+     * before every pull relayed to the upstream, including the pull that observes the end of the
+     * sequence, because one {@link Streamer#next()} call is one request of one item in this model.
+     * <p>
+     * {@code onSubscribe} runs before the first pull is relayed to the upstream; if it throws, the
+     * exception is signaled as the failure of the first pull. If {@code onRequest} throws, the
+     * exception is signaled as the failure of that pull. {@code onCancel} runs when the downstream
+     * disposes the cancellation, at most once per stream, and not after the terminal signal was
+     * relayed or the stream was finished: stopping early, such as via {@link #take(long)}, finishes
+     * the stream instead of cancelling it and does not invoke the action. If {@code onCancel}
+     * throws, the exception is routed to the {@link RxJavaPlugins#onError(Throwable)} global error
+     * handler.
+     * @param onSubscribe the callback to invoke with the downstream's {@code StreamerCancellation}
+     * @param onRequest the callback to invoke with {@code 1} before every pull
+     * @param onCancel the action to invoke when the downstream cancels the stream
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code onSubscribe}, {@code onRequest} or {@code onCancel} is {@code null}
+     * @see #doOnSubscribe(Consumer)
+     * @see #doOnCancel(Action)
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<T> doOnLifecycle(@NonNull Consumer<? super StreamerCancellation> onSubscribe,
+            @NonNull LongConsumer onRequest, @NonNull Action onCancel) {
+        Objects.requireNonNull(onSubscribe, "onSubscribe is null");
+        Objects.requireNonNull(onRequest, "onRequest is null");
+        Objects.requireNonNull(onCancel, "onCancel is null");
+        return RxJavaPlugins.onAssembly(new StreamableDoOnLifecycle<>(this, onSubscribe, onRequest, onCancel));
+    }
+
+    /**
      * Calls the given consumer whenever an upstream item becomes available.
      * @param consumer the callback to invoke with the next item from upstream
      * @return the new {@code Streamable} instance
@@ -9431,6 +9468,35 @@ public interface Streamable<@NonNull T> {
     }
 
     /**
+     * Collects the upstream items into windows of at most {@code count} items each, starting a new
+     * window every {@code skip} items and relaying those windows one by one; windows still open when
+     * the upstream completes are relayed as well, and an empty upstream results in an empty sequence.
+     * <p>
+     * The {@code bufferSize} is the initial capacity of the list each window is collected into, a
+     * sizing hint only that does not limit the number of items a window can hold.
+     * <p>
+     * Unlike {@code Flowable.window()}, which hands out live windows receiving the upstream items
+     * as they arrive, this operator hands out resolved windows: one pull of the resulting sequence
+     * collects one window completely and only then receives it, as a {@code Streamable} over the
+     * already collected items that can be consumed independently of the source and more than once.
+     * @param count the maximum number of upstream items per window
+     * @param skip the number of upstream items between the start of consecutive windows
+     * @param bufferSize the initial capacity of the list each window is collected into
+     * @return the new {@code Streamable} instance
+     * @throws IllegalArgumentException if {@code count}, {@code skip} or {@code bufferSize} is zero or negative
+     */
+    @CheckReturnValue
+    @NonNull
+    default Streamable<Streamable<T>> window(long count, long skip, int bufferSize) {
+        if (bufferSize <= 0) {
+            throw new IllegalArgumentException("bufferSize > 0 required but it was " + bufferSize);
+        }
+        return buffer((int) Math.min(count, Integer.MAX_VALUE), (int) Math.min(skip, Integer.MAX_VALUE),
+                () -> new ArrayList<>(bufferSize))
+                .map(Streamable::fromIterable);
+    }
+
+    /**
      * Collects the upstream items into non-overlapping windows, each relayed when the
      * {@code boundaryIndicator} {@code Streamable} indicates it; completion of either the
      * upstream or the boundary indicator relays the latest window before completing, and if
@@ -9502,6 +9568,43 @@ public interface Streamable<@NonNull T> {
             @NonNull Streamable<? extends U> openingIndicator,
             @NonNull Function<? super U, ? extends Streamable<? extends V>> closingIndicator) {
         return buffer(openingIndicator, closingIndicator).map(Streamable::fromIterable);
+    }
+
+    /**
+     * Collects the upstream items into windows whose lifetimes are driven by an opening
+     * indicator and per-opening closing indicators: each emission of the {@code openingIndicator}
+     * starts a new window that is relayed when the {@code Streamable} returned by the
+     * {@code closingIndicator} for that opening token emits its first item or completes;
+     * the upstream completion flushes all open windows before completing, and if any of the
+     * involved sequences fail, the failure is propagated immediately.
+     * <p>
+     * The {@code bufferSize} is the initial capacity of the list each window is collected into, a
+     * sizing hint only that does not limit the number of items a window can hold.
+     * <p>
+     * Unlike {@code Flowable.window()}, which hands out live windows receiving the upstream items
+     * as they arrive, this operator hands out resolved windows: one pull of the resulting sequence
+     * collects one window completely and only then receives it, as a {@code Streamable} over the
+     * already collected items that can be consumed independently of the source and more than once.
+     * @param <U> the opening indicator value type
+     * @param <V> the closing indicator value type (ignored)
+     * @param openingIndicator the {@code Streamable} whose emissions open new windows
+     * @param closingIndicator the function mapping an opening token to the closing indicator {@code Streamable}
+     * @param bufferSize the initial capacity of the list each window is collected into
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code openingIndicator} or {@code closingIndicator} is {@code null}
+     * @throws IllegalArgumentException if {@code bufferSize} is zero or negative
+     */
+    @CheckReturnValue
+    @NonNull
+    default <@NonNull U, @NonNull V> Streamable<Streamable<T>> window(
+            @NonNull Streamable<? extends U> openingIndicator,
+            @NonNull Function<? super U, ? extends Streamable<? extends V>> closingIndicator,
+            int bufferSize) {
+        if (bufferSize <= 0) {
+            throw new IllegalArgumentException("bufferSize > 0 required but it was " + bufferSize);
+        }
+        return buffer(openingIndicator, closingIndicator, () -> new ArrayList<>(bufferSize))
+                .map(Streamable::fromIterable);
     }
 
     /**
@@ -9598,6 +9701,40 @@ public interface Streamable<@NonNull T> {
     @SchedulerSupport(SchedulerSupport.CUSTOM)
     default Streamable<Streamable<T>> window(long timespan, long timeskip, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
         return buffer(timespan, timeskip, unit, scheduler).map(Streamable::fromIterable);
+    }
+
+    /**
+     * Collects the upstream items into overlapping windows: a new window is started every
+     * {@code timeskip} and each window is relayed once it has been collecting for {@code timespan};
+     * the upstream completion relays all still-open windows before completing, and if the upstream
+     * fails, the failure is propagated immediately.
+     * <p>
+     * The {@code bufferSize} is the initial capacity of the list each window is collected into, a
+     * sizing hint only that does not limit the number of items a window can hold.
+     * <p>
+     * Unlike {@code Flowable.window()}, which hands out live windows receiving the upstream items
+     * as they arrive, this operator hands out resolved windows: one pull of the resulting sequence
+     * collects one window completely and only then receives it, as a {@code Streamable} over the
+     * already collected items that can be consumed independently of the source and more than once.
+     * @param timespan the period of time each window collects upstream items before it is relayed
+     * @param timeskip the interval at which a new window is started
+     * @param unit the unit of time that applies to the {@code timespan} and {@code timeskip} arguments
+     * @param scheduler the {@code Scheduler} to use when starting and relaying the windows
+     * @param bufferSize the initial capacity of the list each window is collected into
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
+     * @throws IllegalArgumentException if {@code bufferSize} is zero or negative
+     */
+    @CheckReturnValue
+    @NonNull
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    default Streamable<Streamable<T>> window(long timespan, long timeskip, @NonNull TimeUnit unit,
+            @NonNull Scheduler scheduler, int bufferSize) {
+        if (bufferSize <= 0) {
+            throw new IllegalArgumentException("bufferSize > 0 required but it was " + bufferSize);
+        }
+        return buffer(timespan, timeskip, unit, scheduler, () -> new ArrayList<>(bufferSize))
+                .map(Streamable::fromIterable);
     }
 
     /**
@@ -9723,6 +9860,47 @@ public interface Streamable<@NonNull T> {
             long count, boolean restart) {
         return buffer(timespan, unit, scheduler, (int) Math.min(count, Integer.MAX_VALUE),
                 ArrayListSupplier.asSupplier(), restart).map(Streamable::fromIterable);
+    }
+
+    /**
+     * Collects the upstream items into non-overlapping windows, each relayed after the
+     * {@code timespan} elapses or when a window reaches {@code count} items, whichever
+     * happens first; the upstream completion relays the latest window before completing,
+     * and if the upstream fails, the failure is propagated immediately. If {@code restart}
+     * is {@code true}, reaching {@code count} items also restarts the time window, otherwise
+     * the timer keeps its original schedule.
+     * <p>
+     * A {@code count} above {@link Integer#MAX_VALUE} is limited to {@code Integer#MAX_VALUE}.
+     * <p>
+     * The {@code bufferSize} is the initial capacity of the list each window is collected into, a
+     * sizing hint only that does not limit the number of items a window can hold.
+     * <p>
+     * Unlike {@code Flowable.window()}, which hands out live windows receiving the upstream items
+     * as they arrive, this operator hands out resolved windows: one pull of the resulting sequence
+     * collects one window completely and only then receives it, as a {@code Streamable} over the
+     * already collected items that can be consumed independently of the source and more than once.
+     * @param timespan the period of time each window collects upstream items before it is relayed
+     *                 and replaced with a new window
+     * @param unit the unit of time that applies to the {@code timespan} argument
+     * @param scheduler the {@code Scheduler} to use when relaying and replacing the windows
+     * @param count the maximum size of each window before it is relayed and a new one is started
+     * @param restart if {@code true}, the time window is restarted when the maximum size of the
+     *                current window is reached
+     * @param bufferSize the initial capacity of the list each window is collected into
+     * @return the new {@code Streamable} instance
+     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
+     * @throws IllegalArgumentException if {@code count} or {@code bufferSize} is zero or negative
+     */
+    @CheckReturnValue
+    @NonNull
+    @SchedulerSupport(SchedulerSupport.CUSTOM)
+    default Streamable<Streamable<T>> window(long timespan, @NonNull TimeUnit unit, @NonNull Scheduler scheduler,
+            long count, boolean restart, int bufferSize) {
+        if (bufferSize <= 0) {
+            throw new IllegalArgumentException("bufferSize > 0 required but it was " + bufferSize);
+        }
+        return buffer(timespan, unit, scheduler, (int) Math.min(count, Integer.MAX_VALUE),
+                () -> new ArrayList<>(bufferSize), restart).map(Streamable::fromIterable);
     }
 
     /**

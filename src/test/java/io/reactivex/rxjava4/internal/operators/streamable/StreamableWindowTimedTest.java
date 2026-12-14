@@ -285,6 +285,91 @@ public class StreamableWindowTimedTest extends StreamableBaseTest {
     }
 
     // -------------------------------------------------------------------------------------------
+    // window(timespan, timeskip, unit, scheduler, bufferSize)
+
+    @Test
+    public void timedSkipCapacityMarkers() {
+        var scheduler = new TestScheduler();
+
+        var to = Streamable.intervalRange(1, 16, 0, 41, TimeUnit.MILLISECONDS, scheduler)
+        .window(150, 100, TimeUnit.MILLISECONDS, scheduler, 16)
+        .toObservable()
+        .test();
+
+        scheduler.advanceTimeBy(1, TimeUnit.SECONDS);
+
+        assertEquals(List.of(
+                List.of(1L, 2L, 3L, 4L),
+                List.of(4L, 5L, 6L, 7L),
+                List.of(6L, 7L, 8L, 9L),
+                List.of(9L, 10L, 11L),
+                List.of(11L, 12L, 13L, 14L),
+                List.of(14L, 15L, 16L),
+                List.of(16L)), completed(to));
+    }
+
+    @Test
+    public void timedSkipCapacityIsNotALimit() {
+        var scheduler = new TestScheduler();
+
+        var to = Streamable.intervalRange(1, 16, 0, 41, TimeUnit.MILLISECONDS, scheduler)
+        .window(150, 100, TimeUnit.MILLISECONDS, scheduler, 2)
+        .toObservable()
+        .test();
+
+        scheduler.advanceTimeBy(1, TimeUnit.SECONDS);
+
+        assertEquals(List.of(
+                List.of(1L, 2L, 3L, 4L),
+                List.of(4L, 5L, 6L, 7L),
+                List.of(6L, 7L, 8L, 9L),
+                List.of(9L, 10L, 11L),
+                List.of(11L, 12L, 13L, 14L),
+                List.of(14L, 15L, 16L),
+                List.of(16L)), completed(to));
+    }
+
+    @Test
+    public void timedSkipCapacityErrorDropsOpenWindows() {
+        var scheduler = new TestScheduler();
+
+        var to = Streamable.intervalRange(1, 10, 0, 41, TimeUnit.MILLISECONDS, scheduler)
+        .map(v -> {
+            if (v == 2) {
+                throw new TestException("error");
+            }
+            return v;
+        })
+        .window(150, 100, TimeUnit.MILLISECONDS, scheduler, 16)
+        .toObservable()
+        .test();
+
+        scheduler.advanceTimeBy(1, TimeUnit.SECONDS);
+
+        to.assertFailure(TestException.class);
+    }
+
+    @Test
+    public void timedSkipCapacityZeroRejected() {
+        assertThrows(IllegalArgumentException.class, () ->
+            Streamable.range(1, 5).window(1, 2, TimeUnit.MILLISECONDS, Schedulers.single(), 0));
+        assertThrows(IllegalArgumentException.class, () ->
+            Streamable.range(1, 5).window(1, 2, TimeUnit.MILLISECONDS, Schedulers.single(), -1));
+    }
+
+    @Test
+    public void timedSkipCapacityUnitNull() {
+        assertThrows(NullPointerException.class, () ->
+            Streamable.range(1, 5).window(1, 2, (TimeUnit)null, Schedulers.single(), 16));
+    }
+
+    @Test
+    public void timedSkipCapacitySchedulerNull() {
+        assertThrows(NullPointerException.class, () ->
+            Streamable.range(1, 5).window(1, 2, TimeUnit.MILLISECONDS, null, 16));
+    }
+
+    // -------------------------------------------------------------------------------------------
     // window(timespan, unit, count) and window(timespan, unit, scheduler, count)
 
     @Test
@@ -528,5 +613,98 @@ public class StreamableWindowTimedTest extends StreamableBaseTest {
             Streamable.range(1, 5).window(100, (TimeUnit)null, Schedulers.single(), 2, true));
         assertThrows(NullPointerException.class, () ->
             Streamable.range(1, 5).window(100, (TimeUnit)null, 2, true));
+    }
+
+    // -------------------------------------------------------------------------------------------
+    // window(timespan, unit, scheduler, count, restart, bufferSize)
+
+    @Test
+    public void restartCapacityRelaysAndRestarts() {
+        var scheduler = new TestScheduler();
+
+        var to = Streamable.intervalRange(1, 5, 10, 31, TimeUnit.MILLISECONDS, scheduler)
+        .window(100, TimeUnit.MILLISECONDS, scheduler, 2, true, 16)
+        .toObservable()
+        .test();
+
+        scheduler.advanceTimeBy(1, TimeUnit.SECONDS);
+
+        assertEquals(List.of(List.of(1L, 2L), List.of(3L, 4L), List.of(5L)), completed(to));
+    }
+
+    @Test
+    public void restartCapacityDisabledKeepsPeriodicTick() {
+        var scheduler = new TestScheduler();
+
+        var to = Streamable.intervalRange(1, 5, 10, 31, TimeUnit.MILLISECONDS, scheduler)
+        .window(100, TimeUnit.MILLISECONDS, scheduler, 2, false, 16)
+        .toObservable()
+        .test();
+
+        scheduler.advanceTimeBy(1, TimeUnit.SECONDS);
+
+        assertEquals(List.of(List.of(1L, 2L), List.of(3L), List.of(4L, 5L), List.of()), completed(to));
+    }
+
+    @Test
+    public void restartCapacityIsNotALimit() {
+        var scheduler = new TestScheduler();
+
+        var to = Streamable.intervalRange(1, 5, 10, 31, TimeUnit.MILLISECONDS, scheduler)
+        .window(100, TimeUnit.MILLISECONDS, scheduler, 3, true, 2)
+        .toObservable()
+        .test();
+
+        scheduler.advanceTimeBy(1, TimeUnit.SECONDS);
+
+        assertEquals(List.of(List.of(1L, 2L, 3L), List.of(4L, 5L)), completed(to));
+    }
+
+    @Test
+    public void restartCapacityErrorDropsWindow() {
+        var scheduler = new TestScheduler();
+
+        var to = Streamable.intervalRange(1, 5, 0, 10, TimeUnit.MILLISECONDS, scheduler)
+        .map(v -> {
+            if (v == 3) {
+                throw new TestException("error");
+            }
+            return v;
+        })
+        .window(100, TimeUnit.MILLISECONDS, scheduler, 2, true, 16)
+        .toObservable()
+        .test();
+
+        scheduler.advanceTimeBy(1, TimeUnit.SECONDS);
+
+        assertEquals(List.of(List.of(1L, 2L)), drained(to.values()));
+        to.assertError(TestException.class)
+        .assertNotComplete();
+    }
+
+    @Test
+    public void restartCapacityZeroRejected() {
+        assertThrows(IllegalArgumentException.class, () ->
+            Streamable.range(1, 5).window(100, TimeUnit.MILLISECONDS, Schedulers.single(), 2, true, 0));
+        assertThrows(IllegalArgumentException.class, () ->
+            Streamable.range(1, 5).window(100, TimeUnit.MILLISECONDS, Schedulers.single(), 2, true, -1));
+    }
+
+    @Test
+    public void restartCapacityCountZeroRejected() {
+        assertThrows(IllegalArgumentException.class, () ->
+            Streamable.range(1, 5).window(100, TimeUnit.MILLISECONDS, Schedulers.single(), 0, true, 16));
+    }
+
+    @Test
+    public void restartCapacityUnitNullRejected() {
+        assertThrows(NullPointerException.class, () ->
+            Streamable.range(1, 5).window(100, (TimeUnit)null, Schedulers.single(), 2, true, 16));
+    }
+
+    @Test
+    public void restartCapacitySchedulerNullRejected() {
+        assertThrows(NullPointerException.class, () ->
+            Streamable.range(1, 5).window(100, TimeUnit.MILLISECONDS, null, 2, true, 16));
     }
 }
