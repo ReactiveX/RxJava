@@ -1,0 +1,144 @@
+# Posts failing tests (name + exception + stacktrace) from "Pull Request" and
+# "Preview-JDKs" runs back to the originating PR as one sticky comment per workflow.
+#
+# Runs as workflow_run so it has a write token even for PRs from forks, where the
+# pull_request token is read-only. It never checks out or runs PR code: it only
+# reads the uploaded JUnit XML files as data.
+#
+# NOTE: GitHub only triggers workflow_run from the workflow file on the
+# repository's DEFAULT branch, so this file has to be committed there.
+
+name: Test Report
+
+on:
+  workflow_run:
+    workflows: [ "Pull Request", "Preview-JDKs" ]
+    types: [ completed ]
+
+permissions: {}
+
+jobs:
+  report:
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion != 'cancelled'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read          # download artifacts of the triggering run
+      pull-requests: write   # post / update the comment
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
+      RUN_URL: ${{ github.event.workflow_run.html_url }}
+      WORKFLOW: ${{ github.event.workflow_run.name }}
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+      HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+      HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+    steps:
+      - name: Download test results
+        uses: actions/download-artifact@v4   # pin to a SHA like the other actions
+        with:
+          pattern: test-results-*
+          path: results
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+        continue-on-error: true   # e.g. compile failure -> no XML at all
+
+      - name: Find the PR
+        id: pr
+        run: |
+          # workflow_run.pull_requests is empty for fork PRs, so look it up by head
+          # owner:branch and check the head SHA, instead of trusting artifact data.
+          num=$(gh api -X GET "repos/$REPO/pulls" -f state=open -f head="$HEAD_OWNER:$HEAD_BRANCH" \
+                --jq ".[] | select(.head.sha == \"$HEAD_SHA\") | .number" | head -n1)
+          echo "number=$num" >> "$GITHUB_OUTPUT"
+          [ -n "$num" ] || echo "::notice::No open PR found for $HEAD_OWNER:$HEAD_BRANCH @ $HEAD_SHA"
+
+      - name: Build report
+        if: steps.pr.outputs.number != ''
+        id: report
+        shell: python
+        run: |
+          import os, glob, html, xml.etree.ElementTree as ET
+
+          MAX_TRACE_LINES = 40          # per failure
+          MAX_FAILURES = 30             # per artifact (matrix entry)
+          MAX_BODY = 60000              # GitHub limit is 65536 chars
+
+          def fence(text):
+              # pick a fence longer than any backtick run inside the text
+              longest, run = 0, 0
+              for ch in text:
+                  run = run + 1 if ch == '`' else 0
+                  longest = max(longest, run)
+              return '`' * max(3, longest + 1)
+
+          def trim(trace):
+              lines = trace.strip().splitlines()
+              if len(lines) > MAX_TRACE_LINES:
+                  lines = lines[:MAX_TRACE_LINES] + [f'\t... {len(lines) - MAX_TRACE_LINES} more lines']
+              return '\n'.join(lines)
+
+          sections, total_failed = [], 0
+          for d in sorted(glob.glob('results/test-results-*')):
+              label = os.path.basename(d)[len('test-results-'):]
+              tests = failed = 0
+              failures = []
+              for f in sorted(glob.glob(f'{d}/**/*.xml', recursive=True)):
+                  try:
+                      root = ET.parse(f).getroot()
+                  except ET.ParseError:
+                      continue
+                  suites = [root] if root.tag == 'testsuite' else root.iter('testsuite')
+                  for s in suites:
+                      for tc in s.iter('testcase'):
+                          tests += 1
+                          for kind in ('failure', 'error'):
+                              for e in tc.findall(kind):
+                                  failed += 1
+                                  name = f"{tc.get('classname', '?')}.{tc.get('name', '?')}"
+                                  failures.append((name, e.get('message') or '', e.text or e.get('type') or ''))
+              total_failed += failed
+              if not failed:
+                  continue
+              out = [f'### ❌ {html.escape(label)}: {failed} of {tests} tests failed', '']
+              for name, msg, trace in failures[:MAX_FAILURES]:
+                  t = trim(trace)
+                  fe = fence(t)
+                  short = html.escape(msg.strip().splitlines()[0][:200]) if msg.strip() else ''
+                  out += ['<details>',
+                          f'<summary><code>{html.escape(name)}</code>{" — " + short if short else ""}</summary>',
+                          '', fe + 'text', t, fe, '', '</details>']
+              if len(failures) > MAX_FAILURES:
+                  out.append(f'\n…and {len(failures) - MAX_FAILURES} more, see the run.')
+              sections.append('\n'.join(out))
+
+          wf = os.environ['WORKFLOW']
+          marker = f'<!-- rxjava-test-report:{wf} -->'
+          sha = os.environ['HEAD_SHA'][:7]
+          head = f"{marker}\n## 🧪 {wf}: test failures\n\nCommit `{sha}` · [workflow run]({os.environ['RUN_URL']})\n\n"
+          if total_failed:
+              body = head + '\n\n'.join(sections)
+          else:
+              body = f"{marker}\n## 🧪 {wf}: no test failures\n\nCommit `{sha}` · [workflow run]({os.environ['RUN_URL']})\n"
+          if len(body) > MAX_BODY:
+              body = body[:MAX_BODY] + '\n\n…(truncated, see the run)\n'
+          open('comment.md', 'w').write(body)
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as o:
+              o.write(f'failed={total_failed}\nmarker={marker}\n')
+
+      - name: Post or update comment
+        if: steps.pr.outputs.number != ''
+        env:
+          PR: ${{ steps.pr.outputs.number }}
+          FAILED: ${{ steps.report.outputs.failed }}
+          MARKER: ${{ steps.report.outputs.marker }}
+        run: |
+          id=$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
+               --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$MARKER\"))) | .id" | tail -n1)
+          if [ -n "$id" ]; then
+            # update the existing comment (also flips it to "no failures" once fixed)
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@comment.md > /dev/null
+          elif [ "$FAILED" != "0" ]; then
+            # only start a new comment when something failed: keeps green PRs quiet
+            gh api -X POST "repos/$REPO/issues/$PR/comments" -F body=@comment.md > /dev/null
+          fi

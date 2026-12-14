@@ -71,4 +71,10 @@ jobs:
       env:
         JAVA_HOME: ${{ env.JAVA_HOME_26_X64 }}
       run: ./gradlew javadoc --stacktrace
-
+    - name: Upload test results
+      if: ${{ !cancelled() }}
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: test-results-JDK-${{ matrix.jdk }}${{ matrix.preview && '-preview' || '' }}
+        path: '**/build/test-results/**/*.xml'
+        retention-days: 7
