@@ -21,13 +21,15 @@ import java.util.concurrent.Flow.Publisher;
 import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Isolated;
 
 import io.reactivex.rxjava4.core.*;
 import io.reactivex.rxjava4.schedulers.Schedulers;
 import io.reactivex.rxjava4.subscribers.DefaultSubscriber;
 import io.reactivex.rxjava4.testsupport.TestSubscriberEx;
 
-public class ReplayProcessorConcurrencyTest extends RxJavaTest {
+@Isolated
+public class ReplayProcessorConcurrencyIsolatedTest extends RxJavaTest {
 
     @Test
     public void replaySubjectConcurrentSubscribersDoingReplayDontBlockEachOther() throws InterruptedException {
