@@ -35,7 +35,7 @@ jobs:
       HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
     steps:
       - name: Download test results
-        uses: actions/download-artifact@v4   # pin to a SHA like the other actions
+        uses: actions/download-artifact@v8   # pin to a SHA like the other actions
         with:
           pattern: test-results-*
           path: results
