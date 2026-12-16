@@ -41,7 +41,6 @@ jobs:
       with:
         distribution: 'zulu'
         java-version: '26'
-        cache: gradle
 
     - name: Set up JDK ${{ matrix.jdk }}-ea
       uses: oracle-actions/setup-java@ec7274acdd237c7fe61395ed2edda22d756b5afe # v1
@@ -50,12 +49,11 @@ jobs:
         release: ${{ matrix.jdk }}   # or just "27"
         # version: latest   # default; this is what you want
 
-    - name: Cache Gradle packages
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+    - name: Set up Gradle
+      uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       with:
-        path: ~/.gradle/caches
-        key: ${{ runner.os }}-gradle-${{ secrets.CACHE_VERSION }}-${{ hashFiles('**/*.gradle') }}
-        restore-keys: ${{ runner.os }}-gradle-${{ secrets.CACHE_VERSION }}
+        # These jobs skip JaCoCo/Checkstyle, so they must not write the shared cache
+        cache-read-only: true
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
 
