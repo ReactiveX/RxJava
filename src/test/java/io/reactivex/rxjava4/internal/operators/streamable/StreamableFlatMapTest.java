@@ -16,16 +16,84 @@ package io.reactivex.rxjava4.internal.operators.streamable;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import org.junit.jupiter.api.Test;
 
 import io.reactivex.rxjava4.annotations.NonNull;
 import io.reactivex.rxjava4.core.*;
 import io.reactivex.rxjava4.core.config.StandardConcurrentConfig;
+import io.reactivex.rxjava4.disposables.CompositeDisposable;
+import io.reactivex.rxjava4.disposables.Disposable;
 import io.reactivex.rxjava4.disposables.StreamerCancellation;
 import io.reactivex.rxjava4.exceptions.TestException;
 import io.reactivex.rxjava4.schedulers.Schedulers;
 
 public class StreamableFlatMapTest extends StreamableBaseTest {
+
+    /**
+     * An inner source whose first pull parks on the gate indefinitely; finishing the
+     * source is the only way that pending pull ever settles.
+     */
+    static final class GatedTrackedInner implements Streamable<Integer> {
+
+        final CompletableFuture<Void> gate;
+
+        final AtomicBoolean nextCalled = new AtomicBoolean();
+
+        final AtomicBoolean disposed = new AtomicBoolean();
+
+        final AtomicBoolean finished = new AtomicBoolean();
+
+        GatedTrackedInner(CompletableFuture<Void> gate) {
+            this.gate = gate;
+        }
+
+        @Override
+        public Streamer<Integer> stream(StreamerCancellation cancellation) {
+            cancellation.add(Disposable.fromRunnable(() -> disposed.set(true)));
+            return new Inner();
+        }
+
+        final class Inner implements Streamer<Integer> {
+
+            @Override
+            public @NonNull CompletionStage<Boolean> next() {
+                nextCalled.set(true);
+                return gate.thenApply(_ -> true);
+            }
+
+            @Override
+            public @NonNull Integer current() {
+                return 1;
+            }
+
+            @Override
+            public @NonNull CompletionStage<Void> finish() {
+                finished.set(true);
+                return CompletableFuture.completedFuture(null);
+            }
+        }
+    }
+
+    @Test
+    public void finishFinishesActiveInner() throws Throwable {
+        var inner = new GatedTrackedInner(new CompletableFuture<>());
+
+        var streamer = Streamable.just(1)
+        .flatMap(v -> inner, StandardConcurrentConfig.DEFAULT)
+        .stream(new CompositeDisposable());
+
+        var deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+        while (!inner.nextCalled.get() && System.nanoTime() < deadline) {
+            Thread.sleep(1);
+        }
+
+        streamer.finish().toCompletableFuture().get(5, TimeUnit.SECONDS);
+
+        assertTrue(inner.disposed.get(), "The active inner must be disposed on finish");
+        assertTrue(inner.finished.get(), "The active inner must be finished on finish");
+    }
 
     @Test
     public void basic() {

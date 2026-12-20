@@ -15,6 +15,7 @@ package io.reactivex.rxjava4.internal.operators.streamable;
 
 import java.io.Serial;
 import java.util.Objects;
+import java.util.Queue;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
 import java.util.function.BiConsumer;
@@ -62,11 +63,17 @@ implements Streamable<R>, HasUpstreamStreamableSource<T> {
 
         final AtomicReference<CompletableFuture<Boolean>> ready;
 
+        /// The inner sources still being consumed until their finish settles.
+        final Queue<InnerStreamer<T, R>> activeInners;
+
         volatile R current;
 
         final AtomicInteger active;
 
         volatile boolean mainDone;
+
+        /// [#finish()] has been called by the downstream.
+        volatile boolean finished;
 
         /// True while an `upstream.next()` call is outstanding. The `Streamer` contract
         /// forbids overlapping `next()` calls, so [#loopMain()] must not request again
@@ -82,6 +89,7 @@ implements Streamable<R>, HasUpstreamStreamableSource<T> {
             this.maxConcurrency = maxConcurrency;
             this.mainCanceller = container;
             this.queue = new MpscLinkedQueue<>();
+            this.activeInners = new ConcurrentLinkedQueue<>();
             this.queueWip = new AtomicInteger();
             this.errors = new AtomicThrowable();
             this.ready = new AtomicReference<>();
@@ -104,6 +112,14 @@ implements Streamable<R>, HasUpstreamStreamableSource<T> {
         @Override
         public @NonNull CompletionStage<Void> finish() {
             current = null;
+            finished = true;
+            // The active inners must still be finished on cancellation: their pending
+            // pulls settling (or finish() itself) re-enters their drain loop, and without
+            // this the inner sources are disposed but never finished.
+            InnerStreamer<T, R> s;
+            while ((s = activeInners.poll()) != null) {
+                s.finishAndNotify();
+            }
             return upstream.finish();
         }
 
@@ -184,7 +200,9 @@ implements Streamable<R>, HasUpstreamStreamableSource<T> {
                 // upstream.current() has been consumed and the slot is counted in active:
                 // only now may loopMain() issue the next upstream.next().
                 upstreamPending = false;
-                new InnerStreamer<T, R>(inner, this, innerCanceller).drain();
+                var is = new InnerStreamer<T, R>(inner, this, innerCanceller);
+                activeInners.offer(is);
+                is.drain();
 
                 // Single place that decides whether to request more; it is serialized by wip and
                 // checks both upstreamPending and active < maxConcurrency, so a synchronously
@@ -207,6 +225,8 @@ implements Streamable<R>, HasUpstreamStreamableSource<T> {
 
         final DisposableStreamerCancellation canceller;
 
+        final AtomicBoolean finishOnce = new AtomicBoolean();
+
         volatile boolean done;
 
         boolean finishing;
@@ -223,37 +243,51 @@ implements Streamable<R>, HasUpstreamStreamableSource<T> {
                 return;
             }
             do {
-                if (!done) {
+                if (!done && !parent.finished) {
                     inner.next().whenComplete(this);
                 } else {
-                    finishing = true;
-                    inner.finish().whenComplete(this);
+                    finishAndNotify();
                     break;
                 }
             } while (decrementAndGet() != 0);
         }
 
+        /// Initiates [Streamer#finish()] exactly once, disposing the inner canceller, and
+        /// cleans up when the finish settles.
+        void finishAndNotify() {
+            if (!finishOnce.compareAndSet(false, true)) {
+                return;
+            }
+            finishing = true;
+            parent.activeInners.remove(this);
+            canceller.dispose();
+            inner.finish().whenComplete((_, fe) -> {
+                parent.active.decrementAndGet();
+                if (fe != null) {
+                    parent.errors.tryAddThrowableOrReport(fe);
+                }
+                parent.loopMain();
+            });
+        }
+
         @Override
         public void accept(Object t, Throwable u) {
             if (finishing) {
-                parent.active.decrementAndGet();
-                if (u != null) {
-                    parent.errors.tryAddThrowableOrReport(u);
-                }
-                parent.loopMain();
+                // A pull result that raced the finish initiated by [finishAndNotify()]; the
+                // settle handling belongs to that method's own callback.
+                return;
+            }
+            if (u != null) {
+                parent.errors.tryAddThrowableOrReport(u);
+                done = true;
+                drain();
             } else {
-                if (u != null) {
-                    parent.errors.tryAddThrowableOrReport(u);
+                if ((Boolean)t) {
+                    parent.queue.offer(this);
+                    parent.drain();
+                } else {
                     done = true;
                     drain();
-                } else {
-                    if ((Boolean)t) {
-                        parent.queue.offer(this);
-                        parent.drain();
-                    } else {
-                        done = true;
-                        drain();
-                    }
                 }
             }
         }
