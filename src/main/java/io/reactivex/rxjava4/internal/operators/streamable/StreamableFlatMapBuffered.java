@@ -143,6 +143,10 @@ implements Streamable<R>, HasUpstreamStreamableSource<T> {
         /// No new inner sources will be created nor upstream items pulled.
         boolean stopped;
 
+        /// [#finish()] has been called by the downstream (as opposed to [dispose()], the
+        /// hard cancellation that only disposes the inner resources).
+        volatile boolean finished;
+
         /// The terminal state has been decided.
         boolean done;
 
@@ -192,9 +196,26 @@ implements Streamable<R>, HasUpstreamStreamableSource<T> {
         @Override
         public @NonNull CompletionStage<Void> finish() {
             if (cancelled.compareAndSet(false, true)) {
+                finished = true;
+                // The active inners must still be finished on cancellation: their pending
+                // pulls settling (or finish() itself) re-enters their drain loop, and without
+                // this the inner sources are disposed but never finished.
+                finishSlots();
                 stopEverything();
             }
             return upstream.finish();
+        }
+
+        /// Finishes and removes the active inner slots on cancellation, even if their
+        /// pending pulls never settle.
+        void finishSlots() {
+            for (;;) {
+                var s = slots.pollFirst();
+                if (s == null) {
+                    break;
+                }
+                s.finishAndNotify();
+            }
         }
 
         @Override
@@ -354,6 +375,11 @@ implements Streamable<R>, HasUpstreamStreamableSource<T> {
 
         void offerSlot(InnerSlot<R> slot) {
             slots.offerLast(slot);
+            if (finished) {
+                // The stream was finished while the slot was being created.
+                slot.finishAndNotify();
+                return;
+            }
             slot.pull();
             drain();
         }
@@ -558,6 +584,9 @@ implements Streamable<R>, HasUpstreamStreamableSource<T> {
             /// The source's [Streamer#finish()] has been initiated.
             volatile boolean finishing;
 
+            /// Guards [finishAndNotify()] so the finish is initiated exactly once.
+            final AtomicBoolean finishInitiated = new AtomicBoolean();
+
             InnerSlot(Streamer<? extends R> source,
                     DisposableStreamerCancellation canceller,
                     FlatMapBufferedStreamer<?, R> parent) {
@@ -612,7 +641,14 @@ implements Streamable<R>, HasUpstreamStreamableSource<T> {
                 }
             }
 
+            /// Initiates the source's finish exactly once, removing the slot from the
+            /// active set, disposing its canceller and notifying the parent on settle.
             void finishAndNotify() {
+                if (!finishInitiated.compareAndSet(false, true)) {
+                    return;
+                }
+                finishing = true;
+                parent.slots.remove(this);
                 canceller.dispose();
                 source.finish().whenComplete((_, fe) -> parent.slotFinishSettled(this, fe));
             }
