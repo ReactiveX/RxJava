@@ -112,6 +112,10 @@ implements Streamable<R>, HasUpstreamStreamableSource<T> {
         /// The inner produced an item the downstream has not taken yet.
         boolean innerItemReady;
 
+        /// An immediate upstream error arrived while an inner item was already
+        /// ready: relay that item first, then cancel the inner source.
+        boolean cancelInnerAfterRelay;
+
         /// The inner failed with this throwable; {@code null} otherwise.
         Throwable innerFailure;
 
@@ -261,7 +265,14 @@ implements Streamable<R>, HasUpstreamStreamableSource<T> {
                             }
                             stopped = true;
                             if (errorMode == ErrorMode.IMMEDIATE) {
-                                cancelInner();
+                                if (innerItemReady) {
+                                    // The item was produced from an upstream value that
+                                    // preceded the error; do not drop it just because
+                                    // the pull-ahead discovered the error first.
+                                    cancelInnerAfterRelay = true;
+                                } else {
+                                    cancelInner();
+                                }
                             }
                         }
                     } else if (v) {
@@ -282,7 +293,15 @@ implements Streamable<R>, HasUpstreamStreamableSource<T> {
                         current = s.current();
                         innerItemReady = false;
                         cf.complete(true);
-                        s.next().whenComplete((v, e) -> onInnerResult(s, v, e));
+                        if (cancelInnerAfterRelay) {
+                            cancelInnerAfterRelay = false;
+                            cancelInner();
+                            // No inner pull is outstanding (the ready item was its
+                            // result), so finish the inner source explicitly.
+                            finishDetached(s);
+                        } else {
+                            s.next().whenComplete((v, e) -> onInnerResult(s, v, e));
+                        }
                     }
                 }
 
@@ -388,6 +407,7 @@ implements Streamable<R>, HasUpstreamStreamableSource<T> {
             inner = null;
             innerCanceller = null;
             innerItemReady = false;
+            cancelInnerAfterRelay = false;
             finishDetached(s);
         }
 
@@ -410,6 +430,7 @@ implements Streamable<R>, HasUpstreamStreamableSource<T> {
             inner = null;
             innerCanceller = null;
             innerItemReady = false;
+            cancelInnerAfterRelay = false;
             if (ic != null) {
                 ic.dispose();
             }
