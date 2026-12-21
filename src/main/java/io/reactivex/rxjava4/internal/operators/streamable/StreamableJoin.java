@@ -118,7 +118,7 @@ public record StreamableJoin<T, TRight, TLeftEnd, TRightEnd, R>(
 
         final AtomicInteger rightState = new AtomicInteger(STATE_IDLE);
 
-        final CompositeDisposable closerDisposables = new CompositeDisposable();
+        final LinkedHashSet<CloserPump> pumps = new LinkedHashSet<>();
 
         final CompletableFuture<Void> onFinish = new CompletableFuture<>();
 
@@ -434,7 +434,17 @@ public record StreamableJoin<T, TRight, TLeftEnd, TRightEnd, R>(
         void startCloser(boolean isLeft, int index, Streamable<?> closer) {
             var closerCancellation = cancellation.derive();
             var pump = new CloserPump(isLeft, index, closer.stream(closerCancellation), closerCancellation);
-            closerDisposables.add(closerCancellation);
+            boolean stopped;
+            synchronized (gate) {
+                stopped = done || cancelled.get();
+                if (!stopped) {
+                    pumps.add(pump);
+                }
+            }
+            if (stopped) {
+                closerCancellation.dispose();
+                return;
+            }
             pullCloser(pump);
         }
 
@@ -497,7 +507,9 @@ public record StreamableJoin<T, TRight, TLeftEnd, TRightEnd, R>(
             }
             // the first emission or the completion of a duration indicator ends it, like the
             // cancelled subscription of the flowable counterpart
-            closerDisposables.delete(pump.closerCancellation);
+            synchronized (gate) {
+                pumps.remove(pump);
+            }
             runCloserFinish(pump);
             if (pump.isLeft) {
                 handleLeftClose(pump.index);
@@ -507,6 +519,12 @@ public record StreamableJoin<T, TRight, TLeftEnd, TRightEnd, R>(
         }
 
         void runCloserFinish(CloserPump pump) {
+            // the normal-close, the pull-retire and the operator-finish paths converge here
+            // so the source is finished at most once even if its pending pull never settles
+            if (!pump.finishInitiated.compareAndSet(false, true)) {
+                return;
+            }
+            pump.closerCancellation.dispose();
             StreamableHelper.whenComplete(pump.closerStream.finish(), (_, _) -> {
                 // resource cleanup failures on a finished closer are not stream relevant
             });
@@ -514,6 +532,17 @@ public record StreamableJoin<T, TRight, TLeftEnd, TRightEnd, R>(
 
         // ----------------------------------------------------------------------------------
         // termination
+
+        void disposeClosers() {
+            List<CloserPump> snapshot;
+            synchronized (gate) {
+                snapshot = new ArrayList<>(pumps);
+                pumps.clear();
+            }
+            for (var pump : snapshot) {
+                pump.closerCancellation.dispose();
+            }
+        }
 
         void tryFinish() {
             boolean finish = false;
@@ -526,7 +555,7 @@ public record StreamableJoin<T, TRight, TLeftEnd, TRightEnd, R>(
                 }
             }
             if (finish) {
-                closerDisposables.dispose();
+                disposeClosers();
                 drainDownstream();
             }
         }
@@ -540,7 +569,7 @@ public record StreamableJoin<T, TRight, TLeftEnd, TRightEnd, R>(
                     rights.clear();
                 }
             }
-            closerDisposables.dispose();
+            disposeClosers();
             stopLeft();
             stopRight();
             drainDownstream();
@@ -661,7 +690,10 @@ public record StreamableJoin<T, TRight, TLeftEnd, TRightEnd, R>(
         public @NonNull CompletionStage<Void> finish() {
             cancelled.set(true);
             cancellation.delete(this);
+            List<CloserPump> snapshot;
             synchronized (gate) {
+                snapshot = new ArrayList<>(pumps);
+                pumps.clear();
                 lefts.clear();
                 rights.clear();
                 queue.clear();
@@ -669,7 +701,12 @@ public record StreamableJoin<T, TRight, TLeftEnd, TRightEnd, R>(
             }
             leftCancellation.dispose();
             rightCancellation.dispose();
-            closerDisposables.dispose();
+            // The in-flight closers must still be finished on cancellation: their pending
+            // pulls may never settle, and without this the closer sources are disposed
+            // but never finished.
+            for (var pump : snapshot) {
+                runCloserFinish(pump);
+            }
             stopLeft();
             stopRight();
             drainDownstream();
@@ -687,7 +724,7 @@ public record StreamableJoin<T, TRight, TLeftEnd, TRightEnd, R>(
                 }
                 leftCancellation.dispose();
                 rightCancellation.dispose();
-                closerDisposables.dispose();
+                disposeClosers();
                 stopLeft();
                 stopRight();
                 drainDownstream();
@@ -712,6 +749,9 @@ public record StreamableJoin<T, TRight, TLeftEnd, TRightEnd, R>(
             final AtomicInteger state = new AtomicInteger(STATE_IDLE);
 
             final AtomicBoolean ended = new AtomicBoolean();
+
+            /// Guards [runCloserFinish()] so the finish is initiated exactly once.
+            final AtomicBoolean finishInitiated = new AtomicBoolean();
 
             CloserPump(boolean isLeft, int index, Streamer<?> closerStream,
                     DisposableStreamerCancellation closerCancellation) {
