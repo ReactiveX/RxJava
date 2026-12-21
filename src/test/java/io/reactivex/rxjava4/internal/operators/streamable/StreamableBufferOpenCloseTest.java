@@ -19,11 +19,17 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.junit.jupiter.api.Test;
 
-import io.reactivex.rxjava4.core.Streamable;
+import io.reactivex.rxjava4.core.*;
+import io.reactivex.rxjava4.disposables.CompositeDisposable;
+import io.reactivex.rxjava4.disposables.Disposable;
+import io.reactivex.rxjava4.disposables.StreamerCancellation;
 import io.reactivex.rxjava4.exceptions.TestException;
 import io.reactivex.rxjava4.functions.Supplier;
 import io.reactivex.rxjava4.schedulers.TestScheduler;
@@ -210,5 +216,111 @@ public class StreamableBufferOpenCloseTest extends StreamableBaseTest {
         assertThrows(NullPointerException.class, () -> Streamable.range(1, 5).buffer((Streamable<Integer>)null, o -> Streamable.just(o), () -> new ArrayList<Integer>()));
         assertThrows(NullPointerException.class, () -> Streamable.range(1, 5).buffer(Streamable.just(1), null, () -> new ArrayList<Integer>()));
         assertThrows(NullPointerException.class, () -> Streamable.range(1, 5).buffer(Streamable.just(1), o -> Streamable.just(o), null));
+    }
+
+    @Test
+    public void finishFinishesOpenCloser() throws Throwable {
+        var upstream = new GatedUpstream(new CompletableFuture<>());
+        var closer = new GatedCloser(new CompletableFuture<>());
+
+        var streamer = upstream.buffer(
+        Streamable.just("open"),
+        _ -> closer,
+        () -> new ArrayList<Integer>()
+        ).stream(new CompositeDisposable());
+
+        var deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+        while (!closer.nextCalled.get() && System.nanoTime() < deadline) {
+            Thread.sleep(1);
+        }
+
+        streamer.finish().toCompletableFuture().get(5, TimeUnit.SECONDS);
+
+        assertTrue(closer.disposed.get(), "The active closer must be disposed on finish");
+        assertTrue(closer.finished.get(), "The active closer must be finished on finish");
+    }
+
+    /**
+     * An upstream whose first pull parks on the gate indefinitely, keeping the opened
+     * buffer alive; finishing the source is the only way that pending pull ever settles.
+     */
+    static final class GatedUpstream implements Streamable<Integer> {
+
+        final CompletableFuture<Void> gate;
+
+        final AtomicBoolean disposed = new AtomicBoolean();
+
+        GatedUpstream(CompletableFuture<Void> gate) {
+            this.gate = gate;
+        }
+
+        @Override
+        public Streamer<Integer> stream(StreamerCancellation cancellation) {
+            cancellation.add(Disposable.fromRunnable(() -> disposed.set(true)));
+            return new Upstream();
+        }
+
+        final class Upstream implements Streamer<Integer> {
+
+            @Override
+            public CompletionStage<Boolean> next() {
+                return gate.thenApply(_ -> true);
+            }
+
+            @Override
+            public Integer current() {
+                return 1;
+            }
+
+            @Override
+            public CompletionStage<Void> finish() {
+                return CompletableFuture.completedFuture(null);
+            }
+        }
+    }
+
+    /**
+     * A closing indicator whose first pull parks on the gate indefinitely; finishing the
+     * source is the only way that pending pull ever settles.
+     */
+    static final class GatedCloser implements Streamable<Integer> {
+
+        final CompletableFuture<Void> gate;
+
+        final AtomicBoolean nextCalled = new AtomicBoolean();
+
+        final AtomicBoolean disposed = new AtomicBoolean();
+
+        final AtomicBoolean finished = new AtomicBoolean();
+
+        GatedCloser(CompletableFuture<Void> gate) {
+            this.gate = gate;
+        }
+
+        @Override
+        public Streamer<Integer> stream(StreamerCancellation cancellation) {
+            cancellation.add(Disposable.fromRunnable(() -> disposed.set(true)));
+            return new Closer();
+        }
+
+        final class Closer implements Streamer<Integer> {
+
+            @Override
+            public CompletionStage<Boolean> next() {
+                nextCalled.set(true);
+                return gate.thenApply(_ -> true);
+            }
+
+            @Override
+            public Integer current() {
+                return 1;
+            }
+
+            @Override
+            public CompletionStage<Void> finish() {
+                finished.set(true);
+                return CompletableFuture.completedFuture(null);
+            }
+        }
     }
 }

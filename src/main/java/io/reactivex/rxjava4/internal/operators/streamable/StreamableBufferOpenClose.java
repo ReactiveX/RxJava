@@ -626,8 +626,11 @@ public record StreamableBufferOpenClose<T, TOpening, TClosing, C extends Collect
                 entries.clear();
                 queue.clear();
             }
+            // The open closers must still be finished on cancellation: their pending
+            // pulls may never settle, and without this the closer sources are disposed
+            // but never finished.
             for (var entry : snapshot) {
-                entry.disposeCloser();
+                entry.finishCloserOnce();
             }
             stopMainUpstream();
             stopOpening();
@@ -668,6 +671,9 @@ public record StreamableBufferOpenClose<T, TOpening, TClosing, C extends Collect
 
             final AtomicBoolean ended = new AtomicBoolean();
 
+            /// Guards [finishCloserOnce()] so the finish is initiated exactly once.
+            final AtomicBoolean finishInitiated = new AtomicBoolean();
+
             OpenBuffer(C buffer, Streamer<? extends TClosing> closerStream,
                     DisposableStreamerCancellation closerCancellation) {
                 this.buffer = buffer;
@@ -676,13 +682,8 @@ public record StreamableBufferOpenClose<T, TOpening, TClosing, C extends Collect
             }
 
             boolean endCloser() {
-                if (ended.compareAndSet(false, true)) {
-                    StreamableHelper.whenComplete(closerStream.finish(), (_, _) -> {
-                        // resource cleanup failures on a finished closer are not stream relevant
-                    });
-                    return true;
-                }
-                return false;
+                ended.set(true);
+                return finishCloserOnce();
             }
 
             void disposeCloser() {
@@ -691,9 +692,21 @@ public record StreamableBufferOpenClose<T, TOpening, TClosing, C extends Collect
             }
 
             void runCloserFinish() {
+                finishCloserOnce();
+            }
+
+            /// Initiates the closer's finish exactly once, disposing its canceller: the
+            /// normal-close, the pull-retire and the operator-finish paths converge here
+            /// so the source is finished at most once even if its pending pull never settles.
+            boolean finishCloserOnce() {
+                if (!finishInitiated.compareAndSet(false, true)) {
+                    return false;
+                }
+                closerCancellation.dispose();
                 StreamableHelper.whenComplete(closerStream.finish(), (_, _) -> {
                     // resource cleanup failures on a finished closer are not stream relevant
                 });
+                return true;
             }
         }
     }
