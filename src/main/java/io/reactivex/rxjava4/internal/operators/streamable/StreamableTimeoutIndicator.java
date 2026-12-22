@@ -18,6 +18,7 @@ import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import io.reactivex.rxjava4.annotations.NonNull;
+import io.reactivex.rxjava4.annotations.Nullable;
 import io.reactivex.rxjava4.core.*;
 import io.reactivex.rxjava4.disposables.*;
 import io.reactivex.rxjava4.exceptions.Exceptions;
@@ -73,7 +74,11 @@ implements Streamable<T> {
 
         final AtomicBoolean mainFinishClaimed = new AtomicBoolean();
 
-        volatile DisposableStreamerCancellation indicatorCancellation;
+        /// Guards [finishIndicator()] so the finish is initiated exactly once.
+        final AtomicBoolean indicatorFinishClaimed = new AtomicBoolean();
+
+        /// The currently armed indicator; null when there is none.
+        volatile IndicatorPump indicatorPump;
 
         volatile CompletableFuture<Boolean> timeoutSignal;
 
@@ -100,18 +105,27 @@ implements Streamable<T> {
 
         void arm(Streamable<?> indicatorSource) {
             var ic = downstreamDisposable.derive();
-            var indicatorStreamer = indicatorSource.stream(ic);
+            var pump = new IndicatorPump(indicatorSource.stream(ic), ic);
+            if (indicatorFinishClaimed.get()) {
+                // the operator finished or is finishing: the indicator is disposed directly, never pulled
+                ic.dispose();
+                return;
+            }
             var cf = new CompletableFuture<Boolean>();
-            StreamableHelper.forward(indicatorStreamer.next(), cf);
-            indicatorCancellation = ic;
+            StreamableHelper.forward(pump.streamer.next(), cf);
+            indicatorPump = pump;
             timeoutSignal = cf;
+            if (indicatorFinishClaimed.get()) {
+                // the operator finished meanwhile: converge the just-armed indicator into its finish
+                finishPump(pump);
+            }
         }
 
         void disarm() {
-            var ic = indicatorCancellation;
-            if (ic != null) {
-                indicatorCancellation = null;
-                ic.dispose();
+            var pump = indicatorPump;
+            if (pump != null) {
+                indicatorPump = null;
+                pump.cancellation.dispose();
             }
             timeoutSignal = null;
         }
@@ -256,11 +270,54 @@ implements Streamable<T> {
 
         @Override
         public @NonNull CompletionStage<Void> finish() {
-            disarm();
+            var indicatorStage = finishIndicator();
+            CompletionStage<Void> mainStage;
             if (fallbackStreamer != null) {
-                return fallbackStreamer.finish();
+                mainStage = fallbackStreamer.finish();
+            } else {
+                mainStage = mainFinishClaimed.compareAndSet(false, true) ? mainStreamer.finish() : FINISHED;
             }
-            return mainFinishClaimed.compareAndSet(false, true) ? mainStreamer.finish() : FINISHED;
+            return indicatorStage != null ? StreamableHelper.whenBoth(indicatorStage, mainStage) : mainStage;
+        }
+
+        /// Finishes the currently armed indicator on the graceful-finish path, like the duration
+        /// indicators of join; null when there is none to finish.
+        @Nullable CompletionStage<Void> finishIndicator() {
+            if (!indicatorFinishClaimed.compareAndSet(false, true)) {
+                return null;
+            }
+            var pump = indicatorPump;
+            indicatorPump = null;
+            timeoutSignal = null;
+            return pump != null ? finishPump(pump) : null;
+        }
+
+        /// The arm-time stopped-check, the mid-flight disarm and the operator-finish paths
+        /// converge here so an indicator is disposed and finished at most once even if its
+        /// pending pull never settles.
+        CompletionStage<Void> finishPump(IndicatorPump pump) {
+            if (!pump.finishInitiated.compareAndSet(false, true)) {
+                return FINISHED;
+            }
+            pump.cancellation.dispose();
+            return pump.streamer.finish();
+        }
+    }
+
+    /// One armed indicator: its streamer, its canceller and the guard so the finish is initiated
+    /// exactly once.
+    static final class IndicatorPump {
+
+        final Streamer<?> streamer;
+
+        final DisposableStreamerCancellation cancellation;
+
+        /// Guards the finish so it is initiated exactly once.
+        final AtomicBoolean finishInitiated = new AtomicBoolean();
+
+        IndicatorPump(Streamer<?> streamer, DisposableStreamerCancellation cancellation) {
+            this.streamer = streamer;
+            this.cancellation = cancellation;
         }
     }
 }
