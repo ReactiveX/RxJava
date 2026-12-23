@@ -54,6 +54,9 @@ implements Streamable<T>, HasUpstreamStreamableSource<T> {
 
         volatile int stage;
 
+        /// The downstream called [finish][Streamer#finish()]; no more runs may start.
+        volatile boolean finished;
+
         long failureCount;
 
         Disposable whenFunctionCancel;
@@ -86,16 +89,29 @@ implements Streamable<T>, HasUpstreamStreamableSource<T> {
 
         @Override
         public @NonNull CompletionStage<Boolean> next() {
-            nextWaiter = new CompletableFuture<>();
+            var cf = new CompletableFuture<Boolean>();
+            // If the consumer is parked on this pull while the main canceller is
+            // disposed, cancel the pull so the consumer can run its finish sequence.
+            var d = Disposable.fromFuture(cf, true);
+            downstreamCancellation.add(d);
+            cf.whenComplete((_, _) -> downstreamCancellation.delete(d));
+            nextWaiter = cf;
             stage = 1;
             currentStreamer.next().whenComplete(this);
-            return nextWaiter;
+            return cf;
         }
 
         @Override
         public void accept(Object t, Throwable u) {
             if (stage == 1) {
                 if (u != null) {
+                    // A pull retired by cancellation (or any settlement after the
+                    // downstream cancelled) must not reach the retry decision:
+                    // release the consumer and stop.
+                    if (downstreamCancellation.isDisposed() || StreamableHelper.isCancellation(u)) {
+                        nextWaiter.completeExceptionally(u);
+                        return;
+                    }
                     currentThrowable = u;
                     var streamer = currentStreamer;
                     currentStreamer = null;
@@ -106,6 +122,20 @@ implements Streamable<T>, HasUpstreamStreamableSource<T> {
                 }
             } else
             if (stage == 2) {
+                if (downstreamCancellation.isDisposed() || finished) {
+                    // The downstream ended while the run's failure was being
+                    // finalized: release the consumer without consulting the handler.
+                    var cf = nextWaiter;
+                    var cause = currentThrowable;
+                    currentThrowable = null;
+                    if (u != null) {
+                        u.addSuppressed(cause);
+                        cf.completeExceptionally(u);
+                    } else {
+                        cf.completeExceptionally(cause);
+                    }
+                    return;
+                }
                 if (u != null) {
                     u.addSuppressed(currentThrowable);
                 } else {
@@ -131,6 +161,12 @@ implements Streamable<T>, HasUpstreamStreamableSource<T> {
                     cf.completeExceptionally(u);
                 } else
                 if ((Boolean)t){
+                    if (downstreamCancellation.isDisposed() || finished) {
+                        // The decision arrived after the downstream ended: release
+                        // the consumer instead of restarting the source.
+                        cf.completeExceptionally(new CancellationException());
+                        return;
+                    }
                     stage = 0;
                     retrySource();
                 } else {
@@ -146,6 +182,7 @@ implements Streamable<T>, HasUpstreamStreamableSource<T> {
 
         @Override
         public @NonNull CompletionStage<Void> finish() {
+            finished = true;
             if (currentStreamer != null) {
                 return currentStreamer.finish();
             }

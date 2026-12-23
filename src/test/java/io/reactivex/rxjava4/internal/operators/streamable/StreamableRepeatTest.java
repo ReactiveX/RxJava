@@ -15,13 +15,20 @@ package io.reactivex.rxjava4.internal.operators.streamable;
 
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.reactivex.rxjava4.annotations.NonNull;
 import io.reactivex.rxjava4.core.Streamable;
+import io.reactivex.rxjava4.core.Streamer;
+import io.reactivex.rxjava4.disposables.CompositeDisposable;
+import io.reactivex.rxjava4.disposables.Disposable;
+import io.reactivex.rxjava4.disposables.StreamerCancellation;
 import io.reactivex.rxjava4.exceptions.TestException;
 
 public class StreamableRepeatTest extends StreamableBaseTest {
@@ -242,5 +249,106 @@ public class StreamableRepeatTest extends StreamableBaseTest {
     @Test
     public void repeatUntilNullSupplier() {
         assertThrows(NullPointerException.class, () -> Streamable.just(1).repeatUntil(null));
+    }
+
+    /**
+     * A source that counts how many times it was streamed; its first pull parks on
+     * a stage the test resolves manually and its second pull completes the run,
+     * driving the repeat decision; disposing or finishing the streamer settles a
+     * parked pull with a {@code CancellationException}, the same way the
+     * pull-retire protocol of the real sources does.
+     */
+    static final class RunCountingParkedSource implements Streamable<Integer> {
+
+        final AtomicInteger streamCalls = new AtomicInteger();
+
+        final AtomicReference<CompletableFuture<Boolean>> pending = new AtomicReference<>();
+
+        volatile Integer current;
+
+        @Override
+        public @NonNull Streamer<Integer> stream(@NonNull StreamerCancellation cancellation) {
+            streamCalls.getAndIncrement();
+            var s = new ParkedStreamer(this);
+            cancellation.add(s);
+            return s;
+        }
+
+        void settle(Boolean v) {
+            var cf = pending.getAndSet(null);
+            if (cf != null) {
+                cf.complete(v);
+            }
+        }
+
+        void retire() {
+            var cf = pending.getAndSet(null);
+            if (cf != null) {
+                cf.completeExceptionally(new CancellationException());
+            }
+        }
+    }
+
+    static final class ParkedStreamer implements Streamer<Integer>, Disposable {
+
+        final RunCountingParkedSource parent;
+
+        ParkedStreamer(RunCountingParkedSource parent) {
+            this.parent = parent;
+        }
+
+        @Override
+        public @NonNull CompletionStage<Boolean> next() {
+            var cf = new CompletableFuture<Boolean>();
+            if (!parent.pending.compareAndSet(null, cf)) {
+                cf.completeExceptionally(new IllegalStateException("overlapping next()"));
+            }
+            return cf;
+        }
+
+        @Override
+        public @NonNull Integer current() {
+            return parent.current;
+        }
+
+        @Override
+        public @NonNull CompletionStage<Void> finish() {
+            parent.settle(false);
+            return Streamer.FINISHED;
+        }
+
+        @Override
+        public void dispose() {
+            parent.retire();
+        }
+
+        @Override
+        public boolean isDisposed() {
+            return false;
+        }
+    }
+
+    @Test
+    public void finishDuringPendingHandlerDoesNotResubscribe() throws Throwable {
+        var source = new RunCountingParkedSource();
+        var handlerGate = new CompletableFuture<Boolean>();
+        var canceller = new CompositeDisposable();
+
+        var streamer = source.repeatWhenStage(_ -> handlerGate).stream(canceller);
+
+        var pull = streamer.next();
+        // the first run parks its pull on the manual source
+
+        source.settle(false);
+        // the run completes, the engine parks on the repeat decision
+
+        streamer.finish();
+        // graceful end while the decision is pending; resolving it afterwards
+        // must not restart the source
+
+        handlerGate.complete(true);
+
+        assertEquals(1, source.streamCalls.get(), "The source must not be resubscribed after finish");
+        assertTrue(pull.toCompletableFuture().isDone(), "A pull parked before finish must settle on finish");
     }
 }
