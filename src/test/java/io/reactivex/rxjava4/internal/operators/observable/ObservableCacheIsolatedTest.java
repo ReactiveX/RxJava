@@ -13,6 +13,8 @@
 
 package io.reactivex.rxjava4.internal.operators.observable;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.Test;
@@ -65,6 +67,21 @@ public class ObservableCacheIsolatedTest extends RxJavaTest {
                     to::dispose,
                     o::test
             );
+        }
+    }
+
+    @Test
+    public void disposeRaceWithReplay() {
+        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
+            var source = PublishSubject.<Integer>create();
+            var cache = (ObservableCache<Integer>)source.cache();
+            var consumer = cache.test();
+            var handle = cache.multicaster.get()[0];
+
+            TestHelper.race(consumer::dispose, () -> source.onNext(1));
+
+            assertNull(handle.node);
+            assertNull(handle.parent);
         }
     }
 }

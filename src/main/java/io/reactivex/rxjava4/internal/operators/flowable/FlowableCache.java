@@ -380,7 +380,7 @@ public final class FlowableCache<T> extends AbstractFlowableWithUpstream<T, T> {
 
         final Subscriber<? super T> downstream;
 
-        final Multicaster<T> parent;
+        volatile Multicaster<T> parent;
 
         final AtomicLong requested;
 
@@ -408,14 +408,23 @@ public final class FlowableCache<T> extends AbstractFlowableWithUpstream<T, T> {
         public void request(long n) {
             if (SubscriptionHelper.validate(n)) {
                 BackpressureHelper.addCancel(requested, n);
-                parent.replay(this);
+                Multicaster<T> p = parent;
+                if (p != null) {
+                    p.replay(this);
+                }
             }
         }
 
         @Override
         public void cancel() {
             if (requested.getAndSet(Long.MIN_VALUE) != Long.MIN_VALUE) {
-                parent.remove(this);
+                Multicaster<T> p = parent;
+                parent = null;
+                p.remove(this);
+                // An active replay clears its own node when it observes cancellation.
+                if (getAndIncrement() == 0) {
+                    node = null;
+                }
             }
         }
 

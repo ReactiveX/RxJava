@@ -243,7 +243,7 @@ public final class ObservableCache<T> extends AbstractObservableWithUpstream<T, 
 
             for (;;) {
                 // if the consumer got disposed, clear the node and quit
-                if (consumer.disposed) {
+                if (consumer.isDisposed()) {
                     consumer.node = null;
                     return;
                 }
@@ -363,15 +363,13 @@ public final class ObservableCache<T> extends AbstractObservableWithUpstream<T, 
 
         final Observer<? super T> downstream;
 
-        final Multicaster<T> parent;
+        volatile Multicaster<T> parent;
 
         Node<T> node;
 
         int offset;
 
         long index;
-
-        volatile boolean disposed;
 
         /**
          * Constructs a new instance with the actual downstream consumer and
@@ -388,15 +386,20 @@ public final class ObservableCache<T> extends AbstractObservableWithUpstream<T, 
 
         @Override
         public void dispose() {
-            if (!disposed) {
-                disposed = true;
-                parent.remove(this);
+            Multicaster<T> p = parent;
+            if (p != null) {
+                parent = null;
+                p.remove(this);
+                // An active replay clears its own node when it observes cancellation.
+                if (getAndIncrement() == 0) {
+                    node = null;
+                }
             }
         }
 
         @Override
         public boolean isDisposed() {
-            return disposed;
+            return parent == null;
         }
     }
 

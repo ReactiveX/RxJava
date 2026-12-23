@@ -430,4 +430,25 @@ public class FlowableCacheTest extends RxJavaTest {
 
         assertEquals(0, source.multicaster.get().length, "Retention error!");
     }
+
+    @Test
+    public void cancelReleasesCache() {
+        var source = PublishProcessor.<Integer>create();
+        var cache = (FlowableCache<Integer>)source.cache();
+        var consumer = cache.test(0L);
+        var handle = cache.multicaster.get()[0];
+
+        source.onNext(1);
+        consumer.cancel();
+        handle.cancel();
+
+        assertNull(handle.node);
+        assertNull(handle.parent);
+        handle.request(1);
+
+        source.onNext(2);
+        source.onComplete();
+
+        cache.test().assertResult(1, 2);
+    }
 }
