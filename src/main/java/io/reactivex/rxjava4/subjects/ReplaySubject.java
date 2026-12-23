@@ -649,6 +649,12 @@ public final class ReplaySubject<T> extends Subject<T> {
         public boolean isDisposed() {
             return cancelled;
         }
+
+        void terminate() {
+            index = null;
+            cancelled = true;
+            state = null;
+        }
     }
 
     static final class UnboundedReplayBuffer<T>
@@ -779,14 +785,12 @@ public final class ReplaySubject<T> extends Subject<T> {
 
                     if (NotificationLite.isComplete(o)) {
                         a.onComplete();
-                        rs.index = null;
-                        rs.cancelled = true;
+                        rs.terminate();
                         return;
                     } else
                     if (NotificationLite.isError(o)) {
                         a.onError(NotificationLite.getError(o));
-                        rs.index = null;
-                        rs.cancelled = true;
+                        rs.terminate();
                         return;
                     }
 
@@ -1004,14 +1008,12 @@ public final class ReplaySubject<T> extends Subject<T> {
 
                     if (NotificationLite.isComplete(o)) {
                         a.onComplete();
-                        rs.index = null;
-                        rs.cancelled = true;
+                        rs.terminate();
                         return;
                     } else
                     if (NotificationLite.isError(o)) {
                         a.onError(NotificationLite.getError(o));
-                        rs.index = null;
-                        rs.cancelled = true;
+                        rs.terminate();
                         return;
                     }
 
@@ -1290,14 +1292,12 @@ public final class ReplaySubject<T> extends Subject<T> {
 
                     if (NotificationLite.isComplete(o)) {
                         a.onComplete();
-                        rs.index = null;
-                        rs.cancelled = true;
+                        rs.terminate();
                         return;
                     } else
                     if (NotificationLite.isError(o)) {
                         a.onError(NotificationLite.getError(o));
-                        rs.index = null;
-                        rs.cancelled = true;
+                        rs.terminate();
                         return;
                     }
 

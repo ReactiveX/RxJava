@@ -1616,4 +1616,43 @@ public class ReplayProcessorTest extends FlowableProcessorTest<Object> {
 
         rp.test().assertValuesOnly(4, 5);
     }
+
+    @Test
+    public void terminalReleasesBufferOwner() {
+        for (boolean error : new boolean[] { false, true }) {
+            checkTerminalRelease(ReplayProcessor.create(), error);
+            checkTerminalRelease(ReplayProcessor.createWithSize(1), error);
+            checkTerminalRelease(ReplayProcessor.createWithTimeAndSize(1, TimeUnit.DAYS, new TestScheduler(), 1), error);
+        }
+    }
+
+    static void checkTerminalRelease(ReplayProcessor<Integer> source, boolean error) {
+        TestSubscriber<Integer> first = source.test();
+        ReplaySubscription<Integer> handle = source.subscribers.get()[0];
+        TestSubscriber<Integer> delayed = source.test(0L);
+        ReplaySubscription<Integer> pending = source.subscribers.get()[1];
+        source.onNext(1);
+        if (error) {
+            source.onError(new TestException());
+            first.assertFailure(TestException.class, 1);
+            source.test().assertFailure(TestException.class, 1);
+        } else {
+            source.onComplete();
+            first.assertResult(1);
+            source.test().assertResult(1);
+        }
+        assertNull(handle.state);
+        assertNull(handle.index);
+
+        delayed.assertEmpty();
+        assertSame(source, pending.state);
+        delayed.request(1);
+        if (error) {
+            delayed.assertFailure(TestException.class, 1);
+        } else {
+            delayed.assertResult(1);
+        }
+        assertNull(pending.state);
+        assertNull(pending.index);
+    }
 }

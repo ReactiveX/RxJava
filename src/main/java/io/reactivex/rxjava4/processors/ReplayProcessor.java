@@ -657,6 +657,12 @@ public final class ReplayProcessor<@NonNull T> extends FlowableProcessor<T> {
                 }
             }
         }
+
+        void terminate() {
+            index = null;
+            cancelled = true;
+            state = null;
+        }
     }
 
     static final class UnboundedReplayBuffer<T>
@@ -764,8 +770,7 @@ public final class ReplayProcessor<@NonNull T> extends FlowableProcessor<T> {
                     int s = size;
 
                     if (d && index == s) {
-                        rs.index = null;
-                        rs.cancelled = true;
+                        rs.terminate();
                         Throwable ex = error;
                         if (ex == null) {
                             a.onComplete();
@@ -795,8 +800,7 @@ public final class ReplayProcessor<@NonNull T> extends FlowableProcessor<T> {
                     int s = size;
 
                     if (d && index == s) {
-                        rs.index = null;
-                        rs.cancelled = true;
+                        rs.terminate();
                         Throwable ex = error;
                         if (ex == null) {
                             a.onComplete();
@@ -1003,8 +1007,7 @@ public final class ReplayProcessor<@NonNull T> extends FlowableProcessor<T> {
                     boolean empty = next == null;
 
                     if (d && empty) {
-                        rs.index = null;
-                        rs.cancelled = true;
+                        rs.terminate();
                         Throwable ex = error;
                         if (ex == null) {
                             a.onComplete();
@@ -1032,8 +1035,7 @@ public final class ReplayProcessor<@NonNull T> extends FlowableProcessor<T> {
                     boolean d = done;
 
                     if (d && index.get() == null) {
-                        rs.index = null;
-                        rs.cancelled = true;
+                        rs.terminate();
                         Throwable ex = error;
                         if (ex == null) {
                             a.onComplete();
@@ -1289,8 +1291,7 @@ public final class ReplayProcessor<@NonNull T> extends FlowableProcessor<T> {
                     boolean empty = next == null;
 
                     if (d && empty) {
-                        rs.index = null;
-                        rs.cancelled = true;
+                        rs.terminate();
                         Throwable ex = error;
                         if (ex == null) {
                             a.onComplete();
@@ -1318,8 +1319,7 @@ public final class ReplayProcessor<@NonNull T> extends FlowableProcessor<T> {
                     boolean d = done;
 
                     if (d && index.get() == null) {
-                        rs.index = null;
-                        rs.cancelled = true;
+                        rs.terminate();
                         Throwable ex = error;
                         if (ex == null) {
                             a.onComplete();

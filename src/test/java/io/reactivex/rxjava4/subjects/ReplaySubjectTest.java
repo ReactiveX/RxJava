@@ -1295,4 +1295,32 @@ public class ReplaySubjectTest extends SubjectTest<Integer> {
 
         rs.test().assertValuesOnly(4, 5);
     }
+
+    @Test
+    public void terminalReleasesBufferOwner() {
+        for (boolean error : new boolean[] { false, true }) {
+            checkTerminalRelease(ReplaySubject.create(), error);
+            checkTerminalRelease(ReplaySubject.createWithSize(1), error);
+            checkTerminalRelease(ReplaySubject.createWithTimeAndSize(1, TimeUnit.DAYS, new TestScheduler(), 1), error);
+        }
+    }
+
+    static void checkTerminalRelease(ReplaySubject<Integer> source, boolean error) {
+        TestObserver<Integer> first = source.test();
+        ReplayDisposable<Integer> handle = source.observers.get()[0];
+
+        source.onNext(1);
+        if (error) {
+            source.onError(new TestException());
+            first.assertFailure(TestException.class, 1);
+            source.test().assertFailure(TestException.class, 1);
+        } else {
+            source.onComplete();
+            first.assertResult(1);
+            source.test().assertResult(1);
+        }
+        assertNull(handle.state);
+        assertNull(handle.index);
+        assertTrue(handle.isDisposed());
+    }
 }
