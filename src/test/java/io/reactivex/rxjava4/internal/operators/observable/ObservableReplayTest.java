@@ -1484,4 +1484,38 @@ public class ObservableReplayTest extends RxJavaTest {
 
         to.assertValuesOnly(2);
     }
+
+    @Test
+    public void terminalReleasesParent() {
+        for (int kind = 0; kind < 3; kind++) {
+            for (boolean fail : new boolean[] { false, true }) {
+                PublishSubject<Integer> source = PublishSubject.create();
+                ConnectableObservable<Integer> replay = switch (kind) {
+                    case 0 -> source.replay();
+                    case 1 -> source.replay(1);
+                    default -> source.replay(1, 1, TimeUnit.DAYS, new TestScheduler());
+                };
+                AtomicReference<Disposable> handle = new AtomicReference<>();
+                TestObserver<Integer> to = replay.doOnSubscribe(handle::set).test();
+                InnerDisposable<?> inner = (InnerDisposable<?>)handle.get();
+                replay.connect();
+                source.onNext(1);
+                if (fail) {
+                    source.onError(new TestException());
+                } else {
+                    source.onComplete();
+                }
+
+                if (fail) {
+                    to.assertFailure(TestException.class, 1);
+                    replay.test().assertFailure(TestException.class, 1);
+                } else {
+                    to.assertResult(1);
+                    replay.test().assertResult(1);
+                }
+                assertNull(inner.parent);
+                assertNull(inner.index);
+            }
+        }
+    }
 }
