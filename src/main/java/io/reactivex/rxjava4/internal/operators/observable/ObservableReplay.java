@@ -556,6 +556,8 @@ public final class ObservableReplay<T> extends ConnectableObservable<T> implemen
                 while (destinationIndex < sourceIndex) {
                     Object o = get(destinationIndex);
                     if (NotificationLite.accept(o, child)) {
+                        output.parent = null;
+                        output.index = null;
                         return;
                     }
                     if (output.isDisposed()) {
@@ -716,6 +718,7 @@ public final class ObservableReplay<T> extends ConnectableObservable<T> implemen
                     if (v != null) {
                         Object o = leaveTransform(v.value);
                         if (NotificationLite.accept(o, output.child)) {
+                            output.parent = null;
                             output.index = null;
                             return;
                         }

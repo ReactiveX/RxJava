@@ -654,6 +654,7 @@ public final class FlowableReplay<T> extends ConnectableFlowable<T> implements H
                     Object o = get(destinationIndex);
                     try {
                         if (NotificationLite.accept(o, child)) {
+                            output.dispose();
                             return;
                         }
                     } catch (Throwable err) {
@@ -849,7 +850,7 @@ public final class FlowableReplay<T> extends ConnectableFlowable<T> implements H
                         Object o = leaveTransform(v.value);
                         try {
                             if (NotificationLite.accept(o, output.child)) {
-                                output.index = null;
+                                output.dispose();
                                 return;
                             }
                         } catch (Throwable err) {

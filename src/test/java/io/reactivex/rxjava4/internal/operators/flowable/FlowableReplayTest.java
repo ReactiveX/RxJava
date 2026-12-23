@@ -1995,4 +1995,42 @@ public class FlowableReplayTest extends RxJavaTest {
 
         ts.assertValuesOnly(2);
     }
+
+    @Test
+    public void terminalReleasesParent() {
+        for (int kind = 0; kind < 3; kind++) {
+            for (boolean fail : new boolean[] { false, true }) {
+                PublishProcessor<Integer> source = PublishProcessor.create();
+                ConnectableFlowable<Integer> replay = switch (kind) {
+                    case 0 -> source.replay();
+                    case 1 -> source.replay(1);
+                    default -> source.replay(1, 1, TimeUnit.DAYS, new TestScheduler());
+                };
+                AtomicReference<Subscription> handle = new AtomicReference<>();
+                TestSubscriber<Integer> ts = replay.doOnSubscribe(handle::set).test(0L);
+                InnerSubscription<?> inner = (InnerSubscription<?>)handle.get();
+                replay.test();
+                replay.connect();
+                source.onNext(1);
+                if (fail) {
+                    source.onError(new TestException());
+                } else {
+                    source.onComplete();
+                }
+                ts.assertEmpty();
+                assertNotNull(inner.parent);
+                ts.request(2);
+
+                if (fail) {
+                    ts.assertFailure(TestException.class, 1);
+                    replay.test().assertFailure(TestException.class, 1);
+                } else {
+                    ts.assertResult(1);
+                    replay.test().assertResult(1);
+                }
+                assertNull(inner.parent);
+                assertNull(inner.index);
+            }
+        }
+    }
 }
