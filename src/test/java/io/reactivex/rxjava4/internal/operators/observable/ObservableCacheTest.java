@@ -373,4 +373,22 @@ public class ObservableCacheTest extends RxJavaTest {
 
         cache.test().assertResult(1, 2);
     }
+
+    @Test
+    public void errorReleasesCache() {
+        var source = PublishSubject.<Integer>create();
+        var cache = (ObservableCache<Integer>)source.cache();
+        var consumer = cache.test();
+        var handle = cache.multicaster.get()[0];
+
+        source.onNext(1);
+        source.onError(new TestException());
+
+        consumer.assertFailure(TestException.class, 1);
+        assertNull(handle.node);
+        assertNull(handle.parent);
+        handle.dispose();
+
+        cache.test().assertFailure(TestException.class, 1);
+    }
 }

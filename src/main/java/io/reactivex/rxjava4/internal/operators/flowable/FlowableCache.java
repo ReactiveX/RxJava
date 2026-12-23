@@ -263,8 +263,9 @@ public final class FlowableCache<T> extends AbstractFlowableWithUpstream<T, T> {
 
                 // if the source is done and we have all items so far, terminate the consumer
                 if (sourceDone && empty) {
-                    // release the node object to avoid leaks through retained consumers
+                    // A retained handle should not keep the cached error alive.
                     consumer.node = null;
+                    consumer.parent = null;
                     // if error is not null then the source failed
                     Throwable ex = error;
                     if (ex != null) {
@@ -419,8 +420,10 @@ public final class FlowableCache<T> extends AbstractFlowableWithUpstream<T, T> {
         public void cancel() {
             if (requested.getAndSet(Long.MIN_VALUE) != Long.MIN_VALUE) {
                 Multicaster<T> p = parent;
-                parent = null;
-                p.remove(this);
+                if (p != null) {
+                    parent = null;
+                    p.remove(this);
+                }
                 // An active replay clears its own node when it observes cancellation.
                 if (getAndIncrement() == 0) {
                     node = null;
