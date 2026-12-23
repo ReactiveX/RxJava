@@ -650,8 +650,12 @@ public final class FlowableReplay<T> extends ConnectableFlowable<T> implements H
                 long r0 = r; // NOPMD
                 long e = 0L;
 
-                while (r != 0L && destinationIndex < sourceIndex) {
+                while (destinationIndex < sourceIndex) {
                     Object o = get(destinationIndex);
+                    // Only values consume demand. Never skip one to reach a terminal signal.
+                    if (r == 0L && !NotificationLite.isComplete(o) && !NotificationLite.isError(o)) {
+                        break;
+                    }
                     try {
                         if (NotificationLite.accept(o, child)) {
                             output.dispose();
@@ -839,7 +843,7 @@ public final class FlowableReplay<T> extends ConnectableFlowable<T> implements H
                     BackpressureHelper.add(output.totalRequested, node.index);
                 }
 
-                while (r != 0) {
+                for (;;) {
                     if (output.isDisposed()) {
                         output.index = null;
                         return;
@@ -848,6 +852,9 @@ public final class FlowableReplay<T> extends ConnectableFlowable<T> implements H
                     Node v = node.get();
                     if (v != null) {
                         Object o = leaveTransform(v.value);
+                        if (r == 0L && !NotificationLite.isComplete(o) && !NotificationLite.isError(o)) {
+                            break;
+                        }
                         try {
                             if (NotificationLite.accept(o, output.child)) {
                                 output.dispose();
