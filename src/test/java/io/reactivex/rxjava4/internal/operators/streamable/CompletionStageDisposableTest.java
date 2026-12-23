@@ -15,9 +15,13 @@ package io.reactivex.rxjava4.internal.operators.streamable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.concurrent.CompletableFuture;
+
 import org.junit.jupiter.api.Test;
 
 import io.reactivex.rxjava4.core.CompletionStageDisposable;
+import io.reactivex.rxjava4.disposables.Disposable;
+import io.reactivex.rxjava4.testsupport.TestHelper;
 
 public class CompletionStageDisposableTest extends StreamableBaseTest {
 
@@ -25,5 +29,26 @@ public class CompletionStageDisposableTest extends StreamableBaseTest {
     public void tagCorrectlySet() {
         assertEquals("class io.reactivex.rxjava4.internal.operators.streamable.CompletionStageDisposableTest.tagCorrectlySet()",
                 CompletionStageDisposable.getTag());
+    }
+
+    @Test
+    public void clearAllocationTraceRace() {
+        var callback = CompletionStageDisposable.getAllocationTrace();
+        var tag = CompletionStageDisposable.getTag();
+        var stage = CompletableFuture.completedFuture(1);
+
+        try {
+            for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
+                CompletionStageDisposable.setAllocationTrace(callback, tag);
+
+                TestHelper.race(() -> {
+                    try (var d = new CompletionStageDisposable<>(stage, Disposable.empty())) {
+                        d.await();
+                    }
+                }, () -> CompletionStageDisposable.setAllocationTrace(null, null));
+            }
+        } finally {
+            CompletionStageDisposable.setAllocationTrace(callback, tag);
+        }
     }
 }

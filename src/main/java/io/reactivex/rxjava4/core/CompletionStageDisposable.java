@@ -37,9 +37,9 @@ public final class CompletionStageDisposable<T> implements AutoCloseable {
 
     static final Cleaner cleaner = Cleaner.create();
 
-    static volatile Consumer<Cleaner.Cleanable> trackAllocations;
+    record AllocationTrace(Consumer<Cleaner.Cleanable> callback, String tag) { }
 
-    static volatile String tag;
+    static volatile AllocationTrace trace = new AllocationTrace(null, null);
 
     static final class State extends AtomicBoolean implements Runnable {
 
@@ -77,9 +77,11 @@ public final class CompletionStageDisposable<T> implements AutoCloseable {
         this.disposable = disposable;
         this.state = new State();
         this.cleanable = cleaner.register(this, state);
-        if (trackAllocations != null) {
-            state.allocationTrace = new StackOverflowError("CompletionStageDisposable::AllocationTrace(" + tag + ")");
-            trackAllocations.accept(this.cleanable);
+        // Tracing may be cleared or replaced while the allocation stack is captured.
+        var current = trace;
+        if (current.callback() != null) {
+            state.allocationTrace = new StackOverflowError("CompletionStageDisposable::AllocationTrace(" + current.tag() + ")");
+            current.callback().accept(this.cleanable);
         } else {
             state.allocationTrace = null;
         }
@@ -123,8 +125,7 @@ public final class CompletionStageDisposable<T> implements AutoCloseable {
      * @param tag the extra information to add when the instance is created
      */
     public static void setAllocationTrace(Consumer<Cleaner.Cleanable> callback, String tag) {
-        trackAllocations = callback;
-        CompletionStageDisposable.tag = tag;
+        trace = new AllocationTrace(callback, tag);
     }
 
     /**
@@ -132,7 +133,7 @@ public final class CompletionStageDisposable<T> implements AutoCloseable {
      * @return the current allocation stacktrace capturing consumer.
      */
     public static Consumer<Cleaner.Cleanable> getAllocationTrace() {
-        return trackAllocations;
+        return trace.callback();
     }
 
     /**
@@ -140,7 +141,7 @@ public final class CompletionStageDisposable<T> implements AutoCloseable {
      * @return the current tag used with the allocation tracing
      */
     public static String getTag() {
-        return tag;
+        return trace.tag();
     }
 
     /***

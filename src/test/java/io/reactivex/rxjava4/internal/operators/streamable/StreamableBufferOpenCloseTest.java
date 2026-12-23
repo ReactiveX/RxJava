@@ -157,12 +157,16 @@ public class StreamableBufferOpenCloseTest extends StreamableBaseTest {
             throw new TestException("supplier");
         };
 
-        Streamable.range(1, 5)
-        .concatWith(Streamable.never())
+        var cancelled = new AtomicBoolean();
+
+        Streamable.<Integer>never()
+        .doOnCancel(() -> cancelled.set(true))
         .buffer(Streamable.just(1), _ -> Streamable.timer(100, TimeUnit.MILLISECONDS), crashingSupplier)
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertFailure(TestException.class);
+
+        assertTrue(cancelled.get());
     }
 
     @Test
