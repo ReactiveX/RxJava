@@ -237,7 +237,7 @@ public final class StreamableConcatMapCompletable<T> extends Completable {
                 }
 
                 // Pull ahead from the upstream
-                if (!upstreamPending && !upstreamDone && !stopped && !done) {
+                if (!upstreamPending && !upstreamDone && !stopped && !done && !cancellation.isDisposed()) {
                     var budget = buffered.size() + (innerActive ? 1 : 0);
                     if (budget < bufferSize) {
                         upstreamPending = true;
@@ -253,6 +253,12 @@ public final class StreamableConcatMapCompletable<T> extends Completable {
         }
 
         void onUpstreamResult(Boolean v, Throwable e) {
+            // A pull settling after the downstream was disposed must be absorbed
+            // silently: driving the engine further would terminate it and deliver a
+            // terminal event to the already disposed observer.
+            if (done || cancellation.isDisposed()) {
+                return;
+            }
             upstreamResult = v;
             upstreamFailure = ExceptionHelper.unwrap(e);
             loop();
