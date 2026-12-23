@@ -353,4 +353,24 @@ public class ObservableCacheTest extends RxJavaTest {
 
         assertEquals(0, source.multicaster.get().length, "Retention error!");
     }
+
+    @Test
+    public void disposeReleasesCache() {
+        var source = PublishSubject.<Integer>create();
+        var cache = (ObservableCache<Integer>)source.cache();
+        var consumer = cache.test();
+        var handle = cache.multicaster.get()[0];
+
+        source.onNext(1);
+        consumer.dispose();
+        handle.dispose();
+
+        assertNull(handle.node);
+        assertNull(handle.parent);
+
+        source.onNext(2);
+        source.onComplete();
+
+        cache.test().assertResult(1, 2);
+    }
 }

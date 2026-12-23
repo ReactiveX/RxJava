@@ -13,6 +13,8 @@
 
 package io.reactivex.rxjava4.internal.operators.flowable;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.Test;
@@ -118,6 +120,22 @@ public class FlowableCacheIsolatedTest extends RxJavaTest {
             ts
             .awaitDone(5, TimeUnit.SECONDS)
             .assertResult();
+        }
+    }
+
+    @Test
+    public void cancelRaceWithReplay() {
+        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
+            var source = PublishProcessor.<Integer>create();
+            var cache = (FlowableCache<Integer>)source.cache();
+            var consumer = cache.test(0L);
+            var handle = cache.multicaster.get()[0];
+
+            source.onNext(1);
+            TestHelper.race(consumer::cancel, () -> handle.request(1));
+
+            assertNull(handle.node);
+            assertNull(handle.parent);
         }
     }
 }
