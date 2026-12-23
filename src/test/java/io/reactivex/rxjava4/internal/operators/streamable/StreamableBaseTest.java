@@ -62,7 +62,8 @@ public abstract class StreamableBaseTest extends RxJavaTest {
     @AfterEach
     protected final void afterTest(TestInfo testInfo) {
         CompletionStageDisposable.setAllocationTrace(stageTrackingState, null);
-        for (var c : cleaners) {
+        // A constructor that captured the previous tracker may still register a cleaner.
+        for (var c : List.copyOf(cleaners)) {
             c.clean();
         }
         if (!errors.isEmpty()) {
