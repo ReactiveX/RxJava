@@ -264,14 +264,21 @@ public class StreamableRepeatTest extends StreamableBaseTest {
 
         final AtomicReference<CompletableFuture<Boolean>> pending = new AtomicReference<>();
 
+        volatile ParkedStreamer last;
+
         volatile Integer current;
 
         @Override
         public @NonNull Streamer<Integer> stream(@NonNull StreamerCancellation cancellation) {
             streamCalls.getAndIncrement();
             var s = new ParkedStreamer(this);
+            last = s;
             cancellation.add(s);
             return s;
+        }
+
+        void holdFinish(CompletionStage<Void> fs) {
+            last.finishStage = fs;
         }
 
         void settle(Boolean v) {
@@ -292,6 +299,10 @@ public class StreamableRepeatTest extends StreamableBaseTest {
     static final class ParkedStreamer implements Streamer<Integer>, Disposable {
 
         final RunCountingParkedSource parent;
+
+        /// When set, [finish] hands out this stage instead of settling at once,
+        /// letting the test resolve the finalization after the downstream ended.
+        volatile CompletionStage<Void> finishStage;
 
         ParkedStreamer(RunCountingParkedSource parent) {
             this.parent = parent;
@@ -314,7 +325,8 @@ public class StreamableRepeatTest extends StreamableBaseTest {
         @Override
         public @NonNull CompletionStage<Void> finish() {
             parent.settle(false);
-            return Streamer.FINISHED;
+            var fs = finishStage;
+            return fs != null ? fs : Streamer.FINISHED;
         }
 
         @Override
@@ -350,5 +362,61 @@ public class StreamableRepeatTest extends StreamableBaseTest {
 
         assertEquals(1, source.streamCalls.get(), "The source must not be resubscribed after finish");
         assertTrue(pull.toCompletableFuture().isDone(), "A pull parked before finish must settle on finish");
+    }
+
+    @Test
+    public void cancelDuringFinalizationDoesNotConsultHandler() throws Throwable {
+        var source = new RunCountingParkedSource();
+        var finishStage = new CompletableFuture<Void>();
+        AtomicInteger handlerCalls = new AtomicInteger();
+        var handlerGate = new CompletableFuture<Boolean>();
+        var canceller = new CompositeDisposable();
+
+        var streamer = source.repeatWhenStage(_ -> {
+            handlerCalls.getAndIncrement();
+            return handlerGate;
+        }).stream(canceller);
+
+        var pull = streamer.next();
+        source.holdFinish(finishStage);
+        // the first run completes, the engine starts finalizing it, but the
+        // inner finish stage only settles later
+        source.settle(false);
+
+        canceller.dispose();
+
+        finishStage.complete(null);
+        // the finalization settles after the cancellation: the pristine engine
+        // consults the handler at that point
+
+        assertEquals(1, source.streamCalls.get(), "The source must not be resubscribed after cancellation");
+        assertEquals(0, handlerCalls.get(), "The repeat handler must not be consulted after cancellation");
+    }
+
+    @Test
+    public void finishDuringFinalizationDoesNotConsultHandler() throws Throwable {
+        var source = new RunCountingParkedSource();
+        var finishStage = new CompletableFuture<Void>();
+        AtomicInteger handlerCalls = new AtomicInteger();
+        var handlerGate = new CompletableFuture<Boolean>();
+        var canceller = new CompositeDisposable();
+
+        var streamer = source.repeatWhenStage(_ -> {
+            handlerCalls.getAndIncrement();
+            return handlerGate;
+        }).stream(canceller);
+
+        var pull = streamer.next();
+        source.holdFinish(finishStage);
+        source.settle(false);
+
+        streamer.finish();
+
+        finishStage.complete(null);
+        // the finalization settles after the downstream finished: the pristine
+        // engine consults the handler at that point
+
+        assertEquals(1, source.streamCalls.get(), "The source must not be resubscribed after finish");
+        assertEquals(0, handlerCalls.get(), "The repeat handler must not be consulted after finish");
     }
 }
