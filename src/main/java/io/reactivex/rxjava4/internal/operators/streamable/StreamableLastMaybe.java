@@ -133,6 +133,12 @@ extends Maybe<T> implements HasUpstreamStreamableSource<T> {
         @Override
         public void accept(Object t, Throwable u) {
             if (done) {
+                if (cancellation.isDisposed()) {
+                    // The downstream was disposed while the outcome was in flight;
+                    // absorb the settle instead of delivering a terminal event to
+                    // the disposed observer.
+                    return;
+                }
                 if (u != null || nextFailure != null) {
                     downstream.onError(ExceptionHelper.unwrapAndCombine(nextFailure, u));
                 } else {

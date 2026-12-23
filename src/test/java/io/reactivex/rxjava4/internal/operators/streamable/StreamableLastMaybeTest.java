@@ -15,11 +15,20 @@ package io.reactivex.rxjava4.internal.operators.streamable;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.Test;
 
+import io.reactivex.rxjava4.annotations.NonNull;
 import io.reactivex.rxjava4.core.Streamable;
+import io.reactivex.rxjava4.core.Streamer;
+import io.reactivex.rxjava4.disposables.Disposable;
+import io.reactivex.rxjava4.disposables.StreamerCancellation;
 import io.reactivex.rxjava4.exceptions.TestException;
 import io.reactivex.rxjava4.internal.fuseable.HasUpstreamStreamableSource;
 import io.reactivex.rxjava4.processors.DispatchStreamProcessor;
@@ -124,5 +133,106 @@ public class StreamableLastMaybeTest extends StreamableBaseTest {
 
         assertTrue(operator instanceof HasUpstreamStreamableSource<?> huss && source == huss.source(),
                 "HasUpstreamStreamableSource not supported or source() returns something unexpected: " + operator);
+    }
+
+    /**
+     * A source whose pulls park on a stage the test completes manually, giving
+     * deterministic interleaving of the pump; disposing the streamer settles a
+     * parked pull with a {@code CancellationException}, the same way the
+     * pull-retire protocol of the real sources does.
+     */
+    static final class ManualSource<T> implements Streamable<T> {
+
+        final AtomicReference<CompletableFuture<Boolean>> pending = new AtomicReference<>();
+
+        volatile T current;
+
+        @Override
+        public @NonNull Streamer<@NonNull T> stream(@NonNull StreamerCancellation cancellation) {
+            var s = new ManualStreamer<>(this);
+            cancellation.add(s);
+            return s;
+        }
+
+        void settle(boolean v) {
+            var cf = pending.getAndSet(null);
+            if (cf != null) {
+                cf.complete(v);
+            }
+        }
+
+        void unblock() {
+            var cf = pending.getAndSet(null);
+            if (cf != null) {
+                cf.completeExceptionally(new CancellationException());
+            }
+        }
+
+        boolean isParked() {
+            return pending.get() != null;
+        }
+
+        void awaitParked() throws Exception {
+            var end = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+            while (!isParked()) {
+                if (System.nanoTime() >= end) {
+                    throw new TimeoutException("source did not park a pull in time");
+                }
+                Thread.yield();
+            }
+        }
+    }
+
+    static final class ManualStreamer<T> implements Streamer<T>, Disposable {
+
+        final ManualSource<T> parent;
+
+        ManualStreamer(ManualSource<T> parent) {
+            this.parent = parent;
+        }
+
+        @Override
+        public @NonNull CompletionStage<Boolean> next() {
+            var cf = new CompletableFuture<Boolean>();
+            if (!parent.pending.compareAndSet(null, cf)) {
+                cf.completeExceptionally(new IllegalStateException("overlapping next()"));
+            }
+            return cf;
+        }
+
+        @Override
+        public @NonNull T current() {
+            return parent.current;
+        }
+
+        @Override
+        public @NonNull CompletionStage<Void> finish() {
+            parent.unblock();
+            return Streamer.FINISHED;
+        }
+
+        @Override
+        public void dispose() {
+            parent.unblock();
+        }
+
+        @Override
+        public boolean isDisposed() {
+            return false;
+        }
+    }
+
+    @Test
+    public void disposedObserverReceivesNoTerminalEvent() throws Exception {
+        var main = new ManualSource<Integer>();
+
+        var to = main.lastElement().test();
+
+        main.awaitParked();
+
+        to.dispose();
+
+        to.assertNotComplete();
+        to.assertNoErrors();
     }
 }
