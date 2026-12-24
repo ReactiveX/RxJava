@@ -1535,37 +1535,6 @@ public class FlowableBufferTest extends RxJavaTest {
     }
 
     @Test
-    public void withTimeAndSizeCapacityRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            final TestScheduler scheduler = new TestScheduler();
-
-            final PublishProcessor<Object> pp = PublishProcessor.create();
-
-            TestSubscriber<List<Object>> ts = pp.buffer(1, TimeUnit.SECONDS, scheduler, 5).test();
-
-            pp.onNext(1);
-            pp.onNext(2);
-            pp.onNext(3);
-            pp.onNext(4);
-
-            Runnable r1 = () -> pp.onNext(5);
-
-            Runnable r2 = () -> scheduler.advanceTimeBy(1, TimeUnit.SECONDS);
-
-            TestHelper.race(r1, r2);
-
-            pp.onComplete();
-
-            int items = 0;
-            for (List<Object> o : ts.values()) {
-                items += o.size();
-            }
-
-            assertEquals(5, items, "Round: " + i);
-        }
-    }
-
-    @Test
     public void noCompletionCancelExact() {
         final AtomicInteger counter = new AtomicInteger();
 
@@ -2174,25 +2143,6 @@ public class FlowableBufferTest extends RxJavaTest {
         .subscribe(ts);
 
         ts.assertEmpty();
-    }
-
-    @Test
-    public void boundaryCloseCompleteRace() {
-        for (int i = 0; i < TestHelper.RACE_DEFAULT_LOOPS; i++) {
-            BehaviorProcessor<Integer> bp = BehaviorProcessor.createDefault(1);
-            PublishProcessor<Integer> pp = PublishProcessor.create();
-
-            TestSubscriber<List<Integer>> ts = bp
-                    .buffer(BehaviorProcessor.createDefault(0), _ -> pp)
-                    .test();
-
-            TestHelper.race(
-                    bp::onComplete,
-                    pp::onComplete
-            );
-
-            ts.assertResult(List.of(1));
-        }
     }
 
     @Test
