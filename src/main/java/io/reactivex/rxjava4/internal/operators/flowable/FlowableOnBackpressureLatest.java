@@ -57,7 +57,10 @@ public final class FlowableOnBackpressureLatest<T> extends AbstractFlowableWithU
                 } catch (Throwable ex) {
                     Exceptions.throwIfFatal(ex);
                     upstream.cancel();
-                    downstream.onError(ex);
+                    // Route the failure through the state machine so the currently held
+                    // value is dropped and the terminal is delivered exactly once; a
+                    // direct onError would leave done unset and let drain() emit afterwards.
+                    onError(ex);
                 }
             }
             drain();

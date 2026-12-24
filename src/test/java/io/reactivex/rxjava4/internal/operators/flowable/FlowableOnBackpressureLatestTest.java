@@ -127,6 +127,28 @@ public class FlowableOnBackpressureLatestTest extends RxJavaTest {
     }
 
     @Test
+    public void simpleBackpressureWithOnDroppedCallbackNoValueAfterError() {
+        PublishProcessor<Integer> source = PublishProcessor.create();
+        TestSubscriberEx<Integer> ts = new TestSubscriberEx<>(0L);
+
+        source.onBackpressureLatest(e -> {
+                    if (e == 2) {
+                        throw new TestException("forced");
+                    }
+                })
+                .subscribe(ts);
+
+        source.onNext(1);
+        source.onNext(2);
+
+        source.onNext(3);
+
+        ts.request(1);
+
+        ts.assertFailure(TestException.class);
+    }
+
+    @Test
     public void synchronousDrop() {
         PublishProcessor<Integer> source = PublishProcessor.create();
         TestSubscriberEx<Integer> ts = new TestSubscriberEx<>(0L);
