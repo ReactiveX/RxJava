@@ -1996,16 +1996,42 @@ public class FlowableReplayTest extends RxJavaTest {
         ts.assertValuesOnly(2);
     }
 
+    static ConnectableFlowable<Integer> replayByKind(Flowable<Integer> source, int kind) {
+        return switch (kind) {
+            case 0 -> source.replay();
+            case 1 -> source.replay(1);
+            default -> source.replay(1, 1, TimeUnit.DAYS, new TestScheduler());
+        };
+    }
+
+    @Test
+    public void terminalWithoutDemand() {
+        for (int kind = 0; kind < 3; kind++) {
+            for (boolean fail : new boolean[] { false, true }) {
+                PublishProcessor<Integer> source = PublishProcessor.create();
+                ConnectableFlowable<Integer> replay = replayByKind(source, kind);
+                TestSubscriber<Integer> ts = replay.test(0L);
+                replay.connect();
+
+                if (fail) {
+                    source.onError(new TestException());
+                    ts.assertFailure(TestException.class);
+                    replay.test(0L).assertFailure(TestException.class);
+                } else {
+                    source.onComplete();
+                    ts.assertResult();
+                    replay.test(0L).assertResult();
+                }
+            }
+        }
+    }
+
     @Test
     public void terminalReleasesParent() {
         for (int kind = 0; kind < 3; kind++) {
             for (boolean fail : new boolean[] { false, true }) {
                 PublishProcessor<Integer> source = PublishProcessor.create();
-                ConnectableFlowable<Integer> replay = switch (kind) {
-                    case 0 -> source.replay();
-                    case 1 -> source.replay(1);
-                    default -> source.replay(1, 1, TimeUnit.DAYS, new TestScheduler());
-                };
+                ConnectableFlowable<Integer> replay = replayByKind(source, kind);
                 AtomicReference<Subscription> handle = new AtomicReference<>();
                 TestSubscriber<Integer> ts = replay.doOnSubscribe(handle::set).test(0L);
                 InnerSubscription<?> inner = (InnerSubscription<?>)handle.get();
@@ -2019,14 +2045,14 @@ public class FlowableReplayTest extends RxJavaTest {
                 }
                 ts.assertEmpty();
                 assertNotNull(inner.parent);
-                ts.request(2);
+                ts.request(1);
 
                 if (fail) {
                     ts.assertFailure(TestException.class, 1);
-                    replay.test().assertFailure(TestException.class, 1);
+                    replay.test(1L).assertFailure(TestException.class, 1);
                 } else {
                     ts.assertResult(1);
-                    replay.test().assertResult(1);
+                    replay.test(1L).assertResult(1);
                 }
                 assertNull(inner.parent);
                 assertNull(inner.index);
