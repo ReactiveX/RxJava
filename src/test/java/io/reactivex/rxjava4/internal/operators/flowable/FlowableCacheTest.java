@@ -451,4 +451,24 @@ public class FlowableCacheTest extends RxJavaTest {
 
         cache.test().assertResult(1, 2);
     }
+
+    @Test
+    public void errorReleasesCache() {
+        var source = PublishProcessor.<Integer>create();
+        var cache = (FlowableCache<Integer>)source.cache();
+        var consumer = cache.test(0L);
+        var handle = cache.multicaster.get()[0];
+
+        source.onNext(1);
+        source.onError(new TestException());
+
+        assertNotNull(handle.parent);
+        consumer.request(1);
+        consumer.assertFailure(TestException.class, 1);
+        assertNull(handle.node);
+        assertNull(handle.parent);
+        handle.cancel();
+
+        cache.test().assertFailure(TestException.class, 1);
+    }
 }

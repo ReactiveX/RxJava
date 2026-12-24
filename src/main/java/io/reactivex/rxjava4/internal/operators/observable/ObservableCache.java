@@ -255,8 +255,9 @@ public final class ObservableCache<T> extends AbstractObservableWithUpstream<T, 
 
                 // if the source is done and we have all items so far, terminate the consumer
                 if (sourceDone && empty) {
-                    // release the node object to avoid leaks through retained consumers
+                    // A retained handle should not keep the cached error alive.
                     consumer.node = null;
+                    consumer.parent = null;
                     // if error is not null then the source failed
                     Throwable ex = error;
                     if (ex != null) {
