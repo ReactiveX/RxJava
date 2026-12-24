@@ -156,6 +156,34 @@ public class StreamableSwitchIfEmptyTest extends StreamableBaseTest {
         assertEquals(0, fallback.subscriptions.get(), "The fallback must not be subscribed after cancellation");
         assertTrue(pull.isCompletedExceptionally(), "The pull parked at cancellation must be released exceptionally");
         assertInstanceOf(CancellationException.class, failureOf(pull));
+
+        // a pull arriving after the cancellation alone also fails fast
+        assertInstanceOf(CancellationException.class, failureOf(streamer.next()));
+        assertEquals(0, fallback.subscriptions.get());
+    }
+
+    @Test
+    public void finishThenDisposeCornersAreAbsorbed() throws Exception {
+        var main = new ManualMain();
+        var fallback = new GatedFallback();
+
+        var canceller = new CompositeDisposable();
+        var streamer = main.switchIfEmpty(fallback).stream(canceller);
+
+        var pull = streamer.next().toCompletableFuture();
+
+        streamer.finish().toCompletableFuture().get(5, TimeUnit.SECONDS);
+        canceller.dispose();
+
+        main.settleEmpty();
+
+        assertEquals(0, fallback.subscriptions.get(), "The fallback must not be subscribed after the end and cancellation");
+        assertTrue(pull.isCompletedExceptionally(), "The pull parked at the end must be released exceptionally");
+        assertInstanceOf(CancellationException.class, failureOf(pull));
+
+        // a pull arriving after both the end and the cancellation also fails fast
+        assertInstanceOf(CancellationException.class, failureOf(streamer.next()));
+        assertEquals(0, fallback.subscriptions.get());
     }
 
     @Test
