@@ -24,6 +24,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 
 import io.reactivex.rxjava4.core.Streamable;
+import io.reactivex.rxjava4.disposables.CompositeDisposable;
 import io.reactivex.rxjava4.exceptions.TestException;
 import io.reactivex.rxjava4.internal.util.ExceptionHelper;
 
@@ -265,6 +266,31 @@ public class StreamableForEachWhileTest extends StreamableBaseTest {
         thread.get().join(5_000);
         assertFalse(thread.get().isAlive(), "The consumption did not end");
         assertTrue(events.isEmpty(), "unexpected callbacks: " + events);
+    }
+
+    @Test
+    public void cancelRetiresAParkedPullTheSourceDoesNotSettle() throws Throwable {
+        var gate = new ParkedStreamer();
+        Streamable<Integer> source = cancellation -> {
+            cancellation.add(gate);
+            return gate;
+        };
+        var tested = new AtomicInteger();
+
+        withVirtual(exec -> {
+            var run = StreamableForEachWhile.forEachWhile(source, v -> { tested.getAndIncrement(); return true; },
+                    _ -> { }, () -> { }, new CompositeDisposable(), exec);
+            try {
+                awaitCondition(true, () -> gate.pulls.get() == 1, 5_000, "The pull did not start");
+                run.close();
+
+                assertTrue(gate.finished.await(5, TimeUnit.SECONDS), "the parked consumption must be finished by the cancellation");
+                assertEquals(0, tested.get(), "no items may be tested after the cancellation");
+            } finally {
+                // Release a still-parked consumption loop (pristine behavior) so the executor can close.
+                gate.finish();
+            }
+        });
     }
 
     @Test

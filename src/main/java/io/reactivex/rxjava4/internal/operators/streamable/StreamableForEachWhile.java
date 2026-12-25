@@ -17,6 +17,7 @@ import java.util.Objects;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.atomic.AtomicReference;
 
 import io.reactivex.rxjava4.annotations.NonNull;
 import io.reactivex.rxjava4.annotations.Nullable;
@@ -68,15 +69,46 @@ public record StreamableForEachWhile() {
                 try {
                     var str = me.stream(canceller);
                     try {
-                        while (!canceller.isDisposed()) {
-                            if (str.awaitNext()) {
+                        // Every pull is armed with a canceller-owned retirement: a disposal that
+                        // arrives while the loop is parked on the pull settles the await even when
+                        // the source never settles its pulls itself (one parked on a gate only its
+                        // own finish() releases), letting the loop run its finish sequence.
+                        var pullTarget = new AtomicReference<CompletableFuture<Boolean>>();
+                        var pullRetire = Disposable.fromRunnable(() -> {
+                            var parked = pullTarget.get();
+                            if (parked != null) {
+                                parked.cancel(true);
+                            }
+                        });
+                        var registered = canceller.add(pullRetire);
+                        try {
+                            while (!canceller.isDisposed()) {
+                                var ownPull = new CompletableFuture<Boolean>();
+                                var pull = str.next();
+                                pull.whenComplete((v, e) -> {
+                                    if (e != null) {
+                                        ownPull.completeExceptionally(e);
+                                    } else {
+                                        ownPull.complete(v);
+                                    }
+                                });
+                                pullTarget.set(ownPull);
+                                if (registered && canceller.isDisposed()) {
+                                    // the disposal happened before the pull could be armed for it
+                                    ownPull.cancel(true);
+                                }
+                                if (!ownPull.join()) {
+                                    break;
+                                }
                                 var v = Objects.requireNonNull(str.current(),
                                         "The upstream Streamable " + me.getClass() + " produced a null element!");
                                 if (!onNext.test(v)) {
                                     break;
                                 }
-                            } else {
-                                break;
+                            }
+                        } finally {
+                            if (registered) {
+                                canceller.delete(pullRetire);
                             }
                         }
                     } finally {
