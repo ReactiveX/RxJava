@@ -161,16 +161,24 @@ extends AbstractFlowableWithUpstream<T, U> {
                 return;
             }
 
-            U b;
+            boolean drain;
+
             synchronized (this) {
-                b = buffer;
+                U b = buffer;
                 if (b == null) {
                     return;
                 }
                 buffer = next;
+                // Offer inside the lock so a concurrent onComplete() queues its
+                // final buffer after this one instead of overtaking it and
+                // completing downstream before this buffer is emitted.
+                queue.offer(b);
+                drain = enter();
             }
 
-            fastPathEmitMax(b, false, this);
+            if (drain) {
+                QueueDrainHelper.drainMaxLoop(queue, downstream, false, this, this);
+            }
         }
 
         @Override
