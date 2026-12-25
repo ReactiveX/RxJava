@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.io.IOException;
 import java.util.NoSuchElementException;
-import java.util.concurrent.CompletionException;
+import java.util.concurrent.*;
 
 import org.junit.jupiter.api.Test;
 
@@ -89,6 +89,30 @@ public class StreamableBlockingLastTest extends StreamableBaseTest {
     @Test
     public void blockingLastDefaultCancelEmpty() throws Throwable {
         assertEquals(1, Streamable.empty().blockingLast(1, new CompositeDisposable()));
+    }
+
+    @Test
+    public void cancelRetiresAParkedPullTheSourceDoesNotSettle() throws Throwable {
+        var gate = new ParkedStreamer();
+        Streamable<Integer> source = cancellation -> {
+            cancellation.add(gate);
+            return gate;
+        };
+        var canceller = new CompositeDisposable();
+
+        var blocked = CompletableFuture.supplyAsync(() -> source.blockingLast(0, canceller));
+
+        awaitCondition(true, () -> gate.pulls.get() == 1, 5_000, "The pull did not start");
+        canceller.dispose();
+
+        var crash = assertThrows(ExecutionException.class, () -> blocked.get(5, TimeUnit.SECONDS),
+                "the blocked consumption must end with the cancellation");
+        var cause = crash.getCause();
+        if (cause instanceof CompletionException ce) {
+            cause = ce.getCause();
+        }
+        assertInstanceOf(CancellationException.class, cause, "Wrong exception? " + cause);
+        assertTrue(gate.finished.await(5, TimeUnit.SECONDS), "the parked consumption must be finished by the cancellation");
     }
 
 }

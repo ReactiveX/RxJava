@@ -49,8 +49,40 @@ public record StreamableBlocking() {
         Throwable finishException = null;
         T result = null;
         try {
-            if (streamer.awaitNext()) {
-                result = streamer.current();
+            // The pull is armed with a canceller-owned retirement: a disposal that arrives
+            // while this method is parked on the pull settles the await even when the source
+            // never settles its pulls itself (one parked on a gate only its own finish()
+            // releases), letting this method run its finish sequence.
+            var ownPull = new CompletableFuture<Boolean>();
+            var pullTarget = new AtomicReference<CompletableFuture<Boolean>>();
+            var pullRetire = Disposable.fromRunnable(() -> {
+                var parked = pullTarget.get();
+                if (parked != null) {
+                    parked.cancel(true);
+                }
+            });
+            var registered = cancellation.add(pullRetire);
+            try {
+                var pull = streamer.next();
+                pull.whenComplete((v, e) -> {
+                    if (e != null) {
+                        ownPull.completeExceptionally(e);
+                    } else {
+                        ownPull.complete(v);
+                    }
+                });
+                pullTarget.set(ownPull);
+                if (registered && cancellation.isDisposed()) {
+                    // the disposal happened before the pull could be armed for it
+                    ownPull.cancel(true);
+                }
+                if (ownPull.join()) {
+                    result = streamer.current();
+                }
+            } finally {
+                if (registered) {
+                    cancellation.delete(pullRetire);
+                }
             }
         } catch (Throwable ex) {
             Exceptions.throwIfFatal(ex);
@@ -92,8 +124,43 @@ public record StreamableBlocking() {
         Throwable finishException = null;
         T result = null;
         try {
-            while (streamer.awaitNext()) {
-                result = streamer.current();
+            // Every pull is armed with a canceller-owned retirement: a disposal that arrives
+            // while this method is parked on the pull settles the await even when the source
+            // never settles its pulls itself (one parked on a gate only its own finish()
+            // releases), letting this method run its finish sequence.
+            var pullTarget = new AtomicReference<CompletableFuture<Boolean>>();
+            var pullRetire = Disposable.fromRunnable(() -> {
+                var parked = pullTarget.get();
+                if (parked != null) {
+                    parked.cancel(true);
+                }
+            });
+            var registered = cancellation.add(pullRetire);
+            try {
+                while (true) {
+                    var ownPull = new CompletableFuture<Boolean>();
+                    var pull = streamer.next();
+                    pull.whenComplete((v, e) -> {
+                        if (e != null) {
+                            ownPull.completeExceptionally(e);
+                        } else {
+                            ownPull.complete(v);
+                        }
+                    });
+                    pullTarget.set(ownPull);
+                    if (registered && cancellation.isDisposed()) {
+                        // the disposal happened before the pull could be armed for it
+                        ownPull.cancel(true);
+                    }
+                    if (!ownPull.join()) {
+                        break;
+                    }
+                    result = streamer.current();
+                }
+            } finally {
+                if (registered) {
+                    cancellation.delete(pullRetire);
+                }
             }
         } catch (Throwable ex) {
             Exceptions.throwIfFatal(ex);
@@ -264,8 +331,37 @@ public record StreamableBlocking() {
         Throwable relayCrash = null;
         try {
             try {
-                while (!canceller.isDisposed()) {
-                    if (streamer.awaitNext()) {
+                // Every pull is armed with a canceller-owned retirement: a cancel() that
+                // arrives while the loop is parked on the pull settles the await even when
+                // the source never settles its pulls itself (one parked on a gate only its
+                // own finish() releases), letting the loop run its finish sequence.
+                var pullTarget = new AtomicReference<CompletableFuture<Boolean>>();
+                var pullRetire = Disposable.fromRunnable(() -> {
+                    var parked = pullTarget.get();
+                    if (parked != null) {
+                        parked.cancel(true);
+                    }
+                });
+                var registered = canceller.add(pullRetire);
+                try {
+                    while (!canceller.isDisposed()) {
+                        var ownPull = new CompletableFuture<Boolean>();
+                        var pull = streamer.next();
+                        pull.whenComplete((v, e) -> {
+                            if (e != null) {
+                                ownPull.completeExceptionally(e);
+                            } else {
+                                ownPull.complete(v);
+                            }
+                        });
+                        pullTarget.set(ownPull);
+                        if (registered && canceller.isDisposed()) {
+                            // the disposal happened before the pull could be armed for it
+                            ownPull.cancel(true);
+                        }
+                        if (!ownPull.join()) {
+                            break;
+                        }
                         try {
                             subscriber.onNext(Objects.requireNonNull(streamer.current(),
                                     "The upstream Streamable " + source.getClass() + " produced a null element!"));
@@ -274,8 +370,10 @@ public record StreamableBlocking() {
                             relayCrash = ExceptionHelper.unwrap(crash);
                             break;
                         }
-                    } else {
-                        break;
+                    }
+                } finally {
+                    if (registered) {
+                        canceller.delete(pullRetire);
                     }
                 }
             } finally {

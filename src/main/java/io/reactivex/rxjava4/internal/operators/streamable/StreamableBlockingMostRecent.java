@@ -60,7 +60,25 @@ public final class StreamableBlockingMostRecent<T> implements Iterable<T> {
             try {
                 try {
                     while (!canceller.isDisposed()) {
-                        if (!streamer.awaitNext()) {
+                        // The pull is relayed into an own stage that dispose() can retire:
+                        // a source that never settles its pulls itself (one parked on a gate
+                        // only its own finish() releases) would otherwise keep the loop and
+                        // the iteration running forever after the cancellation.
+                        var ownPull = new CompletableFuture<Boolean>();
+                        var pull = streamer.next();
+                        pull.whenComplete((v, e) -> {
+                            if (e != null) {
+                                ownPull.completeExceptionally(e);
+                            } else {
+                                ownPull.complete(v);
+                            }
+                        });
+                        iterator.pullTarget = ownPull;
+                        if (canceller.isDisposed()) {
+                            // the disposal happened before the pull could be armed for it
+                            ownPull.cancel(true);
+                        }
+                        if (!ownPull.join()) {
                             iterator.onComplete();
                             completed = true;
                             break;
@@ -110,6 +128,12 @@ public final class StreamableBlockingMostRecent<T> implements Iterable<T> {
 
         final AtomicBoolean once = new AtomicBoolean();
 
+        /** Retires the pull the background pull loop is currently parked on, if any. */
+        final Disposable pullRetire = Disposable.fromRunnable(this::retireParkedPull);
+
+        /** The own pull stage the background pull loop is currently parked on. */
+        volatile CompletableFuture<Boolean> pullTarget;
+
         volatile Object value;
 
         /** Buffer to make sure the state doesn't change between {@link #hasNext()} and {@link #next()}. */
@@ -118,6 +142,13 @@ public final class StreamableBlockingMostRecent<T> implements Iterable<T> {
         MostRecentIterator(CompositeDisposable canceller, Object initialValue) {
             this.canceller = canceller;
             this.value = initialValue;
+        }
+
+        void retireParkedPull() {
+            var parked = pullTarget;
+            if (parked != null) {
+                parked.cancel(true);
+            }
         }
 
         void onNext(T item) {
@@ -166,6 +197,9 @@ public final class StreamableBlockingMostRecent<T> implements Iterable<T> {
         public void dispose() {
             if (once.compareAndSet(false, true)) {
                 canceller.dispose();
+                // after the source settled whatever it wanted to, retire the pull the
+                // background loop is still parked on so it can reach its finish sequence
+                pullRetire.dispose();
             }
         }
 

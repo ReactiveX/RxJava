@@ -16,7 +16,7 @@ package io.reactivex.rxjava4.internal.operators.streamable;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.*;
-import java.util.concurrent.Flow;
+import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
 
 import org.junit.jupiter.api.*;
@@ -292,5 +292,26 @@ public class StreamableBlockingSubscribeTest extends StreamableBaseTest {
         assertThrows(NullPointerException.class, () -> {
             Streamable.just(1).blockingSubscribe(next::add, _ -> { }, null);
         });
+    }
+
+    @Test
+    public void cancelRetiresAParkedPullTheSourceDoesNotSettle() throws Throwable {
+        var gate = new ParkedStreamer();
+        Streamable<Integer> source = cancellation -> {
+            cancellation.add(gate);
+            return gate;
+        };
+        var subscriber = new RelaySubscriber();
+
+        var run = CompletableFuture.runAsync(() -> source.blockingSubscribe(subscriber));
+
+        awaitCondition(true, () -> gate.pulls.get() == 1, 5_000, "The pull did not start");
+        subscriber.subscription.get().cancel();
+
+        assertDoesNotThrow(() -> run.get(5, TimeUnit.SECONDS), "the blocked consumption must end with the cancellation");
+        assertTrue(gate.finished.await(5, TimeUnit.SECONDS), "the parked consumption must be finished by the cancellation");
+        assertTrue(subscriber.items.isEmpty(), "no items may be relayed after the cancellation");
+        assertFalse(subscriber.completed.get(), "a cancelled consumption relays no completion");
+        assertNull(subscriber.error.get(), "a cancelled consumption relays no error");
     }
 }

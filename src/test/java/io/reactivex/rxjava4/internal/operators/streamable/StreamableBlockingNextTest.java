@@ -440,4 +440,22 @@ public class StreamableBlockingNextTest extends StreamableBaseTest {
 
         assertFalse(iterator.hasNext());
     }
+
+    @Test
+    public void disposeRetiresAParkedPullTheSourceDoesNotSettle() throws Throwable {
+        var gate = new ParkedStreamer();
+        Streamable<Integer> source = cancellation -> {
+            cancellation.add(gate);
+            return gate;
+        };
+
+        var iterator = source.blockingNext().iterator();
+        var awaiting = CompletableFuture.supplyAsync(iterator::hasNext);
+
+        awaitCondition(true, () -> gate.pulls.get() == 1, 5_000, "The puller did not start");
+        ((Disposable)iterator).dispose();
+
+        assertFalse(awaiting.get(5, TimeUnit.SECONDS), "disposal ends the iteration");
+        assertTrue(gate.finished.await(5, TimeUnit.SECONDS), "the parked puller must be finished by the disposal");
+    }
 }
