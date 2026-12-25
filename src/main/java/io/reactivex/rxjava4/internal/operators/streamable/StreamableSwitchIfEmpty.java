@@ -16,6 +16,7 @@ package io.reactivex.rxjava4.internal.operators.streamable;
 import static io.reactivex.rxjava4.internal.operators.streamable.StreamableHelper.forward;
 import static io.reactivex.rxjava4.internal.operators.streamable.StreamableHelper.whenBoth;
 
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 
@@ -56,6 +57,11 @@ public record StreamableSwitchIfEmpty<T>(
 
         boolean hasItems;
 
+        /// The sequence was ended by the downstream or the cancellation was disposed,
+        /// so a settlement arriving afterwards is absorbed and the fallback is not
+        /// subscribed.
+        volatile boolean ended;
+
         SwitchIfEmptyStreamer(Streamer<T> upstream, Streamable<? extends T> other,
                 StreamerCancellation cancellation) {
             this.upstream = upstream;
@@ -71,10 +77,18 @@ public record StreamableSwitchIfEmpty<T>(
             if (hasItems) {
                 return upstream.next();
             }
+            if (ended || cancellation.isDisposed()) {
+                return CompletableFuture.failedFuture(new CancellationException());
+            }
             var result = new CompletableFuture<Boolean>();
             upstream.next().whenComplete((hasItem, ex) -> {
                 if (ex != null) {
                     result.completeExceptionally(ex);
+                } else
+                if (ended || cancellation.isDisposed()) {
+                    // the end arrived while the pull was in flight: the outcome is
+                    // dropped and the fallback is not subscribed
+                    result.completeExceptionally(new CancellationException());
                 } else
                 if (hasItem) {
                     hasItems = true;
@@ -95,6 +109,7 @@ public record StreamableSwitchIfEmpty<T>(
 
         @Override
         public @NonNull CompletionStage<Void> finish() {
+            ended = true;
             if (switched) {
                 return whenBoth(upstream.finish(), fallback.finish());
             }
