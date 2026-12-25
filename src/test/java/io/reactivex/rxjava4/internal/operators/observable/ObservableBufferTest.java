@@ -1683,4 +1683,37 @@ public class ObservableBufferTest extends RxJavaTest {
         .test(true)
         .assertEmpty();
     }
+
+    @Test
+    public void boundaryTriggerConcurrentWithCompleteDoesNotLoseTheBoundaryBuffer() throws Exception {
+        // A completion that wins the monitor between the boundary trigger's
+        // buffer handover and its emission used to drain and complete before
+        // the trigger's buffer was ever offered, silently dropping its item.
+        for (int iteration = 1; iteration <= 48000; iteration++) {
+            PublishSubject<Integer> source = PublishSubject.create();
+            PublishSubject<Integer> boundary = PublishSubject.create();
+
+            Supplier<List<Integer>> bufferSupplier = ArrayList::new;
+            TestObserver<List<Integer>> to = source.buffer(boundary, bufferSupplier).test();
+
+            source.onNext(1);
+
+            Thread trigger = new Thread(() -> boundary.onNext(2));
+            trigger.start();
+            for (int spin = 0; spin < (iteration % 8) * 1000; spin++) {
+                Thread.onSpinWait();
+            }
+            source.onComplete();
+
+            to.awaitDone(5, TimeUnit.SECONDS);
+
+            int items = 0;
+            for (List<Integer> buffer : to.values()) {
+                items += buffer.size();
+            }
+            assertEquals(1, items, "iteration " + iteration + ": values " + to.values());
+
+            trigger.join(1000);
+        }
+    }
 }
