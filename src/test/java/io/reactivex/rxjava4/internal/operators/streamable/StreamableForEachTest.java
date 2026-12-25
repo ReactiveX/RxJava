@@ -481,4 +481,79 @@ public class StreamableForEachTest extends StreamableBaseTest {
                     });
         });
     }
+
+    @Test
+    public void cancelRetiresAParkedPullTheSourceDoesNotSettle() throws Throwable {
+        var gate = new ParkedStreamer();
+        Streamable<Integer> source = cancellation -> {
+            cancellation.add(gate);
+            return gate;
+        };
+        var consumed = new AtomicInteger();
+
+        withVirtual(exec -> {
+            var run = source.forEach(_ -> consumed.getAndIncrement(), new CompositeDisposable(), exec);
+            try {
+                awaitCondition(true, () -> gate.pulls.get() == 1, 5_000, "The pull did not start");
+                run.close();
+
+                assertTrue(gate.finished.await(5, TimeUnit.SECONDS), "the parked consumption must be finished by the cancellation");
+                assertEquals(0, consumed.get(), "no items may be relayed after the cancellation");
+            } finally {
+                // Release a still-parked consumption loop (pristine behavior) so the executor can close.
+                gate.finish();
+            }
+        });
+    }
+
+    @Test
+    public void cancelBeforeThePullIsArmedEndsTheConsumption() throws Throwable {
+        var gate = new ParkedStreamer();
+        gate.holdPull = new CountDownLatch(1);
+        Streamable<Integer> source = cancellation -> {
+            cancellation.add(gate);
+            return gate;
+        };
+        var consumed = new AtomicInteger();
+
+        withVirtual(exec -> {
+            var run = source.forEach(_ -> consumed.getAndIncrement(), new CompositeDisposable(), exec);
+            try {
+                awaitCondition(true, () -> gate.pulls.get() == 1, 5_000, "The pull did not start");
+                run.close();
+                gate.holdPull.countDown();
+
+                assertTrue(gate.finished.await(5, TimeUnit.SECONDS), "the held consumption must be finished by the cancellation");
+                assertEquals(1, gate.pulls.get(), "no further pull may happen after the cancellation");
+                assertEquals(0, consumed.get(), "no items may be relayed after the cancellation");
+            } finally {
+                // Release a still-parked consumption loop (pristine behavior) so the executor can close.
+                gate.finish();
+            }
+        });
+    }
+
+    @Test
+    public void cancelRetiresAParkedPullOfTheBiConsumerLoop() throws Throwable {
+        var gate = new ParkedStreamer();
+        Streamable<Integer> source = cancellation -> {
+            cancellation.add(gate);
+            return gate;
+        };
+        var consumed = new AtomicInteger();
+
+        withVirtual(exec -> {
+            var run = source.forEach((_, _) -> consumed.getAndIncrement(), new CompositeDisposable(), exec);
+            try {
+                awaitCondition(true, () -> gate.pulls.get() == 1, 5_000, "The pull did not start");
+                run.close();
+
+                assertTrue(gate.finished.await(5, TimeUnit.SECONDS), "the parked consumption must be finished by the cancellation");
+                assertEquals(0, consumed.get(), "no items may be relayed after the cancellation");
+            } finally {
+                // Release a still-parked consumption loop (pristine behavior) so the executor can close.
+                gate.finish();
+            }
+        });
+    }
 }
