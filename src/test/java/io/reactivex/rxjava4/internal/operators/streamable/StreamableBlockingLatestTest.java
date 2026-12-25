@@ -267,6 +267,45 @@ public class StreamableBlockingLatestTest extends StreamableBaseTest {
     }
 
     @Test
+    public void disposeRetiresAParkedPullTheSourceDoesNotSettle() throws Throwable {
+        var gate = new ParkedStreamer();
+        Streamable<Integer> source = cancellation -> {
+            cancellation.add(gate);
+            return gate;
+        };
+
+        var iterator = source.blockingLatest().iterator();
+
+        awaitCondition(true, () -> gate.pulls.get() == 1, 5_000, "The puller did not start");
+        var awaiting = CompletableFuture.supplyAsync(iterator::hasNext);
+        ((Disposable)iterator).dispose();
+
+        assertFalse(awaiting.get(5, TimeUnit.SECONDS), "disposal ends the iteration");
+        assertTrue(gate.finished.await(5, TimeUnit.SECONDS), "the parked puller must be finished by the disposal");
+    }
+
+    @Test
+    public void disposeBeforeThePullIsArmedEndsTheIteration() throws Throwable {
+        var gate = new ParkedStreamer();
+        gate.holdPull = new CountDownLatch(1);
+        Streamable<Integer> source = cancellation -> {
+            cancellation.add(gate);
+            return gate;
+        };
+
+        var iterator = source.blockingLatest().iterator();
+
+        awaitCondition(true, () -> gate.pulls.get() == 1, 5_000, "The puller did not start");
+        var awaiting = CompletableFuture.supplyAsync(iterator::hasNext);
+        ((Disposable)iterator).dispose();
+        gate.holdPull.countDown();
+
+        assertFalse(awaiting.get(5, TimeUnit.SECONDS), "disposal ends the iteration");
+        assertTrue(gate.finished.await(5, TimeUnit.SECONDS), "the held puller must be finished by the disposal");
+        assertEquals(1, gate.pulls.get(), "no further pull may happen after the disposal");
+    }
+
+    @Test
     public void freshSourceStreamingPerIteratorCall() throws Throwable {
         var gate1 = new GateStreamer();
         var gate2 = new GateStreamer();

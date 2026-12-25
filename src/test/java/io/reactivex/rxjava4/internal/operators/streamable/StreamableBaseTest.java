@@ -16,6 +16,7 @@ package io.reactivex.rxjava4.internal.operators.streamable;
 import java.lang.ref.Cleaner;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.*;
 
 import org.junit.jupiter.api.*;
@@ -23,6 +24,7 @@ import org.junit.jupiter.api.*;
 import io.reactivex.rxjava4.annotations.NonNull;
 import io.reactivex.rxjava4.core.*;
 import io.reactivex.rxjava4.core.config.StreamableInterceptConfig;
+import io.reactivex.rxjava4.disposables.Disposable;
 import io.reactivex.rxjava4.exceptions.CompositeException;
 import io.reactivex.rxjava4.functions.Consumer;
 import io.reactivex.rxjava4.plugins.RxJavaPlugins;
@@ -239,6 +241,74 @@ public abstract class StreamableBaseTest extends RxJavaTest {
                 throw new TimeoutException(timeoutMessage);
             }
             Thread.sleep(0, 1000);
+        }
+    }
+
+    /**
+     * A streamer whose pulls park on per-pull gates that nothing settles on its own, mirroring
+     * sources that do not retire their pulls when the downstream cancels: only {@link #finish()}
+     * releases them. Disposing it merely flips a flag, exactly the shape of a source that relies
+     * on the engine to retire a pull parked on it.
+     */
+    protected static final class ParkedStreamer implements Streamer<Integer>, Disposable {
+
+        final AtomicInteger pulls = new AtomicInteger();
+
+        final CountDownLatch finished = new CountDownLatch(1);
+
+        final Queue<CompletableFuture<Boolean>> gates = new ConcurrentLinkedQueue<>();
+
+        /** When set, next() waits on it after queueing the pull, holding the consumer inside the pull call. */
+        volatile CountDownLatch holdPull;
+
+        volatile boolean disposed;
+
+        volatile boolean finishedFlag;
+
+        @Override
+        public @NonNull CompletionStage<Boolean> next() {
+            if (finishedFlag) {
+                return NEXT_FALSE;
+            }
+            var gate = new CompletableFuture<Boolean>();
+            gates.add(gate);
+            pulls.incrementAndGet();
+            var hold = holdPull;
+            if (hold != null) {
+                try {
+                    hold.await(5, TimeUnit.SECONDS);
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+                    throw new RuntimeException(ex);
+                }
+            }
+            return gate;
+        }
+
+        @Override
+        public @NonNull Integer current() {
+            return 1;
+        }
+
+        @Override
+        public @NonNull CompletionStage<Void> finish() {
+            finishedFlag = true;
+            CompletableFuture<Boolean> gate;
+            while ((gate = gates.poll()) != null) {
+                gate.complete(false);
+            }
+            finished.countDown();
+            return FINISHED;
+        }
+
+        @Override
+        public void dispose() {
+            disposed = true;
+        }
+
+        @Override
+        public boolean isDisposed() {
+            return disposed;
         }
     }
 }
