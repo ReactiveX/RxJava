@@ -115,4 +115,31 @@ public class StreamableBlockingLastTest extends StreamableBaseTest {
         assertTrue(gate.finished.await(5, TimeUnit.SECONDS), "the parked consumption must be finished by the cancellation");
     }
 
+    @Test
+    public void cancelBeforeThePullIsArmedEndsTheConsumption() throws Throwable {
+        var gate = new ParkedStreamer();
+        gate.holdPull = new CountDownLatch(1);
+        Streamable<Integer> source = cancellation -> {
+            cancellation.add(gate);
+            return gate;
+        };
+        var canceller = new CompositeDisposable();
+
+        var blocked = CompletableFuture.supplyAsync(() -> source.blockingLast(0, canceller));
+
+        awaitCondition(true, () -> gate.pulls.get() == 1, 5_000, "The pull did not start");
+        canceller.dispose();
+        gate.holdPull.countDown();
+
+        var crash = assertThrows(ExecutionException.class, () -> blocked.get(5, TimeUnit.SECONDS),
+                "the blocked consumption must end with the cancellation");
+        var cause = crash.getCause();
+        if (cause instanceof CompletionException ce) {
+            cause = ce.getCause();
+        }
+        assertInstanceOf(CancellationException.class, cause, "Wrong exception? " + cause);
+        assertTrue(gate.finished.await(5, TimeUnit.SECONDS), "the held consumption must be finished by the cancellation");
+        assertEquals(1, gate.pulls.get(), "no further pull may happen after the cancellation");
+    }
+
 }

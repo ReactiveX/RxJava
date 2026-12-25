@@ -347,6 +347,26 @@ public class StreamableBlockingMostRecentTest extends StreamableBaseTest {
     }
 
     @Test
+    public void disposeBeforeThePullIsArmedEndsTheIteration() throws Throwable {
+        var gate = new ParkedStreamer();
+        gate.holdPull = new CountDownLatch(1);
+        Streamable<Integer> source = cancellation -> {
+            cancellation.add(gate);
+            return gate;
+        };
+
+        var iterator = source.blockingMostRecent(0).iterator();
+
+        awaitCondition(true, () -> gate.pulls.get() == 1, 5_000, "The puller did not start");
+        ((Disposable)iterator).dispose();
+        gate.holdPull.countDown();
+
+        assertTrue(gate.finished.await(5, TimeUnit.SECONDS), "the held puller must be finished by the disposal");
+        assertFalse(iterator.hasNext(), "the iteration ended with the disposal");
+        assertEquals(1, gate.pulls.get(), "no further pull may happen after the disposal");
+    }
+
+    @Test
     public void nullCheck() {
         assertThrows(NullPointerException.class, () -> Streamable.just(1).blockingMostRecent(null));
     }

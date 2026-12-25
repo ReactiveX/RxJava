@@ -29,7 +29,8 @@ public class StreamableBlockingSubscribeTest extends StreamableBaseTest {
 
     /**
      * A Flow.Subscriber that records every signal it receives, optionally canceling
-     * its subscription with the first item and/or crashing from {@link #onNext}.
+     * its subscription right from {@link #onSubscribe} or with the first item and/or
+     * crashing from {@link #onNext}.
      */
     static final class RelaySubscriber implements Flow.Subscriber<Integer> {
         final AtomicReference<Flow.Subscription> subscription = new AtomicReference<>();
@@ -37,14 +38,20 @@ public class StreamableBlockingSubscribeTest extends StreamableBaseTest {
         final AtomicReference<Throwable> error = new AtomicReference<>();
         final AtomicInteger subscribed = new AtomicInteger();
         final AtomicBoolean completed = new AtomicBoolean();
+        final boolean cancelOnSubscribe;
         final boolean cancelOnFirst;
         final Throwable crashFromOnNext;
 
         RelaySubscriber() {
-            this(false, null);
+            this(false, false, null);
         }
 
         RelaySubscriber(boolean cancelOnFirst, Throwable crashFromOnNext) {
+            this(false, cancelOnFirst, crashFromOnNext);
+        }
+
+        RelaySubscriber(boolean cancelOnSubscribe, boolean cancelOnFirst, Throwable crashFromOnNext) {
+            this.cancelOnSubscribe = cancelOnSubscribe;
             this.cancelOnFirst = cancelOnFirst;
             this.crashFromOnNext = crashFromOnNext;
         }
@@ -53,6 +60,9 @@ public class StreamableBlockingSubscribeTest extends StreamableBaseTest {
         public void onSubscribe(Flow.Subscription s) {
             subscribed.getAndIncrement();
             subscription.set(s);
+            if (cancelOnSubscribe) {
+                s.cancel();
+            }
         }
 
         @Override
@@ -310,6 +320,47 @@ public class StreamableBlockingSubscribeTest extends StreamableBaseTest {
 
         assertDoesNotThrow(() -> run.get(5, TimeUnit.SECONDS), "the blocked consumption must end with the cancellation");
         assertTrue(gate.finished.await(5, TimeUnit.SECONDS), "the parked consumption must be finished by the cancellation");
+        assertTrue(subscriber.items.isEmpty(), "no items may be relayed after the cancellation");
+        assertFalse(subscriber.completed.get(), "a cancelled consumption relays no completion");
+        assertNull(subscriber.error.get(), "a cancelled consumption relays no error");
+    }
+
+    @Test
+    public void cancelBeforeThePullIsArmedEndsTheConsumption() throws Throwable {
+        var gate = new ParkedStreamer();
+        gate.holdPull = new CountDownLatch(1);
+        Streamable<Integer> source = cancellation -> {
+            cancellation.add(gate);
+            return gate;
+        };
+        var subscriber = new RelaySubscriber();
+
+        var run = CompletableFuture.runAsync(() -> source.blockingSubscribe(subscriber));
+
+        awaitCondition(true, () -> gate.pulls.get() == 1, 5_000, "The pull did not start");
+        subscriber.subscription.get().cancel();
+        gate.holdPull.countDown();
+
+        assertDoesNotThrow(() -> run.get(5, TimeUnit.SECONDS), "the blocked consumption must end with the cancellation");
+        assertTrue(gate.finished.await(5, TimeUnit.SECONDS), "the held consumption must be finished by the cancellation");
+        assertEquals(1, gate.pulls.get(), "no further pull may happen after the cancellation");
+        assertTrue(subscriber.items.isEmpty(), "no items may be relayed after the cancellation");
+        assertFalse(subscriber.completed.get(), "a cancelled consumption relays no completion");
+        assertNull(subscriber.error.get(), "a cancelled consumption relays no error");
+    }
+
+    @Test
+    public void cancelOnSubscribeStopsBeforeAnyPull() throws Throwable {
+        var gate = new ParkedStreamer();
+        Streamable<Integer> source = cancellation -> {
+            cancellation.add(gate);
+            return gate;
+        };
+        var subscriber = new RelaySubscriber(true, false, null);
+
+        var run = CompletableFuture.runAsync(() -> source.blockingSubscribe(subscriber));
+
+        assertDoesNotThrow(() -> run.get(5, TimeUnit.SECONDS), "the consumption must end with the cancellation");
         assertTrue(subscriber.items.isEmpty(), "no items may be relayed after the cancellation");
         assertFalse(subscriber.completed.get(), "a cancelled consumption relays no completion");
         assertNull(subscriber.error.get(), "a cancelled consumption relays no error");

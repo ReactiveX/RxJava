@@ -258,6 +258,9 @@ public abstract class StreamableBaseTest extends RxJavaTest {
 
         final Queue<CompletableFuture<Boolean>> gates = new ConcurrentLinkedQueue<>();
 
+        /** When set, next() waits on it after queueing the pull, holding the consumer inside the pull call. */
+        volatile CountDownLatch holdPull;
+
         volatile boolean disposed;
 
         volatile boolean finishedFlag;
@@ -270,6 +273,15 @@ public abstract class StreamableBaseTest extends RxJavaTest {
             var gate = new CompletableFuture<Boolean>();
             gates.add(gate);
             pulls.incrementAndGet();
+            var hold = holdPull;
+            if (hold != null) {
+                try {
+                    hold.await(5, TimeUnit.SECONDS);
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+                    throw new RuntimeException(ex);
+                }
+            }
             return gate;
         }
 
