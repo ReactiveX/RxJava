@@ -295,7 +295,7 @@ public record StreamableWithLatestFrom<T, R>(
                 }
             }
             if (terminate) {
-                stopAllPumps();
+                stopAllPumps(false);
             }
         }
 
@@ -305,11 +305,11 @@ public record StreamableWithLatestFrom<T, R>(
                 done = true;
                 rowQueue.clear();
             }
-            stopAllPumps();
+            stopAllPumps(false);
             drainDownstream();
         }
 
-        void stopPump(SourcePump pump) {
+        void stopPump(SourcePump pump, boolean finishPullingPumps) {
             for (;;) {
                 int s = pump.state.get();
                 if (s == STATE_IDLE) {
@@ -320,6 +320,15 @@ public record StreamableWithLatestFrom<T, R>(
                 } else
                 if (s == STATE_PULLING) {
                     if (pump.state.compareAndSet(STATE_PULLING, STATE_CANCELLED_WHILE_PULLING)) {
+                        if (finishPullingPumps) {
+                            // on finish() and dispose() the pump is finished right away,
+                            // without waiting for its in-flight pull: a source whose pull
+                            // never settles (one parked on a gate only its own finish()
+                            // releases) would otherwise never be finished and the returned
+                            // stage would never complete. The pull, if it still settles
+                            // afterwards, is absorbed as a cancellation.
+                            runPumpFinish(pump);
+                        }
                         break;
                     }
                 } else {
@@ -328,14 +337,19 @@ public record StreamableWithLatestFrom<T, R>(
             }
         }
 
-        void stopAllPumps() {
+        void stopAllPumps(boolean finishPullingPumps) {
             for (var pump : others) {
-                stopPump(pump);
+                stopPump(pump, finishPullingPumps);
             }
-            stopPump(main);
+            stopPump(main, finishPullingPumps);
         }
 
         void runPumpFinish(SourcePump pump) {
+            // the finish is issued exactly once, by whichever of the stop and the
+            // pull-settlement path gets there first
+            if (!pump.finishIssued.compareAndSet(false, true)) {
+                return;
+            }
             StreamableHelper.whenComplete(pump.streamer.finish(), (v, e) -> {
                 if (e != null) {
                     finishError.compareAndSet(null, e);
@@ -435,7 +449,7 @@ public record StreamableWithLatestFrom<T, R>(
                 pump.cancellation.dispose();
             }
             main.cancellation.dispose();
-            stopAllPumps();
+            stopAllPumps(true);
             drainDownstream();
             return onFinish;
         }
@@ -451,7 +465,7 @@ public record StreamableWithLatestFrom<T, R>(
                     pump.cancellation.dispose();
                 }
                 main.cancellation.dispose();
-                stopAllPumps();
+                stopAllPumps(true);
                 drainDownstream();
             }
         }
@@ -477,6 +491,10 @@ public record StreamableWithLatestFrom<T, R>(
             final AtomicInteger state = new AtomicInteger(STATE_IDLE);
 
             final AtomicBoolean done = new AtomicBoolean();
+
+            /// The finish of this source was issued at most once, by whichever of the stop
+            /// and the pull-settlement path got there first.
+            final AtomicBoolean finishIssued = new AtomicBoolean();
 
             SourcePump(int index, boolean main, Streamer<?> streamer, DisposableStreamerCancellation cancellation) {
                 this.index = index;

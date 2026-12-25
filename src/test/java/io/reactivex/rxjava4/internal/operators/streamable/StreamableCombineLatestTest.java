@@ -33,19 +33,33 @@ public class StreamableCombineLatestTest extends StreamableBaseTest {
     /**
      * A source whose pulls park on a stage the test completes manually, giving
      * deterministic interleaving of the pumps. A single instance supports one
-     * parked pull at a time; disposing the cancellation the source was streamed
-     * with unblocks the parked pull.
+     * parked pull at a time; unless it was created non-cooperative, disposing the
+     * cancellation the source was streamed with unblocks the parked pull.
      */
     static final class ManualSource<T> implements Streamable<T> {
+
+        final AtomicInteger finishes = new AtomicInteger();
 
         final AtomicReference<CompletableFuture<Boolean>> pending = new AtomicReference<>();
 
         volatile T current;
 
+        final boolean cooperative;
+
+        ManualSource() {
+            this(true);
+        }
+
+        ManualSource(boolean cooperative) {
+            this.cooperative = cooperative;
+        }
+
         @Override
         public @NonNull Streamer<@NonNull T> stream(@NonNull StreamerCancellation cancellation) {
             var s = new ManualStreamer<>(this);
-            cancellation.add(s);
+            if (cooperative) {
+                cancellation.add(s);
+            }
             return s;
         }
 
@@ -112,6 +126,7 @@ public class StreamableCombineLatestTest extends StreamableBaseTest {
 
         @Override
         public @NonNull CompletionStage<Void> finish() {
+            parent.finishes.incrementAndGet();
             unblock();
             return Streamer.FINISHED;
         }
@@ -850,5 +865,47 @@ public class StreamableCombineLatestTest extends StreamableBaseTest {
                 "2-20-200-2000-20000-200000-2000000-20000000-100000000",
                 "2-20-200-2000-20000-200000-2000000-20000000-200000000"),
                 pullAll(streamer));
+    }
+
+    @Test
+    public void finishFinishesParkedPumps() throws Exception {
+        // non-cooperative sources: their parked pulls ignore the cancellation and only
+        // their own finish() may end them, like a source parked on an external gate
+        var source1 = new ManualSource<Integer>(false);
+        var source2 = new ManualSource<Integer>(false);
+
+        var streamer = Streamable.combineLatest(source1, source2, (a, b) -> a + "-" + b)
+        .stream(new CompositeDisposable());
+
+        source1.awaitParked();
+        source2.awaitParked();
+
+        streamer.finish().toCompletableFuture().get(5, TimeUnit.SECONDS);
+
+        assertEquals(1, source1.finishes.get(), "The parked source must be finished on finish");
+        assertEquals(1, source2.finishes.get(), "The parked source must be finished on finish");
+    }
+
+    @Test
+    public void pumpSettlingAfterFinishIsFinishedOnlyOnce() throws Exception {
+        var source1 = new ManualSource<Integer>(false);
+        var source2 = new ManualSource<Integer>();
+
+        var streamer = Streamable.combineLatest(source1, source2, (a, b) -> a + "-" + b)
+        .stream(new CompositeDisposable());
+
+        source1.awaitParked();
+        source2.awaitParked();
+
+        streamer.finish().toCompletableFuture().get(5, TimeUnit.SECONDS);
+
+        assertEquals(1, source1.finishes.get(), "The parked pump must be finished on finish");
+        assertEquals(1, source2.finishes.get(), "The parked pump must be finished on finish");
+
+        // the pull of the non-cooperative source settles afterwards: the pump
+        // must not be finished a second time
+        source1.emit(5);
+
+        assertEquals(1, source1.finishes.get(), "The pump must not be finished twice");
     }
 }

@@ -944,6 +944,46 @@ public class StreamableWithLatestFromTest extends StreamableBaseTest {
         assertEquals(1, other.finishes.get());
     }
 
+    @Test
+    public void finishFinishesParkedPumps() throws Exception {
+        // non-cooperative sources: their parked pulls ignore the cancellation and only
+        // their own finish() may end them, like a source parked on an external gate
+        var main = new ManualSource<Integer>(false);
+        var other = new ManualSource<Integer>(false);
+
+        var streamer = main.withLatestFrom(other, Integer::sum).stream(new CompositeDisposable());
+
+        other.awaitParked();
+        main.awaitParked();
+
+        streamer.finish().toCompletableFuture().get(5, TimeUnit.SECONDS);
+
+        assertEquals(1, other.finishes.get(), "The parked other source must be finished on finish");
+        assertEquals(1, main.finishes.get(), "The parked main source must be finished on finish");
+    }
+
+    @Test
+    public void pumpSettlingAfterFinishIsFinishedOnlyOnce() throws Exception {
+        var main = new ManualSource<Integer>(false);
+        var other = new ManualSource<Integer>();
+
+        var streamer = main.withLatestFrom(other, Integer::sum).stream(new CompositeDisposable());
+
+        other.awaitParked();
+        main.awaitParked();
+
+        streamer.finish().toCompletableFuture().get(5, TimeUnit.SECONDS);
+
+        assertEquals(1, main.finishes.get(), "The parked main pump must be finished on finish");
+        assertEquals(1, other.finishes.get(), "The parked other pump must be finished on finish");
+
+        // the pull of the non-cooperative source settles afterwards: the pump
+        // must not be finished a second time
+        main.emit(5);
+
+        assertEquals(1, main.finishes.get(), "The pump must not be finished twice");
+    }
+
     /**
      * An iterable of other sources whose {@code iterator()} fails.
      */
