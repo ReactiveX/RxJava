@@ -154,17 +154,18 @@ public final class FlowableBufferTimed<T, U extends Collection<? super T>> exten
         @Override
         public void onComplete() {
             DisposableHelper.dispose(timer);
-            U b;
+            boolean drain;
             synchronized (this) {
-                b = buffer;
+                U b = buffer;
                 if (b == null) {
                     return;
                 }
                 buffer = null;
+                queue.offer(b);
+                done = true;
+                drain = enter();
             }
-            queue.offer(b);
-            done = true;
-            if (enter()) {
+            if (drain) {
                 QueueDrainHelper.drainMaxLoop(queue, downstream, false, null, this);
             }
         }
@@ -194,17 +195,24 @@ public final class FlowableBufferTimed<T, U extends Collection<? super T>> exten
                 return;
             }
 
-            U current;
+            boolean drain;
 
             synchronized (this) {
-                current = buffer;
+                U current = buffer;
                 if (current == null) {
                     return;
                 }
                 buffer = next;
+                // Offer inside the lock so a concurrent onComplete() queues
+                // its final buffer after this one instead of overtaking it
+                // and completing downstream before this buffer is emitted.
+                queue.offer(current);
+                drain = enter();
             }
 
-            fastPathEmitMax(current, false, this);
+            if (drain) {
+                QueueDrainHelper.drainMaxLoop(queue, downstream, false, this, this);
+            }
         }
 
         @Override
@@ -444,6 +452,7 @@ public final class FlowableBufferTimed<T, U extends Collection<? super T>> exten
         @Override
         public void onNext(T t) {
             U b;
+            boolean drain;
             synchronized (this) {
                 b = buffer;
                 if (b == null) {
@@ -458,13 +467,18 @@ public final class FlowableBufferTimed<T, U extends Collection<? super T>> exten
 
                 buffer = null;
                 producerIndex++;
+                // Offer inside the lock, see BufferExactUnboundedSubscriber.run()
+                queue.offer(b);
+                drain = enter();
             }
 
             if (restartTimerOnMaxSize) {
                 timer.dispose();
             }
 
-            fastPathOrderedEmitMax(b, false, this);
+            if (drain) {
+                QueueDrainHelper.drainMaxLoop(queue, downstream, false, this, this);
+            }
 
             try {
                 b = Objects.requireNonNull(bufferSupplier.get(), "The supplied buffer is null");
@@ -475,11 +489,15 @@ public final class FlowableBufferTimed<T, U extends Collection<? super T>> exten
                 return;
             }
 
+            boolean terminated;
             synchronized (this) {
-                buffer = b;
-                consumerIndex++;
+                terminated = done;
+                if (!terminated) {
+                    buffer = b;
+                    consumerIndex++;
+                }
             }
-            if (restartTimerOnMaxSize) {
+            if (restartTimerOnMaxSize && !terminated) {
                 timer = w.schedulePeriodically(this, timespan, timespan, unit);
             }
         }
@@ -495,20 +513,26 @@ public final class FlowableBufferTimed<T, U extends Collection<? super T>> exten
 
         @Override
         public void onComplete() {
-            U b;
+            boolean drain;
             synchronized (this) {
-                b = buffer;
+                U b = buffer;
                 buffer = null;
-            }
-
-            if (b != null) {
-                queue.offer(b);
-                done = true;
-                if (enter()) {
-                    QueueDrainHelper.drainMaxLoop(queue, downstream, false, this, this);
+                if (b != null) {
+                    queue.offer(b);
+                } else if (producerIndex == consumerIndex) {
+                    // Already terminated or disposed; a size-triggered
+                    // handover in progress has producerIndex != consumerIndex
+                    // and its buffer is already queued, so fall through and
+                    // signal completion after it instead of dropping it.
+                    return;
                 }
-                w.dispose();
+                done = true;
+                drain = enter();
             }
+            if (drain) {
+                QueueDrainHelper.drainMaxLoop(queue, downstream, false, this, this);
+            }
+            w.dispose();
         }
 
         @Override
@@ -557,17 +581,22 @@ public final class FlowableBufferTimed<T, U extends Collection<? super T>> exten
                 return;
             }
 
-            U current;
+            boolean drain;
 
             synchronized (this) {
-                current = buffer;
+                U current = buffer;
                 if (current == null || producerIndex != consumerIndex) {
                     return;
                 }
                 buffer = next;
+                // Offer inside the lock, see BufferExactUnboundedSubscriber.run()
+                queue.offer(current);
+                drain = enter();
             }
 
-            fastPathOrderedEmitMax(current, false, this);
+            if (drain) {
+                QueueDrainHelper.drainMaxLoop(queue, downstream, false, this, this);
+            }
         }
     }
 }

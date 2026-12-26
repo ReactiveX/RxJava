@@ -2496,4 +2496,86 @@ public class FlowableBufferTest extends RxJavaTest {
         ts
         .assertValuesOnly(Arrays.asList());
     }
+
+    @Test
+    public void timedBoundedTimerConcurrentWithComplete() throws Exception {
+        // Regression test for #8689: the timer taking a buffer concurrently
+        // with upstream completion must not lose that buffer.
+        AtomicReference<Runnable> tick = new AtomicReference<>();
+        AtomicInteger go = new AtomicInteger();
+        Scheduler capture = new Scheduler() {
+            @Override
+            public Worker createWorker() {
+                return new Worker() {
+                    volatile boolean disposed;
+
+                    @Override
+                    public Disposable schedule(Runnable run, long delay, TimeUnit unit) {
+                        return Disposable.empty();
+                    }
+
+                    @Override
+                    public Disposable schedulePeriodically(Runnable run, long initialDelay, long period, TimeUnit unit) {
+                        tick.set(run);
+                        return Disposable.empty();
+                    }
+
+                    @Override
+                    public void dispose() {
+                        disposed = true;
+                    }
+
+                    @Override
+                    public boolean isDisposed() {
+                        return disposed;
+                    }
+                };
+            }
+        };
+        Thread timer = new Thread(() -> {
+            int seen = 0;
+            while (!Thread.currentThread().isInterrupted()) {
+                int g = go.get();
+                if (g != seen) {
+                    seen = g;
+                    Runnable t = tick.get();
+                    if (t != null) {
+                        t.run();
+                    }
+                }
+            }
+        });
+        timer.setDaemon(true);
+        timer.start();
+        try {
+            int n = 100;
+            for (int iteration = 1; iteration <= 20000; iteration++) {
+                final int me = iteration;
+                Iterable<Integer> source = () -> new Iterator<Integer>() {
+                    int i;
+
+                    @Override
+                    public boolean hasNext() {
+                        if (i == n) {
+                            go.set(me);
+                        }
+                        return i < n;
+                    }
+
+                    @Override
+                    public Integer next() {
+                        return i++;
+                    }
+                };
+                AtomicInteger received = new AtomicInteger();
+                Flowable.fromIterable(source)
+                .buffer(1, TimeUnit.SECONDS, capture, 256)
+                .flatMap(b -> Flowable.just(b).subscribeOn(Schedulers.io()))
+                .blockingSubscribe(b -> received.addAndGet(b.size()));
+                assertEquals("iteration " + iteration, n, received.get());
+            }
+        } finally {
+            timer.interrupt();
+        }
+    }
 }
