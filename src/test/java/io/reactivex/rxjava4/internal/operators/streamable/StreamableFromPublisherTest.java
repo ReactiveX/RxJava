@@ -13,11 +13,14 @@
 
 package io.reactivex.rxjava4.internal.operators.streamable;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.util.concurrent.*;
 
 import org.junit.jupiter.api.*;
 
 import io.reactivex.rxjava4.core.Flowable;
+import io.reactivex.rxjava4.disposables.CompositeDisposable;
 import io.reactivex.rxjava4.exceptions.TestException;
 import io.reactivex.rxjava4.processors.PublishProcessor;
 
@@ -99,6 +102,37 @@ public class StreamableFromPublisherTest extends StreamableBaseTest {
                 Thread.sleep(1);
             }
         });
+    }
+
+    @Test
+    public void finishReleasesCancelledPull() throws Exception {
+        var pp = PublishProcessor.create();
+        var requested = new CompletableFuture<Thread>();
+        var cancellation = new CompositeDisposable();
+        var exec = Executors.newVirtualThreadPerTaskExecutor();
+        try {
+            var streamer = pp.doOnRequest(_ -> requested.complete(Thread.currentThread()))
+                    .toStreamable(exec).stream(cancellation);
+            var pull = streamer.next().toCompletableFuture();
+            var worker = requested.get(5, TimeUnit.SECONDS);
+            long start = System.nanoTime();
+            while (worker.getState() != Thread.State.WAITING) {
+                if (System.nanoTime() - start > TimeUnit.SECONDS.toNanos(5)) {
+                    fail("The request did not park");
+                }
+                Thread.sleep(1);
+            }
+
+            // The consumer can retire its pull and finish before disposal
+            // reaches the publisher bridge. The request must still wake up.
+            assertTrue(pull.cancel(false));
+            streamer.finish().toCompletableFuture().get(5, TimeUnit.SECONDS);
+            assertFalse(pp.hasSubscribers());
+        } finally {
+            cancellation.dispose();
+            exec.shutdown();
+        }
+        assertTrue(exec.awaitTermination(5, TimeUnit.SECONDS));
     }
 
     @Test
