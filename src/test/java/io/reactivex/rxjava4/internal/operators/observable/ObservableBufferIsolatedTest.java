@@ -79,4 +79,55 @@ public class ObservableBufferIsolatedTest extends RxJavaTest {
             to.assertResult(List.of(1));
         }
     }
+
+    @Test
+    public void boundaryTriggerConcurrentWithCompleteDoesNotLoseTheBoundaryBuffer() {
+        // A completion that wins the monitor between the boundary trigger's
+        // buffer handover and its emission used to drain and complete before
+        // the trigger's buffer was ever offered, silently dropping its item.
+        for (int iteration = 1; iteration <= 48000; iteration++) {
+            PublishSubject<Integer> source = PublishSubject.create();
+            PublishSubject<Integer> boundary = PublishSubject.create();
+
+            TestObserver<List<Integer>> to = source.buffer(boundary).test();
+
+            source.onNext(1);
+
+            TestHelper.race(() -> boundary.onNext(2), source::onComplete);
+
+            to.awaitDone(5, TimeUnit.SECONDS).assertComplete().assertNoErrors();
+
+            int items = 0;
+            for (List<Integer> buffer : to.values()) {
+                items += buffer.size();
+            }
+            assertEquals(1, items, "iteration " + iteration + ": values " + to.values());
+        }
+    }
+
+    @Test
+    public void timedBoundedTimerConcurrentWithComplete() {
+        // Regression test for #8689: the timer taking a buffer concurrently
+        // with upstream completion must not lose that buffer.
+        for (int iteration = 1; iteration <= 20000; iteration++) {
+            TestScheduler scheduler = new TestScheduler();
+            PublishSubject<Integer> source = PublishSubject.create();
+
+            TestObserver<List<Integer>> to = source.buffer(1, TimeUnit.SECONDS, scheduler, 256).test();
+
+            for (int i = 0; i < 100; i++) {
+                source.onNext(i);
+            }
+
+            TestHelper.race(() -> scheduler.advanceTimeBy(1, TimeUnit.SECONDS), source::onComplete);
+
+            to.awaitDone(5, TimeUnit.SECONDS).assertComplete().assertNoErrors();
+
+            int items = 0;
+            for (List<Integer> buffer : to.values()) {
+                items += buffer.size();
+            }
+            assertEquals(100, items, "iteration " + iteration);
+        }
+    }
 }
