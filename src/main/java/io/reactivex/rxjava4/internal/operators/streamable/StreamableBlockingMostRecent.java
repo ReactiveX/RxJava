@@ -87,6 +87,13 @@ public final class StreamableBlockingMostRecent<T> implements Iterable<T> {
                                 "The upstream Streamable " + source.getClass() + " produced a null element!"));
                     }
                 } finally {
+                    if (canceller.isDisposed()) {
+                        // End the iteration before finish() releases waiters:
+                        // hasNext() is a non-blocking snapshot, so a dispose followed
+                        // by a hasNext() must already observe the completion here
+                        // rather than only in the post-processing below.
+                        iterator.onComplete();
+                    }
                     try {
                         streamer.awaitFinish();
                     } catch (Throwable ex) {
