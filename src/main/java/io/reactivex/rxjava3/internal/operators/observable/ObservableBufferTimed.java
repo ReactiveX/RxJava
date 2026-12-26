@@ -150,17 +150,18 @@ extends AbstractObservableWithUpstream<T, U> {
 
         @Override
         public void onComplete() {
-            U b;
+            boolean drain = false;
             synchronized (this) {
-                b = buffer;
+                U b = buffer;
                 buffer = null;
-            }
-            if (b != null) {
-                queue.offer(b);
-                done = true;
-                if (enter()) {
-                    QueueDrainHelper.drainLoop(queue, downstream, false, null, this);
+                if (b != null) {
+                    queue.offer(b);
+                    done = true;
+                    drain = enter();
                 }
+            }
+            if (drain) {
+                QueueDrainHelper.drainLoop(queue, downstream, false, null, this);
             }
             DisposableHelper.dispose(timer);
         }
@@ -189,21 +190,25 @@ extends AbstractObservableWithUpstream<T, U> {
                 return;
             }
 
-            U current;
+            boolean drain;
 
             synchronized (this) {
-                current = buffer;
-                if (current != null) {
-                    buffer = next;
+                U current = buffer;
+                if (current == null) {
+                    DisposableHelper.dispose(timer);
+                    return;
                 }
+                buffer = next;
+                // Offer inside the lock so a concurrent onComplete() queues
+                // its final buffer after this one instead of overtaking it
+                // and completing downstream before this buffer is emitted.
+                queue.offer(current);
+                drain = enter();
             }
 
-            if (current == null) {
-                DisposableHelper.dispose(timer);
-                return;
+            if (drain) {
+                QueueDrainHelper.drainLoop(queue, downstream, false, this, this);
             }
-
-            fastPathEmit(current, false, this);
         }
 
         @Override
@@ -444,6 +449,7 @@ extends AbstractObservableWithUpstream<T, U> {
         @Override
         public void onNext(T t) {
             U b;
+            boolean drain;
             synchronized (this) {
                 b = buffer;
                 if (b == null) {
@@ -457,13 +463,18 @@ extends AbstractObservableWithUpstream<T, U> {
                 }
                 buffer = null;
                 producerIndex++;
+                // Offer inside the lock, see BufferExactUnboundedObserver.run()
+                queue.offer(b);
+                drain = enter();
             }
 
             if (restartTimerOnMaxSize) {
                 timer.dispose();
             }
 
-            fastPathOrderedEmit(b, false, this);
+            if (drain) {
+                QueueDrainHelper.drainLoop(queue, downstream, false, this, this);
+            }
 
             try {
                 b = Objects.requireNonNull(bufferSupplier.get(), "The buffer supplied is null");
@@ -474,11 +485,15 @@ extends AbstractObservableWithUpstream<T, U> {
                 return;
             }
 
+            boolean terminated;
             synchronized (this) {
-                buffer = b;
-                consumerIndex++;
+                terminated = done;
+                if (!terminated) {
+                    buffer = b;
+                    consumerIndex++;
+                }
             }
-            if (restartTimerOnMaxSize) {
+            if (restartTimerOnMaxSize && !terminated) {
                 timer = w.schedulePeriodically(this, timespan, timespan, unit);
             }
         }
@@ -496,18 +511,24 @@ extends AbstractObservableWithUpstream<T, U> {
         public void onComplete() {
             w.dispose();
 
-            U b;
+            boolean drain;
             synchronized (this) {
-                b = buffer;
+                U b = buffer;
                 buffer = null;
-            }
-
-            if (b != null) {
-                queue.offer(b);
-                done = true;
-                if (enter()) {
-                    QueueDrainHelper.drainLoop(queue, downstream, false, this, this);
+                if (b != null) {
+                    queue.offer(b);
+                } else if (producerIndex == consumerIndex) {
+                    // Already terminated or disposed; a size-triggered
+                    // handover in progress has producerIndex != consumerIndex
+                    // and its buffer is already queued, so fall through and
+                    // signal completion after it instead of dropping it.
+                    return;
                 }
+                done = true;
+                drain = enter();
+            }
+            if (drain) {
+                QueueDrainHelper.drainLoop(queue, downstream, false, this, this);
             }
         }
 
@@ -546,17 +567,22 @@ extends AbstractObservableWithUpstream<T, U> {
                 return;
             }
 
-            U current;
+            boolean drain;
 
             synchronized (this) {
-                current = buffer;
+                U current = buffer;
                 if (current == null || producerIndex != consumerIndex) {
                     return;
                 }
                 buffer = next;
+                // Offer inside the lock, see BufferExactUnboundedObserver.run()
+                queue.offer(current);
+                drain = enter();
             }
 
-            fastPathOrderedEmit(current, false, this);
+            if (drain) {
+                QueueDrainHelper.drainLoop(queue, downstream, false, this, this);
+            }
         }
     }
 }
