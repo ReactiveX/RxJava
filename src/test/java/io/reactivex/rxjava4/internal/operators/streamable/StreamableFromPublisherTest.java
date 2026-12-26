@@ -115,19 +115,15 @@ public class StreamableFromPublisherTest extends StreamableBaseTest {
                     .toStreamable(exec).stream(cancellation);
             var pull = streamer.next().toCompletableFuture();
             var worker = requested.get(5, TimeUnit.SECONDS);
-            long start = System.nanoTime();
-            while (worker.getState() != Thread.State.WAITING) {
-                if (System.nanoTime() - start > TimeUnit.SECONDS.toNanos(5)) {
-                    fail("The request did not park");
-                }
-                Thread.sleep(1);
-            }
+            awaitCondition(true, () -> worker.getState() == Thread.State.WAITING,
+                    5_000, "The request did not park");
 
             // The consumer can retire its pull and finish before disposal
             // reaches the publisher bridge. The request must still wake up.
             assertTrue(pull.cancel(false));
             streamer.finish().toCompletableFuture().get(5, TimeUnit.SECONDS);
             assertFalse(pp.hasSubscribers());
+            assertEquals(0, cancellation.size());
         } finally {
             cancellation.dispose();
             exec.shutdown();
