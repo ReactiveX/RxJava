@@ -15,13 +15,15 @@ package io.reactivex.rxjava4.internal.operators.streamable;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.List;
 import java.util.concurrent.*;
 
 import org.junit.jupiter.api.*;
 
-import io.reactivex.rxjava4.core.Flowable;
-import io.reactivex.rxjava4.disposables.CompositeDisposable;
+import io.reactivex.rxjava4.core.*;
+import io.reactivex.rxjava4.disposables.Disposable;
 import io.reactivex.rxjava4.exceptions.TestException;
+import io.reactivex.rxjava4.internal.disposables.ListCompositeDisposable;
 import io.reactivex.rxjava4.processors.PublishProcessor;
 
 public class StreamableFromPublisherTest extends StreamableBaseTest {
@@ -106,28 +108,31 @@ public class StreamableFromPublisherTest extends StreamableBaseTest {
 
     @Test
     public void finishReleasesCancelledPull() throws Exception {
-        var pp = PublishProcessor.create();
+        var pp = PublishProcessor.<Integer>create();
         var requested = new CompletableFuture<Thread>();
-        var cancellation = new CompositeDisposable();
+        var token = new ListCompositeDisposable();
         var exec = Executors.newVirtualThreadPerTaskExecutor();
         try {
-            var streamer = pp.doOnRequest(_ -> requested.complete(Thread.currentThread()))
-                    .toStreamable(exec).stream(cancellation);
-            var pull = streamer.next().toCompletableFuture();
+            // Register a cleanup after forEach's pull cancellation and before
+            // the publisher. This lets finish() cancel the subscription first.
+            var waitForCancel = Disposable.fromAction(() ->
+                    awaitCondition(false, pp::hasSubscribers, 5_000, "Publisher still subscribed"));
+            var gate = Streamable.<Integer>fromRunnable(() -> token.add(waitForCancel));
+            var source = pp.doOnRequest(_ -> requested.complete(Thread.currentThread()))
+                    .toStreamable(exec);
+            Streamable.concat(List.of(gate, source)).forEach(_ -> { }, token, exec).ignore();
+
             var worker = requested.get(5, TimeUnit.SECONDS);
             awaitCondition(true, () -> worker.getState() == Thread.State.WAITING,
                     5_000, "The request did not park");
-
-            // The consumer can retire its pull and finish before disposal
-            // reaches the publisher bridge. The request must still wake up.
-            assertTrue(pull.cancel(false));
-            streamer.finish().toCompletableFuture().get(5, TimeUnit.SECONDS);
-            assertFalse(pp.hasSubscribers());
-            assertEquals(0, cancellation.size());
         } finally {
-            cancellation.dispose();
-            exec.shutdown();
+            try {
+                token.dispose();
+            } finally {
+                exec.shutdown();
+            }
         }
+        assertFalse(pp.hasSubscribers());
         assertTrue(exec.awaitTermination(5, TimeUnit.SECONDS));
     }
 
