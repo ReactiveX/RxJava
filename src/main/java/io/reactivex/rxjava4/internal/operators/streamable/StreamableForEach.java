@@ -93,6 +93,12 @@ public record StreamableForEach() {
             if (finallyCrash != null) {
                 throw ExceptionHelper.wrapOrThrow(finallyCrash);
             }
+            if (canceller.isDisposed()) {
+                // The loop exited because the canceller was disposed before a
+                // pull could be armed (or between iterations); surface this as
+                // cancellation like the parked-pull path and forEachWhile.
+                throw new CancellationException("forEach() canceled");
+            }
             return null;
         }, executor);
         canceller.add(Disposable.fromFuture(future));
@@ -164,6 +170,12 @@ public record StreamableForEach() {
             }
             if (finallyCrash != null) {
                 throw ExceptionHelper.wrapOrThrow(finallyCrash);
+            }
+            if (canceller.isDisposed()) {
+                // The loop exited because the canceller was disposed before a
+                // pull could be armed (or between iterations); surface this as
+                // cancellation like the parked-pull path and forEachWhile.
+                throw new CancellationException("forEach() canceled");
             }
             return null;
         }, executor);
