@@ -81,8 +81,6 @@ implements Streamable<T>, HasUpstreamStreamableSource<T> {
 
         final AtomicInteger mainState = new AtomicInteger(STATE_IDLE);
 
-        final AtomicInteger sideState = new AtomicInteger(STATE_IDLE);
-
         final CompletableFuture<Void> mainFinish = new CompletableFuture<>();
 
         final CompletableFuture<Void> sideFinish = new CompletableFuture<>();
@@ -97,9 +95,7 @@ implements Streamable<T>, HasUpstreamStreamableSource<T> {
 
         volatile T current;
 
-        volatile DisposableStreamerCancellation sideCancellation;
-
-        volatile Streamer<U> sideStreamer;
+        volatile SideIndicator<U> side;
 
         DebounceStreamer(
                 Streamer<T> mainStreamer,
@@ -111,7 +107,6 @@ implements Streamable<T>, HasUpstreamStreamableSource<T> {
             this.mainCancellation = mainCancellation;
             this.cancellation = cancellation;
             this.debounceIndicator = debounceIndicator;
-            this.sideCancellation = cancellation.derive();
         }
 
         void pullMain() {
@@ -174,7 +169,10 @@ implements Streamable<T>, HasUpstreamStreamableSource<T> {
             if (ex != null) {
                 mainStopped = true;
                 sideStopped = true;
-                sideCancellation.dispose();
+                var s = side;
+                if (s != null) {
+                    s.cancellation.dispose();
+                }
                 if (mainCancellation.isDisposed() && StreamableHelper.isCancellation(ex)) {
                     return;
                 }
@@ -196,16 +194,23 @@ implements Streamable<T>, HasUpstreamStreamableSource<T> {
 
             mainStopped = true;
             sideStopped = true;
-            sideCancellation.dispose();
+            var s = side;
+            if (s != null) {
+                s.cancellation.dispose();
+            }
             complete();
         }
 
         void restartSide(T value) {
-            var oldSc = sideCancellation;
-            if (oldSc != null) {
-                oldSc.dispose();
+            var old = side;
+            if (old != null) {
+                old.cancellation.dispose();
             }
             DisposableStreamerCancellation sc = cancellation.derive();
+            if (cancelled.get()) {
+                sc.dispose();
+                return;
+            }
             Streamer<U> streamer;
             try {
                 streamer = Objects.requireNonNull(
@@ -218,21 +223,25 @@ implements Streamable<T>, HasUpstreamStreamableSource<T> {
                 terminateError(ExceptionHelper.unwrap(ex));
                 return;
             }
-            sideCancellation = sc;
+            var indicator = new SideIndicator<>(streamer, sc);
+            side = indicator;
             sideStopped = false;
-            sideStreamer = streamer;
-            pullSide();
+            pullSide(indicator);
         }
 
-        void pullSide() {
-            if (!sideState.compareAndSet(STATE_IDLE, STATE_PULLING)) {
+        void pullSide(SideIndicator<U> indicator) {
+            if (!indicator.state.compareAndSet(STATE_IDLE, STATE_PULLING)) {
                 return;
             }
-            var localSc = sideCancellation;
-            var localStreamer = sideStreamer;
+            var localStreamer = indicator.streamer;
             if (sideStopped || cancelled.get() || localStreamer == null) {
-                if (!sideState.compareAndSet(STATE_PULLING, STATE_IDLE)) {
-                    runSideFinish();
+                if (!indicator.state.compareAndSet(STATE_PULLING, STATE_IDLE)) {
+                    runSideFinish(indicator);
+                } else
+                if (cancelled.get()) {
+                    // the stream was ended while the indicator pull was being armed:
+                    // the indicator is never pulled, finish it right away
+                    runSideFinish(indicator);
                 }
                 return;
             }
@@ -241,44 +250,43 @@ implements Streamable<T>, HasUpstreamStreamableSource<T> {
             if (stage instanceof CompletableFuture<Boolean> cf) {
                 var state = cf.state();
                 if (state == Future.State.SUCCESS) {
-                    handleSideResult(localSc, cf.getNow(false), null);
-                    if (!sideState.compareAndSet(STATE_PULLING, STATE_IDLE)) {
-                        runSideFinish();
-                        return;
+                    handleSideResult(indicator, cf.getNow(false), null);
+                    if (!indicator.state.compareAndSet(STATE_PULLING, STATE_IDLE)) {
+                        runSideFinish(indicator);
                     }
                     return;
                 } else
                 if (state == Future.State.FAILED) {
-                    handleSideResult(localSc, null, cf.exceptionNow());
-                    if (!sideState.compareAndSet(STATE_PULLING, STATE_IDLE)) {
-                        runSideFinish();
+                    handleSideResult(indicator, null, cf.exceptionNow());
+                    if (!indicator.state.compareAndSet(STATE_PULLING, STATE_IDLE)) {
+                        runSideFinish(indicator);
                     }
                     return;
                 } else
                 if (state == Future.State.CANCELLED) {
-                    handleSideResult(localSc, null, new CancellationException());
-                    if (!sideState.compareAndSet(STATE_PULLING, STATE_IDLE)) {
-                        runSideFinish();
+                    handleSideResult(indicator, null, new CancellationException());
+                    if (!indicator.state.compareAndSet(STATE_PULLING, STATE_IDLE)) {
+                        runSideFinish(indicator);
                     }
                     return;
                 }
             }
 
             stage.whenComplete((hasNext, ex) -> {
-                handleSideResult(localSc, hasNext, ex);
-                if (!sideState.compareAndSet(STATE_PULLING, STATE_IDLE)) {
-                    runSideFinish();
+                handleSideResult(indicator, hasNext, ex);
+                if (!indicator.state.compareAndSet(STATE_PULLING, STATE_IDLE)) {
+                    runSideFinish(indicator);
                 }
             });
         }
 
-        void handleSideResult(DisposableStreamerCancellation localSc, Boolean hasNext, Throwable ex) {
+        void handleSideResult(SideIndicator<U> indicator, Boolean hasNext, Throwable ex) {
             if (ex != null) {
                 sideStopped = true;
-                if (localSc.isDisposed() && StreamableHelper.isCancellation(ex)) {
+                if (indicator.cancellation.isDisposed() && StreamableHelper.isCancellation(ex)) {
                     return;
                 }
-                if (sideCancellation != localSc) {
+                if (side != indicator) {
                     return;
                 }
                 terminateError(ex);
@@ -288,7 +296,7 @@ implements Streamable<T>, HasUpstreamStreamableSource<T> {
             if (Boolean.TRUE.equals(hasNext)) {
                 boolean offer = false;
                 synchronized (gate) {
-                    if (done || sideCancellation != localSc) {
+                    if (done || side != indicator) {
                         return;
                     }
                     T value = latest.getAndSet(null);
@@ -305,7 +313,7 @@ implements Streamable<T>, HasUpstreamStreamableSource<T> {
             }
 
             synchronized (gate) {
-                if (sideCancellation == localSc) {
+                if (side == indicator) {
                     sideStopped = true;
                 }
             }
@@ -328,7 +336,10 @@ implements Streamable<T>, HasUpstreamStreamableSource<T> {
             mainStopped = true;
             sideStopped = true;
             mainCancellation.dispose();
-            sideCancellation.dispose();
+            var s = side;
+            if (s != null) {
+                s.cancellation.dispose();
+            }
             var unwrapped = ExceptionHelper.unwrap(ex);
             synchronized (gate) {
                 if (!done) {
@@ -386,13 +397,16 @@ implements Streamable<T>, HasUpstreamStreamableSource<T> {
             });
         }
 
-        void runSideFinish() {
-            var localStreamer = sideStreamer;
-            if (localStreamer == null) {
+        void runSideFinish(SideIndicator<U> indicator) {
+            if (indicator == null) {
                 sideFinish.complete(null);
                 return;
             }
-            StreamableHelper.whenComplete(localStreamer.finish(), (v, e) -> {
+            if (!indicator.finishIssued.compareAndSet(false, true)) {
+                // another path already finished this indicator and forwards its completion
+                return;
+            }
+            StreamableHelper.whenComplete(indicator.streamer.finish(), (v, e) -> {
                 if (e != null) {
                     sideFinish.completeExceptionally(e);
                 } else {
@@ -438,12 +452,19 @@ implements Streamable<T>, HasUpstreamStreamableSource<T> {
             cancelled.set(true);
             cancellation.delete(this);
             mainCancellation.dispose();
-            sideCancellation.dispose();
+            var s = side;
+            if (s != null) {
+                s.cancellation.dispose();
+            }
             current = null;
             queue.clear();
             latest.lazySet(null);
             claimFinish(mainState, this::runMainFinish);
-            claimFinish(sideState, this::runSideFinish);
+            if (s != null) {
+                claimFinish(s.state, () -> runSideFinish(s));
+            } else {
+                sideFinish.complete(null);
+            }
             return StreamableHelper.whenBoth(mainFinish, sideFinish);
         }
 
@@ -451,7 +472,10 @@ implements Streamable<T>, HasUpstreamStreamableSource<T> {
         public void dispose() {
             if (cancelled.compareAndSet(false, true)) {
                 mainCancellation.dispose();
-                sideCancellation.dispose();
+                var s = side;
+                if (s != null) {
+                    s.cancellation.dispose();
+                }
                 drainDownstream();
             }
         }
@@ -459,6 +483,27 @@ implements Streamable<T>, HasUpstreamStreamableSource<T> {
         @Override
         public boolean isDisposed() {
             return cancelled.get();
+        }
+
+        /// One debounce indicator subscription: its pull state, streamer and cancellation move
+        /// together so a superseded indicator's late settlement can never affect the indicator
+        /// that replaced it.
+        static final class SideIndicator<U> {
+
+            final AtomicInteger state = new AtomicInteger();
+
+            final Streamer<U> streamer;
+
+            final DisposableStreamerCancellation cancellation;
+
+            /// The finish of this indicator was issued at most once, by whichever path got
+            /// there first.
+            final AtomicBoolean finishIssued = new AtomicBoolean();
+
+            SideIndicator(Streamer<U> streamer, DisposableStreamerCancellation cancellation) {
+                this.streamer = streamer;
+                this.cancellation = cancellation;
+            }
         }
     }
 }

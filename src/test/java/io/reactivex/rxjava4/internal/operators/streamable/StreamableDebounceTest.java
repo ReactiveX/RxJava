@@ -15,11 +15,16 @@ package io.reactivex.rxjava4.internal.operators.streamable;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.Test;
 
 import io.reactivex.rxjava4.core.Streamable;
+import io.reactivex.rxjava4.core.Streamer;
 import io.reactivex.rxjava4.exceptions.TestException;
 import io.reactivex.rxjava4.functions.Function;
 import io.reactivex.rxjava4.schedulers.*;
@@ -115,4 +120,145 @@ public class StreamableDebounceTest extends StreamableBaseTest {
     public void debounceNullChecks() {
         assertThrows(NullPointerException.class, () -> Streamable.just(1).debounce((Function<Integer, Streamable<Integer>>)null));
     }
+    /**
+     * An upstream whose pulls are answered by completing the stages manually.
+     */
+    static final class ControlledDebounceSource implements Streamable<Integer>, Streamer<Integer> {
+
+        private final List<Integer> items = List.of(1, 2, 3);
+
+        private final List<CompletableFuture<Boolean>> stages = List.of(
+                new CompletableFuture<>(), new CompletableFuture<>(), new CompletableFuture<>(), new CompletableFuture<>());
+
+        private int index;
+
+        private int currentIdx;
+
+        void emit(int i) {
+            stages.get(i).complete(true);
+        }
+
+        void completeUpstream() {
+            stages.get(items.size()).complete(false);
+        }
+
+        @Override
+        public Streamer<Integer> stream(io.reactivex.rxjava4.disposables.StreamerCancellation cancellation) {
+            return this;
+        }
+
+        @Override
+        public CompletableFuture<Boolean> next() {
+            if (index >= stages.size()) {
+                return Streamer.NEXT_FALSE;
+            }
+            return stages.get(index++);
+        }
+
+        @Override
+        public Integer current() {
+            return items.get(currentIdx++);
+        }
+
+        @Override
+        public CompletableFuture<Void> finish() {
+            return Streamer.FINISHED;
+        }
+    }
+
+    /**
+     * An indicator whose window only elapses when the test fires it; records whether it
+     * was ever pulled.
+     */
+    static final class GatedDebounceIndicator implements Streamable<Integer>, Streamer<Integer> {
+
+        final AtomicInteger nextCalled = new AtomicInteger();
+
+        volatile CompletableFuture<Boolean> stage;
+
+        void fire() {
+            var s = stage;
+            if (s != null) {
+                s.complete(true);
+            }
+        }
+
+        @Override
+        public Streamer<Integer> stream(io.reactivex.rxjava4.disposables.StreamerCancellation cancellation) {
+            return this;
+        }
+
+        @Override
+        public CompletableFuture<Boolean> next() {
+            nextCalled.incrementAndGet();
+            stage = new CompletableFuture<>();
+            return stage;
+        }
+
+        @Override
+        public Integer current() {
+            throw new NoSuchElementException();
+        }
+
+        @Override
+        public CompletableFuture<Void> finish() {
+            var s = stage;
+            if (s != null) {
+                s.completeExceptionally(new CancellationException());
+            }
+            return Streamer.FINISHED;
+        }
+    }
+
+    @Test
+    public void supersedingItemStartsItsIndicatorWindowWhileThePreviousPullIsInFlight() throws Exception {
+        var source = new ControlledDebounceSource();
+
+        var indicators = List.of(new GatedDebounceIndicator(), new GatedDebounceIndicator(), new GatedDebounceIndicator());
+
+        var streamable = new StreamableDebounce<Integer, Integer>(source, value -> indicators.get(value - 1));
+
+        var cancellation = new io.reactivex.rxjava4.disposables.CompositeDisposable();
+        var streamer = streamable.stream(cancellation);
+
+        var received = new ArrayList<Integer>();
+        var consumerDone = new CountDownLatch(1);
+
+        var consumer = Thread.ofPlatform().daemon().name("consumer").start(() -> {
+            try {
+                while (streamer.next().toCompletableFuture().get()) {
+                    received.add(streamer.current());
+                }
+            } catch (Throwable ignored) {
+                // ends the iteration
+            } finally {
+                consumerDone.countDown();
+            }
+        });
+
+        // item 1: its indicator is pulled and parks mid-window
+        source.emit(0);
+
+        // item 2 arrives before that window elapsed: the previous indicator is disposed and
+        // a new one must take over the debounce window for item 2
+        source.emit(1);
+
+        // item 2's window elapses
+        indicators.get(1).fire();
+
+        // item 3 arrives and its window elapses as well
+        source.emit(2);
+        indicators.get(2).fire();
+
+        // the upstream completes
+        source.completeUpstream();
+
+        assertTrue(consumerDone.await(5, TimeUnit.SECONDS), "the iteration hung");
+        consumer.join(5000);
+
+        // both item 2 and item 3 must have been emitted through their own indicator windows
+        assertEquals(List.of(2, 3), received,
+                "emitted items; indicator pull counts: " + indicators.get(1).nextCalled + ", " + indicators.get(2).nextCalled);
+    }
+
 }
