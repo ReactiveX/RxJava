@@ -20,6 +20,7 @@ import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 
 import io.reactivex.rxjava4.core.Streamable;
 import io.reactivex.rxjava4.core.Streamer;
@@ -57,6 +58,13 @@ public final class StreamableBlockingMostRecent<T> implements Iterable<T> {
             var streamer = source.stream(canceller);
             Throwable finallyCrash = null;
             boolean completed = false;
+            // A source failure relayed after dispose() retired the pull stage: the
+            // retirement winning the race must not lose the failure the source settled with.
+            // The relay records it here before checking pullLoopDone, and this loop sets
+            // pullLoopDone before reading it, so exactly one of them reports it.
+            var pullFailure = new AtomicReference<Throwable>();
+            var pullFailureReported = new AtomicBoolean();
+            var pullLoopDone = new AtomicBoolean();
             try {
                 try {
                     while (!canceller.isDisposed()) {
@@ -64,11 +72,23 @@ public final class StreamableBlockingMostRecent<T> implements Iterable<T> {
                         // a source that never settles its pulls itself (one parked on a gate
                         // only its own finish() releases) would otherwise keep the loop and
                         // the iteration running forever after the cancellation.
+                        pullFailure.set(null);
                         var ownPull = new CompletableFuture<Boolean>();
                         var pull = streamer.next();
                         pull.whenComplete((v, e) -> {
                             if (e != null) {
-                                ownPull.completeExceptionally(e);
+                                if (!ownPull.completeExceptionally(e)) {
+                                    // dispose() retired the pull first; remember the
+                                    // failure so it is not lost (see the catch below)
+                                    pullFailure.compareAndSet(null, e);
+                                    var failure = ExceptionHelper.unwrap(e);
+                                    if (pullLoopDone.get()
+                                            && !(failure instanceof CancellationException)
+                                            && !(failure instanceof InterruptedException)
+                                            && pullFailureReported.compareAndSet(false, true)) {
+                                        RxJavaPlugins.onError(failure);
+                                    }
+                                }
                             } else {
                                 ownPull.complete(v);
                             }
@@ -104,6 +124,15 @@ public final class StreamableBlockingMostRecent<T> implements Iterable<T> {
             } catch (Throwable crash) {
                 Exceptions.throwIfFatal(crash);
                 finallyCrash = ExceptionHelper.unwrapAndCombine(crash, finallyCrash);
+                pullLoopDone.set(true);
+                var sourceFailure = pullFailure.get();
+                if (sourceFailure != null && finallyCrash instanceof CancellationException
+                        && pullFailureReported.compareAndSet(false, true)) {
+                    // retireParkedPull() cancelled the pull stage before the relay could
+                    // deliver the source failure; report the source failure instead,
+                    // unless the relay already reported it after this loop finished
+                    finallyCrash = ExceptionHelper.unwrapAndCombine(sourceFailure, finallyCrash);
+                }
             }
             if (completed) {
                 // the sequence completed; a finish crash has nowhere to go
