@@ -138,7 +138,8 @@ implements Streamable<T>, HasUpstreamPublisher<T> {
         @Override
         public void run() {
             item.lazySet(null);
-            SubscriptionHelper.cancel(upstream);
+            // If finish wins the cancellation, it must also wake a parked pull.
+            dispose();
             cancellation.delete(this);
         }
     }
