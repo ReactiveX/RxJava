@@ -97,6 +97,10 @@ public final class StreamableCache<T> implements Streamable<T>, HasUpstreamStrea
 
         final StreamableCache<T> parent;
 
+        /// Guards this recording and the state of its consumers. A finished consumer drops its
+        /// recording reference but keeps this monitor to coordinate its final cleanup.
+        final Object monitor = new Object();
+
         /// The cancellation of the source's streaming; the cache itself never disposes it.
         final CompositeDisposable canceller;
 
@@ -135,7 +139,7 @@ public final class StreamableCache<T> implements Streamable<T>, HasUpstreamStrea
             } catch (Throwable ex) {
                 Exceptions.throwIfFatal(ex);
                 List<Runnable> completions = new ArrayList<>();
-                synchronized (this) {
+                synchronized (monitor) {
                     // let the next realization retry the source
                     parent.current.compareAndSet(this, null);
                     failWaiters(completions, ex);
@@ -143,7 +147,7 @@ public final class StreamableCache<T> implements Streamable<T>, HasUpstreamStrea
                 run(completions);
                 throw ex;
             }
-            synchronized (this) {
+            synchronized (monitor) {
                 upstream = s;
                 schedulePull();
             }
@@ -164,7 +168,7 @@ public final class StreamableCache<T> implements Streamable<T>, HasUpstreamStrea
         static <T> void onUpstreamResult(Recording<T> recording, Boolean v, Throwable e) {
             List<Runnable> completions = new ArrayList<>();
             Streamer<T> toFinish = null;
-            synchronized (recording) {
+            synchronized (recording.monitor) {
                 recording.pulling = false;
                 if (e != null) {
                     recording.terminal = ExceptionHelper.unwrap(e);
@@ -233,9 +237,14 @@ public final class StreamableCache<T> implements Streamable<T>, HasUpstreamStrea
     /// The per-consumer view of the recording. All state is guarded by the recording's monitor.
     static final class CacheStreamer<T> implements Streamer<T> {
 
-        final Recording<T> recording;
+        /// The recording while streaming; null after {@link #finish()}.
+        Recording<T> recording;
 
-        final StreamerCancellation cancellation;
+        /// The monitor of the recording, retained to guard the cleanup after the recording is released.
+        final Object monitor;
+
+        /// The cancellation while streaming; null after {@link #finish()}.
+        StreamerCancellation cancellation;
 
         /// The position of the next event to deliver.
         int position;
@@ -254,36 +263,38 @@ public final class StreamableCache<T> implements Streamable<T>, HasUpstreamStrea
 
         CacheStreamer(Recording<T> recording, StreamerCancellation cancellation) {
             this.recording = recording;
+            this.monitor = recording.monitor;
             this.cancellation = cancellation;
         }
 
         @Override
         public @NonNull CompletionStage<Boolean> next() {
             CompletableFuture<Boolean> cf;
-            synchronized (recording) {
+            synchronized (monitor) {
                 if (finished) {
                     return NEXT_FALSE;
                 }
-                var terminal = recording.terminal;
-                if (terminal != null && position >= recording.items.size()) {
+                var r = recording;
+                var terminal = r.terminal;
+                if (terminal != null && position >= r.items.size()) {
                     return terminal == Recording.COMPLETED
                             ? CompletableFuture.completedFuture(Boolean.FALSE)
                             : CompletableFuture.failedStage(ExceptionHelper.unwrap((Throwable)terminal));
                 }
-                if (position < recording.items.size()) {
-                    var item = recording.items.get(position);
+                if (position < r.items.size()) {
+                    var item = r.items.get(position);
                     position++;
                     current = item;
                     return CompletableFuture.completedFuture(Boolean.TRUE);
                 }
                 cf = new CompletableFuture<>();
                 parked = cf;
-                recording.waiters.add(this);
+                r.waiters.add(this);
                 if (cancelHook == null) {
                     cancelHook = Disposable.fromRunnable(this::onCancelled);
                     cancellation.add(cancelHook);
                 }
-                recording.schedulePull();
+                r.schedulePull();
             }
             return cf;
         }
@@ -293,8 +304,11 @@ public final class StreamableCache<T> implements Streamable<T>, HasUpstreamStrea
         /// not parked has nothing to release.
         void onCancelled() {
             CompletableFuture<Boolean> cf;
-            synchronized (recording) {
-                recording.waiters.remove(this);
+            synchronized (monitor) {
+                var r = recording;
+                if (r != null) {
+                    r.waiters.remove(this);
+                }
                 cf = parked;
                 parked = null;
             }
@@ -309,7 +323,8 @@ public final class StreamableCache<T> implements Streamable<T>, HasUpstreamStrea
         void serve(List<Runnable> completions) {
             var cf = parked;
             parked = null;
-            var terminal = recording.terminal;
+            var r = recording;
+            var terminal = r.terminal;
             if (terminal != null) {
                 if (terminal == Recording.COMPLETED) {
                     completions.add(() -> cf.complete(Boolean.FALSE));
@@ -317,7 +332,7 @@ public final class StreamableCache<T> implements Streamable<T>, HasUpstreamStrea
                     completions.add(() -> cf.completeExceptionally(ExceptionHelper.unwrap((Throwable)terminal)));
                 }
             } else {
-                var item = recording.items.get(position);
+                var item = r.items.get(position);
                 position++;
                 current = item;
                 completions.add(() -> cf.complete(Boolean.TRUE));
@@ -331,17 +346,24 @@ public final class StreamableCache<T> implements Streamable<T>, HasUpstreamStrea
 
         @Override
         public @NonNull CompletionStage<Void> finish() {
-            synchronized (recording) {
+            Disposable hook;
+            StreamerCancellation c;
+            synchronized (monitor) {
                 if (finished) {
                     return FINISHED;
                 }
                 finished = true;
                 parked = null;
                 recording.waiters.remove(this);
+                recording = null;
+                current = null;
+                hook = cancelHook;
+                cancelHook = null;
+                c = cancellation;
+                cancellation = null;
             }
-            var hook = cancelHook;
             if (hook != null) {
-                cancellation.delete(hook);
+                c.delete(hook);
             }
             return FINISHED;
         }

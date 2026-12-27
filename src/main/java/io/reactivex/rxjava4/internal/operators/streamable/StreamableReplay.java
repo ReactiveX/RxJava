@@ -228,6 +228,10 @@ public final class StreamableReplay<T> implements ConnectableStreamable<T>, HasU
 
         final StreamableReplay<T> parent;
 
+        /// Guards this connection and the state of its consumers. A finished consumer drops its
+        /// connection reference but keeps this monitor to coordinate its final cleanup.
+        final Object monitor = new Object();
+
         final ReplayBuffer<T> buffer;
 
         final DisposableStreamerCancellation canceller;
@@ -283,7 +287,7 @@ public final class StreamableReplay<T> implements ConnectableStreamable<T>, HasU
         /// of the buffer and registers it with this connection.
         ReplayStreamer<T> register(StreamerCancellation cancellation) {
             var s = new ReplayStreamer<T>(this, cancellation);
-            synchronized (this) {
+            synchronized (monitor) {
                 s.position = buffer.startPosition();
                 consumers.add(s);
             }
@@ -299,7 +303,7 @@ public final class StreamableReplay<T> implements ConnectableStreamable<T>, HasU
             } catch (Throwable ex) {
                 Exceptions.throwIfFatal(ex);
                 List<Runnable> completions = new ArrayList<>();
-                synchronized (this) {
+                synchronized (monitor) {
                     disposed = true;
                     parent.current.compareAndSet(this, null);
                     failWaiters(completions, ex);
@@ -307,7 +311,7 @@ public final class StreamableReplay<T> implements ConnectableStreamable<T>, HasU
                 Connection.run(completions);
                 throw ex;
             }
-            synchronized (this) {
+            synchronized (monitor) {
                 if (disposed) {
                     return;
                 }
@@ -322,7 +326,7 @@ public final class StreamableReplay<T> implements ConnectableStreamable<T>, HasU
         void dispose() {
             List<Runnable> completions = new ArrayList<>();
             Streamer<T> s;
-            synchronized (this) {
+            synchronized (monitor) {
                 if (disposed) {
                     return;
                 }
@@ -360,7 +364,7 @@ public final class StreamableReplay<T> implements ConnectableStreamable<T>, HasU
 
         static <T> void onUpstreamResult(Connection<T> conn, Boolean v, Throwable e) {
             List<Runnable> completions = new ArrayList<>();
-            synchronized (conn) {
+            synchronized (conn.monitor) {
                 conn.pulling = false;
                 if (conn.disposed) {
                     conn.failWaiters(completions, new CancellationException("The connection was disposed"));
@@ -452,9 +456,14 @@ public final class StreamableReplay<T> implements ConnectableStreamable<T>, HasU
 
     static final class ReplayStreamer<T> implements Streamer<T> {
 
-        final Connection<T> connection;
+        /// The connection while streaming; null after {@link #finish()}.
+        Connection<T> connection;
 
-        final StreamerCancellation cancellation;
+        /// The monitor of the connection, retained to guard the cleanup after the connection is released.
+        final Object monitor;
+
+        /// The cancellation while streaming; null after {@link #finish()}.
+        StreamerCancellation cancellation;
 
         /// The position of the next event to deliver, guarded by the connection's monitor.
         long position;
@@ -473,40 +482,42 @@ public final class StreamableReplay<T> implements ConnectableStreamable<T>, HasU
 
         ReplayStreamer(Connection<T> connection, StreamerCancellation cancellation) {
             this.connection = connection;
+            this.monitor = connection.monitor;
             this.cancellation = cancellation;
         }
 
         @Override
         public @NonNull CompletionStage<Boolean> next() {
             CompletableFuture<Boolean> cf;
-            synchronized (connection) {
+            synchronized (monitor) {
                 if (finished) {
                     return NEXT_FALSE;
                 }
-                if (position < connection.buffer.headSeq) {
+                var c = connection;
+                if (position < c.buffer.headSeq) {
                     // items evicted beyond the consumer's reach are skipped
-                    position = connection.buffer.headSeq;
+                    position = c.buffer.headSeq;
                 }
-                if (connection.buffer.hasTerminalAt(position)) {
-                    var terminal = connection.buffer.terminal;
+                if (c.buffer.hasTerminalAt(position)) {
+                    var terminal = c.buffer.terminal;
                     return terminal == ReplayBuffer.COMPLETED
                             ? CompletableFuture.completedFuture(Boolean.FALSE)
                             : CompletableFuture.failedStage(ExceptionHelper.unwrap((Throwable)terminal));
                 }
-                if (position < connection.buffer.nextSeq) {
-                    var item = connection.buffer.itemAt(position);
+                if (position < c.buffer.nextSeq) {
+                    var item = c.buffer.itemAt(position);
                     position++;
                     current = item;
                     return CompletableFuture.completedFuture(Boolean.TRUE);
                 }
                 cf = new CompletableFuture<>();
                 parked = cf;
-                connection.waiters.add(this);
+                c.waiters.add(this);
                 if (cancelHook == null) {
                     cancelHook = Disposable.fromRunnable(this::onCancelled);
                     cancellation.add(cancelHook);
                 }
-                connection.schedulePull();
+                c.schedulePull();
             }
             return cf;
         }
@@ -515,12 +526,13 @@ public final class StreamableReplay<T> implements ConnectableStreamable<T>, HasU
         /// blocked consumer loop is released via a {@link CancellationException}.
         void onCancelled() {
             List<Runnable> completions = new ArrayList<>();
-            synchronized (connection) {
+            synchronized (monitor) {
                 if (finished) {
                     return;
                 }
-                connection.consumers.remove(this);
-                connection.waiters.remove(this);
+                var c = connection;
+                c.consumers.remove(this);
+                c.waiters.remove(this);
                 var cf = parked;
                 parked = null;
                 if (cf != null) {
@@ -543,9 +555,10 @@ public final class StreamableReplay<T> implements ConnectableStreamable<T>, HasU
                 parked = null;
                 return true;
             }
-            if (connection.buffer.hasTerminalAt(position)) {
+            var c = connection;
+            if (c.buffer.hasTerminalAt(position)) {
                 parked = null;
-                var terminal = connection.buffer.terminal;
+                var terminal = c.buffer.terminal;
                 if (terminal == ReplayBuffer.COMPLETED) {
                     completions.add(() -> cf.complete(Boolean.FALSE));
                 } else {
@@ -553,9 +566,9 @@ public final class StreamableReplay<T> implements ConnectableStreamable<T>, HasU
                 }
                 return true;
             }
-            if (position < connection.buffer.nextSeq) {
+            if (position < c.buffer.nextSeq) {
                 parked = null;
-                var item = connection.buffer.itemAt(position);
+                var item = c.buffer.itemAt(position);
                 position++;
                 current = item;
                 completions.add(() -> cf.complete(Boolean.TRUE));
@@ -571,18 +584,26 @@ public final class StreamableReplay<T> implements ConnectableStreamable<T>, HasU
 
         @Override
         public @NonNull CompletionStage<Void> finish() {
-            synchronized (connection) {
+            Disposable hook;
+            StreamerCancellation c;
+            synchronized (monitor) {
                 if (finished) {
                     return FINISHED;
                 }
                 finished = true;
                 parked = null;
-                connection.consumers.remove(this);
-                connection.waiters.remove(this);
+                var conn = connection;
+                connection = null;
+                current = null;
+                conn.consumers.remove(this);
+                conn.waiters.remove(this);
+                hook = cancelHook;
+                cancelHook = null;
+                c = cancellation;
+                cancellation = null;
             }
-            var hook = cancelHook;
             if (hook != null) {
-                cancellation.delete(hook);
+                c.delete(hook);
             }
             return FINISHED;
         }

@@ -15,6 +15,8 @@ package io.reactivex.rxjava4.internal.operators.streamable;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.lang.ref.Reference;
+import java.lang.ref.WeakReference;
 import java.util.NoSuchElementException;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -838,6 +840,49 @@ public class StreamableReplayTest extends StreamableBaseTest {
         assertThrows(NullPointerException.class, () -> Streamable.range(1, 2).replay(v -> v, 1, 10, TimeUnit.SECONDS, null));
         assertThrows(NullPointerException.class, () -> Streamable.range(1, 2).replay(null, 1, 10, TimeUnit.SECONDS, Schedulers.trampoline(), true));
         assertThrows(NullPointerException.class, () -> Streamable.range(1, 2).replay(v -> v, 1, 10, null, Schedulers.trampoline(), true));
+    }
+
+    @Test
+    public void finishedConsumerDoesNotRetainReplayBuffer() throws Exception {
+        var holder = finishedReplayConsumer();
+
+        assertReclaimed(holder);
+    }
+
+    static StreamerHolder finishedReplayConsumer() throws Exception {
+        Object value = new Object();
+        var connectable = Streamable.just(value).replay();
+        connectable.connect();
+        var streamer = connectable.stream(new CompositeDisposable());
+
+        assertTrue(streamer.next().toCompletableFuture().get(5, TimeUnit.SECONDS));
+        assertSame(value, streamer.current());
+        assertFalse(streamer.next().toCompletableFuture().get(5, TimeUnit.SECONDS));
+        streamer.finish().toCompletableFuture().get(5, TimeUnit.SECONDS);
+
+        return new StreamerHolder(streamer, new WeakReference<>(value));
+    }
+
+    static final class StreamerHolder {
+        final Streamer<?> streamer;
+        final WeakReference<Object> value;
+
+        StreamerHolder(Streamer<?> streamer, WeakReference<Object> value) {
+            this.streamer = streamer;
+            this.value = value;
+        }
+    }
+
+    static void assertReclaimed(StreamerHolder holder) throws Exception {
+        try {
+            for (int i = 0; i < 20 && holder.value.get() != null; i++) {
+                System.gc();
+                Thread.sleep(50);
+            }
+            assertNull(holder.value.get(), "A finished replay consumer retained its cached value");
+        } finally {
+            Reference.reachabilityFence(holder);
+        }
     }
 
     @Test

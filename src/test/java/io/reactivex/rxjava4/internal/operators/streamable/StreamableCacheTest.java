@@ -15,6 +15,8 @@ package io.reactivex.rxjava4.internal.operators.streamable;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.lang.ref.Reference;
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.*;
@@ -437,6 +439,48 @@ public class StreamableCacheTest extends StreamableBaseTest {
         var s2 = cached.stream(new CompositeDisposable());
         assertEquals(List.of(1, 2), pullAll(s2));
         assertEquals(1, source.realizations.get());
+    }
+
+    @Test
+    public void finishedConsumerDoesNotRetainCachedValue() throws Exception {
+        var holder = finishedCacheConsumer();
+
+        assertReclaimed(holder);
+    }
+
+    static StreamerHolder finishedCacheConsumer() throws Exception {
+        Object value = new Object();
+        var cached = Streamable.just(value).cache();
+        var streamer = cached.stream(new CompositeDisposable());
+
+        assertTrue(streamer.next().toCompletableFuture().get(5, TimeUnit.SECONDS));
+        assertSame(value, streamer.current());
+        assertFalse(streamer.next().toCompletableFuture().get(5, TimeUnit.SECONDS));
+        streamer.finish().toCompletableFuture().get(5, TimeUnit.SECONDS);
+
+        return new StreamerHolder(streamer, new WeakReference<>(value));
+    }
+
+    static final class StreamerHolder {
+        final Streamer<?> streamer;
+        final WeakReference<Object> value;
+
+        StreamerHolder(Streamer<?> streamer, WeakReference<Object> value) {
+            this.streamer = streamer;
+            this.value = value;
+        }
+    }
+
+    static void assertReclaimed(StreamerHolder holder) throws Exception {
+        try {
+            for (int i = 0; i < 20 && holder.value.get() != null; i++) {
+                System.gc();
+                Thread.sleep(50);
+            }
+            assertNull(holder.value.get(), "A finished cache consumer retained its cached value");
+        } finally {
+            Reference.reachabilityFence(holder);
+        }
     }
 
     @Test
