@@ -493,31 +493,30 @@ public final class StreamableReplay<T> implements ConnectableStreamable<T>, HasU
                 if (finished) {
                     return NEXT_FALSE;
                 }
-                var c = connection;
-                if (position < c.buffer.headSeq) {
+                if (position < connection.buffer.headSeq) {
                     // items evicted beyond the consumer's reach are skipped
-                    position = c.buffer.headSeq;
+                    position = connection.buffer.headSeq;
                 }
-                if (c.buffer.hasTerminalAt(position)) {
-                    var terminal = c.buffer.terminal;
+                if (connection.buffer.hasTerminalAt(position)) {
+                    var terminal = connection.buffer.terminal;
                     return terminal == ReplayBuffer.COMPLETED
                             ? CompletableFuture.completedFuture(Boolean.FALSE)
                             : CompletableFuture.failedStage(ExceptionHelper.unwrap((Throwable)terminal));
                 }
-                if (position < c.buffer.nextSeq) {
-                    var item = c.buffer.itemAt(position);
+                if (position < connection.buffer.nextSeq) {
+                    var item = connection.buffer.itemAt(position);
                     position++;
                     current = item;
                     return CompletableFuture.completedFuture(Boolean.TRUE);
                 }
                 cf = new CompletableFuture<>();
                 parked = cf;
-                c.waiters.add(this);
+                connection.waiters.add(this);
                 if (cancelHook == null) {
                     cancelHook = Disposable.fromRunnable(this::onCancelled);
                     cancellation.add(cancelHook);
                 }
-                c.schedulePull();
+                connection.schedulePull();
             }
             return cf;
         }
@@ -530,9 +529,8 @@ public final class StreamableReplay<T> implements ConnectableStreamable<T>, HasU
                 if (finished) {
                     return;
                 }
-                var c = connection;
-                c.consumers.remove(this);
-                c.waiters.remove(this);
+                connection.consumers.remove(this);
+                connection.waiters.remove(this);
                 var cf = parked;
                 parked = null;
                 if (cf != null) {
@@ -555,10 +553,9 @@ public final class StreamableReplay<T> implements ConnectableStreamable<T>, HasU
                 parked = null;
                 return true;
             }
-            var c = connection;
-            if (c.buffer.hasTerminalAt(position)) {
+            if (connection.buffer.hasTerminalAt(position)) {
                 parked = null;
-                var terminal = c.buffer.terminal;
+                var terminal = connection.buffer.terminal;
                 if (terminal == ReplayBuffer.COMPLETED) {
                     completions.add(() -> cf.complete(Boolean.FALSE));
                 } else {
@@ -566,9 +563,9 @@ public final class StreamableReplay<T> implements ConnectableStreamable<T>, HasU
                 }
                 return true;
             }
-            if (position < c.buffer.nextSeq) {
+            if (position < connection.buffer.nextSeq) {
                 parked = null;
-                var item = c.buffer.itemAt(position);
+                var item = connection.buffer.itemAt(position);
                 position++;
                 current = item;
                 completions.add(() -> cf.complete(Boolean.TRUE));

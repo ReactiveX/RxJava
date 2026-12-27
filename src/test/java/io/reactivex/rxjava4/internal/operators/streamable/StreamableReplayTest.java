@@ -407,6 +407,33 @@ public class StreamableReplayTest extends StreamableBaseTest {
     }
 
     @Test
+    public void replayRealizationFailurePropagatesAndRetries() {
+        var attempts = new AtomicInteger();
+
+        var source = new Streamable<Integer>() {
+            @Override
+            public Streamer<Integer> stream(StreamerCancellation cancellation) {
+                if (attempts.getAndIncrement() == 0) {
+                    throw new TestException();
+                }
+                return Streamable.just(1, 2).stream(cancellation);
+            }
+        };
+
+        var connectable = source.replay();
+
+        assertThrows(TestException.class, () -> connectable.connect());
+
+        connectable.connect();
+
+        connectable.test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(1, 2);
+
+        assertEquals(2, attempts.get());
+    }
+
+    @Test
     public void replayEmptyCompletesLateSubscribers() {
         var connectable = Streamable.<Integer>empty().replay();
 

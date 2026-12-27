@@ -274,27 +274,26 @@ public final class StreamableCache<T> implements Streamable<T>, HasUpstreamStrea
                 if (finished) {
                     return NEXT_FALSE;
                 }
-                var r = recording;
-                var terminal = r.terminal;
-                if (terminal != null && position >= r.items.size()) {
+                var terminal = recording.terminal;
+                if (terminal != null && position >= recording.items.size()) {
                     return terminal == Recording.COMPLETED
                             ? CompletableFuture.completedFuture(Boolean.FALSE)
                             : CompletableFuture.failedStage(ExceptionHelper.unwrap((Throwable)terminal));
                 }
-                if (position < r.items.size()) {
-                    var item = r.items.get(position);
+                if (position < recording.items.size()) {
+                    var item = recording.items.get(position);
                     position++;
                     current = item;
                     return CompletableFuture.completedFuture(Boolean.TRUE);
                 }
                 cf = new CompletableFuture<>();
                 parked = cf;
-                r.waiters.add(this);
+                recording.waiters.add(this);
                 if (cancelHook == null) {
                     cancelHook = Disposable.fromRunnable(this::onCancelled);
                     cancellation.add(cancelHook);
                 }
-                r.schedulePull();
+                recording.schedulePull();
             }
             return cf;
         }
@@ -323,8 +322,7 @@ public final class StreamableCache<T> implements Streamable<T>, HasUpstreamStrea
         void serve(List<Runnable> completions) {
             var cf = parked;
             parked = null;
-            var r = recording;
-            var terminal = r.terminal;
+            var terminal = recording.terminal;
             if (terminal != null) {
                 if (terminal == Recording.COMPLETED) {
                     completions.add(() -> cf.complete(Boolean.FALSE));
@@ -332,7 +330,7 @@ public final class StreamableCache<T> implements Streamable<T>, HasUpstreamStrea
                     completions.add(() -> cf.completeExceptionally(ExceptionHelper.unwrap((Throwable)terminal)));
                 }
             } else {
-                var item = r.items.get(position);
+                var item = recording.items.get(position);
                 position++;
                 current = item;
                 completions.add(() -> cf.complete(Boolean.TRUE));
