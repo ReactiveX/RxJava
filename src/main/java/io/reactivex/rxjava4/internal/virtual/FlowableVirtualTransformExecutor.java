@@ -90,8 +90,6 @@ public final class FlowableVirtualTransformExecutor<T, R> extends Flowable<R> {
 
         volatile boolean cancelled;
 
-        static final Throwable STOP = new Throwable("Downstream cancelled");
-
         long produced;
 
         Worker worker;
@@ -152,7 +150,7 @@ public final class FlowableVirtualTransformExecutor<T, R> extends Flowable<R> {
             }
 
             if (cancelled) {
-                throw STOP;
+                throw new CancellationException("Downstream cancelled");
             }
 
             downstream.onNext(item);
@@ -232,7 +230,7 @@ public final class FlowableVirtualTransformExecutor<T, R> extends Flowable<R> {
                     }
                 } catch (Throwable ex) {
                     Exceptions.throwIfFatal(ex);
-                    if (ex != STOP && !cancelled) {
+                    if (!cancelled && !(ex instanceof CancellationException)) {
                         upstream.cancel();
                         downstream.onError(ExceptionHelper.unwrap(ex));
                     }

@@ -15,7 +15,7 @@ package io.reactivex.rxjava4.internal.operators.streamable;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.*;
 
 import org.junit.jupiter.api.Test;
 
@@ -46,6 +46,8 @@ public class StreamableTestSubscriberTest extends StreamableBaseTest {
         .test(1, true);
 
         assertTrue(ts.isCancelled());
-        ts.assertEmpty();
+
+        ts.awaitDone(5, TimeUnit.SECONDS)
+        .assertFailure(CancellationException.class);
     }
 }

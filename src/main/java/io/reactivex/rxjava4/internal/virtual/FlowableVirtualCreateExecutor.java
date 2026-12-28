@@ -15,22 +15,14 @@ package io.reactivex.rxjava4.internal.virtual;
 
 import java.io.Serial;
 import java.util.Objects;
-import java.util.concurrent.Callable;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Flow.Subscriber;
-import java.util.concurrent.Flow.Subscription;
-import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.*;
+import java.util.concurrent.Flow.*;
 import java.util.concurrent.atomic.AtomicLong;
 
-import io.reactivex.rxjava4.core.Flowable;
-import io.reactivex.rxjava4.core.Scheduler;
-import io.reactivex.rxjava4.core.VirtualEmitter;
-import io.reactivex.rxjava4.core.VirtualGenerator;
-import io.reactivex.rxjava4.disposables.CompositeDisposable;
-import io.reactivex.rxjava4.disposables.DisposableStreamerCancellation;
+import io.reactivex.rxjava4.core.*;
+import io.reactivex.rxjava4.disposables.*;
 import io.reactivex.rxjava4.exceptions.Exceptions;
-import io.reactivex.rxjava4.internal.util.BackpressureHelper;
-import io.reactivex.rxjava4.internal.util.ExceptionHelper;
+import io.reactivex.rxjava4.internal.util.*;
 
 /**
  * Runs a generator callback on a virtual thread backed by a Worker of the given scheduler
@@ -47,15 +39,21 @@ public final class FlowableVirtualCreateExecutor<T> extends Flowable<T> {
 
     final Scheduler scheduler;
 
-    public FlowableVirtualCreateExecutor(VirtualGenerator<T> generator, ExecutorService executor, Scheduler scheduler) {
+    /// If the operator runs for Flowables directly, suppress the CancellationException
+    /// If the operator runs as a placeholder for Streamable.create, signal the CancellationException
+    final boolean suppressCancellationException;
+
+    public FlowableVirtualCreateExecutor(VirtualGenerator<T> generator,
+            ExecutorService executor, Scheduler scheduler, boolean suppressCancellationException) {
         this.generator = generator;
         this.executor = executor;
         this.scheduler = scheduler;
+        this.suppressCancellationException = suppressCancellationException;
     }
 
     @Override
     protected void subscribeActual(Subscriber<? super T> s) {
-        var parent = new ExecutorVirtualCreateSubscription<>(s, generator);
+        var parent = new ExecutorVirtualCreateSubscription<>(s, generator, suppressCancellationException);
         s.onSubscribe(parent);
 
         if (executor != null) {
@@ -85,19 +83,21 @@ public final class FlowableVirtualCreateExecutor<T> extends Flowable<T> {
 
         volatile boolean cancelled;
 
-        static final Throwable STOP = new Throwable("Downstream cancelled");
-
         long produced;
 
         Scheduler.Worker worker;
 
         final DisposableStreamerCancellation canceller;
 
-        ExecutorVirtualCreateSubscription(Subscriber<? super T> downstream, VirtualGenerator<T> generator) {
+        final boolean suppressCancellationException;
+
+        ExecutorVirtualCreateSubscription(Subscriber<? super T> downstream, VirtualGenerator<T> generator,
+                boolean suppressCancellationException) {
             this.downstream = downstream;
             this.generator = generator;
             this.consumerReady = new VirtualResumable();
             this.canceller = new CompositeDisposable();
+            this.suppressCancellationException = suppressCancellationException;
         }
 
         @Override
@@ -112,7 +112,8 @@ public final class FlowableVirtualCreateExecutor<T> extends Flowable<T> {
                     generator.generate(this);
                 } catch (Throwable ex) {
                     Exceptions.throwIfFatal(ex);
-                    if (ex != STOP && !cancelled) {
+                    var isCancellation = cancelled || ex instanceof CancellationException;
+                    if (!suppressCancellationException || !isCancellation) {
                         downstream.onError(ExceptionHelper.unwrap(ex));
                     }
                     return null;
@@ -153,7 +154,7 @@ public final class FlowableVirtualCreateExecutor<T> extends Flowable<T> {
             }
 
             if (cancelled) {
-                throw STOP;
+                throw new CancellationException("Downstream cancelled");
             }
 
             downstream.onNext(item);
