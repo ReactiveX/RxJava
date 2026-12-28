@@ -29,11 +29,7 @@ import io.reactivex.rxjava4.testsupport.TestHelper;
 public class CheckAnonClassForLambdaTest extends RxJavaTest {
 
     @Test
-    public void checkAndUpdateLicenses() throws Exception {
-        if (System.getenv("CI") != null) {
-            // no point in changing the files in CI
-            return;
-        }
+    public void checkPossibleLambdaUse() throws Exception {
         File f = TestHelper.findSource("Flowable");
         if (f == null) {
             return;

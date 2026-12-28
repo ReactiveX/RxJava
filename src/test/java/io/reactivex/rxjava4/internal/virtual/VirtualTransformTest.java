@@ -13,11 +13,11 @@
 
 package io.reactivex.rxjava4.internal.virtual;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.io.IOException;
 import java.util.concurrent.*;
-import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.*;
 
 import org.junit.jupiter.api.Test;
 
@@ -98,5 +98,51 @@ public class VirtualTransformTest extends RxJavaTest {
         .test()
         .awaitDone(1, TimeUnit.SECONDS)
         .assertValues(1));
+    }
+
+    @Test
+    public void cancellationException() throws Throwable {
+        var exceptionRef = new AtomicReference<Throwable>();
+        var threadRef = new AtomicReference<Thread>();
+
+        withVirtual(exec -> {
+            var ts = Flowable.just(1)
+            .virtualTransform((_, emitter, _) -> {
+                threadRef.set(Thread.currentThread());
+                try {
+                    emitter.emit(0);
+                } catch (Throwable ex) {
+                    exceptionRef.set(ex);
+                }
+            }, exec)
+            .test(0L);
+
+            for (;;) {
+                var thread = threadRef.get();
+                if (thread != null && thread.getState() == Thread.State.WAITING) {
+                    break;
+                }
+                Thread.sleep(1);
+            }
+
+            ts.cancel();
+
+            for (;;) {
+                var thread = threadRef.get();
+                if (thread != null && thread.getState() == Thread.State.TERMINATED) {
+                    break;
+                }
+                Thread.sleep(1);
+            }
+
+            var ex = exceptionRef.get();
+            assertNotNull(ex, "exceptionRef contains null");
+            assertTrue(ex instanceof CancellationException, ex.toString());
+            assertEquals("Downstream cancelled", ex.getMessage(), "Message mismatch");
+
+            ts.assertNoErrors()
+            .assertNoValues()
+            .assertNotComplete();
+        });
     }
 }

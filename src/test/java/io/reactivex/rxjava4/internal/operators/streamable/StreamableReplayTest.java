@@ -410,14 +410,11 @@ public class StreamableReplayTest extends StreamableBaseTest {
     public void replayRealizationFailurePropagatesAndRetries() {
         var attempts = new AtomicInteger();
 
-        var source = new Streamable<Integer>() {
-            @Override
-            public Streamer<Integer> stream(StreamerCancellation cancellation) {
-                if (attempts.getAndIncrement() == 0) {
-                    throw new TestException();
-                }
-                return Streamable.just(1, 2).stream(cancellation);
+        var source = (Streamable<Integer>) cancellation -> {
+            if (attempts.getAndIncrement() == 0) {
+                throw new TestException();
             }
+            return Streamable.just(1, 2).stream(cancellation);
         };
 
         var connectable = source.replay();

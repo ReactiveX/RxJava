@@ -15,22 +15,14 @@ package io.reactivex.rxjava4.internal.virtual;
 
 import java.io.Serial;
 import java.util.Objects;
-import java.util.concurrent.Callable;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Flow.Subscriber;
-import java.util.concurrent.Flow.Subscription;
-import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.*;
+import java.util.concurrent.Flow.*;
 import java.util.concurrent.atomic.AtomicLong;
 
-import io.reactivex.rxjava4.core.Flowable;
-import io.reactivex.rxjava4.core.Scheduler;
-import io.reactivex.rxjava4.core.VirtualEmitter;
-import io.reactivex.rxjava4.core.VirtualGenerator;
-import io.reactivex.rxjava4.disposables.CompositeDisposable;
-import io.reactivex.rxjava4.disposables.DisposableStreamerCancellation;
+import io.reactivex.rxjava4.core.*;
+import io.reactivex.rxjava4.disposables.*;
 import io.reactivex.rxjava4.exceptions.Exceptions;
-import io.reactivex.rxjava4.internal.util.BackpressureHelper;
-import io.reactivex.rxjava4.internal.util.ExceptionHelper;
+import io.reactivex.rxjava4.internal.util.*;
 
 /**
  * Runs a generator callback on a virtual thread backed by a Worker of the given scheduler
@@ -85,8 +77,6 @@ public final class FlowableVirtualCreateExecutor<T> extends Flowable<T> {
 
         volatile boolean cancelled;
 
-        static final Throwable STOP = new Throwable("Downstream cancelled");
-
         long produced;
 
         Scheduler.Worker worker;
@@ -112,7 +102,7 @@ public final class FlowableVirtualCreateExecutor<T> extends Flowable<T> {
                     generator.generate(this);
                 } catch (Throwable ex) {
                     Exceptions.throwIfFatal(ex);
-                    if (ex != STOP && !cancelled) {
+                    if (!cancelled && !(ex instanceof CancellationException)) {
                         downstream.onError(ExceptionHelper.unwrap(ex));
                     }
                     return null;
@@ -153,7 +143,7 @@ public final class FlowableVirtualCreateExecutor<T> extends Flowable<T> {
             }
 
             if (cancelled) {
-                throw STOP;
+                throw new CancellationException("Downstream cancelled");
             }
 
             downstream.onNext(item);

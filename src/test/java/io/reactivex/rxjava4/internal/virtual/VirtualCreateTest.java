@@ -29,7 +29,7 @@
 
 package io.reactivex.rxjava4.internal.virtual;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.io.IOException;
 import java.util.concurrent.*;
@@ -37,12 +37,11 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.Test;
 
-import io.reactivex.rxjava4.core.Flowable;
+import io.reactivex.rxjava4.core.*;
 import io.reactivex.rxjava4.core.config.StandardBufferedConfig;
-import io.reactivex.rxjava4.internal.operators.streamable.StreamableBaseTest;
 import io.reactivex.rxjava4.schedulers.Schedulers;
 
-public class VirtualCreateTest extends StreamableBaseTest {
+public class VirtualCreateTest extends RxJavaTest {
 
     @Test
     public void checkIsInsideVirtualThread() {
@@ -111,5 +110,50 @@ public class VirtualCreateTest extends StreamableBaseTest {
         .test()
         .awaitDone(5, TimeUnit.SECONDS)
         .assertError(IOException.class));
+    }
+
+    @Test
+    public void cancellationException() throws Throwable {
+        var exceptionRef = new AtomicReference<Throwable>();
+        var threadRef = new AtomicReference<Thread>();
+
+        withVirtual(exec -> {
+            var ts = Flowable.virtualCreate(emitter -> {
+                threadRef.set(Thread.currentThread());
+                try {
+                    emitter.emit(0);
+                } catch (Throwable ex) {
+                    exceptionRef.set(ex);
+                }
+            }, exec)
+            .test(0L);
+
+            for (;;) {
+                var thread = threadRef.get();
+                if (thread != null && thread.getState() == Thread.State.WAITING) {
+                    break;
+                }
+                Thread.sleep(1);
+            }
+
+            ts.cancel();
+
+            for (;;) {
+                var thread = threadRef.get();
+                if (thread != null && thread.getState() == Thread.State.TERMINATED) {
+                    break;
+                }
+                Thread.sleep(1);
+            }
+
+            var ex = exceptionRef.get();
+            assertNotNull(ex, "exceptionRef contains null");
+            assertTrue(ex instanceof CancellationException, ex.toString());
+            assertEquals("Downstream cancelled", ex.getMessage(), "Message mismatch");
+
+            ts.assertNoErrors()
+            .assertNoValues()
+            .assertNotComplete();
+        });
     }
 }
