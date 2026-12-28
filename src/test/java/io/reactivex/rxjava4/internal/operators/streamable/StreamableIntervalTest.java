@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.concurrent.*;
 
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.*;
 
 import io.reactivex.rxjava4.core.Streamable;
 import io.reactivex.rxjava4.schedulers.Schedulers;
@@ -89,10 +89,12 @@ public class StreamableIntervalTest extends StreamableBaseTest {
     }
 
     @Test
-    public void unboundedUntilCancelled() {
+    public void unboundedUntilCancelled() throws Throwable {
         var ts = Streamable.interval(20, TimeUnit.MILLISECONDS, Schedulers.single())
         .test();
-        ts.awaitDone(1, TimeUnit.SECONDS);
+
+        Thread.sleep(1000);
+
         if (ts.values().isEmpty()) {
             throw new AssertionError("No values emitted within 1s");
         }
