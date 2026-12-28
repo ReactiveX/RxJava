@@ -244,6 +244,27 @@ public class StreamablePublishTest extends StreamableBaseTest {
         streamer.finish().toCompletableFuture().get(5, TimeUnit.SECONDS);
     }
 
+    @Test
+    public void finishWithParkedPullRemovesCancelHook() throws Exception {
+        var dsp = new DispatchStreamProcessor<Integer>();
+
+        var connectable = dsp.publish();
+        connectable.connect();
+
+        var cancellation = new CompositeDisposable();
+        var streamer = connectable.stream(cancellation);
+
+        // park a pull with no items available, which registers the cancel hook
+        streamer.next();
+        assertEquals(1, cancellation.size());
+
+        streamer.finish().toCompletableFuture().get(5, TimeUnit.SECONDS);
+
+        assertEquals(0, cancellation.size(), "finish did not remove the cancel hook");
+        cancellation.dispose();
+        streamer.finish().toCompletableFuture().get(5, TimeUnit.SECONDS);
+    }
+
     static StreamerHolder finishedPublishConsumer() throws Exception {
         Object value = new Object();
         var connectable = Streamable.just(value).publish();
