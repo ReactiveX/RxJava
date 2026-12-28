@@ -265,6 +265,75 @@ public class StreamablePublishTest extends StreamableBaseTest {
         streamer.finish().toCompletableFuture().get(5, TimeUnit.SECONDS);
     }
 
+    @Test
+    public void publishRealizationFailurePropagatesAndRetries() {
+        var attempts = new AtomicInteger();
+
+        var source = new Streamable<Integer>() {
+            @Override
+            public Streamer<Integer> stream(StreamerCancellation cancellation) {
+                if (attempts.getAndIncrement() == 0) {
+                    throw new TestException();
+                }
+                return Streamable.just(1, 2).stream(cancellation);
+            }
+        };
+
+        var connectable = source.publish();
+
+        assertThrows(TestException.class, () -> connectable.connect());
+
+        connectable.connect();
+
+        connectable.test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(1, 2);
+
+        assertEquals(2, attempts.get());
+    }
+
+    @Test
+    public void cancelWithParkedPullCompletesExceptionally() throws Exception {
+        var dsp = new DispatchStreamProcessor<Integer>();
+
+        var connectable = dsp.publish();
+        connectable.connect();
+
+        var cancellation = new CompositeDisposable();
+        var streamer = connectable.stream(cancellation);
+
+        var pull = streamer.next().toCompletableFuture();
+        assertEquals(1, cancellation.size(), "The parked pull did not register a cancel hook");
+
+        cancellation.dispose();
+
+        Throwable failure;
+        try {
+            pull.get(5, TimeUnit.SECONDS);
+            fail("Expected the parked pull to complete exceptionally");
+            failure = null;
+        } catch (ExecutionException ex) {
+            failure = ex.getCause();
+        } catch (CancellationException ex) {
+            failure = ex;
+        }
+        assertTrue(failure instanceof CancellationException, "Expected CancellationException but got " + failure);
+
+        streamer.finish().toCompletableFuture().get(5, TimeUnit.SECONDS);
+    }
+
+    @Test
+    public void finishBeforeFirstPull() throws Exception {
+        var connectable = Streamable.just(1).publish();
+        connectable.connect();
+
+        var streamer = connectable.stream(new CompositeDisposable());
+
+        streamer.finish().toCompletableFuture().get(5, TimeUnit.SECONDS);
+
+        assertFalse(streamer.next().toCompletableFuture().get(5, TimeUnit.SECONDS));
+    }
+
     static StreamerHolder finishedPublishConsumer() throws Exception {
         Object value = new Object();
         var connectable = Streamable.just(value).publish();
