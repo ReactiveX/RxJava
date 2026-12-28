@@ -228,6 +228,22 @@ public class StreamablePublishTest extends StreamableBaseTest {
         assertReclaimed(holder);
     }
 
+    @Test
+    public void repeatedFinishIsIdempotent() throws Exception {
+        var connectable = Streamable.just(1).publish();
+        connectable.connect();
+        var cancellation = new CompositeDisposable();
+        var streamer = connectable.stream(cancellation);
+
+        assertTrue(streamer.next().toCompletableFuture().get(5, TimeUnit.SECONDS));
+        assertEquals(1, streamer.current());
+        streamer.finish().toCompletableFuture().get(5, TimeUnit.SECONDS);
+        streamer.finish().toCompletableFuture().get(5, TimeUnit.SECONDS);
+        assertFalse(streamer.next().toCompletableFuture().get(5, TimeUnit.SECONDS));
+        cancellation.dispose();
+        streamer.finish().toCompletableFuture().get(5, TimeUnit.SECONDS);
+    }
+
     static StreamerHolder finishedPublishConsumer() throws Exception {
         Object value = new Object();
         var connectable = Streamable.just(value).publish();
