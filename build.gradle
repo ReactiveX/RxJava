@@ -15,7 +15,7 @@ plugins {
 ext {
     reactiveStreamsVersion = "1.0.4"
     junitVersion = "4.13.2"
-    testNgVersion = "7.12.0"
+    testNgVersion = "7.13.0"
     mockitoVersion = "5.23.0"
     mockitoJUnitVersion = "5.25.0"
     jmhLibVersion = "1.37"
