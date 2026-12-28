@@ -15,6 +15,8 @@ package io.reactivex.rxjava4.internal.operators.streamable;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.lang.ref.Reference;
+import java.lang.ref.WeakReference;
 import java.util.NoSuchElementException;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -217,6 +219,49 @@ public class StreamablePublishTest extends StreamableBaseTest {
         s2.finish().toCompletableFuture().get(5, TimeUnit.SECONDS);
 
         assertEquals(4, source.pulls.get(), "The upstream was pulled a wrong number of times");
+    }
+
+    @Test
+    public void finishedConsumerDoesNotRetainPublishedValue() throws Exception {
+        var holder = finishedPublishConsumer();
+
+        assertReclaimed(holder);
+    }
+
+    static StreamerHolder finishedPublishConsumer() throws Exception {
+        Object value = new Object();
+        var connectable = Streamable.just(value).publish();
+        connectable.connect();
+        var streamer = connectable.stream(new CompositeDisposable());
+
+        assertTrue(streamer.next().toCompletableFuture().get(5, TimeUnit.SECONDS));
+        assertSame(value, streamer.current());
+        assertFalse(streamer.next().toCompletableFuture().get(5, TimeUnit.SECONDS));
+        streamer.finish().toCompletableFuture().get(5, TimeUnit.SECONDS);
+
+        return new StreamerHolder(streamer, new WeakReference<>(value));
+    }
+
+    static final class StreamerHolder {
+        final Streamer<?> streamer;
+        final WeakReference<Object> value;
+
+        StreamerHolder(Streamer<?> streamer, WeakReference<Object> value) {
+            this.streamer = streamer;
+            this.value = value;
+        }
+    }
+
+    static void assertReclaimed(StreamerHolder holder) throws Exception {
+        try {
+            for (int i = 0; i < 20 && holder.value.get() != null; i++) {
+                System.gc();
+                Thread.sleep(50);
+            }
+            assertNull(holder.value.get(), "A finished publish consumer retained its published value");
+        } finally {
+            Reference.reachabilityFence(holder);
+        }
     }
 
     @Test
