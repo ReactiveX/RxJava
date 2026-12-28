@@ -196,7 +196,8 @@ public class StreamableFromFactoriesTest extends StreamableBaseTest {
         ts.cancel();
         cf.complete(1);
 
-        ts.assertEmpty();
+        ts.awaitDone(5, TimeUnit.SECONDS)
+        .assertFailure(CancellationException.class);
     }
 
     @Test
