@@ -621,19 +621,16 @@ public final class StreamablePublish<T> implements ConnectableStreamable<T>, Has
                 }
                 finished = true;
                 parked = null;
-                var conn = connection;
+                connection.consumers.remove(this);
+                connection.waiters.remove(this);
                 connection = null;
                 current = null;
-                if (conn != null) {
-                    conn.consumers.remove(this);
-                    conn.waiters.remove(this);
-                }
                 hook = cancelHook;
                 cancelHook = null;
                 c = cancellation;
                 cancellation = null;
             }
-            if (hook != null && c != null) {
+            if (hook != null) {
                 c.delete(hook);
             }
             return FINISHED;
