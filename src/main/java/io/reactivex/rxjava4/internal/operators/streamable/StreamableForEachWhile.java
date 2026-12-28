@@ -17,6 +17,7 @@ import java.util.Objects;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 import io.reactivex.rxjava4.annotations.NonNull;
@@ -30,6 +31,7 @@ import io.reactivex.rxjava4.functions.Action;
 import io.reactivex.rxjava4.functions.Consumer;
 import io.reactivex.rxjava4.functions.Predicate;
 import io.reactivex.rxjava4.internal.util.ExceptionHelper;
+import io.reactivex.rxjava4.plugins.RxJavaPlugins;
 
 /**
  * ForEachWhile implementation to unclutter the {@link Streamable} type.
@@ -65,6 +67,13 @@ public record StreamableForEachWhile() {
             @NonNull ExecutorService executor) {
         var future = CompletableFuture.runAsync(() -> {
             Throwable finallyCrash = null;
+            // A source failure relayed after dispose() retired the pull stage: the
+            // retirement winning the race must not lose the failure the source settled with.
+            // The relay records it here before checking pullLoopDone, and this loop sets
+            // pullLoopDone before reading it, so exactly one of them reports it.
+            var pullFailure = new AtomicReference<Throwable>();
+            var pullFailureReported = new AtomicBoolean();
+            var pullLoopDone = new AtomicBoolean();
             try {
                 try {
                     var str = me.stream(canceller);
@@ -83,11 +92,23 @@ public record StreamableForEachWhile() {
                         var registered = canceller.add(pullRetire);
                         try {
                             while (!canceller.isDisposed()) {
+                                pullFailure.set(null);
                                 var ownPull = new CompletableFuture<Boolean>();
                                 var pull = str.next();
                                 pull.whenComplete((v, e) -> {
                                     if (e != null) {
-                                        ownPull.completeExceptionally(e);
+                                        if (!ownPull.completeExceptionally(e)) {
+                                            // dispose() retired the pull first; remember the
+                                            // failure so it is not lost (see the catch below)
+                                            pullFailure.compareAndSet(null, e);
+                                            var failure = ExceptionHelper.unwrap(e);
+                                            if (pullLoopDone.get()
+                                                    && !(failure instanceof CancellationException)
+                                                    && !(failure instanceof InterruptedException)
+                                                    && pullFailureReported.compareAndSet(false, true)) {
+                                                RxJavaPlugins.onError(failure);
+                                            }
+                                        }
                                     } else {
                                         ownPull.complete(v);
                                     }
@@ -122,8 +143,24 @@ public record StreamableForEachWhile() {
                 } catch (Throwable crash) {
                     Exceptions.throwIfFatal(crash);
                     finallyCrash = ExceptionHelper.unwrapAndCombine(crash, finallyCrash);
+                    pullLoopDone.set(true);
+                    var sourceFailure = pullFailure.get();
+                    if (sourceFailure != null && finallyCrash instanceof CancellationException
+                            && pullFailureReported.compareAndSet(false, true)) {
+                        // retireParkedPull() cancelled the pull stage before the relay could
+                        // deliver the source failure; report the source failure instead,
+                        // unless the relay already reported it after this loop finished
+                        finallyCrash = ExceptionHelper.unwrapAndCombine(sourceFailure, finallyCrash);
+                    }
                 }
                 if (canceller.isDisposed()) {
+                    // A source failure settled along the cancelled path is reported as
+                    // undeliverable; cancellation interruptions are expected and the
+                    // stage itself was cancelled already.
+                    if (finallyCrash != null && !(finallyCrash instanceof InterruptedException)
+                            && !(finallyCrash instanceof CancellationException)) {
+                        RxJavaPlugins.onError(finallyCrash);
+                    }
                     throw new CancellationException("forEachWhile() canceled");
                 }
                 if (finallyCrash != null) {
