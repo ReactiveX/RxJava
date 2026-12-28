@@ -15,7 +15,7 @@ package io.reactivex.rxjava4.internal.operators.streamable;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.*;
 
 import org.junit.jupiter.api.Test;
 
@@ -297,7 +297,8 @@ public class DispatchStreamProcessorTest extends StreamableBaseTest {
         ts.awaitDone(5, TimeUnit.SECONDS)
         .assertResult(1, 2, 3, 4, 5);
 
-        ts2.assertEmpty();
+        ts2.awaitDone(5, TimeUnit.SECONDS)
+        .assertFailure(CancellationException.class);
 
         assertNoStreamers(dsp, 1000);
         assertTrue(dsp.hasComplete(), "dsp has completed?");
@@ -332,7 +333,8 @@ public class DispatchStreamProcessorTest extends StreamableBaseTest {
         ts2.awaitDone(5, TimeUnit.SECONDS)
         .assertResult(1, 2, 3, 4, 5);
 
-        ts.assertEmpty();
+        ts.awaitDone(5, TimeUnit.SECONDS)
+        .assertFailure(CancellationException.class);
 
         assertNoStreamers(dsp, 1000);
         assertTrue(dsp.hasComplete(), "dsp has completed?");

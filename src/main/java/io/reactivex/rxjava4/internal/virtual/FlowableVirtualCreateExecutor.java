@@ -39,15 +39,21 @@ public final class FlowableVirtualCreateExecutor<T> extends Flowable<T> {
 
     final Scheduler scheduler;
 
-    public FlowableVirtualCreateExecutor(VirtualGenerator<T> generator, ExecutorService executor, Scheduler scheduler) {
+    /// If the operator runs for Flowables directly, suppress the CancellationException
+    /// If the operator runs as a placeholder for Streamable.create, signal the CancellationException
+    final boolean suppressCancellationException;
+
+    public FlowableVirtualCreateExecutor(VirtualGenerator<T> generator,
+            ExecutorService executor, Scheduler scheduler, boolean suppressCancellationException) {
         this.generator = generator;
         this.executor = executor;
         this.scheduler = scheduler;
+        this.suppressCancellationException = suppressCancellationException;
     }
 
     @Override
     protected void subscribeActual(Subscriber<? super T> s) {
-        var parent = new ExecutorVirtualCreateSubscription<>(s, generator);
+        var parent = new ExecutorVirtualCreateSubscription<>(s, generator, suppressCancellationException);
         s.onSubscribe(parent);
 
         if (executor != null) {
@@ -83,11 +89,15 @@ public final class FlowableVirtualCreateExecutor<T> extends Flowable<T> {
 
         final DisposableStreamerCancellation canceller;
 
-        ExecutorVirtualCreateSubscription(Subscriber<? super T> downstream, VirtualGenerator<T> generator) {
+        final boolean suppressCancellationException;
+
+        ExecutorVirtualCreateSubscription(Subscriber<? super T> downstream, VirtualGenerator<T> generator,
+                boolean suppressCancellationException) {
             this.downstream = downstream;
             this.generator = generator;
             this.consumerReady = new VirtualResumable();
             this.canceller = new CompositeDisposable();
+            this.suppressCancellationException = suppressCancellationException;
         }
 
         @Override
@@ -102,7 +112,8 @@ public final class FlowableVirtualCreateExecutor<T> extends Flowable<T> {
                     generator.generate(this);
                 } catch (Throwable ex) {
                     Exceptions.throwIfFatal(ex);
-                    if (!cancelled && !(ex instanceof CancellationException)) {
+                    var isCancellation = cancelled || ex instanceof CancellationException;
+                    if (!suppressCancellationException || !isCancellation) {
                         downstream.onError(ExceptionHelper.unwrap(ex));
                     }
                     return null;

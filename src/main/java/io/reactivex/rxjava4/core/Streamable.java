@@ -15,19 +15,17 @@ package io.reactivex.rxjava4.core;
 
 import java.util.*;
 import java.util.concurrent.*;
-import java.util.concurrent.atomic.*;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.*;
 
 import io.reactivex.rxjava4.annotations.*;
 import io.reactivex.rxjava4.core.config.*;
 import io.reactivex.rxjava4.disposables.*;
 import io.reactivex.rxjava4.functions.*;
-import io.reactivex.rxjava4.internal.functions.Functions;
-import io.reactivex.rxjava4.internal.functions.ObjectHelper;
+import io.reactivex.rxjava4.internal.functions.*;
 import io.reactivex.rxjava4.internal.operators.streamable.*;
-import io.reactivex.rxjava4.internal.util.ArrayListSupplier;
-import io.reactivex.rxjava4.internal.util.ExceptionHelper;
-import io.reactivex.rxjava4.internal.util.HashMapSupplier;
+import io.reactivex.rxjava4.internal.util.*;
+import io.reactivex.rxjava4.internal.virtual.FlowableVirtualCreateExecutor;
 import io.reactivex.rxjava4.plugins.RxJavaPlugins;
 import io.reactivex.rxjava4.schedulers.*;
 import io.reactivex.rxjava4.subscribers.TestSubscriber;
@@ -868,12 +866,14 @@ public interface Streamable<@NonNull T> {
      * @param <T> the element type
      * @param generator the generator to use
      * @return the streamable instance
+     * @throws NullPointerException if {@code generator} is {@code null}
      */
     @CheckReturnValue
     @NonNull
     static <@NonNull T> Streamable<T> create(@NonNull VirtualGenerator<T> generator) {
         // FIXME native implementation
-        return Flowable.virtualCreate(generator)
+        Objects.requireNonNull(generator, "generator is null");
+        return new FlowableVirtualCreateExecutor<T>(generator, null, Schedulers.virtual(), false)
                 .toStreamable();
     }
 
@@ -903,7 +903,9 @@ public interface Streamable<@NonNull T> {
     @NonNull
     static <@NonNull T> Streamable<T> create(@NonNull VirtualGenerator<T> generator, @NonNull Scheduler scheduler) {
         // FIXME native implementation
-        return Flowable.virtualCreate(generator, scheduler)
+        Objects.requireNonNull(generator, "generator is null");
+        Objects.requireNonNull(scheduler, "scheduler is null");
+        return new FlowableVirtualCreateExecutor<T>(generator, null, scheduler, false)
                 .toStreamable();
     }
 
@@ -916,12 +918,15 @@ public interface Streamable<@NonNull T> {
      * @param generator the generator to use
      * @param executor the executor to run the virtual generator on
      * @return the streamable instance
+     * @throws NullPointerException if {@code generator} or {@code executor} is {@code null}
      */
     @CheckReturnValue
     @NonNull
     static <@NonNull T> Streamable<T> create(@NonNull VirtualGenerator<T> generator, @NonNull ExecutorService executor) {
         // FIXME native implementation
-        return Flowable.virtualCreate(generator, executor)
+        Objects.requireNonNull(generator, "generator is null");
+        Objects.requireNonNull(executor, "executor is null");
+        return new FlowableVirtualCreateExecutor<T>(generator, executor, null, false)
                 .toStreamable();
     }
 
@@ -10255,10 +10260,10 @@ public interface Streamable<@NonNull T> {
      */
     default void subscribe(@NonNull Flow.Subscriber<? super T> subscriber, @NonNull ExecutorService executor) {
         final Streamable<T> me = this;
-        Flowable.<T>virtualCreate(emitter -> {
+        new FlowableVirtualCreateExecutor<T>(emitter -> {
             var cf = me.forEach(emitter::emit, emitter.canceller().derive(), executor);
             cf.await();
-        }, executor)
+        }, executor, null, false)
         .subscribe(subscriber);
     }
 
