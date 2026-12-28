@@ -15,6 +15,8 @@ package io.reactivex.rxjava4.internal.operators.streamable;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.lang.ref.Reference;
+import java.lang.ref.WeakReference;
 import java.util.NoSuchElementException;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -217,6 +219,155 @@ public class StreamablePublishTest extends StreamableBaseTest {
         s2.finish().toCompletableFuture().get(5, TimeUnit.SECONDS);
 
         assertEquals(4, source.pulls.get(), "The upstream was pulled a wrong number of times");
+    }
+
+    @Test
+    public void finishedConsumerDoesNotRetainPublishedValue() throws Exception {
+        var holder = finishedPublishConsumer();
+
+        assertReclaimed(holder);
+    }
+
+    @Test
+    public void repeatedFinishIsIdempotent() throws Exception {
+        var connectable = Streamable.just(1).publish();
+        connectable.connect();
+        var cancellation = new CompositeDisposable();
+        var streamer = connectable.stream(cancellation);
+
+        assertTrue(streamer.next().toCompletableFuture().get(5, TimeUnit.SECONDS));
+        assertEquals(1, streamer.current());
+        streamer.finish().toCompletableFuture().get(5, TimeUnit.SECONDS);
+        streamer.finish().toCompletableFuture().get(5, TimeUnit.SECONDS);
+        assertFalse(streamer.next().toCompletableFuture().get(5, TimeUnit.SECONDS));
+        cancellation.dispose();
+        streamer.finish().toCompletableFuture().get(5, TimeUnit.SECONDS);
+    }
+
+    @Test
+    public void finishWithParkedPullRemovesCancelHook() throws Exception {
+        var dsp = new DispatchStreamProcessor<Integer>();
+
+        var connectable = dsp.publish();
+        connectable.connect();
+
+        var cancellation = new CompositeDisposable();
+        var streamer = connectable.stream(cancellation);
+
+        // park a pull with no items available, which registers the cancel hook
+        streamer.next();
+        assertEquals(1, cancellation.size());
+
+        streamer.finish().toCompletableFuture().get(5, TimeUnit.SECONDS);
+
+        assertEquals(0, cancellation.size(), "finish did not remove the cancel hook");
+        cancellation.dispose();
+        streamer.finish().toCompletableFuture().get(5, TimeUnit.SECONDS);
+    }
+
+    @Test
+    public void publishRealizationFailurePropagatesAndRetries() {
+        var attempts = new AtomicInteger();
+
+        var source = new Streamable<Integer>() {
+            @Override
+            public Streamer<Integer> stream(StreamerCancellation cancellation) {
+                if (attempts.getAndIncrement() == 0) {
+                    throw new TestException();
+                }
+                return Streamable.just(1, 2).stream(cancellation);
+            }
+        };
+
+        var connectable = source.publish();
+
+        assertThrows(TestException.class, () -> connectable.connect());
+
+        connectable.connect();
+
+        connectable.test()
+        .awaitDone(5, TimeUnit.SECONDS)
+        .assertResult(1, 2);
+
+        assertEquals(2, attempts.get());
+    }
+
+    @Test
+    public void cancelWithParkedPullCompletesExceptionally() throws Exception {
+        var dsp = new DispatchStreamProcessor<Integer>();
+
+        var connectable = dsp.publish();
+        connectable.connect();
+
+        var cancellation = new CompositeDisposable();
+        var streamer = connectable.stream(cancellation);
+
+        var pull = streamer.next().toCompletableFuture();
+        assertEquals(1, cancellation.size(), "The parked pull did not register a cancel hook");
+
+        cancellation.dispose();
+
+        Throwable failure;
+        try {
+            pull.get(5, TimeUnit.SECONDS);
+            fail("Expected the parked pull to complete exceptionally");
+            failure = null;
+        } catch (ExecutionException ex) {
+            failure = ex.getCause();
+        } catch (CancellationException ex) {
+            failure = ex;
+        }
+        assertTrue(failure instanceof CancellationException, "Expected CancellationException but got " + failure);
+
+        streamer.finish().toCompletableFuture().get(5, TimeUnit.SECONDS);
+    }
+
+    @Test
+    public void finishBeforeFirstPull() throws Exception {
+        var connectable = Streamable.just(1).publish();
+        connectable.connect();
+
+        var streamer = connectable.stream(new CompositeDisposable());
+
+        streamer.finish().toCompletableFuture().get(5, TimeUnit.SECONDS);
+
+        assertFalse(streamer.next().toCompletableFuture().get(5, TimeUnit.SECONDS));
+    }
+
+    static StreamerHolder finishedPublishConsumer() throws Exception {
+        Object value = new Object();
+        var connectable = Streamable.just(value).publish();
+        connectable.connect();
+        var streamer = connectable.stream(new CompositeDisposable());
+
+        assertTrue(streamer.next().toCompletableFuture().get(5, TimeUnit.SECONDS));
+        assertSame(value, streamer.current());
+        assertFalse(streamer.next().toCompletableFuture().get(5, TimeUnit.SECONDS));
+        streamer.finish().toCompletableFuture().get(5, TimeUnit.SECONDS);
+
+        return new StreamerHolder(streamer, new WeakReference<>(value));
+    }
+
+    static final class StreamerHolder {
+        final Streamer<?> streamer;
+        final WeakReference<Object> value;
+
+        StreamerHolder(Streamer<?> streamer, WeakReference<Object> value) {
+            this.streamer = streamer;
+            this.value = value;
+        }
+    }
+
+    static void assertReclaimed(StreamerHolder holder) throws Exception {
+        try {
+            for (int i = 0; i < 20 && holder.value.get() != null; i++) {
+                System.gc();
+                Thread.sleep(50);
+            }
+            assertNull(holder.value.get(), "A finished publish consumer retained its published value");
+        } finally {
+            Reference.reachabilityFence(holder);
+        }
     }
 
     @Test

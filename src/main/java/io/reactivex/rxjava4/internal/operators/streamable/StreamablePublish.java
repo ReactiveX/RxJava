@@ -164,42 +164,46 @@ public final class StreamablePublish<T> implements ConnectableStreamable<T>, Has
 
         final DisposableStreamerCancellation canceller;
 
+        /// The monitor guarding this session's state; kept separate from this instance so a
+        /// finished consumer can drop its connection reference yet still lock correctly.
+        final Object monitor = new Object();
+
         final AtomicBoolean shouldConnect;
 
         /// The realized upstream, set once by [#realize()].
         Streamer<T> upstream;
 
-        /// The consumers of this session, guarded by [this].
+        /// The consumers of this session, guarded by [monitor].
         final List<PublishStreamer<T>> consumers;
 
-        /// The consumers with a parked pull, guarded by [this].
+        /// The consumers with a parked pull, guarded by [monitor].
         final List<PublishStreamer<T>> waiters;
 
         /// The items not yet consumed by every active consumer, in sequence order,
-        /// guarded by [this]; headSeq is the sequence number of the first retained item.
+        /// guarded by [monitor]; headSeq is the sequence number of the first retained item.
         final ArrayDeque<T> items;
 
-        /// The global sequence number of the first retained item, guarded by [this].
+        /// The global sequence number of the first retained item, guarded by [monitor].
         long headSeq;
 
-        /// The global sequence number the next event will get, guarded by [this].
+        /// The global sequence number the next event will get, guarded by [monitor].
         long nextSeq;
 
         /// The natural terminal event: [COMPLETED] or the upstream error {@code Throwable},
-        /// null until the upstream terminated, guarded by [this]. Natural terminals are
+        /// null until the upstream terminated, guarded by [monitor]. Natural terminals are
         /// delivered positionally: items recorded before the terminal are delivered first.
         Object terminal;
 
-        /// The global sequence number of the natural terminal event, guarded by [this].
+        /// The global sequence number of the natural terminal event, guarded by [monitor].
         long terminalSeq;
 
-        /// A single upstream pull is outstanding, guarded by [this].
+        /// A single upstream pull is outstanding, guarded by [monitor].
         boolean pulling;
 
-        /// The upstream signalled a terminal event or the session failed, guarded by [this].
+        /// The upstream signalled a terminal event or the session failed, guarded by [monitor].
         volatile boolean terminated;
 
-        /// The connection was disposed, guarded by [this].
+        /// The connection was disposed, guarded by [monitor].
         boolean disposed;
 
         final Disposable connectionDisposable;
@@ -253,7 +257,7 @@ public final class StreamablePublish<T> implements ConnectableStreamable<T>, Has
         /// publish delivers only the events emitted past the consumer's realization.
         PublishStreamer<T> register(StreamerCancellation cancellation) {
             var s = new PublishStreamer<>(this, cancellation);
-            synchronized (this) {
+            synchronized (monitor) {
                 s.position = nextSeq;
                 consumers.add(s);
             }
@@ -269,7 +273,7 @@ public final class StreamablePublish<T> implements ConnectableStreamable<T>, Has
             } catch (Throwable ex) {
                 Exceptions.throwIfFatal(ex);
                 List<Runnable> completions = new ArrayList<>();
-                synchronized (this) {
+                synchronized (monitor) {
                     disposed = true;
                     parent.current.compareAndSet(this, null);
                     failWaiters(completions, ex);
@@ -277,7 +281,7 @@ public final class StreamablePublish<T> implements ConnectableStreamable<T>, Has
                 Connection.run(completions);
                 throw ex;
             }
-            synchronized (this) {
+            synchronized (monitor) {
                 if (disposed) {
                     return;
                 }
@@ -292,7 +296,7 @@ public final class StreamablePublish<T> implements ConnectableStreamable<T>, Has
         void dispose() {
             List<Runnable> completions = new ArrayList<>();
             Streamer<T> s;
-            synchronized (this) {
+            synchronized (monitor) {
                 if (disposed) {
                     return;
                 }
@@ -380,7 +384,7 @@ public final class StreamablePublish<T> implements ConnectableStreamable<T>, Has
         static <T> void onUpstreamResult(Connection<T> conn, Boolean v, Throwable e) {
             List<Runnable> completions = new ArrayList<>();
             Streamer<T> toFinish = null;
-            synchronized (conn) {
+            synchronized (conn.monitor) {
                 conn.pulling = false;
                 if (conn.disposed) {
                     conn.failWaiters(completions, new CancellationException("The connection was disposed"));
@@ -487,9 +491,11 @@ public final class StreamablePublish<T> implements ConnectableStreamable<T>, Has
 
     static final class PublishStreamer<T> implements Streamer<T> {
 
-        final Connection<T> connection;
+        Connection<T> connection;
 
-        final StreamerCancellation cancellation;
+        final Object monitor;
+
+        StreamerCancellation cancellation;
 
         /// The position of the next event to deliver, guarded by the connection's monitor.
         long position;
@@ -508,13 +514,14 @@ public final class StreamablePublish<T> implements ConnectableStreamable<T>, Has
 
         PublishStreamer(Connection<T> connection, StreamerCancellation cancellation) {
             this.connection = connection;
+            this.monitor = connection.monitor;
             this.cancellation = cancellation;
         }
 
         @Override
         public @NonNull CompletionStage<Boolean> next() {
             CompletableFuture<Boolean> cf;
-            synchronized (connection) {
+            synchronized (monitor) {
                 if (finished) {
                     return NEXT_FALSE;
                 }
@@ -550,7 +557,7 @@ public final class StreamablePublish<T> implements ConnectableStreamable<T>, Has
         /// blocked consumer loop is released via a {@link CancellationException}.
         void onCancelled() {
             List<Runnable> completions = new ArrayList<>();
-            synchronized (connection) {
+            synchronized (monitor) {
                 if (finished) {
                     return;
                 }
@@ -606,7 +613,9 @@ public final class StreamablePublish<T> implements ConnectableStreamable<T>, Has
 
         @Override
         public @NonNull CompletionStage<Void> finish() {
-            synchronized (connection) {
+            StreamerCancellation c;
+            Disposable hook;
+            synchronized (monitor) {
                 if (finished) {
                     return FINISHED;
                 }
@@ -614,10 +623,15 @@ public final class StreamablePublish<T> implements ConnectableStreamable<T>, Has
                 parked = null;
                 connection.consumers.remove(this);
                 connection.waiters.remove(this);
+                connection = null;
+                current = null;
+                hook = cancelHook;
+                cancelHook = null;
+                c = cancellation;
+                cancellation = null;
             }
-            var hook = cancelHook;
             if (hook != null) {
-                cancellation.delete(hook);
+                c.delete(hook);
             }
             return FINISHED;
         }
