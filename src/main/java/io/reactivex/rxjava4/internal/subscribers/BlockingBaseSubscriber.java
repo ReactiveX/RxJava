@@ -65,6 +65,7 @@ implements FlowableSubscriber<T> {
                 BlockingHelper.verifyNonBlocking();
                 await();
             } catch (InterruptedException ex) {
+                cancelled = true;
                 Subscription s = this.upstream;
                 this.upstream = SubscriptionHelper.CANCELLED;
                 if (s != null) {

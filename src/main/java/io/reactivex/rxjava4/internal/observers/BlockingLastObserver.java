@@ -13,6 +13,8 @@
 
 package io.reactivex.rxjava4.internal.observers;
 
+import io.reactivex.rxjava4.plugins.RxJavaPlugins;
+
 /**
  * Blocks until the upstream signals its last value or completes.
  *
@@ -27,6 +29,10 @@ public final class BlockingLastObserver<T> extends BlockingBaseObserver<T> {
 
     @Override
     public void onError(Throwable t) {
+        if (cancelled) {
+            RxJavaPlugins.onError(t);
+            return;
+        }
         value = null;
         error = t;
         countDown();

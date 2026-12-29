@@ -15,13 +15,19 @@ package io.reactivex.rxjava4.internal.observers;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.List;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.Test;
 
-import io.reactivex.rxjava4.core.RxJavaTest;
+import io.reactivex.rxjava4.core.*;
 import io.reactivex.rxjava4.disposables.Disposable;
+import io.reactivex.rxjava4.exceptions.TestException;
+import io.reactivex.rxjava4.exceptions.UndeliverableException;
+import io.reactivex.rxjava4.plugins.RxJavaPlugins;
 import io.reactivex.rxjava4.schedulers.Schedulers;
+import io.reactivex.rxjava4.testsupport.TestHelper;
 
 public class BlockingMultiObserverTest extends RxJavaTest {
 
@@ -65,6 +71,96 @@ public class BlockingMultiObserverTest extends RxJavaTest {
             assertTrue(ex.getCause() instanceof InterruptedException);
         } finally {
             Thread.interrupted();
+        }
+    }
+
+    @Test
+    public void errorAfterDisposeIsReported() {
+        List<Throwable> pluginErrors = TestHelper.trackPluginErrors();
+        try {
+            BlockingMultiObserver<Integer> bmo = new BlockingMultiObserver<>();
+            bmo.onSubscribe(Disposable.empty());
+
+            bmo.dispose();
+
+            TestException error = new TestException();
+            bmo.onError(error);
+
+            assertEquals(1, pluginErrors.size(), "" + pluginErrors);
+            assertTrue(pluginErrors.getFirst() instanceof UndeliverableException, "" + pluginErrors);
+            assertSame(error, pluginErrors.getFirst().getCause());
+        } finally {
+            RxJavaPlugins.reset();
+        }
+    }
+
+    @Test
+    public void errorAfterInterruptedBlockingGetIsReported() {
+        List<Throwable> pluginErrors = TestHelper.trackPluginErrors();
+        try {
+            AtomicReference<MaybeObserver<? super Integer>> captured = new AtomicReference<>();
+            Maybe<Integer> m = Maybe.unsafeCreate(observer -> {
+                captured.set(observer);
+                observer.onSubscribe(Disposable.empty());
+            });
+
+            Thread.currentThread().interrupt();
+            try {
+                m.blockingGet();
+                fail("Should have thrown");
+            } catch (RuntimeException ex) {
+                assertTrue(ex.getCause() instanceof InterruptedException);
+            } finally {
+                Thread.interrupted();
+            }
+
+            TestException error = new TestException();
+            captured.get().onError(error);
+
+            assertEquals(1, pluginErrors.size(), "" + pluginErrors);
+            assertTrue(pluginErrors.getFirst() instanceof UndeliverableException, "" + pluginErrors);
+            assertSame(error, pluginErrors.getFirst().getCause());
+        } finally {
+            RxJavaPlugins.reset();
+        }
+    }
+
+    @Test
+    public void errorAfterTimeoutGiveUpIsReported() {
+        List<Throwable> pluginErrors = TestHelper.trackPluginErrors();
+        try {
+            AtomicReference<CompletableObserver> captured = new AtomicReference<>();
+            Completable c = Completable.unsafeCreate(observer -> {
+                captured.set(observer);
+                observer.onSubscribe(Disposable.empty());
+            });
+
+            assertFalse(c.blockingAwait(10, TimeUnit.MILLISECONDS));
+
+            TestException error = new TestException();
+            captured.get().onError(error);
+
+            assertEquals(1, pluginErrors.size(), "" + pluginErrors);
+            assertTrue(pluginErrors.getFirst() instanceof UndeliverableException, "" + pluginErrors);
+            assertSame(error, pluginErrors.getFirst().getCause());
+        } finally {
+            RxJavaPlugins.reset();
+        }
+    }
+
+    @Test
+    public void errorWithoutGiveUpIsStillRethrown() {
+        BlockingMultiObserver<Integer> bmo = new BlockingMultiObserver<>();
+        bmo.onSubscribe(Disposable.empty());
+
+        TestException error = new TestException();
+        bmo.onError(error);
+
+        try {
+            bmo.blockingGet();
+            fail("Should have thrown");
+        } catch (TestException expected) {
+            assertSame(error, expected);
         }
     }
 }

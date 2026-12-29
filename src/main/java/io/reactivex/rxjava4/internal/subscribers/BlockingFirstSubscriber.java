@@ -33,6 +33,10 @@ public final class BlockingFirstSubscriber<T> extends BlockingBaseSubscriber<T> 
 
     @Override
     public void onError(Throwable t) {
+        if (cancelled) {
+            RxJavaPlugins.onError(t);
+            return;
+        }
         if (value == null) {
             error = t;
         } else {

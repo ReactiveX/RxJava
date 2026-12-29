@@ -65,6 +65,10 @@ implements SingleObserver<T>, CompletableObserver, MaybeObserver<T> {
 
     @Override
     public void onError(Throwable e) {
+        if (cancelled) {
+            RxJavaPlugins.onError(e);
+            return;
+        }
         error = e;
         countDown();
     }
