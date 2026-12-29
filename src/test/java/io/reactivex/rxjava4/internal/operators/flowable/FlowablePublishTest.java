@@ -1375,5 +1375,11 @@ public class FlowablePublishTest extends RxJavaTest {
         cf.connect();
 
         assertTrue(subscribed.get(), "A later connect() must subscribe the source");
+
+        assertThrows(TestException.class, () -> cf.connect(_ -> {
+            throw new TestException();
+        }));
+
+        assertTrue(subscribed.get(), "A throwing consumer on the armed connection must not affect it");
     }
 }

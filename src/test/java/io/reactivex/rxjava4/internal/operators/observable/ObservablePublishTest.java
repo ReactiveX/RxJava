@@ -659,5 +659,11 @@ public class ObservablePublishTest extends RxJavaTest {
         co.connect();
 
         assertTrue(subscribed.get(), "A later connect() must subscribe the source");
+
+        assertThrows(TestException.class, () -> co.connect(_ -> {
+            throw new TestException();
+        }));
+
+        assertTrue(subscribed.get(), "A throwing consumer on the armed connection must not affect it");
     }
 }
