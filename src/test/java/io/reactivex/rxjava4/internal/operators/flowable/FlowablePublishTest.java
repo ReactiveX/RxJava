@@ -1354,4 +1354,26 @@ public class FlowablePublishTest extends RxJavaTest {
 
         ts.assertValuesOnly(2);
     }
+
+    @Test
+    public void connectConsumerCrashDoesNotWedgeTheConnection() {
+        AtomicBoolean subscribed = new AtomicBoolean();
+
+        Publisher<Integer> source = s -> {
+            subscribed.set(true);
+            s.onSubscribe(new BooleanSubscription());
+        };
+
+        ConnectableFlowable<Integer> cf = Flowable.unsafeCreate(source).publish();
+
+        assertThrows(TestException.class, () -> cf.connect(_ -> {
+            throw new TestException();
+        }));
+
+        assertFalse(subscribed.get(), "The source subscription should not have happened");
+
+        cf.connect();
+
+        assertTrue(subscribed.get(), "A later connect() must subscribe the source");
+    }
 }

@@ -638,4 +638,26 @@ public class ObservablePublishTest extends RxJavaTest {
 
         to.assertValuesOnly(2);
     }
+
+    @Test
+    public void connectConsumerCrashDoesNotWedgeTheConnection() {
+        AtomicBoolean subscribed = new AtomicBoolean();
+
+        ObservableSource<Integer> source = observer -> {
+            subscribed.set(true);
+            observer.onSubscribe(Disposable.empty());
+        };
+
+        ConnectableObservable<Integer> co = Observable.unsafeCreate(source).publish();
+
+        assertThrows(TestException.class, () -> co.connect(_ -> {
+            throw new TestException();
+        }));
+
+        assertFalse(subscribed.get(), "The source subscription should not have happened");
+
+        co.connect();
+
+        assertTrue(subscribed.get(), "A later connect() must subscribe the source");
+    }
 }

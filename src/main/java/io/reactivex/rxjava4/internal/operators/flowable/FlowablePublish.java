@@ -83,6 +83,9 @@ implements HasUpstreamPublisher<T> {
             connection.accept(conn);
         } catch (Throwable ex) {
             Exceptions.throwIfFatal(ex);
+            if (doConnect) {
+                conn.connect.compareAndSet(true, false);
+            }
             throw ExceptionHelper.wrapOrThrow(ex);
         }
 
