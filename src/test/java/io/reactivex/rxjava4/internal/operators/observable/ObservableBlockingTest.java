@@ -26,10 +26,12 @@ import io.reactivex.rxjava4.core.Observer;
 import io.reactivex.rxjava4.core.RxJavaTest;
 import io.reactivex.rxjava4.disposables.Disposable;
 import io.reactivex.rxjava4.exceptions.TestException;
+import io.reactivex.rxjava4.exceptions.UndeliverableException;
 import io.reactivex.rxjava4.functions.Consumer;
 import io.reactivex.rxjava4.internal.functions.Functions;
 import io.reactivex.rxjava4.internal.observers.BlockingFirstObserver;
 import io.reactivex.rxjava4.observers.TestObserver;
+import io.reactivex.rxjava4.plugins.RxJavaPlugins;
 import io.reactivex.rxjava4.schedulers.Schedulers;
 import io.reactivex.rxjava4.testsupport.TestHelper;
 
@@ -264,35 +266,38 @@ public class ObservableBlockingTest extends RxJavaTest {
 
     @Test
     public void blockingCancelUpfront() {
-        BlockingFirstObserver<Integer> o = new BlockingFirstObserver<>();
-
-        assertFalse(o.isDisposed());
-        o.dispose();
-        assertTrue(o.isDisposed());
-
-        Disposable d = Disposable.empty();
-
-        o.onSubscribe(d);
-
-        assertTrue(d.isDisposed());
-
-        Thread.currentThread().interrupt();
+        List<Throwable> pluginErrors = TestHelper.trackPluginErrors();
         try {
-            o.blockingGet();
-            fail("Should have thrown");
-        } catch (RuntimeException ex) {
-            assertTrue(ex.getCause() instanceof InterruptedException, ex.toString());
-        }
+            BlockingFirstObserver<Integer> o = new BlockingFirstObserver<>();
 
-        Thread.interrupted();
+            assertFalse(o.isDisposed());
+            o.dispose();
+            assertTrue(o.isDisposed());
 
-        o.onError(new TestException());
+            Disposable d = Disposable.empty();
 
-        try {
-            o.blockingGet();
-            fail("Should have thrown");
-        } catch (TestException ex) {
-            // expected
+            o.onSubscribe(d);
+
+            assertTrue(d.isDisposed());
+
+            Thread.currentThread().interrupt();
+            try {
+                o.blockingGet();
+                fail("Should have thrown");
+            } catch (RuntimeException ex) {
+                assertTrue(ex.getCause() instanceof InterruptedException, ex.toString());
+            }
+
+            Thread.interrupted();
+
+            TestException error = new TestException();
+            o.onError(error);
+
+            assertEquals(1, pluginErrors.size(), "" + pluginErrors);
+            assertTrue(pluginErrors.getFirst() instanceof UndeliverableException, "" + pluginErrors);
+            assertSame(error, pluginErrors.getFirst().getCause());
+        } finally {
+            RxJavaPlugins.reset();
         }
     }
 }
