@@ -144,7 +144,10 @@ public final class FlowableOnBackpressureBufferStrategy<T> extends AbstractFlowa
                 }
             }
 
-            if (callError) {
+            if (callError && !done) {
+                // A failing onDropped callback already terminated the sequence through
+                // the state machine; the overflow error must not be reported a second
+                // time (it would leak to the global error handler).
                 upstream.cancel();
                 onError(MissingBackpressureException.createDefault());
             }

@@ -18,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -27,6 +28,7 @@ import io.reactivex.rxjava4.core.*;
 import io.reactivex.rxjava4.exceptions.*;
 import io.reactivex.rxjava4.functions.Consumer;
 import io.reactivex.rxjava4.internal.subscriptions.BooleanSubscription;
+import io.reactivex.rxjava4.plugins.RxJavaPlugins;
 import io.reactivex.rxjava4.processors.PublishProcessor;
 import io.reactivex.rxjava4.subscribers.*;
 import io.reactivex.rxjava4.testsupport.*;
@@ -278,5 +280,30 @@ public class FlowableOnBackpressureBufferStrategyTest extends RxJavaTest {
         pp.onNext(2);
 
         ts.assertFailure(TestException.class);
+    }
+
+    @Test
+    public void onDroppedCrashErrorStrategyReportsOnce() {
+        List<Throwable> pluginErrors = TestHelper.trackPluginErrors();
+        try {
+            PublishProcessor<Integer> pp = PublishProcessor.create();
+
+            Consumer<Integer> onDropped = _ -> { throw new TestException(); };
+
+            TestSubscriberEx<Integer> ts = pp.onBackpressureBuffer(1, BackpressureOverflowStrategy.ERROR, onDropped)
+            .subscribeWith(new TestSubscriberEx<>(0L));
+
+            pp.onNext(1);
+
+            ts.assertEmpty();
+
+            pp.onNext(2);
+
+            ts.assertFailure(TestException.class);
+
+            assertTrue(pluginErrors.isEmpty(), "" + pluginErrors);
+        } finally {
+            RxJavaPlugins.reset();
+        }
     }
 }
