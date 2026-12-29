@@ -76,7 +76,7 @@ implements HasUpstreamObservableSource<T> {
             throw ExceptionHelper.wrapOrThrow(ex);
         }
 
-        if (doConnect) {
+        if (doConnect && !conn.isDisposed()) {
             source.subscribe(conn);
         }
     }
