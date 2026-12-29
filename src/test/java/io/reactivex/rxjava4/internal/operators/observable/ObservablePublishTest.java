@@ -638,4 +638,22 @@ public class ObservablePublishTest extends RxJavaTest {
 
         to.assertValuesOnly(2);
     }
+
+    @Test
+    public void connectConsumerDisposePreventsTheSourceSubscription() {
+        AtomicBoolean subscribed = new AtomicBoolean();
+
+        ObservableSource<Integer> source = observer -> {
+            subscribed.set(true);
+            observer.onSubscribe(Disposable.empty());
+            observer.onNext(1);
+            observer.onComplete();
+        };
+
+        ConnectableObservable<Integer> co = Observable.unsafeCreate(source).publish();
+
+        co.connect(Disposable::dispose);
+
+        assertFalse(subscribed.get(), "The source subscription should not have happened");
+    }
 }

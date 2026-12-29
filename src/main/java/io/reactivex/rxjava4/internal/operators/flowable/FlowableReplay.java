@@ -216,7 +216,7 @@ public final class FlowableReplay<T> extends ConnectableFlowable<T> implements H
             Exceptions.throwIfFatal(ex);
             throw ExceptionHelper.wrapOrThrow(ex);
         }
-        if (doConnect) {
+        if (doConnect && !ps.isDisposed()) {
             source.subscribe(ps);
         }
     }
