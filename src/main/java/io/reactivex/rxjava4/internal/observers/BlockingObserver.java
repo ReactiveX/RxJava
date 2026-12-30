@@ -48,12 +48,13 @@ public final class BlockingObserver<T> extends AtomicReference<Disposable> imple
 
     @Override
     public void onError(Throwable t) {
-        Object n = NotificationLite.error(t);
-        if (queue.offer(n) && isDisposed() && queue.remove(n)) {
+        if (isDisposed()) {
             // the blocking consumer already gave up on the queue: this failure
-            // will never be delivered to it, report it once
+            // will never be delivered to it, report it
             RxJavaPlugins.onError(t);
+            return;
         }
+        queue.offer(NotificationLite.error(t));
     }
 
     @Override

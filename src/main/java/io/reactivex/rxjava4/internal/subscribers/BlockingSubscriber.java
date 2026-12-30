@@ -61,12 +61,13 @@ public final class BlockingSubscriber<T> extends AtomicReference<Subscription> i
 
     @Override
     public void onError(Throwable t) {
-        Object n = NotificationLite.error(t);
-        if (queue.offer(n) && isCancelled() && queue.remove(n)) {
+        if (isCancelled()) {
             // the blocking consumer already gave up on the queue: this failure
-            // will never be delivered to it, report it once
+            // will never be delivered to it, report it
             RxJavaPlugins.onError(t);
+            return;
         }
+        queue.offer(NotificationLite.error(t));
     }
 
     @Override
