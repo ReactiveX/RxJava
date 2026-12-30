@@ -82,7 +82,7 @@ public final class SingleDelayWithObservable<T, U> extends Single<T> {
 
         @Override
         public void onComplete() {
-            if (done) {
+            if (done || isDisposed()) {
                 return;
             }
             done = true;

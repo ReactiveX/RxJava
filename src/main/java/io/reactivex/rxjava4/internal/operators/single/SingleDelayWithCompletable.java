@@ -68,7 +68,10 @@ public final class SingleDelayWithCompletable<T> extends Single<T> {
 
         @Override
         public void onComplete() {
-            source.subscribe(new ResumeSingleObserver<>(this, downstream));
+            // mark cancelled check so an onComplete triggered by the dispose skips the source
+            if (!isDisposed()) {
+                source.subscribe(new ResumeSingleObserver<>(this, downstream));
+            }
         }
 
         @Override

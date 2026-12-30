@@ -85,7 +85,10 @@ public final class CompletableAndThenPublisher<R> extends Flowable<R> {
                 downstream.onComplete();
             } else {
                 other = null;
-                p.subscribe(this);
+                // cancelled check so an onComplete triggered by the dispose skips the other source
+                if (get() != SubscriptionHelper.CANCELLED) {
+                    p.subscribe(this);
+                }
             }
         }
 
@@ -96,8 +99,9 @@ public final class CompletableAndThenPublisher<R> extends Flowable<R> {
 
         @Override
         public void cancel() {
-            upstream.dispose();
+            // mark cancelled first so an onComplete triggered by the dispose skips the other source
             SubscriptionHelper.cancel(this);
+            upstream.dispose();
         }
 
         @Override

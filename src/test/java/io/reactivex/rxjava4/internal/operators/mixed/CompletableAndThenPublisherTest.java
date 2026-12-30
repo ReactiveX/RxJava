@@ -16,10 +16,13 @@ package io.reactivex.rxjava4.internal.operators.mixed;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.concurrent.Flow.Publisher;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.junit.jupiter.api.Test;
 
 import io.reactivex.rxjava4.core.*;
+import io.reactivex.rxjava4.disposables.Disposable;
+import io.reactivex.rxjava4.internal.subscriptions.BooleanSubscription;
 import io.reactivex.rxjava4.functions.Function;
 import io.reactivex.rxjava4.processors.PublishProcessor;
 import io.reactivex.rxjava4.subjects.CompletableSubject;
@@ -70,5 +73,26 @@ public class CompletableAndThenPublisherTest extends RxJavaTest {
     @Test
     public void doubleOnSubscribe() {
         TestHelper.checkDoubleOnSubscribeCompletableToFlowable((Function<Completable, Publisher<Object>>) m -> m.andThen(Flowable.never()));
+    }
+
+    @Test
+    public void disposeDuringTheFirstCompletionDoesNotSubscribeTheOther() {
+        AtomicBoolean otherSubscribed = new AtomicBoolean();
+
+        Completable source = Completable.unsafeCreate(o -> o.onSubscribe(Disposable.fromAction(() -> o.onComplete())));
+
+        Publisher<Integer> next = s -> {
+            otherSubscribed.set(true);
+            s.onSubscribe(new BooleanSubscription());
+            s.onNext(1);
+            s.onComplete();
+        };
+
+        TestSubscriber<Integer> ts = source.andThen(next).test();
+
+        ts.cancel();
+
+        assertFalse(otherSubscribed.get(), "The other source should not have been subscribed");
+        ts.assertEmpty();
     }
 }

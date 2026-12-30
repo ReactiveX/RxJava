@@ -66,7 +66,10 @@ public final class MaybeDelayWithCompletable<T> extends Maybe<T> {
 
         @Override
         public void onComplete() {
-            source.subscribe(new DelayWithMainObserver<>(this, downstream));
+            // mark cancelled check so an onComplete triggered by the dispose skips the source
+            if (!isDisposed()) {
+                source.subscribe(new DelayWithMainObserver<>(this, downstream));
+            }
         }
 
         @Override

@@ -63,7 +63,10 @@ public final class SingleDelayWithSingle<T, U> extends Single<T> {
 
         @Override
         public void onSuccess(U value) {
-            source.subscribe(new ResumeSingleObserver<>(this, downstream));
+            // mark cancelled check so an onSuccess triggered by the dispose skips the source
+            if (!isDisposed()) {
+                source.subscribe(new ResumeSingleObserver<>(this, downstream));
+            }
         }
 
         @Override

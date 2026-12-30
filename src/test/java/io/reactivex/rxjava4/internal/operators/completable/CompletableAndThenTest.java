@@ -13,9 +13,15 @@
 
 package io.reactivex.rxjava4.internal.operators.completable;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
+
+import java.util.concurrent.atomic.AtomicBoolean;
+
 import org.junit.jupiter.api.Test;
 
 import io.reactivex.rxjava4.core.*;
+import io.reactivex.rxjava4.disposables.Disposable;
+import io.reactivex.rxjava4.observers.TestObserver;
 import io.reactivex.rxjava4.testsupport.TestHelper;
 
 public class CompletableAndThenTest extends RxJavaTest {
@@ -57,5 +63,45 @@ public class CompletableAndThenTest extends RxJavaTest {
             .assertNoValues()
             .assertError(RuntimeException.class)
             .assertErrorMessage("bla");
+    }
+
+    @Test
+    public void andThenMaybeDisposeDuringTheCompletionDoesNotSubscribe() {
+        AtomicBoolean nextSubscribed = new AtomicBoolean();
+
+        Completable source = Completable.unsafeCreate(o -> o.onSubscribe(Disposable.fromAction(() -> o.onComplete())));
+
+        MaybeSource<Integer> next = o -> {
+            nextSubscribed.set(true);
+            o.onSubscribe(Disposable.empty());
+            o.onSuccess(1);
+        };
+
+        TestObserver<Integer> to = source.andThen(next).test();
+
+        to.dispose();
+
+        assertFalse(nextSubscribed.get(), "The other source should not have been subscribed");
+        to.assertEmpty();
+    }
+
+    @Test
+    public void andThenSingleDisposeDuringTheCompletionDoesNotSubscribe() {
+        AtomicBoolean nextSubscribed = new AtomicBoolean();
+
+        Completable source = Completable.unsafeCreate(o -> o.onSubscribe(Disposable.fromAction(() -> o.onComplete())));
+
+        SingleSource<Integer> next = o -> {
+            nextSubscribed.set(true);
+            o.onSubscribe(Disposable.empty());
+            o.onSuccess(1);
+        };
+
+        TestObserver<Integer> to = source.andThen(next).test();
+
+        to.dispose();
+
+        assertFalse(nextSubscribed.get(), "The other source should not have been subscribed");
+        to.assertEmpty();
     }
 }

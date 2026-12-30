@@ -66,7 +66,10 @@ public final class CompletableAndThenCompletable extends Completable {
 
         @Override
         public void onComplete() {
-            next.subscribe(new NextObserver(this, actualObserver));
+            // mark cancelled check so an onComplete triggered by the dispose skips the next source
+            if (!isDisposed()) {
+                next.subscribe(new NextObserver(this, actualObserver));
+            }
         }
 
         @Override

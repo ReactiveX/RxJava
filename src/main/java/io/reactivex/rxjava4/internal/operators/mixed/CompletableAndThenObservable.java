@@ -79,7 +79,10 @@ public final class CompletableAndThenObservable<R> extends Observable<R> {
                 downstream.onComplete();
             } else {
                 other = null;
-                o.subscribe(this);
+                // mark cancelled check so an onComplete triggered by the dispose skips the other source
+                if (!isDisposed()) {
+                    o.subscribe(this);
+                }
             }
         }
 
