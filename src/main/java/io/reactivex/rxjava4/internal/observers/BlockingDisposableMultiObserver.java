@@ -20,6 +20,7 @@ import io.reactivex.rxjava4.core.*;
 import io.reactivex.rxjava4.disposables.Disposable;
 import io.reactivex.rxjava4.internal.disposables.*;
 import io.reactivex.rxjava4.internal.util.BlockingHelper;
+import io.reactivex.rxjava4.plugins.RxJavaPlugins;
 
 /**
  * Blocks until the upstream terminates and dispatches the outcome to
@@ -67,6 +68,12 @@ implements MaybeObserver<T>, SingleObserver<T>, CompletableObserver, Disposable 
 
     @Override
     public void onError(@NonNull Throwable e) {
+        if (isDisposed()) {
+            // the blocking wait already gave up (via interruption or an external
+            // dispose): the failure has nowhere to be delivered to, report it
+            RxJavaPlugins.onError(e);
+            return;
+        }
         this.error = e;
         upstream.lazySet(Disposable.disposed());
         countDown();

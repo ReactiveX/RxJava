@@ -17,11 +17,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.Test;
 
 import io.reactivex.rxjava4.core.*;
+import io.reactivex.rxjava4.disposables.Disposable;
 import io.reactivex.rxjava4.exceptions.TestException;
 import io.reactivex.rxjava4.functions.*;
 import io.reactivex.rxjava4.observers.TestObserver;
@@ -327,5 +331,90 @@ public class CompletableBlockingSubscribeTest extends RxJavaTest {
             verify(onDispose).run();
             to.assertFailure(InterruptedException.class);
         });
+    }
+
+    @Test
+    public void observerErrorAfterDisposedByUserIsReported() throws Throwable {
+        withErrorTracking(errors -> {
+            TestException error = new TestException();
+            AtomicReference<CompletableObserver> captured = new AtomicReference<>();
+
+            Completable c = Completable.unsafeCreate(observer -> {
+                captured.set(observer);
+                observer.onSubscribe(Disposable.empty());
+            });
+
+            DisposingCompletableObserver to = new DisposingCompletableObserver();
+
+            c.blockingSubscribe(to);
+
+            assertTrue(to.received.isEmpty(), "" + to.received);
+
+            captured.get().onError(error);
+
+            TestHelper.assertUndeliverable(errors, 0, TestException.class);
+        });
+    }
+
+    @Test
+    public void observerErrorAfterInterruptedBlockingSubscribeIsReported() throws Throwable {
+        withErrorTracking(errors -> {
+            TestException error = new TestException();
+            AtomicReference<CompletableObserver> captured = new AtomicReference<>();
+
+            Completable c = Completable.unsafeCreate(observer -> {
+                captured.set(observer);
+                observer.onSubscribe(Disposable.empty());
+            });
+
+            TestObserver<Void> to = new TestObserver<>();
+
+            Thread.currentThread().interrupt();
+            try {
+                c.blockingSubscribe(to);
+            } finally {
+                Thread.interrupted();
+            }
+
+            to.assertFailure(InterruptedException.class);
+
+            captured.get().onError(error);
+
+            TestHelper.assertUndeliverable(errors, 0, TestException.class);
+        });
+    }
+
+    @Test
+    public void observerErrorWithoutGiveUpIsStillDelivered() throws Throwable {
+        withErrorTracking(errors -> {
+            TestException error = new TestException();
+
+            TestObserver<Void> to = new TestObserver<>();
+
+            Completable.error(error)
+            .blockingSubscribe(to);
+
+            to.assertFailure(TestException.class);
+
+            assertTrue(errors.isEmpty(), "" + errors);
+        });
+    }
+
+    static final class DisposingCompletableObserver implements CompletableObserver {
+        final List<Throwable> received = new ArrayList<>();
+
+        @Override
+        public void onSubscribe(Disposable d) {
+            d.dispose();
+        }
+
+        @Override
+        public void onError(Throwable e) {
+            received.add(e);
+        }
+
+        @Override
+        public void onComplete() {
+        }
     }
 }

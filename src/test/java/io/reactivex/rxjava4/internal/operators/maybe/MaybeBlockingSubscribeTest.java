@@ -17,11 +17,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.Test;
 
 import io.reactivex.rxjava4.core.*;
+import io.reactivex.rxjava4.disposables.Disposable;
 import io.reactivex.rxjava4.exceptions.TestException;
 import io.reactivex.rxjava4.functions.*;
 import io.reactivex.rxjava4.observers.TestObserver;
@@ -498,5 +502,94 @@ public class MaybeBlockingSubscribeTest extends RxJavaTest {
             verify(onDispose).run();
             to.assertFailure(InterruptedException.class);
         });
+    }
+
+    @Test
+    public void observerErrorAfterDisposedByUserIsReported() throws Throwable {
+        withErrorTracking(errors -> {
+            TestException error = new TestException();
+            AtomicReference<MaybeObserver<? super Integer>> captured = new AtomicReference<>();
+
+            Maybe<Integer> m = Maybe.unsafeCreate(observer -> {
+                captured.set(observer);
+                observer.onSubscribe(Disposable.empty());
+            });
+
+            DisposingMaybeObserver to = new DisposingMaybeObserver();
+
+            m.blockingSubscribe(to);
+
+            assertTrue(to.received.isEmpty(), "" + to.received);
+
+            captured.get().onError(error);
+
+            TestHelper.assertUndeliverable(errors, 0, TestException.class);
+        });
+    }
+
+    @Test
+    public void observerErrorAfterInterruptedBlockingSubscribeIsReported() throws Throwable {
+        withErrorTracking(errors -> {
+            TestException error = new TestException();
+            AtomicReference<MaybeObserver<? super Integer>> captured = new AtomicReference<>();
+
+            Maybe<Integer> m = Maybe.unsafeCreate(observer -> {
+                captured.set(observer);
+                observer.onSubscribe(Disposable.empty());
+            });
+
+            TestObserver<Integer> to = new TestObserver<>();
+
+            Thread.currentThread().interrupt();
+            try {
+                m.blockingSubscribe(to);
+            } finally {
+                Thread.interrupted();
+            }
+
+            to.assertFailure(InterruptedException.class);
+
+            captured.get().onError(error);
+
+            TestHelper.assertUndeliverable(errors, 0, TestException.class);
+        });
+    }
+
+    @Test
+    public void observerErrorWithoutGiveUpIsStillDelivered() throws Throwable {
+        withErrorTracking(errors -> {
+            TestException error = new TestException();
+
+            TestObserver<Integer> to = new TestObserver<>();
+
+            Maybe.<Integer>error(error)
+            .blockingSubscribe(to);
+
+            to.assertFailure(TestException.class);
+
+            assertTrue(errors.isEmpty(), "" + errors);
+        });
+    }
+
+    static final class DisposingMaybeObserver implements MaybeObserver<Integer> {
+        final List<Throwable> received = new ArrayList<>();
+
+        @Override
+        public void onSubscribe(Disposable d) {
+            d.dispose();
+        }
+
+        @Override
+        public void onSuccess(Integer v) {
+        }
+
+        @Override
+        public void onError(Throwable e) {
+            received.add(e);
+        }
+
+        @Override
+        public void onComplete() {
+        }
     }
 }
