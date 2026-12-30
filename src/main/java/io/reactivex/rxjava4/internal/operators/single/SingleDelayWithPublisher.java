@@ -90,7 +90,7 @@ public final class SingleDelayWithPublisher<T, U> extends Single<T> {
 
         @Override
         public void onComplete() {
-            if (done) {
+            if (done || isDisposed()) {
                 return;
             }
             done = true;
@@ -99,8 +99,9 @@ public final class SingleDelayWithPublisher<T, U> extends Single<T> {
 
         @Override
         public void dispose() {
-            upstream.cancel();
+            // mark cancelled first so an onComplete triggered by the dispose skips the source
             DisposableHelper.dispose(this);
+            upstream.cancel();
         }
 
         @Override

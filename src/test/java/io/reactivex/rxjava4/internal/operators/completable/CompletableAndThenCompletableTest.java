@@ -16,11 +16,13 @@ package io.reactivex.rxjava4.internal.operators.completable;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.Test;
 
 import io.reactivex.rxjava4.core.*;
+import io.reactivex.rxjava4.disposables.Disposable;
 import io.reactivex.rxjava4.exceptions.TestException;
 import io.reactivex.rxjava4.observers.TestObserver;
 import io.reactivex.rxjava4.schedulers.Schedulers;
@@ -157,5 +159,25 @@ public class CompletableAndThenCompletableTest extends RxJavaTest {
     @Test
     public void doubleOnSubscribe() {
         TestHelper.checkDoubleOnSubscribeCompletable(c -> c.andThen(c));
+    }
+
+    @Test
+    public void disposeDuringTheFirstCompletionDoesNotSubscribeTheOther() {
+        AtomicBoolean otherSubscribed = new AtomicBoolean();
+
+        Completable source = Completable.unsafeCreate(o -> o.onSubscribe(Disposable.fromAction(() -> o.onComplete())));
+
+        CompletableSource next = s -> {
+            otherSubscribed.set(true);
+            s.onSubscribe(Disposable.empty());
+            s.onComplete();
+        };
+
+        TestObserver<Void> to = source.andThen(next).test();
+
+        to.dispose();
+
+        assertFalse(otherSubscribed.get(), "The other source should not have been subscribed");
+        to.assertNotComplete();
     }
 }

@@ -15,9 +15,12 @@ package io.reactivex.rxjava4.internal.operators.mixed;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.concurrent.atomic.AtomicBoolean;
+
 import org.junit.jupiter.api.Test;
 
 import io.reactivex.rxjava4.core.*;
+import io.reactivex.rxjava4.disposables.Disposable;
 import io.reactivex.rxjava4.exceptions.TestException;
 import io.reactivex.rxjava4.observers.TestObserver;
 import io.reactivex.rxjava4.subjects.*;
@@ -110,6 +113,27 @@ public class CompletableAndThenObservableTest extends RxJavaTest {
     @Test
     public void isDisposed() {
         TestHelper.checkDisposed(Completable.never().andThen(Observable.never()));
+    }
+
+    @Test
+    public void disposeDuringTheFirstCompletionDoesNotSubscribeTheOther() {
+        AtomicBoolean otherSubscribed = new AtomicBoolean();
+
+        Completable source = Completable.unsafeCreate(o -> o.onSubscribe(Disposable.fromAction(() -> o.onComplete())));
+
+        ObservableSource<Integer> next = o -> {
+            otherSubscribed.set(true);
+            o.onSubscribe(Disposable.empty());
+            o.onNext(1);
+            o.onComplete();
+        };
+
+        TestObserver<Integer> to = source.andThen(next).test();
+
+        to.dispose();
+
+        assertFalse(otherSubscribed.get(), "The other source should not have been subscribed");
+        to.assertEmpty();
     }
 
 }
