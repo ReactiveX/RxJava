@@ -17,11 +17,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.Test;
 
 import io.reactivex.rxjava4.core.*;
+import io.reactivex.rxjava4.disposables.Disposable;
 import io.reactivex.rxjava4.exceptions.TestException;
 import io.reactivex.rxjava4.functions.*;
 import io.reactivex.rxjava4.observers.TestObserver;
@@ -339,5 +343,90 @@ public class SingleBlockingSubscribeTest extends RxJavaTest{
             verify(onDispose).run();
             to.assertFailure(InterruptedException.class);
         });
+    }
+
+    @Test
+    public void observerErrorAfterDisposedByUserIsReported() throws Throwable {
+        withErrorTracking(errors -> {
+            TestException error = new TestException();
+            AtomicReference<SingleObserver<? super Integer>> captured = new AtomicReference<>();
+
+            Single<Integer> s = Single.unsafeCreate(observer -> {
+                captured.set(observer);
+                observer.onSubscribe(Disposable.empty());
+            });
+
+            DisposingSingleObserver to = new DisposingSingleObserver();
+
+            s.blockingSubscribe(to);
+
+            assertTrue(to.received.isEmpty(), "" + to.received);
+
+            captured.get().onError(error);
+
+            TestHelper.assertUndeliverable(errors, 0, TestException.class);
+        });
+    }
+
+    @Test
+    public void observerErrorAfterInterruptedBlockingSubscribeIsReported() throws Throwable {
+        withErrorTracking(errors -> {
+            TestException error = new TestException();
+            AtomicReference<SingleObserver<? super Integer>> captured = new AtomicReference<>();
+
+            Single<Integer> s = Single.unsafeCreate(observer -> {
+                captured.set(observer);
+                observer.onSubscribe(Disposable.empty());
+            });
+
+            TestObserver<Integer> to = new TestObserver<>();
+
+            Thread.currentThread().interrupt();
+            try {
+                s.blockingSubscribe(to);
+            } finally {
+                Thread.interrupted();
+            }
+
+            to.assertFailure(InterruptedException.class);
+
+            captured.get().onError(error);
+
+            TestHelper.assertUndeliverable(errors, 0, TestException.class);
+        });
+    }
+
+    @Test
+    public void observerErrorWithoutGiveUpIsStillDelivered() throws Throwable {
+        withErrorTracking(errors -> {
+            TestException error = new TestException();
+
+            TestObserver<Integer> to = new TestObserver<>();
+
+            Single.<Integer>error(error)
+            .blockingSubscribe(to);
+
+            to.assertFailure(TestException.class);
+
+            assertTrue(errors.isEmpty(), "" + errors);
+        });
+    }
+
+    static final class DisposingSingleObserver implements SingleObserver<Integer> {
+        final List<Throwable> received = new ArrayList<>();
+
+        @Override
+        public void onSubscribe(Disposable d) {
+            d.dispose();
+        }
+
+        @Override
+        public void onSuccess(Integer v) {
+        }
+
+        @Override
+        public void onError(Throwable e) {
+            received.add(e);
+        }
     }
 }
