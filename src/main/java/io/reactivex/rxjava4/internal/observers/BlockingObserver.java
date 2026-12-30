@@ -21,6 +21,7 @@ import io.reactivex.rxjava4.core.Observer;
 import io.reactivex.rxjava4.disposables.Disposable;
 import io.reactivex.rxjava4.internal.disposables.DisposableHelper;
 import io.reactivex.rxjava4.internal.util.NotificationLite;
+import io.reactivex.rxjava4.plugins.RxJavaPlugins;
 
 public final class BlockingObserver<T> extends AtomicReference<Disposable> implements Observer<T>, Disposable {
 
@@ -47,7 +48,12 @@ public final class BlockingObserver<T> extends AtomicReference<Disposable> imple
 
     @Override
     public void onError(Throwable t) {
-        queue.offer(NotificationLite.error(t));
+        Object n = NotificationLite.error(t);
+        if (queue.offer(n) && isDisposed() && queue.remove(n)) {
+            // the blocking consumer already gave up on the queue: this failure
+            // will never be delivered to it, report it once
+            RxJavaPlugins.onError(t);
+        }
     }
 
     @Override
@@ -58,6 +64,14 @@ public final class BlockingObserver<T> extends AtomicReference<Disposable> imple
     @Override
     public void dispose() {
         if (DisposableHelper.dispose(this)) {
+            // the consumer gave up: sweep the failures parked in the queue so
+            // they are not silently lost
+            Object o;
+            while ((o = queue.poll()) != null) {
+                if (NotificationLite.isError(o)) {
+                    RxJavaPlugins.onError(NotificationLite.getError(o));
+                }
+            }
             queue.offer(TERMINATED);
         }
     }

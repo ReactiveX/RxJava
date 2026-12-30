@@ -20,6 +20,12 @@ import java.util.*;
 import org.junit.jupiter.api.Test;
 
 import io.reactivex.rxjava4.core.RxJavaTest;
+import io.reactivex.rxjava4.disposables.Disposable;
+import io.reactivex.rxjava4.exceptions.TestException;
+import io.reactivex.rxjava4.exceptions.UndeliverableException;
+import io.reactivex.rxjava4.internal.util.NotificationLite;
+import io.reactivex.rxjava4.plugins.RxJavaPlugins;
+import io.reactivex.rxjava4.testsupport.TestHelper;
 
 public class BlockingObserverTest extends RxJavaTest {
 
@@ -36,5 +42,64 @@ public class BlockingObserverTest extends RxJavaTest {
         bo.dispose();
 
         assertNull(q.poll());
+    }
+
+    @Test
+    public void errorParkedBeforeDisposeIsReported() {
+        List<Throwable> pluginErrors = TestHelper.trackPluginErrors();
+        try {
+            BlockingObserver<Integer> bo = new BlockingObserver<>(new ArrayDeque<>());
+            bo.onSubscribe(Disposable.empty());
+
+            TestException error = new TestException();
+            bo.onError(error);
+
+            bo.dispose();
+
+            assertEquals(1, pluginErrors.size(), "" + pluginErrors);
+            assertTrue(pluginErrors.getFirst() instanceof UndeliverableException, "" + pluginErrors);
+            assertSame(error, pluginErrors.getFirst().getCause());
+        } finally {
+            RxJavaPlugins.reset();
+        }
+    }
+
+    @Test
+    public void errorOfferedAfterDisposeIsReported() {
+        List<Throwable> pluginErrors = TestHelper.trackPluginErrors();
+        try {
+            BlockingObserver<Integer> bo = new BlockingObserver<>(new ArrayDeque<>());
+            bo.onSubscribe(Disposable.empty());
+
+            bo.dispose();
+
+            TestException error = new TestException();
+            bo.onError(error);
+
+            assertEquals(1, pluginErrors.size(), "" + pluginErrors);
+            assertTrue(pluginErrors.getFirst() instanceof UndeliverableException, "" + pluginErrors);
+            assertSame(error, pluginErrors.getFirst().getCause());
+        } finally {
+            RxJavaPlugins.reset();
+        }
+    }
+
+    @Test
+    public void errorWithoutDisposeIsStillQueued() {
+        List<Throwable> pluginErrors = TestHelper.trackPluginErrors();
+        try {
+            Queue<Object> q = new ArrayDeque<>();
+
+            BlockingObserver<Integer> bo = new BlockingObserver<>(q);
+            bo.onSubscribe(Disposable.empty());
+
+            TestException error = new TestException();
+            bo.onError(error);
+
+            assertTrue(NotificationLite.isError(q.peek()), "" + q);
+            assertTrue(pluginErrors.isEmpty(), "" + pluginErrors);
+        } finally {
+            RxJavaPlugins.reset();
+        }
     }
 }

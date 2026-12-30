@@ -300,4 +300,104 @@ public class ObservableBlockingTest extends RxJavaTest {
             RxJavaPlugins.reset();
         }
     }
+
+    @Test
+    public void blockingSubscribeObserverErrorAfterDisposedByUserIsReported() throws Throwable {
+        List<Throwable> pluginErrors = TestHelper.trackPluginErrors();
+        try {
+            TestException error = new TestException();
+            AtomicReference<Observer<? super Integer>> captured = new AtomicReference<>();
+
+            Observable<Integer> o = Observable.unsafeCreate(observer -> {
+                captured.set(observer);
+                observer.onSubscribe(Disposable.empty());
+            });
+
+            DisposingObserver disp = new DisposingObserver();
+
+            o.blockingSubscribe(disp);
+
+            assertTrue(disp.received.isEmpty(), "" + disp.received);
+
+            captured.get().onError(error);
+
+            TestHelper.assertUndeliverable(pluginErrors, 0, TestException.class);
+        } finally {
+            RxJavaPlugins.reset();
+        }
+    }
+
+    @Test
+    public void blockingSubscribeObserverErrorAfterInterruptIsReported() throws Throwable {
+        List<Throwable> pluginErrors = TestHelper.trackPluginErrors();
+        try {
+            TestException error = new TestException();
+            AtomicReference<Observer<? super Integer>> captured = new AtomicReference<>();
+
+            Observable<Integer> o = Observable.unsafeCreate(observer -> {
+                captured.set(observer);
+                observer.onSubscribe(Disposable.empty());
+            });
+
+            TestObserver<Integer> to = new TestObserver<>();
+
+            Thread.currentThread().interrupt();
+            try {
+                o.blockingSubscribe(to);
+            } finally {
+                Thread.interrupted();
+            }
+
+            to.assertFailure(InterruptedException.class);
+
+            captured.get().onError(error);
+
+            TestHelper.assertUndeliverable(pluginErrors, 0, TestException.class);
+        } finally {
+            RxJavaPlugins.reset();
+        }
+    }
+
+    @Test
+    public void blockingSubscribeObserverErrorWithoutGiveUpIsStillDelivered() throws Throwable {
+        List<Throwable> pluginErrors = TestHelper.trackPluginErrors();
+        try {
+            TestException error = new TestException();
+
+            TestObserver<Integer> to = new TestObserver<>();
+
+            Observable.<Integer>error(error)
+            .blockingSubscribe(to);
+
+            to.assertFailure(TestException.class);
+
+            assertTrue(pluginErrors.isEmpty(), "" + pluginErrors);
+        } finally {
+            RxJavaPlugins.reset();
+        }
+    }
+
+    static final class DisposingObserver implements Observer<Integer> {
+        final List<Object> received = new ArrayList<>();
+
+        @Override
+        public void onSubscribe(Disposable d) {
+            d.dispose();
+        }
+
+        @Override
+        public void onNext(Integer v) {
+            received.add(v);
+        }
+
+        @Override
+        public void onError(Throwable e) {
+            received.add(e);
+        }
+
+        @Override
+        public void onComplete() {
+            received.add(100);
+        }
+    }
 }
