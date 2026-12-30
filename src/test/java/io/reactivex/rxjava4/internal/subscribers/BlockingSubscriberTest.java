@@ -16,12 +16,18 @@ package io.reactivex.rxjava4.internal.subscribers;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayDeque;
+import java.util.List;
+import java.util.Queue;
 import java.util.concurrent.Flow.Subscription;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.junit.jupiter.api.Test;
 
 import io.reactivex.rxjava4.core.RxJavaTest;
+import io.reactivex.rxjava4.exceptions.TestException;
+import io.reactivex.rxjava4.exceptions.UndeliverableException;
+import io.reactivex.rxjava4.internal.util.NotificationLite;
+import io.reactivex.rxjava4.plugins.RxJavaPlugins;
 import io.reactivex.rxjava4.internal.subscriptions.BooleanSubscription;
 import io.reactivex.rxjava4.testsupport.TestHelper;
 
@@ -129,5 +135,68 @@ public class BlockingSubscriberTest extends RxJavaTest {
         bf.onSubscribe(s);
 
         assertFalse(b.get());
+    }
+
+    @Test
+    public void errorParkedBeforeCancelIsReported() {
+        List<Throwable> pluginErrors = TestHelper.trackPluginErrors();
+        try {
+            BlockingSubscriber<Integer> bq = new BlockingSubscriber<>(new ArrayDeque<>());
+            bq.onSubscribe(new BooleanSubscription());
+
+            bq.onNext(1);
+
+            TestException error = new TestException();
+            bq.onError(error);
+
+            bq.cancel();
+
+            assertEquals(1, pluginErrors.size(), "" + pluginErrors);
+            assertTrue(pluginErrors.getFirst() instanceof UndeliverableException, "" + pluginErrors);
+            assertSame(error, pluginErrors.getFirst().getCause());
+        } finally {
+            RxJavaPlugins.reset();
+        }
+    }
+
+    @Test
+    public void errorOfferedAfterCancelIsReported() {
+        List<Throwable> pluginErrors = TestHelper.trackPluginErrors();
+        try {
+            BlockingSubscriber<Integer> bq = new BlockingSubscriber<>(new ArrayDeque<>());
+            bq.onSubscribe(new BooleanSubscription());
+
+            bq.cancel();
+
+            TestException error = new TestException();
+            bq.onError(error);
+
+            assertEquals(1, pluginErrors.size(), "" + pluginErrors);
+            assertTrue(pluginErrors.getFirst() instanceof UndeliverableException, "" + pluginErrors);
+            assertSame(error, pluginErrors.getFirst().getCause());
+        } finally {
+            RxJavaPlugins.reset();
+        }
+    }
+
+    @Test
+    public void errorWithoutCancelIsStillQueued() {
+        List<Throwable> pluginErrors = TestHelper.trackPluginErrors();
+        try {
+            Queue<Object> q = new ArrayDeque<>();
+
+            BlockingSubscriber<Integer> bq = new BlockingSubscriber<>(q);
+            bq.onSubscribe(new BooleanSubscription());
+
+            TestException error = new TestException();
+            bq.onError(error);
+
+            Object o;
+            while ((o = q.poll()) != null && !NotificationLite.isError(o)) { }
+            assertTrue(o != null && NotificationLite.isError(o), "" + q);
+            assertTrue(pluginErrors.isEmpty(), "" + pluginErrors);
+        } finally {
+            RxJavaPlugins.reset();
+        }
     }
 }

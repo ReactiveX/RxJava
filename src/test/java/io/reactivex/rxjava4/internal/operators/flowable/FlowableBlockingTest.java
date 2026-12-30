@@ -414,4 +414,104 @@ public class FlowableBlockingTest extends RxJavaTest {
 
         ts.assertEmpty();
     }
+
+    @Test
+    public void blockingSubscribeSubscriberErrorAfterCancelledByUserIsReported() throws Throwable {
+        List<Throwable> pluginErrors = TestHelper.trackPluginErrors();
+        try {
+            TestException error = new TestException();
+            AtomicReference<Subscriber<? super Integer>> captured = new AtomicReference<>();
+
+            Flowable<Integer> f = Flowable.unsafeCreate(s -> {
+                captured.set(s);
+                s.onSubscribe(new BooleanSubscription());
+            });
+
+            CancellingSubscriber cs = new CancellingSubscriber();
+
+            f.blockingSubscribe(cs);
+
+            assertTrue(cs.received.isEmpty(), "" + cs.received);
+
+            captured.get().onError(error);
+
+            TestHelper.assertUndeliverable(pluginErrors, 0, TestException.class);
+        } finally {
+            RxJavaPlugins.reset();
+        }
+    }
+
+    @Test
+    public void blockingSubscribeSubscriberErrorAfterInterruptIsReported() throws Throwable {
+        List<Throwable> pluginErrors = TestHelper.trackPluginErrors();
+        try {
+            TestException error = new TestException();
+            AtomicReference<Subscriber<? super Integer>> captured = new AtomicReference<>();
+
+            Flowable<Integer> f = Flowable.unsafeCreate(s -> {
+                captured.set(s);
+                s.onSubscribe(new BooleanSubscription());
+            });
+
+            TestSubscriber<Integer> ts = new TestSubscriber<>();
+
+            Thread.currentThread().interrupt();
+            try {
+                f.blockingSubscribe(ts);
+            } finally {
+                Thread.interrupted();
+            }
+
+            ts.assertFailure(InterruptedException.class);
+
+            captured.get().onError(error);
+
+            TestHelper.assertUndeliverable(pluginErrors, 0, TestException.class);
+        } finally {
+            RxJavaPlugins.reset();
+        }
+    }
+
+    @Test
+    public void blockingSubscribeSubscriberErrorWithoutGiveUpIsStillDelivered() throws Throwable {
+        List<Throwable> pluginErrors = TestHelper.trackPluginErrors();
+        try {
+            TestException error = new TestException();
+
+            TestSubscriber<Integer> ts = new TestSubscriber<>();
+
+            Flowable.<Integer>error(error)
+            .blockingSubscribe(ts);
+
+            ts.assertFailure(TestException.class);
+
+            assertTrue(pluginErrors.isEmpty(), "" + pluginErrors);
+        } finally {
+            RxJavaPlugins.reset();
+        }
+    }
+
+    static final class CancellingSubscriber implements Subscriber<Integer> {
+        final List<Object> received = new ArrayList<>();
+
+        @Override
+        public void onSubscribe(Subscription s) {
+            s.cancel();
+        }
+
+        @Override
+        public void onNext(Integer v) {
+            received.add(v);
+        }
+
+        @Override
+        public void onError(Throwable e) {
+            received.add(e);
+        }
+
+        @Override
+        public void onComplete() {
+            received.add(100);
+        }
+    }
 }

@@ -22,6 +22,7 @@ import static java.util.concurrent.Flow.*;
 import io.reactivex.rxjava4.core.FlowableSubscriber;
 import io.reactivex.rxjava4.internal.subscriptions.SubscriptionHelper;
 import io.reactivex.rxjava4.internal.util.NotificationLite;
+import io.reactivex.rxjava4.plugins.RxJavaPlugins;
 
 public final class BlockingSubscriber<T> extends AtomicReference<Subscription> implements FlowableSubscriber<T>, Subscription {
 
@@ -60,6 +61,12 @@ public final class BlockingSubscriber<T> extends AtomicReference<Subscription> i
 
     @Override
     public void onError(Throwable t) {
+        if (isCancelled()) {
+            // the blocking consumer already gave up on the queue: this failure
+            // will never be delivered to it, report it
+            RxJavaPlugins.onError(t);
+            return;
+        }
         queue.offer(NotificationLite.error(t));
     }
 
@@ -76,6 +83,14 @@ public final class BlockingSubscriber<T> extends AtomicReference<Subscription> i
     @Override
     public void cancel() {
         if (SubscriptionHelper.cancel(this)) {
+            // the consumer gave up: sweep the failures parked in the queue so
+            // they are not silently lost
+            Object o;
+            while ((o = queue.poll()) != null) {
+                if (NotificationLite.isError(o)) {
+                    RxJavaPlugins.onError(NotificationLite.getError(o));
+                }
+            }
             queue.offer(TERMINATED);
         }
     }
