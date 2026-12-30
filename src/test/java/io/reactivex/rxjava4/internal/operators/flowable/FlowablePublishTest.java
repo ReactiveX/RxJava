@@ -1382,4 +1382,22 @@ public class FlowablePublishTest extends RxJavaTest {
 
         assertTrue(subscribed.get(), "A throwing consumer on the armed connection must not affect it");
     }
+
+    @Test
+    public void connectConsumerDisposePreventsTheSourceSubscription() {
+        AtomicBoolean subscribed = new AtomicBoolean();
+
+        Publisher<Integer> source = s -> {
+            subscribed.set(true);
+            s.onSubscribe(new BooleanSubscription());
+            s.onNext(1);
+            s.onComplete();
+        };
+
+        ConnectableFlowable<Integer> cf = Flowable.unsafeCreate(source).publish();
+
+        cf.connect(Disposable::dispose);
+
+        assertFalse(subscribed.get(), "The source subscription should not have happened");
+    }
 }

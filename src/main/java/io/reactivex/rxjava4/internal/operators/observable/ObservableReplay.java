@@ -213,7 +213,7 @@ public final class ObservableReplay<T> extends ConnectableObservable<T> implemen
             Exceptions.throwIfFatal(ex);
             throw ExceptionHelper.wrapOrThrow(ex);
         }
-        if (doConnect) {
+        if (doConnect && !ps.isDisposed()) {
             source.subscribe(ps);
         }
     }

@@ -1518,4 +1518,24 @@ public class ObservableReplayTest extends RxJavaTest {
             }
         }
     }
+
+    @Test
+    public void connectConsumerDisposePreventsTheSourceSubscription() {
+        AtomicBoolean subscribed = new AtomicBoolean();
+
+        ObservableSource<Integer> source = observer -> {
+            subscribed.set(true);
+            observer.onSubscribe(Disposable.empty());
+            observer.onNext(1);
+            observer.onComplete();
+        };
+
+        ConnectableObservable<Integer> co = Observable.unsafeCreate(source).replay();
+
+        co.connect(Disposable::dispose);
+
+        assertFalse(subscribed.get(), "The source subscription should not have happened");
+
+        co.test().assertEmpty();
+    }
 }
