@@ -51,6 +51,8 @@ public class BlockingObserverTest extends RxJavaTest {
             BlockingObserver<Integer> bo = new BlockingObserver<>(new ArrayDeque<>());
             bo.onSubscribe(Disposable.empty());
 
+            bo.onNext(1);
+
             TestException error = new TestException();
             bo.onError(error);
 

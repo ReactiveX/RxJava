@@ -144,6 +144,8 @@ public class BlockingSubscriberTest extends RxJavaTest {
             BlockingSubscriber<Integer> bq = new BlockingSubscriber<>(new ArrayDeque<>());
             bq.onSubscribe(new BooleanSubscription());
 
+            bq.onNext(1);
+
             TestException error = new TestException();
             bq.onError(error);
 
