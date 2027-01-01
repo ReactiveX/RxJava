@@ -80,7 +80,9 @@ public final class ObservableDelaySubscriptionOther<T, U> extends Observable<T> 
             }
             done = true;
 
-            main.subscribe(new OnComplete());
+            if (!serial.isDisposed()) {
+                main.subscribe(new OnComplete());
+            }
         }
 
         final class OnComplete implements Observer<T> {

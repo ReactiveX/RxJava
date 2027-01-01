@@ -14,13 +14,16 @@
 package io.reactivex.rxjava4.internal.operators.observable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.Test;
 
 import io.reactivex.rxjava4.core.*;
+import io.reactivex.rxjava4.disposables.Disposable;
 import io.reactivex.rxjava4.exceptions.TestException;
 import io.reactivex.rxjava4.observers.TestObserver;
 import io.reactivex.rxjava4.schedulers.Schedulers;
@@ -172,6 +175,20 @@ public class ObservableDelaySubscriptionOtherTest extends RxJavaTest {
     @Test
     public void badSourceOther() {
         TestHelper.checkBadSourceObservable(o -> Observable.just(1).delaySubscription(o), false, 1, 1, 1);
+    }
+
+    @Test
+    public void disposeDuringOtherCompletionDoesNotSubscribeMain() {
+        AtomicBoolean mainSubscribed = new AtomicBoolean();
+
+        Observable<Integer> main = Observable.unsafeCreate(o -> mainSubscribed.set(true));
+        Observable<Integer> other = Observable.unsafeCreate(o -> o.onSubscribe(Disposable.fromAction(() -> o.onComplete())));
+
+        TestObserver<Integer> to = main.delaySubscription(other).test();
+
+        to.dispose();
+
+        assertFalse(mainSubscribed.get(), "The main source should not have been subscribed");
     }
 
     @Test
