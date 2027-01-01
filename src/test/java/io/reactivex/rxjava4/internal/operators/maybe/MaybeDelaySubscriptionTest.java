@@ -147,7 +147,7 @@ public class MaybeDelaySubscriptionTest extends RxJavaTest {
     public void withPublisherDisposeDoesNotSubscribeMainWhenCancelCompletes() {
         AtomicBoolean mainSubscribed = new AtomicBoolean();
         Maybe<Integer> main = Maybe.unsafeCreate(o -> mainSubscribed.set(true));
-        Flowable<Integer> other = Flowable.unsafeCreate(s -> s.onSubscribe(new Subscription() {
+        Flowable<Integer> other = Flowable.unsafeCreate(s -> s.onSubscribe(new Subscription() /* NFI */ {
             @Override
             public void request(long n) {
             }
@@ -173,7 +173,7 @@ public class MaybeDelaySubscriptionTest extends RxJavaTest {
             o.onSuccess(1);
         });
         Flowable<Integer> other = Flowable.unsafeCreate(s -> {
-            s.onSubscribe(new Subscription() {
+            s.onSubscribe(new Subscription() /* NFI */ {
                 @Override
                 public void request(long n) {
                 }
