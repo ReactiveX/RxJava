@@ -17,6 +17,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.List;
 import java.util.concurrent.Flow.Subscriber;
+import java.util.concurrent.Flow.Subscription;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.Test;
@@ -139,5 +141,55 @@ public class MaybeDelaySubscriptionTest extends RxJavaTest {
     @Test
     public void doubleOnSubscribePublisher() {
         TestHelper.checkDoubleOnSubscribeFlowableToMaybe(f -> Maybe.just(1).delaySubscription(f));
+    }
+
+    @Test
+    public void withPublisherDisposeDoesNotSubscribeMainWhenCancelCompletes() {
+        AtomicBoolean mainSubscribed = new AtomicBoolean();
+        Maybe<Integer> main = Maybe.unsafeCreate(o -> mainSubscribed.set(true));
+        Flowable<Integer> other = Flowable.unsafeCreate(s -> s.onSubscribe(new Subscription() /* NFI */ {
+            @Override
+            public void request(long n) {
+            }
+
+            @Override
+            public void cancel() {
+                s.onComplete();
+            }
+        }));
+
+        TestObserver<Integer> to = main.delaySubscription(other).test();
+
+        to.dispose();
+
+        assertFalse(mainSubscribed.get());
+    }
+
+    @Test
+    public void withPublisherOnNextDoesNotSubscribeMainTwiceWhenCancelCompletes() {
+        AtomicBoolean mainSubscribed = new AtomicBoolean();
+        Maybe<Integer> main = Maybe.unsafeCreate(o -> {
+            mainSubscribed.set(true);
+            o.onSuccess(1);
+        });
+        Flowable<Integer> other = Flowable.unsafeCreate(s -> {
+            s.onSubscribe(new Subscription() /* NFI */ {
+                @Override
+                public void request(long n) {
+                }
+
+                @Override
+                public void cancel() {
+                    s.onComplete();
+                }
+            });
+            s.onNext(1);
+        });
+
+        main.delaySubscription(other)
+        .test()
+        .assertResult(1);
+
+        assertTrue(mainSubscribed.get());
     }
 }

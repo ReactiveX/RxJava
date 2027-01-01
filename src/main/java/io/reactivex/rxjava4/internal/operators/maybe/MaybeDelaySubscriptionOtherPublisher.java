@@ -70,8 +70,9 @@ public final class MaybeDelaySubscriptionOtherPublisher<T, U> extends AbstractMa
         @Override
         public void onNext(Object t) {
             if (upstream != SubscriptionHelper.CANCELLED) {
-                upstream.cancel();
+                Subscription s = upstream;
                 upstream = SubscriptionHelper.CANCELLED;
+                s.cancel();
 
                 subscribeNext();
             }
@@ -111,8 +112,9 @@ public final class MaybeDelaySubscriptionOtherPublisher<T, U> extends AbstractMa
 
         @Override
         public void dispose() {
-            upstream.cancel();
+            Subscription s = upstream;
             upstream = SubscriptionHelper.CANCELLED;
+            s.cancel();
             DisposableHelper.dispose(main);
         }
     }
